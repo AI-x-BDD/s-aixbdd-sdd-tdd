@@ -35,6 +35,8 @@ class Calculator:
             result = self._operand - operand
         elif self._operator == "*":
             result = self._operand * operand
+        elif operand == 0:
+            return "Error"
         else:
             result = self._operand / operand
         return str(int(result)) if result.is_integer() else str(result)
