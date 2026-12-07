@@ -1,12 +1,17 @@
 class Calculator:
     def __init__(self):
+        self._clear()
+
+    def _clear(self):
         self.display = "0"
         self._operand = None
         self._operator = None
         self._starting_new_number = False
 
     def press(self, button_id):
-        if button_id in ("+", "-", "*", "/"):
+        if button_id == "C":
+            self._clear()
+        elif button_id in ("+", "-", "*", "/"):
             if self._operator is not None and not self._starting_new_number:
                 self.display = self._calculate()
             self._operand = float(self.display)
