@@ -18,6 +18,19 @@ uv run pytest
 
 測試會清空並重建 `pvp1a2b_test` 資料庫。
 
+### Watch 模式（存檔後自動重跑）
+
+```bash
+uv run ptw --now .                          # 跑全部測試，之後每次存檔 .py 都重跑
+uv run ptw --now . tests/test_game.py       # 只盯一個測試檔，回饋較快
+uv run ptw --now . -k leaving               # 路徑後面的參數會原樣傳給 pytest
+```
+
+- `--now`：一啟動就先跑一次，不用等第一次存檔。
+- 監看 `backend/` 底下所有 `.py` 檔；改 `src/` 或 `tests/` 都會觸發。
+- 在 watch 畫面按 `Enter` 立即重跑、`f` 只跑上次失敗的測試、`w` 看完整選單、`q` 離開。
+- 全部測試約 30 秒，平常寫程式時建議只盯正在改的測試檔。
+
 ## API
 
 除了建立玩家，其他請求都要帶 `Authorization: Bearer <token>`。錯誤回應為 `{"detail": "<繁體中文提示>"}`。

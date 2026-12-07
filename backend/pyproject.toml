@@ -24,6 +24,9 @@ build-backend = "uv_build"
 dev = [
     "httpx>=0.29.0",
     "pytest>=9.2.0",
+    "pytest-watcher>=0.6.3",
+    # pytest-watcher 0.6.3 搭配 watchdog 7 時偵測不到檔案變更，存檔不會重跑測試
+    "watchdog<7",
 ]
 
 [tool.pytest.ini_options]
