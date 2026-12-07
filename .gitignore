@@ -8,3 +8,12 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Secrets / local config
+.env
+.env.*
+!.env.example
+.mcp.json
+.claude/settings.local.json
+*.pem
+*.key
