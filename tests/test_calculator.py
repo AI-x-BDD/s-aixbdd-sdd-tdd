@@ -213,3 +213,14 @@ def test_result_beyond_twelve_integer_digits_displays_error():
 
     # Assert
     assert calc.display == "Error"
+
+
+def test_result_rounding_up_beyond_twelve_digits_displays_error():
+    # Arrange
+    calc = Calculator()
+
+    # Act
+    press_all(calc, ["9"] * 12 + ["+", "0", ".", "6", "="])
+
+    # Assert
+    assert calc.display == "Error"
