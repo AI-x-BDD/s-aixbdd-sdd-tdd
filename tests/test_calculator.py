@@ -113,3 +113,9 @@ def test_second_decimal_point_in_number_is_ignored():
     calc = Calculator()
     press_all(calc, ["1", ".", ".", "5"])
     assert calc.display == "1.5"
+
+
+def test_decimal_point_first_keeps_leading_zero():
+    calc = Calculator()
+    press_all(calc, [".", "5"])
+    assert calc.display == "0.5"
