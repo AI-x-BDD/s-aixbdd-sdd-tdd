@@ -179,3 +179,15 @@ def test_digits_beyond_twelve_are_ignored():
 
     # Assert
     assert calc.display == "111111111111"
+
+
+def test_decimal_point_does_not_count_toward_digit_limit():
+    # Arrange
+    calc = Calculator()
+    press_all(calc, ["1"] * 12)
+
+    # Act
+    calc.press(".")
+
+    # Assert
+    assert calc.display == "111111111111."
