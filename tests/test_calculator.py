@@ -78,3 +78,14 @@ def test_equals_shows_quotient_of_division():
 
     # Assert
     assert calc.display == "4"
+
+
+def test_chained_operations_are_evaluated_left_to_right():
+    # Arrange
+    calc = Calculator()
+
+    # Act
+    press_all(calc, ["1", "+", "2", "*", "3", "="])
+
+    # Assert
+    assert calc.display == "9"
