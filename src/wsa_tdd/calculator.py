@@ -20,7 +20,9 @@ class Calculator:
             self._calculate()
             self._just_calculated = True
         else:
-            if self._just_calculated and button_id not in "+-×÷":
+            if self._display == "Error" or (
+                self._just_calculated and button_id not in "+-×÷"
+            ):
                 self._display = "0"
             self._just_calculated = False
             self._append(button_id)
