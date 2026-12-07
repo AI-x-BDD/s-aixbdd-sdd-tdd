@@ -24,3 +24,14 @@ def test_addition():
     for button_id in ["2", "+", "3", "="]:
         calc.press(button_id)
     assert calc.display == "5"
+
+
+def press_all(calc, button_ids):
+    for button_id in button_ids:
+        calc.press(button_id)
+
+
+def test_subtraction():
+    calc = Calculator()
+    press_all(calc, ["9", "-", "4", "="])
+    assert calc.display == "5"
