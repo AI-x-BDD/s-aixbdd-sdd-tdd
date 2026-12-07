@@ -55,12 +55,15 @@
 
 「80%」指套用上列寫作原則即可，STE 的英文核准字典與字數上限不必套用。
 
+Claude Code 與 Codex 每次輸入時，由 `scripts/hooks/answer-style.sh` 再提醒一次這條規則。修改本節時，同步修改該腳本的提醒文字。
+
 ## 目錄結構
 
 ```
 .
 ├── .claude/skills/        專案 Skills（Claude Code 讀這裡）
 ├── .agents/skills/        與 .claude/skills/ 實體相同（Codex 等讀這裡）
+├── .agents/constitution/  專案憲法：約束各 SDD Skill 產出物的規則，只放一份，不同步到 .claude/
 ├── .spec-kit/             Spec-Kit 基因庫：Spec-Kit 的 Skills、commands 與 .specify 設定，未安裝到 agent 目錄
 └── scripts/sync-skills.sh 同步兩邊的 skills 與 CLAUDE.md／AGENTS.md
 ```
@@ -72,7 +75,7 @@
    - `clarify`：來自 https://github.com/Waterball-Software-Academy/aixbdd ，Apache-2.0，授權與來源見 `clarify/LICENSE`
      - 例外：`clarify` 的題數上限已改為「呼叫者有指定時依呼叫者，沒指定時最多 5 題」，修改處列在 `clarify/LICENSE`。從上游重新複製後，要再套用這些修改。
    - `.spec-kit/`：來自 https://github.com/github/spec-kit ，MIT，授權見 `.spec-kit/LICENSE`
-3. 自建的 Skill（`skill-engineering`、`skill-form-*`、`skill-derive-*`、`artifact-to-skill-engineering`，以及之後新建的 Skills）可以直接修改。參考外部 Skill 改寫時，在該 Skill 目錄放 `LICENSE`，註明來源並保留原授權全文（例如 `tdd`、`code-review` 的 `LICENSE`）。
+3. 自建的 Skill（`skill-engineering`、`skill-form-*`、`skill-derive-*`、`artifact-to-skill-engineering`、`s-specify`、`clarify-over-specs`，以及之後新建的 Skills）可以直接修改。參考外部 Skill 改寫時，在該 Skill 目錄放 `LICENSE`，註明來源並保留原授權全文（例如 `tdd`、`code-review` 的 `LICENSE`）。
 4. 在任一邊建立、修改或刪除 Skill，或修改 `CLAUDE.md`／`AGENTS.md` 之後，從自己編輯的那一邊執行同步：
    - 改的是 `.claude/skills/` 或 `CLAUDE.md`：`scripts/sync-skills.sh --from claude`
    - 改的是 `.agents/skills/` 或 `AGENTS.md`：`scripts/sync-skills.sh --from agents`
