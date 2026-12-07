@@ -123,3 +123,14 @@ def test_clear_resets_display_to_zero():
 
     # Assert
     assert calc.display == "0"
+
+
+def test_division_by_zero_displays_error():
+    # Arrange
+    calc = Calculator()
+
+    # Act
+    press_all(calc, ["5", "/", "0", "="])
+
+    # Assert
+    assert calc.display == "Error"
