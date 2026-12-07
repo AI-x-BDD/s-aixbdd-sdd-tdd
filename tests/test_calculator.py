@@ -89,3 +89,14 @@ def test_chained_operations_are_evaluated_left_to_right():
 
     # Assert
     assert calc.display == "9"
+
+
+def test_repeated_decimal_point_is_ignored():
+    # Arrange
+    calc = Calculator()
+
+    # Act
+    press_all(calc, ["1", ".", ".", "5"])
+
+    # Assert
+    assert calc.display == "1.5"
