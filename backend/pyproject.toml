@@ -1,0 +1,30 @@
+[project]
+name = "pvp1a2b-backend"
+version = "0.1.0"
+description = "Online PVP 1A2B backend (FastAPI + MySQL)"
+readme = "README.md"
+authors = [
+    { name = "stevecyj", email = "ycsteven.tsao@gmail.com" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "cryptography>=51.0.1",
+    "fastapi>=0.165.2",
+    "pydantic-settings>=2.16.4",
+    "pymysql>=1.2.4",
+    "sqlalchemy>=2.1.10",
+    "uvicorn>=0.56.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.1,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

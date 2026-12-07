@@ -1,0 +1,4 @@
+CREATE DATABASE IF NOT EXISTS pvp1a2b_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+GRANT ALL PRIVILEGES ON pvp1a2b_test.* TO 'pvp'@'%';
+CREATE DATABASE IF NOT EXISTS pvp1a2b_e2e CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+GRANT ALL PRIVILEGES ON pvp1a2b_e2e.* TO 'pvp'@'%';
