@@ -1,6 +1,11 @@
 from wsa_tdd.calculator import Calculator
 
 
+def press_all(calc, button_ids):
+    for button_id in button_ids:
+        calc.press(button_id)
+
+
 def test_new_calculator_shows_zero():
     calc = Calculator()
     assert calc.display == "0"
@@ -14,21 +19,14 @@ def test_press_digit_shows_digit_on_display():
 
 def test_press_multiple_digits_forms_number():
     calc = Calculator()
-    calc.press("1")
-    calc.press("2")
+    press_all(calc, ["1", "2"])
     assert calc.display == "12"
 
 
 def test_addition():
     calc = Calculator()
-    for button_id in ["2", "+", "3", "="]:
-        calc.press(button_id)
+    press_all(calc, ["2", "+", "3", "="])
     assert calc.display == "5"
-
-
-def press_all(calc, button_ids):
-    for button_id in button_ids:
-        calc.press(button_id)
 
 
 def test_subtraction():
