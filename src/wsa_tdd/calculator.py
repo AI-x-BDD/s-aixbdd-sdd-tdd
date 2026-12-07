@@ -33,7 +33,9 @@ class Calculator:
             self._display = "Error"
 
     def _append(self, button_id: str) -> None:
-        if self._display == "0":
+        if button_id in "+-×÷" and self._display[-1] in "+-×÷":
+            self._display = self._display[:-1] + button_id
+        elif self._display == "0":
             self._display = button_id
         else:
             self._display += button_id
