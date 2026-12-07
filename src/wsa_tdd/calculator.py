@@ -28,7 +28,7 @@ class Calculator:
     def _calculate(self) -> None:
         tokens = _TOKEN.findall(self._display)
         try:
-            self._display = str(_evaluate(tokens))
+            self._display = _format(_evaluate(tokens))
         except ZeroDivisionError:
             self._display = "Error"
 
@@ -54,3 +54,9 @@ def _evaluate(tokens: list[str]) -> Decimal:
         else:
             terms.append(value)
     return sum(terms, Decimal(0))
+
+
+def _format(value: Decimal) -> str:
+    if value == value.to_integral_value():
+        return str(value.quantize(Decimal(1)))
+    return str(value.normalize())
