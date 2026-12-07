@@ -125,3 +125,9 @@ def test_leading_minus_gives_negative_result():
     calc = Calculator()
     press_all(calc, ["-", "5", "="])
     assert calc.display == "-5"
+
+
+def test_negative_result_can_continue_calculation():
+    calc = Calculator()
+    press_all(calc, ["2", "-", "5", "=", "+", "1", "="])
+    assert calc.display == "-2"
