@@ -134,3 +134,14 @@ def test_division_by_zero_displays_error():
 
     # Assert
     assert calc.display == "Error"
+
+
+def test_decimal_point_first_shows_leading_zero():
+    # Arrange
+    calc = Calculator()
+
+    # Act
+    press_all(calc, [".", "5"])
+
+    # Assert
+    assert calc.display == "0.5"
