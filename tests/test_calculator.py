@@ -202,3 +202,14 @@ def test_result_with_too_many_decimals_is_rounded_to_twelve_digits():
 
     # Assert
     assert calc.display == "0.66666666667"
+
+
+def test_result_beyond_twelve_integer_digits_displays_error():
+    # Arrange
+    calc = Calculator()
+
+    # Act
+    press_all(calc, ["9"] * 12 + ["+", "1", "="])
+
+    # Assert
+    assert calc.display == "Error"
