@@ -37,7 +37,7 @@ class Calculator:
             self._display = self._display[:-1] + button_id
         elif button_id == "." and "." in re.split(r"[+\-×÷]", self._display)[-1]:
             return
-        elif self._display == "0":
+        elif self._display == "0" and button_id != ".":
             self._display = button_id
         else:
             self._display += button_id
