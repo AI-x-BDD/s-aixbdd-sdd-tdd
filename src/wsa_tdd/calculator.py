@@ -51,4 +51,6 @@ class Calculator:
             return "Error"
         decimal_places = MAX_DIGITS - integer_digits
         rounded = result.quantize(Decimal(1).scaleb(-decimal_places), ROUND_HALF_UP)
+        if len(str(int(abs(rounded)))) > MAX_DIGITS:
+            return "Error"
         return format(rounded.normalize(), "f")
