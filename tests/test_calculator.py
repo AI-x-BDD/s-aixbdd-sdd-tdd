@@ -168,3 +168,14 @@ def test_decimal_addition_has_no_floating_point_error():
 
     # Assert
     assert calc.display == "0.3"
+
+
+def test_digits_beyond_twelve_are_ignored():
+    # Arrange
+    calc = Calculator()
+
+    # Act
+    press_all(calc, ["1"] * 13)
+
+    # Assert
+    assert calc.display == "111111111111"
