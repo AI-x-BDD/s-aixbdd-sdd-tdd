@@ -27,6 +27,8 @@ class Calculator:
 
     def _calculate(self) -> None:
         tokens = _TOKEN.findall(self._display)
+        if tokens[0] == "-":
+            tokens.insert(0, "0")
         try:
             self._display = _format(_evaluate(tokens))
         except ZeroDivisionError:
