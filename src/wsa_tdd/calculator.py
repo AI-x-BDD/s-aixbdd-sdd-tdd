@@ -22,7 +22,7 @@ class Calculator:
         elif button_id == "." and "." in self.display:
             pass
         elif self.display == "0" or self._starting_new_number:
-            self.display = button_id
+            self.display = "0." if button_id == "." else button_id
             self._starting_new_number = False
         else:
             self.display += button_id
