@@ -11,6 +11,8 @@ class Calculator:
     def press(self, button_id):
         if button_id == "C":
             self._clear()
+        elif self.display == "Error":
+            pass
         elif button_id in ("+", "-", "*", "/"):
             if self._operator is not None and not self._starting_new_number:
                 self.display = self._calculate()
