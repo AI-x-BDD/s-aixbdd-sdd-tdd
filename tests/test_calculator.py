@@ -67,3 +67,14 @@ def test_equals_shows_product_of_multiplication():
 
     # Assert
     assert calc.display == "12"
+
+
+def test_equals_shows_quotient_of_division():
+    # Arrange
+    calc = Calculator()
+
+    # Act
+    press_all(calc, ["8", "/", "2", "="])
+
+    # Assert
+    assert calc.display == "4"
