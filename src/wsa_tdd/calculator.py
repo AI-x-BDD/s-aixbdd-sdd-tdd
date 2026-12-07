@@ -28,6 +28,8 @@ class Calculator:
             self._append(button_id)
 
     def _calculate(self) -> None:
+        if self._display == "Error":
+            return
         tokens = _TOKEN.findall(self._display)
         if tokens[0] == "-":
             tokens.insert(0, "0")
