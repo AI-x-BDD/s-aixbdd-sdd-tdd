@@ -6,7 +6,7 @@ class Calculator:
         self._starting_new_number = False
 
     def press(self, button_id):
-        if button_id in ("+", "-", "*"):
+        if button_id in ("+", "-", "*", "/"):
             self._operand = int(self.display)
             self._operator = button_id
             self._starting_new_number = True
@@ -15,8 +15,11 @@ class Calculator:
                 self.display = str(self._operand + int(self.display))
             elif self._operator == "-":
                 self.display = str(self._operand - int(self.display))
-            else:
+            elif self._operator == "*":
                 self.display = str(self._operand * int(self.display))
+            else:
+                quotient = self._operand / int(self.display)
+                self.display = str(int(quotient)) if quotient.is_integer() else str(quotient)
         elif self.display == "0" or self._starting_new_number:
             self.display = button_id
             self._starting_new_number = False
