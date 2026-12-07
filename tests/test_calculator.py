@@ -59,3 +59,9 @@ def test_multiplication_before_addition():
     calc = Calculator()
     press_all(calc, ["2", "+", "3", "×", "4", "="])
     assert calc.display == "14"
+
+
+def test_decimal_addition():
+    calc = Calculator()
+    press_all(calc, ["1", ".", "5", "+", "1", "="])
+    assert calc.display == "2.5"
