@@ -1,3 +1,6 @@
+from decimal import Decimal
+
+
 class Calculator:
     def __init__(self) -> None:
         self._display = "0"
@@ -25,10 +28,10 @@ class Calculator:
             sum(self._multiply(term) for term in self._display.split("+"))
         )
 
-    def _multiply(self, term: str) -> int:
-        product = 1
+    def _multiply(self, term: str) -> Decimal:
+        product = Decimal(1)
         for factor in term.split("×"):
-            product *= int(factor)
+            product *= Decimal(factor)
         return product
 
     def _append(self, button_id: str) -> None:
