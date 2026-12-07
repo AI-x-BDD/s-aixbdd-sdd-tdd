@@ -131,3 +131,9 @@ def test_negative_result_can_continue_calculation():
     calc = Calculator()
     press_all(calc, ["2", "-", "5", "=", "+", "1", "="])
     assert calc.display == "-2"
+
+
+def test_operator_after_error_starts_from_zero():
+    calc = Calculator()
+    press_all(calc, ["5", "÷", "0", "=", "+", "1", "="])
+    assert calc.display == "1"
