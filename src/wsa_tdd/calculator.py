@@ -1,5 +1,7 @@
 from decimal import Decimal
 
+MAX_DIGITS = 12
+
 
 class Calculator:
     def __init__(self):
@@ -29,7 +31,7 @@ class Calculator:
         elif self.display == "0" or self._starting_new_number:
             self.display = "0." if button_id == "." else button_id
             self._starting_new_number = False
-        else:
+        elif sum(c.isdigit() for c in self.display) < MAX_DIGITS:
             self.display += button_id
 
     def _calculate(self):
