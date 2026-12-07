@@ -34,3 +34,14 @@ def test_pressing_digits_in_sequence_builds_a_number():
 
     # Assert
     assert calc.display == "12"
+
+
+def test_equals_shows_sum_of_addition():
+    # Arrange
+    calc = Calculator()
+
+    # Act
+    press_all(calc, ["1", "+", "2", "="])
+
+    # Assert
+    assert calc.display == "3"
