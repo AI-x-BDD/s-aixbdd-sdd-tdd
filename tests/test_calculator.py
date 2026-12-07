@@ -145,3 +145,15 @@ def test_decimal_point_first_shows_leading_zero():
 
     # Assert
     assert calc.display == "0.5"
+
+
+def test_error_ignores_buttons_other_than_clear():
+    # Arrange
+    calc = Calculator()
+    press_all(calc, ["5", "/", "0", "="])
+
+    # Act
+    press_all(calc, ["+", "3", "="])
+
+    # Assert
+    assert calc.display == "Error"
