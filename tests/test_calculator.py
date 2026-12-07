@@ -155,3 +155,9 @@ def test_result_is_rounded_to_nine_significant_digits():
     calc = Calculator()
     press_all(calc, ["2", "÷", "3", "="])
     assert calc.display == "0.666666667"
+
+
+def test_tiny_result_is_shown_without_scientific_notation():
+    calc = Calculator()
+    press_all(calc, ["1", "÷", "1", "0", "0", "0", "0", "0", "0", "0", "="])
+    assert calc.display == "0.0000001"
