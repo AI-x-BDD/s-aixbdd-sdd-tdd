@@ -56,3 +56,14 @@ def test_equals_shows_difference_of_subtraction():
 
     # Assert
     assert calc.display == "5"
+
+
+def test_equals_shows_product_of_multiplication():
+    # Arrange
+    calc = Calculator()
+
+    # Act
+    press_all(calc, ["3", "*", "4", "="])
+
+    # Assert
+    assert calc.display == "12"
