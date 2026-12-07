@@ -70,6 +70,6 @@ def _evaluate(tokens: list[str]) -> Decimal:
 
 def _format(value: Decimal) -> str:
     if value == value.to_integral_value():
-        return str(value.quantize(Decimal(1)))
+        return format(value.normalize(), "f")
     rounded = value.quantize(Decimal(1).scaleb(value.adjusted() - 8))
     return format(rounded.normalize(), "f")
