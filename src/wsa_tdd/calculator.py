@@ -17,15 +17,19 @@ class Calculator:
             left, right = self._display.split("÷")
             self._display = str(int(left) // int(right))
             return
-        if "×" in self._display:
-            left, right = self._display.split("×")
-            self._display = str(int(left) * int(right))
-            return
         if "-" in self._display:
             left, right = self._display.split("-")
             self._display = str(int(left) - int(right))
             return
-        self._display = str(sum(int(term) for term in self._display.split("+")))
+        self._display = str(
+            sum(self._multiply(term) for term in self._display.split("+"))
+        )
+
+    def _multiply(self, term: str) -> int:
+        product = 1
+        for factor in term.split("×"):
+            product *= int(factor)
+        return product
 
     def _append(self, button_id: str) -> None:
         if self._display == "0":
