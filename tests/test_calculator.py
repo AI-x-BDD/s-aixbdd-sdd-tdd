@@ -143,3 +143,9 @@ def test_decimal_point_after_operator_adds_leading_zero():
     calc = Calculator()
     press_all(calc, ["1", "+", "."])
     assert calc.display == "1+0."
+
+
+def test_equals_on_error_keeps_error():
+    calc = Calculator()
+    press_all(calc, ["5", "÷", "0", "=", "="])
+    assert calc.display == "Error"
