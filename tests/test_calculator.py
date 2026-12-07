@@ -161,3 +161,9 @@ def test_tiny_result_is_shown_without_scientific_notation():
     calc = Calculator()
     press_all(calc, ["1", "÷", "1", "0", "0", "0", "0", "0", "0", "0", "="])
     assert calc.display == "0.0000001"
+
+
+def test_huge_whole_number_result_is_displayed():
+    calc = Calculator()
+    press_all(calc, ["1"] + ["0"] * 15 + ["×", "1"] + ["0"] * 15 + ["="])
+    assert calc.display == "1" + "0" * 30
