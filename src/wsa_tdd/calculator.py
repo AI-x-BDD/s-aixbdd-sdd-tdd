@@ -4,6 +4,7 @@ from decimal import Decimal
 class Calculator:
     def __init__(self) -> None:
         self._display = "0"
+        self._just_calculated = False
 
     @property
     def display(self) -> str:
@@ -14,7 +15,11 @@ class Calculator:
             self._display = "0"
         elif button_id == "=":
             self._calculate()
+            self._just_calculated = True
         else:
+            if self._just_calculated:
+                self._display = "0"
+                self._just_calculated = False
             self._append(button_id)
 
     def _calculate(self) -> None:
