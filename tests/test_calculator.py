@@ -77,3 +77,9 @@ def test_division_by_zero_shows_error():
     calc = Calculator()
     press_all(calc, ["5", "÷", "0", "="])
     assert calc.display == "Error"
+
+
+def test_digit_after_equals_starts_new_calculation():
+    calc = Calculator()
+    press_all(calc, ["2", "+", "3", "=", "7"])
+    assert calc.display == "7"
