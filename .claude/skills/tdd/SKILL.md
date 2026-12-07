@@ -1,38 +1,34 @@
 ---
 name: tdd
-description: Test-driven development. Use when the user wants to build features or fix bugs test-first, mentions "red-green-refactor", or wants integration tests.
+description: 以測試驅動開發（TDD）實作功能或修 bug 時使用；先與使用者確認要測試的 seam，再以一次一個測試的 red → green 垂直切片循環實作，產出只透過公開介面驗證行為的測試。使用者要求先寫測試（test-first）、提到 TDD、red-green-refactor 或 integration tests 時，必須使用此 Skill。
 ---
 
-# Test-Driven Development
+# SOP
 
-TDD is the red → green loop. This skill is the reference that makes that loop produce tests worth keeping: what a good test is, where tests go, the anti-patterns, and the rules of the loop. Every section applies on every cycle: consult them before and during the loop, not after.
+## Phase 1 -- 確認測試 seam
 
-When exploring the codebase, read `GLOSSARY.md` (if it exists) so test names and interface vocabulary match the project's domain language, and respect ADRs in the area you're touching.
+1. `READ` 使用者需求、相關程式碼與既有測試，以及專案根目錄的 `GLOSSARY.md`（若存在）與本次修改範圍相關的 ADR（若存在），建立「專案現況」。
+2. `READ` seam 所在介面的形狀有疑問時（模組深度、seam 位置或介面應暴露的內容），載入 `codebase-design` Skill 作為用語參考，建立「介面設計用語」；只參考用語，不執行其流程。
+3. `READ` 選定 seam 時，讀取 `rules/Seam-格式規範.md` 的所有 Rule，建立 seam 檢查清單。
+4. `THINK` 依「專案現況」、已載入的 seam 檢查清單與「介面設計用語」（若有），列出本次要測試的 seam 清單，以及每個 seam 依序要驗證的行為。
+5. `CHECK` 逐條驗證 seam 檢查清單；未通過時修正 seam 清單。
+6. `WRITE` 向使用者展示 seam 清單並請求明確確認。
+7. `CHECK` 使用者回覆；要求修改時返回步驟 4，未明確確認時停止執行，不建立或修改任何測試檔與實作檔。
 
-## What a good test is
+完成條件：使用者已明確確認 seam 清單，且尚未建立或修改任何測試檔與實作檔。
 
-Tests verify behavior through public interfaces, not implementation details. Code can change entirely; tests shouldn't. A good test reads like a specification: "user can checkout with valid cart" tells you exactly what capability exists, and it survives refactors because it doesn't care about internal structure.
+## Phase 2 -- red → green 循環
 
-See [tests.md](tests.md) for examples and [mocking.md](mocking.md) for mocking guidelines.
+1. `THINK` 從已確認的 seam 清單選出下一個尚未驗證的行為，作為本循環唯一的測試目標。
+2. `READ` 撰寫測試時，讀取 `rules/測試撰寫-格式規範.md` 的所有 Rule，建立測試撰寫檢查清單。
+3. `READ` 撰寫測試或實作時，讀取 `rules/Mock-格式規範.md` 的所有 Rule，建立 mock 檢查清單。
+4. `WRITE` 依已載入的測試撰寫檢查清單與 mock 檢查清單，為本循環的測試目標撰寫一個測試。
+5. `CHECK` 逐條驗證測試撰寫檢查清單與 mock 檢查清單；未通過時修正測試。
+6. `DELEGATE` 以專案的測試命令執行新測試，取得「red 輸出」。
+7. `CHECK` 「red 輸出」顯示新測試失敗，且失敗原因是測試目標的行為尚不存在；因語法、匯入或設定錯誤失敗時返回步驟 4 修正測試；測試意外通過時向使用者回報該行為已存在，並返回步驟 1。
+8. `WRITE` 依已載入的 mock 檢查清單，只寫讓新測試通過所需的最少實作；不預先實作後續測試的行為，不做與通過新測試無關的重構（重構留給 `code-review`）。
+9. `DELEGATE` 以專案的測試命令執行全部測試，取得「green 輸出」。
+10. `CHECK` 「green 輸出」顯示全部測試通過；未通過時返回步驟 8 修正實作；seam 清單仍有尚未驗證的行為時返回步驟 1。
+11. `WRITE` 向使用者回報每個新增的測試，以及各自的 red 與 green 結果。
 
-## Seams: where tests go
-
-A **seam** is the public boundary you test at: the interface where you observe behavior without reaching inside. Tests live at seams, never against internals.
-
-**Test only at pre-agreed seams.** Before writing any test, write down the seams under test and confirm them with the user. No test is written at an unconfirmed seam. You can't test everything, so agreeing the seams up front is how testing effort lands on the critical paths and complex logic instead of every edge case.
-
-Ask: "What's the public interface, and which seams should we test?" Give each proposed seam a one-line note on what it catches and what it misses.
-
-When the shape of that interface is itself in question (how deep the module is, where the seam belongs, what the interface should expose), call the Skill tool with "codebase-design" for the vocabulary. It is the shared source of the module, interface, depth, seam, adapter, leverage and locality terms, and it is a reference to consult, not a session to run.
-
-## Anti-patterns
-
-- **Implementation-coupled**: mocks internal collaborators, tests private methods, or verifies through a side channel (querying the database instead of using the interface). The tell: the test breaks when you refactor but behavior hasn't changed.
-- **Tautological**: the assertion recomputes the expected value the way the code does (`expect(add(a, b)).toBe(a + b)`, a snapshot derived by hand the same way, a constant asserted equal to itself), so it passes by construction and can never disagree with the code. Expected values must come from an independent source of truth: a known-good literal, a worked example, the spec.
-- **Horizontal slicing**: writing all tests first, then all implementation. Bulk tests verify _imagined_ behavior: you test the _shape_ of things rather than user-facing behavior, the tests go insensitive to real changes, and you commit to test structure before understanding the implementation. Work in **vertical slices** instead: one test → one implementation → repeat, each test a **tracer bullet** that responds to what the last cycle taught you.
-
-## Rules of the loop
-
-- **Red before green.** Write the failing test first, then only enough code to pass it. Don't anticipate future tests or add speculative features.
-- **One slice at a time.** One seam, one test, one minimal implementation per cycle.
-- **Refactoring is not part of the loop.** It belongs to the review stage (see the `code-review` skill), not the red → green implementation cycle.
+完成條件：已確認 seam 清單中的每個行為都有一個先失敗、後通過的測試，全部測試通過，且已回報結果。
