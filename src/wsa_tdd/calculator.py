@@ -13,6 +13,10 @@ class Calculator:
             self._append(button_id)
 
     def _calculate(self) -> None:
+        if "-" in self._display:
+            left, right = self._display.split("-")
+            self._display = str(int(left) - int(right))
+            return
         left, right = self._display.split("+")
         self._display = str(int(left) + int(right))
 
