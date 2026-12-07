@@ -157,3 +157,14 @@ def test_error_ignores_buttons_other_than_clear():
 
     # Assert
     assert calc.display == "Error"
+
+
+def test_decimal_addition_has_no_floating_point_error():
+    # Arrange
+    calc = Calculator()
+
+    # Act
+    press_all(calc, ["0", ".", "1", "+", "0", ".", "2", "="])
+
+    # Assert
+    assert calc.display == "0.3"
