@@ -9,7 +9,7 @@ class Calculator:
         if button_id in ("+", "-", "*", "/"):
             if self._operator is not None and not self._starting_new_number:
                 self.display = self._calculate()
-            self._operand = int(self.display)
+            self._operand = float(self.display)
             self._operator = button_id
             self._starting_new_number = True
         elif button_id == "=":
@@ -23,11 +23,13 @@ class Calculator:
             self.display += button_id
 
     def _calculate(self):
+        operand = float(self.display)
         if self._operator == "+":
-            return str(self._operand + int(self.display))
-        if self._operator == "-":
-            return str(self._operand - int(self.display))
-        if self._operator == "*":
-            return str(self._operand * int(self.display))
-        quotient = self._operand / int(self.display)
-        return str(int(quotient)) if quotient.is_integer() else str(quotient)
+            result = self._operand + operand
+        elif self._operator == "-":
+            result = self._operand - operand
+        elif self._operator == "*":
+            result = self._operand * operand
+        else:
+            result = self._operand / operand
+        return str(int(result)) if result.is_integer() else str(result)
