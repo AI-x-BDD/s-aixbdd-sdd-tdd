@@ -149,3 +149,9 @@ def test_equals_on_error_keeps_error():
     calc = Calculator()
     press_all(calc, ["5", "÷", "0", "=", "="])
     assert calc.display == "Error"
+
+
+def test_result_is_rounded_to_nine_significant_digits():
+    calc = Calculator()
+    press_all(calc, ["2", "÷", "3", "="])
+    assert calc.display == "0.666666667"
