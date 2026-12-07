@@ -53,3 +53,9 @@ def test_chained_addition():
     calc = Calculator()
     press_all(calc, ["2", "+", "3", "+", "4", "="])
     assert calc.display == "9"
+
+
+def test_multiplication_before_addition():
+    calc = Calculator()
+    press_all(calc, ["2", "+", "3", "×", "4", "="])
+    assert calc.display == "14"
