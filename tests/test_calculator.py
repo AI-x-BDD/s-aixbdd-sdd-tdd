@@ -65,3 +65,9 @@ def test_decimal_addition():
     calc = Calculator()
     press_all(calc, ["1", ".", "5", "+", "1", "="])
     assert calc.display == "2.5"
+
+
+def test_clear_resets_display_to_zero():
+    calc = Calculator()
+    press_all(calc, ["1", "2", "+", "3", "C"])
+    assert calc.display == "0"
