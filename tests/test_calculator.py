@@ -119,3 +119,9 @@ def test_decimal_point_first_keeps_leading_zero():
     calc = Calculator()
     press_all(calc, [".", "5"])
     assert calc.display == "0.5"
+
+
+def test_leading_minus_gives_negative_result():
+    calc = Calculator()
+    press_all(calc, ["-", "5", "="])
+    assert calc.display == "-5"
