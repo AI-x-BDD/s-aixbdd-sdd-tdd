@@ -27,6 +27,14 @@ class Player:
         assert res.status_code == 200, res.text
         return res.json()
 
+    def current_room(self) -> dict:
+        """玩家目前所在的房間；被系統移到別的房間後也找得到。"""
+        res = self.client.get("/api/players/me/room", headers=self.headers)
+        assert res.status_code == 200, res.text
+        body = res.json()
+        self.room_id = body["id"]
+        return body
+
     def post(self, action: str, json: dict | None = None) -> httpx.Response:
         return self.client.post(
             f"/api/rooms/{self.room_id}/{action}", json=json, headers=self.headers

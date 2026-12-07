@@ -26,7 +26,8 @@ uv run pytest
 |---|---|---|
 | POST | `/api/players` `{nickname}` | 用暱稱進入平臺，回傳 `token` |
 | POST | `/api/matches` `{code}` | 用配對碼加入等待中房間，沒有就開新房 |
-| GET | `/api/rooms/{id}` | 讀取房間狀態（前端每 0.5 秒輪詢；同時算作在線心跳） |
+| GET | `/api/players/me/room` | 讀取玩家目前所在房間（前端每 0.5 秒輪詢；同時算作在線心跳；被移到同配對碼另一間房時會跟過去） |
+| GET | `/api/rooms/{id}` | 讀取指定房間狀態（同時算作在線心跳） |
 | PUT | `/api/rooms/{id}/secret` `{secret}` | 設定秘密答案（會取消準備） |
 | POST | `/api/rooms/{id}/ready` | 標示準備 |
 | POST | `/api/rooms/{id}/start` | 房主開始遊戲 |

@@ -229,7 +229,8 @@ export default function App() {
     let active = true
     const timer = setInterval(async () => {
       try {
-        const latest = await request(`/rooms/${roomId}`, { token: player.token })
+        // 讀「我目前的房間」：被系統移到同配對碼的另一間房時也會跟過去（FR-016）
+        const latest = await request('/players/me/room', { token: player.token })
         if (active) setRoom(latest)
       } catch {
         // 下一次輪詢再試

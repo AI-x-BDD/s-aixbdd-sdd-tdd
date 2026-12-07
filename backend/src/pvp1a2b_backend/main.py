@@ -82,6 +82,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
         return repo.load_room(room_id)
 
+    @app.get("/api/players/me/room")
+    def get_current_room(player: Me):
+        room_id = repo.current_room_id(player.id)
+        if room_id is None:
+            raise GameError(404, "你還沒有進入房間，請輸入配對碼")
+        return room_view(member_room(room_id, player), player.id)
+
     @app.get("/api/rooms/{room_id}")
     def get_room(room_id: int, player: Me):
         return room_view(member_room(room_id, player), player.id)
