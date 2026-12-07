@@ -45,3 +45,14 @@ def test_equals_shows_sum_of_addition():
 
     # Assert
     assert calc.display == "3"
+
+
+def test_equals_shows_difference_of_subtraction():
+    # Arrange
+    calc = Calculator()
+
+    # Act
+    press_all(calc, ["9", "-", "4", "="])
+
+    # Assert
+    assert calc.display == "5"
