@@ -35,6 +35,8 @@ class Calculator:
     def _append(self, button_id: str) -> None:
         if button_id in "+-×÷" and self._display[-1] in "+-×÷":
             self._display = self._display[:-1] + button_id
+        elif button_id == "." and "." in re.split(r"[+\-×÷]", self._display)[-1]:
+            return
         elif self._display == "0":
             self._display = button_id
         else:
