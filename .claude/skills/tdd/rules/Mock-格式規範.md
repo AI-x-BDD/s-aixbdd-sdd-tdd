@@ -10,10 +10,15 @@
 
 ```typescript
 test("user can checkout with valid cart", async () => {
+  // Arrange
   const paymentClient = { charge: async () => ({ ok: true }) };
   const cart = createCart();
   cart.add(product);
+
+  // Act
   const result = await checkout(cart, paymentClient);
+
+  // Assert
   expect(result.status).toBe("confirmed");
 });
 ```
@@ -24,8 +29,13 @@ test("user can checkout with valid cart", async () => {
 
 ```typescript
 test("checkout calls paymentService.process", async () => {
+  // Arrange
   const mockPayment = jest.mock(paymentService);
+
+  // Act
   await checkout(cart, payment);
+
+  // Assert
   expect(mockPayment.process).toHaveBeenCalledWith(cart.total);
 });
 ```
