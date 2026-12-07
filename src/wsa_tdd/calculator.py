@@ -25,8 +25,7 @@ class Calculator:
             left, right = self._display.split("-")
             self._display = str(int(left) - int(right))
             return
-        left, right = self._display.split("+")
-        self._display = str(int(left) + int(right))
+        self._display = str(sum(int(term) for term in self._display.split("+")))
 
     def _append(self, button_id: str) -> None:
         if self._display == "0":
