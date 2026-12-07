@@ -10,7 +10,9 @@ class Calculator:
         return self._display
 
     def press(self, button_id: str) -> None:
-        if button_id == "=":
+        if button_id == "C":
+            self._display = "0"
+        elif button_id == "=":
             self._calculate()
         else:
             self._append(button_id)
