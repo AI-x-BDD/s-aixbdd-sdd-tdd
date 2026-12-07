@@ -89,3 +89,9 @@ def test_mixed_operations_follow_precedence():
     calc = Calculator()
     press_all(calc, ["1", "0", "-", "2", "×", "3", "+", "8", "÷", "4", "="])
     assert calc.display == "6"
+
+
+def test_whole_number_result_has_no_trailing_decimal():
+    calc = Calculator()
+    press_all(calc, ["1", ".", "5", "×", "2", "="])
+    assert calc.display == "3"
