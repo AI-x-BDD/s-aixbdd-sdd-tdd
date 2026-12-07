@@ -107,3 +107,9 @@ def test_second_operator_replaces_first():
     calc = Calculator()
     press_all(calc, ["2", "+", "×", "3", "="])
     assert calc.display == "6"
+
+
+def test_second_decimal_point_in_number_is_ignored():
+    calc = Calculator()
+    press_all(calc, ["1", ".", ".", "5"])
+    assert calc.display == "1.5"
