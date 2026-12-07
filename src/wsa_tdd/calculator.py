@@ -1,4 +1,7 @@
+import re
 from decimal import Decimal
+
+_TOKEN = re.compile(r"[\d.]+|[+\-×÷]")
 
 
 class Calculator:
@@ -23,29 +26,31 @@ class Calculator:
             self._append(button_id)
 
     def _calculate(self) -> None:
-        if "÷" in self._display:
-            left, right = self._display.split("÷")
-            if int(right) == 0:
-                self._display = "Error"
-                return
-            self._display = str(int(left) // int(right))
-            return
-        if "-" in self._display:
-            left, right = self._display.split("-")
-            self._display = str(int(left) - int(right))
-            return
-        self._display = str(
-            sum(self._multiply(term) for term in self._display.split("+"))
-        )
-
-    def _multiply(self, term: str) -> Decimal:
-        product = Decimal(1)
-        for factor in term.split("×"):
-            product *= Decimal(factor)
-        return product
+        tokens = _TOKEN.findall(self._display)
+        try:
+            self._display = str(_evaluate(tokens))
+        except ZeroDivisionError:
+            self._display = "Error"
 
     def _append(self, button_id: str) -> None:
         if self._display == "0":
             self._display = button_id
         else:
             self._display += button_id
+
+
+def _evaluate(tokens: list[str]) -> Decimal:
+    terms = [Decimal(tokens[0])]
+    for operator, number in zip(tokens[1::2], tokens[2::2]):
+        value = Decimal(number)
+        if operator == "×":
+            terms[-1] *= value
+        elif operator == "÷":
+            if value == 0:
+                raise ZeroDivisionError
+            terms[-1] /= value
+        elif operator == "-":
+            terms.append(-value)
+        else:
+            terms.append(value)
+    return sum(terms, Decimal(0))
