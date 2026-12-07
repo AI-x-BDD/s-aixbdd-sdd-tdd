@@ -14,6 +14,8 @@ class Calculator:
             self._starting_new_number = True
         elif button_id == "=":
             self.display = self._calculate()
+        elif button_id == "." and "." in self.display:
+            pass
         elif self.display == "0" or self._starting_new_number:
             self.display = button_id
             self._starting_new_number = False
