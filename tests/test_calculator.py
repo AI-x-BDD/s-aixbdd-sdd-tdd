@@ -83,3 +83,9 @@ def test_digit_after_equals_starts_new_calculation():
     calc = Calculator()
     press_all(calc, ["2", "+", "3", "=", "7"])
     assert calc.display == "7"
+
+
+def test_mixed_operations_follow_precedence():
+    calc = Calculator()
+    press_all(calc, ["1", "0", "-", "2", "×", "3", "+", "8", "÷", "4", "="])
+    assert calc.display == "6"
