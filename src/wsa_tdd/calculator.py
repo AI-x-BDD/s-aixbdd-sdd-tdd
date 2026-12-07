@@ -36,11 +36,8 @@ class Calculator:
     def _calculate(self) -> None:
         if self._display == _ERROR:
             return
-        tokens = _TOKEN.findall(self._display)
-        if tokens[0] == "-":
-            tokens.insert(0, "0")
         try:
-            self._display = _format(_evaluate(tokens))
+            self._display = _format(_evaluate(_tokenize(self._display)))
         except ZeroDivisionError:
             self._display = _ERROR
 
@@ -72,6 +69,13 @@ class Calculator:
             self._display = digit
         else:
             self._display += digit
+
+
+def _tokenize(expression: str) -> list[str]:
+    tokens = _TOKEN.findall(expression)
+    if tokens[0] == "-":
+        tokens.insert(0, "0")
+    return tokens
 
 
 def _evaluate(tokens: list[str]) -> Decimal:
