@@ -47,3 +47,9 @@ def test_division():
     calc = Calculator()
     press_all(calc, ["8", "÷", "2", "="])
     assert calc.display == "4"
+
+
+def test_chained_addition():
+    calc = Calculator()
+    press_all(calc, ["2", "+", "3", "+", "4", "="])
+    assert calc.display == "9"
