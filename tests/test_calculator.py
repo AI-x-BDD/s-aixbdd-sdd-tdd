@@ -191,3 +191,14 @@ def test_decimal_point_does_not_count_toward_digit_limit():
 
     # Assert
     assert calc.display == "111111111111."
+
+
+def test_result_with_too_many_decimals_is_rounded_to_twelve_digits():
+    # Arrange
+    calc = Calculator()
+
+    # Act
+    press_all(calc, ["2", "/", "3", "="])
+
+    # Assert
+    assert calc.display == "0.66666666667"
