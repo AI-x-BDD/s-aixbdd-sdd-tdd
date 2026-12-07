@@ -95,3 +95,9 @@ def test_whole_number_result_has_no_trailing_decimal():
     calc = Calculator()
     press_all(calc, ["1", ".", "5", "×", "2", "="])
     assert calc.display == "3"
+
+
+def test_operator_after_equals_continues_from_result():
+    calc = Calculator()
+    press_all(calc, ["2", "+", "3", "=", "×", "4", "="])
+    assert calc.display == "20"
