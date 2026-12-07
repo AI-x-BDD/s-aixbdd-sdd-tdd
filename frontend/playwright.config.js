@@ -1,0 +1,39 @@
+import { defineConfig, devices } from '@playwright/test'
+import { E2E_DATABASE_URL } from './e2e/global-setup.js'
+
+// E2E：真的瀏覽器 → Vite dev server → 真的 FastAPI → 真的 MySQL（pvp1a2b_e2e 資料庫）
+const BACKEND_PORT = 8010
+const FRONTEND_PORT = 5180
+
+export default defineConfig({
+  testDir: './e2e',
+  globalSetup: './e2e/global-setup.js',
+  fullyParallel: true,
+  timeout: 30_000,
+  expect: { timeout: 5_000 },
+  reporter: 'list',
+  use: {
+    baseURL: `http://127.0.0.1:${FRONTEND_PORT}`,
+    trace: 'retain-on-failure',
+  },
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  webServer: [
+    {
+      name: 'backend',
+      command: `uv run uvicorn pvp1a2b_backend.main:app --host 127.0.0.1 --port ${BACKEND_PORT}`,
+      cwd: '../backend',
+      url: `http://127.0.0.1:${BACKEND_PORT}/docs`,
+      env: {
+        DATABASE_URL: E2E_DATABASE_URL,
+      },
+      reuseExistingServer: false,
+    },
+    {
+      name: 'frontend',
+      command: `npx vite --host 127.0.0.1 --port ${FRONTEND_PORT} --strictPort`,
+      url: `http://127.0.0.1:${FRONTEND_PORT}`,
+      env: { BACKEND_URL: `http://127.0.0.1:${BACKEND_PORT}` },
+      reuseExistingServer: false,
+    },
+  ],
+})
