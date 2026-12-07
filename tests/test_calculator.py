@@ -71,3 +71,9 @@ def test_clear_resets_display_to_zero():
     calc = Calculator()
     press_all(calc, ["1", "2", "+", "3", "C"])
     assert calc.display == "0"
+
+
+def test_division_by_zero_shows_error():
+    calc = Calculator()
+    press_all(calc, ["5", "÷", "0", "="])
+    assert calc.display == "Error"
