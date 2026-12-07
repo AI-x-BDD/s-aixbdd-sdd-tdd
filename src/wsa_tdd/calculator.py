@@ -1,7 +1,10 @@
 import re
 from decimal import Decimal
 
+_OPERATORS = "+-×÷"
+_ERROR = "Error"
 _TOKEN = re.compile(r"[\d.]+|[+\-×÷]")
+_OPERATOR = re.compile(r"[+\-×÷]")
 
 
 class Calculator:
@@ -20,15 +23,15 @@ class Calculator:
             self._calculate()
             self._just_calculated = True
         else:
-            if self._display == "Error" or (
-                self._just_calculated and button_id not in "+-×÷"
+            if self._display == _ERROR or (
+                self._just_calculated and button_id not in _OPERATORS
             ):
                 self._display = "0"
             self._just_calculated = False
             self._append(button_id)
 
     def _calculate(self) -> None:
-        if self._display == "Error":
+        if self._display == _ERROR:
             return
         tokens = _TOKEN.findall(self._display)
         if tokens[0] == "-":
@@ -36,16 +39,16 @@ class Calculator:
         try:
             self._display = _format(_evaluate(tokens))
         except ZeroDivisionError:
-            self._display = "Error"
+            self._display = _ERROR
 
     def _append(self, button_id: str) -> None:
-        if button_id in "+-×÷" and self._display[-1] in "+-×÷":
+        if button_id in _OPERATORS and self._display[-1] in _OPERATORS:
             self._display = self._display[:-1] + button_id
-        elif button_id == "." and "." in re.split(r"[+\-×÷]", self._display)[-1]:
+        elif button_id == "." and "." in _OPERATOR.split(self._display)[-1]:
             return
-        elif button_id == "." and self._display[-1] in "+-×÷":
+        elif button_id == "." and self._display[-1] in _OPERATORS:
             self._display += "0."
-        elif self._display == "0" and button_id not in ".+-×÷":
+        elif self._display == "0" and button_id not in "." + _OPERATORS:
             self._display = button_id
         else:
             self._display += button_id
