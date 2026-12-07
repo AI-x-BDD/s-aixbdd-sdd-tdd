@@ -101,3 +101,9 @@ def test_operator_after_equals_continues_from_result():
     calc = Calculator()
     press_all(calc, ["2", "+", "3", "=", "×", "4", "="])
     assert calc.display == "20"
+
+
+def test_second_operator_replaces_first():
+    calc = Calculator()
+    press_all(calc, ["2", "+", "×", "3", "="])
+    assert calc.display == "6"
