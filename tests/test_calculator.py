@@ -41,3 +41,9 @@ def test_multiplication():
     calc = Calculator()
     press_all(calc, ["6", "×", "7", "="])
     assert calc.display == "42"
+
+
+def test_division():
+    calc = Calculator()
+    press_all(calc, ["8", "÷", "2", "="])
+    assert calc.display == "4"
