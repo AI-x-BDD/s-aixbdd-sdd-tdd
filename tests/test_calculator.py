@@ -1,6 +1,11 @@
 from wsa_tdd.calculator import Calculator
 
 
+def press_all(calc, buttons):
+    for button_id in buttons:
+        calc.press(button_id)
+
+
 def test_new_calculator_displays_zero():
     # Act
     calc = Calculator()
@@ -18,3 +23,14 @@ def test_pressing_a_digit_displays_it():
 
     # Assert
     assert calc.display == "5"
+
+
+def test_pressing_digits_in_sequence_builds_a_number():
+    # Arrange
+    calc = Calculator()
+
+    # Act
+    press_all(calc, ["1", "2"])
+
+    # Assert
+    assert calc.display == "12"
