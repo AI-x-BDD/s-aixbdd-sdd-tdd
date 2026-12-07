@@ -111,3 +111,15 @@ def test_whole_number_result_of_decimals_has_no_decimal_point():
 
     # Assert
     assert calc.display == "3"
+
+
+def test_clear_resets_display_to_zero():
+    # Arrange
+    calc = Calculator()
+    press_all(calc, ["1", "2", "+", "3"])
+
+    # Act
+    calc.press("C")
+
+    # Assert
+    assert calc.display == "0"
