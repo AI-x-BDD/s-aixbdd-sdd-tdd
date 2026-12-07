@@ -47,6 +47,8 @@ class Calculator:
         else:
             result = self._operand / operand
         integer_digits = len(str(int(abs(result))))
+        if integer_digits > MAX_DIGITS:
+            return "Error"
         decimal_places = MAX_DIGITS - integer_digits
         rounded = result.quantize(Decimal(1).scaleb(-decimal_places), ROUND_HALF_UP)
         return format(rounded.normalize(), "f")
