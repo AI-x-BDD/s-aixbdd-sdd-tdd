@@ -35,3 +35,9 @@ def test_subtraction():
     calc = Calculator()
     press_all(calc, ["9", "-", "4", "="])
     assert calc.display == "5"
+
+
+def test_multiplication():
+    calc = Calculator()
+    press_all(calc, ["6", "×", "7", "="])
+    assert calc.display == "42"
