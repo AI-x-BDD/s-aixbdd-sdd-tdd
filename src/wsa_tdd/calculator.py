@@ -18,17 +18,20 @@ class Calculator:
 
     def press(self, button_id: str) -> None:
         if button_id == "C":
-            self._display = "0"
+            self._clear()
         elif button_id == "=":
             self._calculate()
             self._just_calculated = True
+        elif button_id in _OPERATORS:
+            self._press_operator(button_id)
+        elif button_id == ".":
+            self._press_decimal_point()
         else:
-            if self._display == _ERROR or (
-                self._just_calculated and button_id not in _OPERATORS
-            ):
-                self._display = "0"
-            self._just_calculated = False
-            self._append(button_id)
+            self._press_digit(button_id)
+
+    def _clear(self) -> None:
+        self._display = "0"
+        self._just_calculated = False
 
     def _calculate(self) -> None:
         if self._display == _ERROR:
@@ -41,17 +44,34 @@ class Calculator:
         except ZeroDivisionError:
             self._display = _ERROR
 
-    def _append(self, button_id: str) -> None:
-        if button_id in _OPERATORS and self._display[-1] in _OPERATORS:
-            self._display = self._display[:-1] + button_id
-        elif button_id == "." and "." in _OPERATOR.split(self._display)[-1]:
-            return
-        elif button_id == "." and self._display[-1] in _OPERATORS:
-            self._display += "0."
-        elif self._display == "0" and button_id not in "." + _OPERATORS:
-            self._display = button_id
+    def _start_new_entry_if_needed(self) -> None:
+        if self._display == _ERROR or self._just_calculated:
+            self._clear()
+
+    def _press_operator(self, operator: str) -> None:
+        if self._display == _ERROR:
+            self._clear()
+        self._just_calculated = False
+        if self._display[-1] in _OPERATORS:
+            self._display = self._display[:-1] + operator
         else:
-            self._display += button_id
+            self._display += operator
+
+    def _press_decimal_point(self) -> None:
+        self._start_new_entry_if_needed()
+        if "." in _OPERATOR.split(self._display)[-1]:
+            return
+        if self._display[-1] in _OPERATORS:
+            self._display += "0."
+        else:
+            self._display += "."
+
+    def _press_digit(self, digit: str) -> None:
+        self._start_new_entry_if_needed()
+        if self._display == "0":
+            self._display = digit
+        else:
+            self._display += digit
 
 
 def _evaluate(tokens: list[str]) -> Decimal:
