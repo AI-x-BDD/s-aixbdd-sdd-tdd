@@ -100,3 +100,14 @@ def test_repeated_decimal_point_is_ignored():
 
     # Assert
     assert calc.display == "1.5"
+
+
+def test_whole_number_result_of_decimals_has_no_decimal_point():
+    # Arrange
+    calc = Calculator()
+
+    # Act
+    press_all(calc, ["1", ".", "5", "+", "1", ".", "5", "="])
+
+    # Assert
+    assert calc.display == "3"
