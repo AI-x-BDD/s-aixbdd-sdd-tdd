@@ -1,3 +1,6 @@
+from decimal import Decimal
+
+
 class Calculator:
     def __init__(self):
         self._clear()
@@ -16,7 +19,7 @@ class Calculator:
         elif button_id in ("+", "-", "*", "/"):
             if self._operator is not None and not self._starting_new_number:
                 self.display = self._calculate()
-            self._operand = float(self.display)
+            self._operand = Decimal(self.display)
             self._operator = button_id
             self._starting_new_number = True
         elif button_id == "=":
@@ -30,7 +33,7 @@ class Calculator:
             self.display += button_id
 
     def _calculate(self):
-        operand = float(self.display)
+        operand = Decimal(self.display)
         if self._operator == "+":
             result = self._operand + operand
         elif self._operator == "-":
@@ -41,4 +44,4 @@ class Calculator:
             return "Error"
         else:
             result = self._operand / operand
-        return str(int(result)) if result.is_integer() else str(result)
+        return format(result.normalize(), "f")
