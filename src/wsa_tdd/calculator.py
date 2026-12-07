@@ -1,4 +1,4 @@
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 MAX_DIGITS = 12
 
@@ -46,4 +46,7 @@ class Calculator:
             return "Error"
         else:
             result = self._operand / operand
-        return format(result.normalize(), "f")
+        integer_digits = len(str(int(abs(result))))
+        decimal_places = MAX_DIGITS - integer_digits
+        rounded = result.quantize(Decimal(1).scaleb(-decimal_places), ROUND_HALF_UP)
+        return format(rounded.normalize(), "f")
