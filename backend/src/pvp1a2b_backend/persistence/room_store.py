@@ -46,6 +46,13 @@ class LockedRooms:
         row = self._session.get(RoomRow, room_id, with_for_update=True)
         return None if row is None else self._track(row)
 
+    def find_waiting(self, code: str) -> Room | None:
+        """同一組配對碼正在等待對手的房間；最多只有一間。"""
+        row = self._session.scalars(
+            select(RoomRow).where(RoomRow.waiting_code == code).with_for_update()
+        ).first()
+        return None if row is None else self._track(row)
+
     def save_changes(self) -> None:
         for room, row in self._tracked:
             _write(room, row)

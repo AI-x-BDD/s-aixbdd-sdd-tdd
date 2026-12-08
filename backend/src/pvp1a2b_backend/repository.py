@@ -1,14 +1,12 @@
 """資料持久化層：所有 MySQL 存取都經過這裡。"""
 
 import secrets
-from collections.abc import Callable
 from datetime import datetime
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session, sessionmaker
 
-from .actions import finish
 from .models import MemberRow, PlayerRow, RoomRow
 
 
@@ -59,47 +57,6 @@ class Repository:
             s.flush()
             return room.id
 
-    def leave(self, room_id: int, player_id: int) -> None:
-        with self._sessions.begin() as s:
-            room = s.get(RoomRow, room_id, with_for_update=True)
-            if room.status == "finished":
-                return
-            if room.status == "playing":
-                opponent = next(m for m in room.members if m.player_id != player_id)
-                finish(room, winner_id=opponent.player_id, reason="opponent_left")
-                return
-            member = next(m for m in room.members if m.player_id == player_id)
-            room.members.remove(member)
-            if not room.members:
-                room.set_status("closed")
-                return
-            remaining = room.members[0]
-            with s.no_autoflush:
-                other = s.scalars(
-                    select(RoomRow)
-                    .where(RoomRow.waiting_code == room.code)
-                    .with_for_update()
-                ).first()
-            if other is not None:
-                # 同配對碼已有等待中房間：關閉這間，把留下的玩家移過去（FR-016）
-                room.members.remove(remaining)
-                room.set_status("closed")
-                now = datetime.now()
-                other.members.append(
-                    MemberRow(
-                        player_id=remaining.player_id,
-                        joined_at=now,
-                        last_seen_at=now,
-                        secret=remaining.secret,
-                        ready=False,
-                    )
-                )
-                other.set_status("preparing")
-                return
-            room.host_id = remaining.player_id
-            remaining.ready = False
-            room.set_status("waiting")
-
     def current_room_id(self, player_id: int) -> int | None:
         """玩家最近加入的房間；被移到別的房間後，回傳新的房間。"""
         with self._sessions() as s:
@@ -109,12 +66,6 @@ class Repository:
                 .order_by(MemberRow.id.desc())
                 .limit(1)
             )
-
-    def update_room(self, room_id: int, change: Callable[[RoomRow], None]) -> None:
-        """鎖住房間，套用 change，再一起存檔；change 丟出例外時不存檔。"""
-        with self._sessions.begin() as s:
-            room = s.get(RoomRow, room_id, with_for_update=True)
-            change(room)
 
     def load_room(self, room_id: int) -> RoomRow | None:
         with self._sessions() as s:

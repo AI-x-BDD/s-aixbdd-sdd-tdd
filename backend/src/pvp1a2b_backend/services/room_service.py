@@ -8,7 +8,7 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta
 
 from ..domain.errors import NotFound
-from ..domain.room import Player, Room
+from ..domain.room import Player, Room, RoomStatus
 from ..persistence.room_store import RoomStore
 
 
@@ -42,16 +42,30 @@ class RoomService:
             room.guess(player.id, number)
         return room
 
+    def leave(self, player: Player, room_id: int) -> None:
+        self._check_in(player, room_id)
+        with self._rooms.transaction() as rooms:
+            room = rooms.get(room_id)
+            room.leave(player.id)
+            if room.status == RoomStatus.WAITING:
+                other = rooms.find_waiting(room.code)
+                if other is not None:
+                    room.move_waiting_player_to(other, datetime.now())
+
     @contextmanager
     def _room_of(self, player: Player, room_id: int) -> Iterator[Room]:
-        """玩家每次操作房間都先報到並存檔，再鎖住房間交給呼叫者修改。
+        """先報到，再鎖住房間交給呼叫者修改，結束時存檔。"""
+        self._check_in(player, room_id)
+        with self._rooms.transaction() as rooms:
+            yield rooms.get(room_id)
 
-        先報到再操作：操作失敗時，報到的結果（例如判對手斷線）仍然保留。
+    def _check_in(self, player: Player, room_id: int) -> None:
+        """玩家每次操作房間都先報到，並單獨存檔。
+
+        操作失敗時，報到的結果（例如判對手斷線）仍然保留。
         """
         with self._rooms.transaction() as rooms:
             room = rooms.get(room_id)
             if room is None or not room.has_player(player.id):
                 raise NotFound("找不到這間房間，請重新輸入配對碼")
             room.check_in(player.id, datetime.now(), self._disconnect_timeout)
-        with self._rooms.transaction() as rooms:
-            yield rooms.get(room_id)

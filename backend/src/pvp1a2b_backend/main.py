@@ -7,17 +7,16 @@ from pydantic import BaseModel
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-from . import actions
-from .config import Settings
 from .api.errors import game_error_handler
 from .api.presenters import present_room
+from .config import Settings
 from .domain.errors import GameError, NotFound, NotSignedIn
-from .models import Base, PlayerRow, RoomRow
+from .domain.room import Player
+from .domain.rules import parse_match_code, parse_nickname
+from .models import Base, PlayerRow
 from .persistence.room_store import RoomStore
 from .repository import Repository
 from .services.room_service import RoomService
-from .domain.room import Player
-from .domain.rules import parse_match_code, parse_nickname
 from .views import room_view
 
 
@@ -80,18 +79,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         room_id = repo.match(parse_match_code(body.code), player.id)
         return room_view(repo.load_room(room_id), player.id)
 
-    def member_room(room_id: int, player: PlayerRow) -> RoomRow:
-        room = repo.load_room(room_id)
-        if room is None or all(m.player_id != player.id for m in room.members):
-            raise NotFound("找不到這間房間，請重新輸入配對碼")
-        repo.update_room(
-            room_id,
-            lambda r: actions.heartbeat(
-                r, player.id, settings.disconnect_timeout_seconds
-            ),
-        )
-        return repo.load_room(room_id)
-
     @app.get("/api/players/me/room")
     def get_current_room(player: Me):
         room_id = repo.current_room_id(player.id)
@@ -105,8 +92,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.post("/api/rooms/{room_id}/leave", status_code=204)
     def leave(room_id: int, player: Me):
-        member_room(room_id, player)
-        repo.leave(room_id, player.id)
+        room_service.leave(as_player(player), room_id)
 
     @app.put("/api/rooms/{room_id}/secret")
     def set_secret(room_id: int, body: SetSecret, player: Me):

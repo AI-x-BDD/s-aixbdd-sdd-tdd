@@ -85,6 +85,44 @@ class Room:
             and all(seat.ready for seat in self.seats)
         )
 
+    # ---- 進出房間 ----
+
+    def join(self, player: Player, now: datetime, secret: str | None = None) -> None:
+        """第二位玩家加入，兩人開始準備（FR-008）。"""
+        self.seats.append(Seat(player, last_seen_at=now, secret=secret))
+        self.status = RoomStatus.PREPARING
+
+    def leave(self, player_id: PlayerId) -> None:
+        """玩家離開房間（FR-006、FR-016）。
+
+        - 對戰中離開：對手獲勝。
+        - 開局前離開：留下的玩家成為房主，清除準備，回到等待對手。
+        - 最後一個人離開：房間關閉。
+        """
+        if self.status == RoomStatus.FINISHED:
+            return
+        if self.status == RoomStatus.PLAYING:
+            winner = self.opponent_of(player_id).player.id
+            self._finish(winner_id=winner, reason=EndReason.OPPONENT_LEFT)
+            return
+        self.seats.remove(self.seat_of(player_id))
+        if not self.seats:
+            self.status = RoomStatus.CLOSED
+            return
+        remaining = self.seats[0]
+        remaining.ready = False
+        self.host_id = remaining.player.id
+        self.status = RoomStatus.WAITING
+
+    def move_waiting_player_to(self, other: "Room", now: datetime) -> None:
+        """同一組配對碼只能有一間等待中的房間（FR-009、FR-016）：
+
+        把這間房裡等待的玩家移到另一間等待中的房間，這間關閉。
+        """
+        seat = self.seats.pop()
+        self.status = RoomStatus.CLOSED
+        other.join(seat.player, now, secret=seat.secret)
+
     # ---- 準備 ----
 
     def set_secret(self, player_id: PlayerId, secret: str) -> None:
