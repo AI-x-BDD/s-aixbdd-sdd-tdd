@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 
 from .domain.errors import NotAllowedNow, NotHost
 from .models import GuessRow, MemberRow, RoomRow
-from .rules import score, validate_guess, validate_secret
+from .domain.rules import parse_number, score
 
 
 def _member(room: RoomRow, player_id: int) -> MemberRow:
@@ -14,7 +14,7 @@ def _member(room: RoomRow, player_id: int) -> MemberRow:
 
 def set_secret(room: RoomRow, player_id: int, secret: str) -> None:
     member = _member(room, player_id)
-    member.secret = validate_secret(secret)
+    member.secret = parse_number(secret)
     member.ready = False
 
 
@@ -53,12 +53,12 @@ def guess(room: RoomRow, player_id: int, guess: str) -> None:
         raise NotAllowedNow("遊戲還沒開始")
     if room.turn_player_id != player_id:
         raise NotAllowedNow("還沒輪到你")
-    guess = validate_guess(guess)
+    guess = parse_number(guess)
     opponent = next(m for m in room.members if m.player_id != player_id)
-    a, b = score(opponent.secret, guess)
-    room.guesses.append(GuessRow(player_id=player_id, guess=guess, a=a, b=b))
+    result = score(opponent.secret, guess)
+    room.guesses.append(GuessRow(player_id=player_id, guess=guess, a=result.a, b=result.b))
     room.turn_player_id = opponent.player_id
-    if a == 4:
+    if result.is_all_correct:
         finish(room, winner_id=player_id, reason="guessed")
 
 

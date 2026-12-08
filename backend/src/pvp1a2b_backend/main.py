@@ -12,7 +12,7 @@ from .api.errors import game_error_handler
 from .domain.errors import GameError, NotFound, NotSignedIn
 from .models import Base, PlayerRow, RoomRow
 from .repository import Repository
-from .rules import validate_code, validate_nickname
+from .domain.rules import parse_match_code, parse_nickname
 from .views import room_view
 
 
@@ -51,7 +51,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.post("/api/players", status_code=201)
     def create_player(body: CreatePlayer):
-        player = repo.create_player(validate_nickname(body.nickname))
+        player = repo.create_player(parse_nickname(body.nickname))
         return {"id": player.id, "nickname": player.nickname, "token": player.token}
 
     def current_player(authorization: str = Header(default="")):
@@ -65,7 +65,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.post("/api/matches")
     def match(body: Match, player: Me):
-        room_id = repo.match(validate_code(body.code), player.id)
+        room_id = repo.match(parse_match_code(body.code), player.id)
         return room_view(repo.load_room(room_id), player.id)
 
     def member_room(room_id: int, player: PlayerRow) -> RoomRow:
