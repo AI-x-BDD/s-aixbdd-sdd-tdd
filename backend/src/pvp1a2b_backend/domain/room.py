@@ -10,9 +10,8 @@ from datetime import datetime, timedelta
 from enum import StrEnum
 
 from .errors import NotAllowedNow, NotHost
+from .player import Player, PlayerId
 from .rules import Score, parse_number, score
-
-PlayerId = int
 
 
 class RoomStatus(StrEnum):
@@ -26,12 +25,6 @@ class RoomStatus(StrEnum):
 class EndReason(StrEnum):
     GUESSED = "guessed"  # 有人猜到 4A
     OPPONENT_LEFT = "opponent_left"  # 對手離開或斷線
-
-
-@dataclass(frozen=True)
-class Player:
-    id: PlayerId
-    nickname: str
 
 
 @dataclass

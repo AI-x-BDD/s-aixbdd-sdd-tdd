@@ -8,7 +8,8 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta
 
 from ..domain.errors import NotFound
-from ..domain.room import Player, Room, RoomStatus
+from ..domain.player import Player
+from ..domain.room import Room, RoomStatus
 from ..domain.rules import parse_match_code
 from ..persistence.room_store import ConcurrentUpdate, RoomStore
 

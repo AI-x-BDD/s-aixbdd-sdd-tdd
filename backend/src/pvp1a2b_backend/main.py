@@ -11,10 +11,10 @@ from .api.errors import game_error_handler
 from .api.presenters import present_room
 from .config import Settings
 from .domain.errors import GameError
-from .domain.room import Player
-from .models import Base
+from .domain.player import Player
 from .persistence.player_store import PlayerStore
 from .persistence.room_store import RoomStore
+from .persistence.tables import Base
 from .services.player_service import PlayerService
 from .services.room_service import RoomService
 

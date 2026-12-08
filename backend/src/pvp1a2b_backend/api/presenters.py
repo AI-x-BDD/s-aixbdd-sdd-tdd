@@ -1,6 +1,7 @@
 """把房間轉成某位玩家看得到的 JSON；遊戲結束前不會出現對手的答案（FR-015）。"""
 
-from ..domain.room import PlayerId, Room
+from ..domain.player import PlayerId
+from ..domain.room import Room
 
 
 def present_room(room: Room, viewer_id: PlayerId) -> dict:

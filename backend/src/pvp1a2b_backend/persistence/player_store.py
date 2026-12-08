@@ -3,8 +3,8 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
-from ..domain.room import Player
-from ..models import PlayerRow
+from ..domain.player import Player
+from .tables import PlayerRow
 
 
 class PlayerStore:

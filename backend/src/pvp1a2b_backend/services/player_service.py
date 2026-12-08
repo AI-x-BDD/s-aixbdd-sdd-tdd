@@ -4,7 +4,7 @@ import secrets
 from dataclasses import dataclass
 
 from ..domain.errors import NotSignedIn
-from ..domain.room import Player
+from ..domain.player import Player
 from ..domain.rules import parse_nickname
 from ..persistence.player_store import PlayerStore
 

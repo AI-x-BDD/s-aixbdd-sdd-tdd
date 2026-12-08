@@ -1,3 +1,5 @@
+"""MySQL 資料表。只有 persistence 層會用到。"""
+
 from datetime import datetime
 
 from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String

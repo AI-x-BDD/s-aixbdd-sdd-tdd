@@ -11,9 +11,10 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session, sessionmaker
 
-from ..domain.room import EndReason, GuessRecord, Player, Room, RoomStatus, Seat
+from ..domain.player import Player
+from ..domain.room import EndReason, GuessRecord, Room, RoomStatus, Seat
 from ..domain.rules import Score
-from ..models import GuessRow, MemberRow, RoomRow
+from .tables import GuessRow, MemberRow, RoomRow
 
 
 class ConcurrentUpdate(Exception):
