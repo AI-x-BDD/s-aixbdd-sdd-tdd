@@ -1,17 +1,12 @@
 """房間內的玩家操作：改變房間狀態，由 Repository.update_room 鎖定並存檔。"""
 
-import random
 from datetime import datetime, timedelta
 
-from .domain.errors import NotAllowedNow, NotHost
-from .models import GuessRow, MemberRow, RoomRow
-from .domain.rules import parse_number, score
+from .models import MemberRow, RoomRow
 
 
 def _member(room: RoomRow, player_id: int) -> MemberRow:
     return next(m for m in room.members if m.player_id == player_id)
-
-
 
 
 def can_start(room: RoomRow, player_id: int) -> bool:
@@ -21,34 +16,6 @@ def can_start(room: RoomRow, player_id: int) -> bool:
         and len(room.members) == 2
         and all(m.ready for m in room.members)
     )
-
-
-def start(room: RoomRow, player_id: int) -> None:
-    if room.host_id != player_id:
-        raise NotHost("只有房主可以開始遊戲，請等待房主開始")
-    if not can_start(room, player_id):
-        raise NotAllowedNow("請等對手準備好再開始")
-    room.set_status("playing")
-    for m in room.members:  # 開局前的閒置不算斷線
-        m.last_seen_at = datetime.now()
-    room.first_player_id = random.choice(room.members).player_id
-    room.turn_player_id = room.first_player_id
-
-
-def guess(room: RoomRow, player_id: int, guess: str) -> None:
-    if room.status == "finished":
-        raise NotAllowedNow("遊戲已經結束")
-    if room.status != "playing":
-        raise NotAllowedNow("遊戲還沒開始")
-    if room.turn_player_id != player_id:
-        raise NotAllowedNow("還沒輪到你")
-    guess = parse_number(guess)
-    opponent = next(m for m in room.members if m.player_id != player_id)
-    result = score(opponent.secret, guess)
-    room.guesses.append(GuessRow(player_id=player_id, guess=guess, a=result.a, b=result.b))
-    room.turn_player_id = opponent.player_id
-    if result.is_all_correct:
-        finish(room, winner_id=player_id, reason="guessed")
 
 
 def finish(room: RoomRow, winner_id: int, reason: str) -> None:

@@ -32,6 +32,16 @@ class RoomService:
             room.get_ready(player.id)
         return room
 
+    def start(self, player: Player, room_id: int) -> Room:
+        with self._room_of(player, room_id) as room:
+            room.start(player.id, datetime.now())
+        return room
+
+    def guess(self, player: Player, room_id: int, number: str) -> Room:
+        with self._room_of(player, room_id) as room:
+            room.guess(player.id, number)
+        return room
+
     @contextmanager
     def _room_of(self, player: Player, room_id: int) -> Iterator[Room]:
         """玩家每次操作房間都先報到並存檔，再鎖住房間交給呼叫者修改。

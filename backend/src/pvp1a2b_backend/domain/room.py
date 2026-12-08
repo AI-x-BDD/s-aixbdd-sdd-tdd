@@ -3,12 +3,14 @@
 這裡只有純 Python，不知道資料庫，也不知道 HTTP。
 """
 
+import random
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import StrEnum
 
-from .errors import NotAllowedNow
-from .rules import Score, parse_number
+from .errors import NotAllowedNow, NotHost
+from .rules import Score, parse_number, score
 
 PlayerId = int
 
@@ -97,6 +99,44 @@ class Room:
         if seat.secret is None:
             raise NotAllowedNow("請先設定秘密答案")
         seat.ready = True
+
+    def start(
+        self,
+        player_id: PlayerId,
+        now: datetime,
+        pick_first: Callable[[list[PlayerId]], PlayerId] = random.choice,
+    ) -> None:
+        """房主開始遊戲，系統隨機決定先手（FR-001、FR-013）。"""
+        if player_id != self.host_id:
+            raise NotHost("只有房主可以開始遊戲，請等待房主開始")
+        if not self.can_start(player_id):
+            raise NotAllowedNow("請等對手準備好再開始")
+        self.status = RoomStatus.PLAYING
+        for seat in self.seats:  # 開局前的閒置不算斷線
+            seat.last_seen_at = now
+        self.first_player_id = pick_first([seat.player.id for seat in self.seats])
+        self.turn_player_id = self.first_player_id
+
+    # ---- 對戰 ----
+
+    def guess(self, player_id: PlayerId, number: str) -> None:
+        """輪到的玩家猜對手的答案；猜到 4A 就獲勝，否則換對手（FR-002～FR-005）。"""
+        self._require_turn_of(player_id)
+        number = parse_number(number)
+        result = score(self.opponent_of(player_id).secret, number)
+        self.guesses.append(GuessRecord(self.seat_of(player_id).player, number, result))
+        if result.is_all_correct:
+            self._finish(winner_id=player_id, reason=EndReason.GUESSED)
+        else:
+            self.turn_player_id = self.opponent_of(player_id).player.id
+
+    def _require_turn_of(self, player_id: PlayerId) -> None:
+        if self.status == RoomStatus.FINISHED:
+            raise NotAllowedNow("遊戲已經結束")
+        if self.status != RoomStatus.PLAYING:
+            raise NotAllowedNow("遊戲還沒開始")
+        if self.turn_player_id != player_id:
+            raise NotAllowedNow("還沒輪到你")
 
     # ---- 在線判定 ----
 

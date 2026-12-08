@@ -108,11 +108,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         member_room(room_id, player)
         repo.leave(room_id, player.id)
 
-    def act(room_id: int, player, change):
-        member_room(room_id, player)
-        repo.update_room(room_id, change)
-        return room_view(repo.load_room(room_id), player.id)
-
     @app.put("/api/rooms/{room_id}/secret")
     def set_secret(room_id: int, body: SetSecret, player: Me):
         room = room_service.set_secret(as_player(player), room_id, body.secret)
@@ -125,11 +120,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.post("/api/rooms/{room_id}/start")
     def start(room_id: int, player: Me):
-        return act(room_id, player, lambda r: actions.start(r, player.id))
+        room = room_service.start(as_player(player), room_id)
+        return present_room(room, player.id)
 
     @app.post("/api/rooms/{room_id}/guesses")
     def guess(room_id: int, body: Guess, player: Me):
-        return act(room_id, player, lambda r: actions.guess(r, player.id, body.guess))
+        room = room_service.guess(as_player(player), room_id, body.guess)
+        return present_room(room, player.id)
 
     return app
 
