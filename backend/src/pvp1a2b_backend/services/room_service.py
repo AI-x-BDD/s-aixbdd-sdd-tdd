@@ -1,6 +1,7 @@
 """房間的使用案例：每個方法是玩家的一個操作。
 
-流程都一樣：鎖住房間 → 交給 Room 執行規則 → 存檔。
+流程都一樣：玩家報到 → 鎖住房間 → 交給 Room 執行規則 → 存檔。
+業務規則都在 domain.Room，這裡只負責「什麼時候鎖、鎖哪幾間、什麼時候存」。
 """
 
 from collections.abc import Iterator
@@ -9,7 +10,7 @@ from datetime import datetime, timedelta
 
 from ..domain.errors import NotFound
 from ..domain.player import Player
-from ..domain.room import Room, RoomStatus
+from ..domain.room import Room
 from ..domain.rules import parse_match_code
 from ..persistence.room_store import ConcurrentUpdate, RoomStore
 
@@ -82,10 +83,11 @@ class RoomService:
         with self._rooms.transaction() as rooms:
             room = rooms.get(room_id)
             room.leave(player.id)
-            if room.status == RoomStatus.WAITING:
-                other = rooms.find_waiting(room.code)
-                if other is not None:
-                    room.move_waiting_player_to(other, datetime.now())
+            if not room.is_waiting_for_opponent:
+                return
+            other = rooms.find_waiting(room.code)
+            if other is not None:
+                room.move_waiting_player_to(other, datetime.now())
 
     @contextmanager
     def _room_of(self, player: Player, room_id: int) -> Iterator[Room]:

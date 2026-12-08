@@ -70,6 +70,10 @@ class Room:
 
     # ---- 查詢 ----
 
+    @property
+    def is_waiting_for_opponent(self) -> bool:
+        return self.status == RoomStatus.WAITING
+
     def has_player(self, player_id: PlayerId) -> bool:
         return any(seat.player.id == player_id for seat in self.seats)
 
