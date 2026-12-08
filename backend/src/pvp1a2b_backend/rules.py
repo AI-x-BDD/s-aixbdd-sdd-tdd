@@ -2,14 +2,14 @@
 
 import re
 
-from .errors import invalid_input
+from .domain.errors import InvalidInput
 
 NICKNAME_HINT = "請輸入 1 到 12 個字的暱稱"
 
 
 def validate_nickname(nickname: str) -> str:
     if not 1 <= len(nickname) <= 12:
-        raise invalid_input(NICKNAME_HINT)
+        raise InvalidInput(NICKNAME_HINT)
     return nickname
 
 
@@ -18,7 +18,7 @@ CODE_HINT = "請輸入 4 位數字的配對碼"
 
 def validate_code(code: str) -> str:
     if not re.fullmatch(r"[0-9]{4}", code):
-        raise invalid_input(CODE_HINT)
+        raise InvalidInput(CODE_HINT)
     return code
 
 
@@ -31,13 +31,13 @@ def is_four_distinct_digits(value: str) -> bool:
 
 def validate_secret(secret: str) -> str:
     if not is_four_distinct_digits(secret):
-        raise invalid_input(SECRET_HINT)
+        raise InvalidInput(SECRET_HINT)
     return secret
 
 
 def validate_guess(guess: str) -> str:
     if not is_four_distinct_digits(guess):
-        raise invalid_input(SECRET_HINT)
+        raise InvalidInput(SECRET_HINT)
     return guess
 
 

@@ -1,15 +1,15 @@
 from contextlib import asynccontextmanager
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, Header, Request
-from fastapi.responses import JSONResponse
+from fastapi import Depends, FastAPI, Header
 from pydantic import BaseModel
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
 from . import actions
 from .config import Settings
-from .errors import GameError
+from .api.errors import game_error_handler
+from .domain.errors import GameError, NotFound, NotSignedIn
 from .models import Base, PlayerRow, RoomRow
 from .repository import Repository
 from .rules import validate_code, validate_nickname
@@ -47,9 +47,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="Online PVP 1A2B", lifespan=lifespan)
 
-    @app.exception_handler(GameError)
-    async def game_error_handler(request: Request, exc: GameError):
-        return JSONResponse(status_code=exc.status, content={"detail": exc.message})
+    app.add_exception_handler(GameError, game_error_handler)
 
     @app.post("/api/players", status_code=201)
     def create_player(body: CreatePlayer):
@@ -60,7 +58,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         token = authorization.removeprefix("Bearer ").strip()
         player = repo.find_player_by_token(token) if token else None
         if player is None:
-            raise GameError(401, "請先輸入暱稱進入平臺")
+            raise NotSignedIn("請先輸入暱稱進入平臺")
         return player
 
     Me = Annotated[PlayerRow, Depends(current_player)]
@@ -73,7 +71,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def member_room(room_id: int, player: PlayerRow) -> RoomRow:
         room = repo.load_room(room_id)
         if room is None or all(m.player_id != player.id for m in room.members):
-            raise GameError(404, "找不到這間房間，請重新輸入配對碼")
+            raise NotFound("找不到這間房間，請重新輸入配對碼")
         repo.update_room(
             room_id,
             lambda r: actions.heartbeat(
@@ -86,7 +84,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def get_current_room(player: Me):
         room_id = repo.current_room_id(player.id)
         if room_id is None:
-            raise GameError(404, "你還沒有進入房間，請輸入配對碼")
+            raise NotFound("你還沒有進入房間，請輸入配對碼")
         return room_view(member_room(room_id, player), player.id)
 
     @app.get("/api/rooms/{room_id}")
