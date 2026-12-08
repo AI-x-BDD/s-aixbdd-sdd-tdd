@@ -24,6 +24,16 @@ class RoomStore:
     def __init__(self, sessions: sessionmaker[Session]):
         self._sessions = sessions
 
+    def current_room_id(self, player_id: int) -> int | None:
+        """玩家最近進入的房間；被移到別的房間後，回傳新的房間。"""
+        with self._sessions() as session:
+            return session.scalar(
+                select(MemberRow.room_id)
+                .where(MemberRow.player_id == player_id)
+                .order_by(MemberRow.id.desc())
+                .limit(1)
+            )
+
     @contextmanager
     def transaction(self) -> Iterator["LockedRooms"]:
         try:
@@ -52,6 +62,15 @@ class LockedRooms:
             select(RoomRow).where(RoomRow.waiting_code == code).with_for_update()
         ).first()
         return None if row is None else self._track(row)
+
+    def add(self, room: Room) -> None:
+        """新增房間並取得 id；同配對碼已有等待中房間時丟出 IntegrityError。"""
+        row = RoomRow(code=room.code)
+        _write(room, row)
+        self._session.add(row)
+        self._session.flush()
+        room.id = row.id
+        self._tracked.append((room, row))
 
     def save_changes(self) -> None:
         for room, row in self._tracked:

@@ -10,14 +10,13 @@ from sqlalchemy.orm import sessionmaker
 from .api.errors import game_error_handler
 from .api.presenters import present_room
 from .config import Settings
-from .domain.errors import GameError, NotFound, NotSignedIn
+from .domain.errors import GameError, NotSignedIn
 from .domain.room import Player
-from .domain.rules import parse_match_code, parse_nickname
+from .domain.rules import parse_nickname
 from .models import Base, PlayerRow
 from .persistence.room_store import RoomStore
 from .repository import Repository
 from .services.room_service import RoomService
-from .views import room_view
 
 
 class CreatePlayer(BaseModel):
@@ -76,15 +75,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.post("/api/matches")
     def match(body: Match, player: Me):
-        room_id = repo.match(parse_match_code(body.code), player.id)
-        return room_view(repo.load_room(room_id), player.id)
+        return present_room(room_service.match(as_player(player), body.code), player.id)
 
     @app.get("/api/players/me/room")
     def get_current_room(player: Me):
-        room_id = repo.current_room_id(player.id)
-        if room_id is None:
-            raise NotFound("你還沒有進入房間，請輸入配對碼")
-        return present_room(room_service.look(as_player(player), room_id), player.id)
+        return present_room(room_service.current_room(as_player(player)), player.id)
 
     @app.get("/api/rooms/{room_id}")
     def get_room(room_id: int, player: Me):

@@ -65,6 +65,16 @@ class Room:
     end_reason: EndReason | None = None
     revealed_secrets: dict[PlayerId, str] | None = None
 
+    @classmethod
+    def open(cls, code: str, host: Player, now: datetime) -> "Room":
+        """用配對碼開一間新房，開房的玩家是房主，等待對手（FR-009、FR-010）。"""
+        return cls(
+            code=code,
+            status=RoomStatus.WAITING,
+            host_id=host.id,
+            seats=[Seat(host, last_seen_at=now)],
+        )
+
     # ---- 查詢 ----
 
     def has_player(self, player_id: PlayerId) -> bool:
