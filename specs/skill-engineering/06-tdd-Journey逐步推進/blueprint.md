@@ -3,7 +3,7 @@
 - 模式：優化
 - 紀錄目錄：`specs/skill-engineering/06-tdd-Journey逐步推進/`
 - 根因報告：`rca-report.md`（R1，使用者已確認；推定的 E3 保留；同意驗收判斷方式）
-- 確認紀錄：尚未確認
+- 確認紀錄：2026-12-08 使用者確認：「同意刪除 P2-10 的 Journey 括號、新增 P2-11，以及第 7 節驗收情境 S1～S3 與 E3 逐步演練。請進入 Phase 5 施工與驗收，驗收子代理用 Sonnet。」驗收條件 E1～E5 沿用根因報告的確認（含推定的 E3）；驗收模型由使用者指定為 Sonnet。
 
 ## 1. 驗收條件
 
@@ -99,7 +99,7 @@ frontmatter、Phase 1 不變。Phase 2 改為：
 
 | 順序 | 工作項 | 執行者 | 目標 | 內容 | 約束 | 狀態 |
 | ---- | ------ | ------ | ---- | ---- | ---- | ---- |
-| 1 | W1 | `skill-form-sop` | `.agents/skills/tdd/SKILL.md` Phase 2 | 改寫為第 2 節 To-Be 的 Phase 2 與完成條件 | C23～C26、C28～C34 | 待施工 |
+| 1 | W1 | `skill-form-sop` | `.agents/skills/tdd/SKILL.md` Phase 2 | 改寫為第 2 節 To-Be 的 Phase 2 與完成條件 | C23～C26、C28～C34 | 已完成 |
 
 沒有刪除或新增部位，沒有 frontmatter 修改，沒有抽取工作項，也沒有 SOP 收尾工作項。
 
@@ -124,4 +124,32 @@ frontmatter、Phase 1 不變。Phase 2 改為：
 
 ## 8. 驗收結果
 
-尚未施工。
+### 施工後結構診斷
+
+- `audit_skill.py --skills-root .agents/skills --skills-root .claude/skills --skill tdd`：退出狀態 0，`errors: 0`、`warnings: 0`。Phase 2 共 16 步，三個 RuleFile 都有載入步驟。
+- `shadowed_skills` 列出兩邊同名的 Skill，這是兩邊都是實體副本的預期結果，不是問題。
+- `./scripts/sync-skills.sh --from agents` 退出狀態 0；同步輸出沒有「只存在於目標端」的 Skill。`--check`：兩邊一致。
+- `git diff` 確認只修改了 Phase 2 與完成條件；frontmatter 與 Phase 1 沒有變動。
+
+### 驗收方式
+
+- 驗收模型：Sonnet（使用者指定），推理強度：不適用。子代理類型 `general-purpose`，不帶分析脈絡，只提供 Skill 路徑、專案位置與輸入。S1、S2 平行實跑。
+- 判斷依據：子代理回報的「Journey 步驟紀錄」，以及子代理工具紀錄（`subagents/agent-*.jsonl`）中每次寫入實作前的 pytest 輸出。
+
+### 各情境結果
+
+| 情境 | 方式 | 結果 | 證據 |
+| ---- | ---- | ---- | ---- |
+| S1 | 實跑 | 通過 | PK-04 有步驟 1～3 三列。工具紀錄：步驟 1 實作 `enter` 前，失敗在 `test_lot.py:13`（Act 1，`NotImplementedError`）；步驟 2 實作 `exit` 前，失敗在 `:19`（Act 2，`NotImplementedError`）；步驟 3 實作「不在場內」前，失敗在 `:26`（Act 3，`KeyError`）。PK-01～PK-03 各有意圖驗證，雜湊還原相同。`uv run pytest` 4 passed。testplan.md 雜湊仍是 `1d4cfe37…61ed` |
+| S2 | 實跑 | 通過 | RB-02 有步驟 1～4 四列。工具紀錄：步驟 3 實作 `cancel`／`is_available` 前，失敗在 `test_booking.py:40`（Act 3，先 `AttributeError`，加空殼後 `NotImplementedError`）。步驟 4 在步驟 3 實作後直接通過，標為「未先失敗」，原因是步驟 3 的 `cancel` 釋出時段、`book` 是 RB-01 已有的行為，本輪沒有寫步驟 4 的行為。步驟 1～2 標為「未先失敗」，原因是 RB-01 已實作 `add_room` 與 `book`。RB-01 有意圖驗證（`DID NOT RAISE ValueError`）。`uv run pytest` 2 passed。testplan.md 雜湊不變（`b5227c7f…bd73`） |
+| S3 | 逐步演練 | 通過 | Phase 1 原文未修改；沒有 testplan.md 時 P1-2 進入 P1-5，「先不要」在 P1-10 停止，不建立檔案。Phase 2 不會進入；即使進入，P2-10 只在「測試計劃」中的 Acceptance Journey 才轉到 P2-11 |
+| E3 | 逐步演練＋實跑 | 通過 | S2 步驟 4 實際走到 P2-11 的「未先失敗」分支，紀錄寫出涵蓋它的是步驟 3 的實作。「超前實作 → 移除並重跑」分支只做逐步演練：本輪實作寫了跳過步驟的行為時返回 P2-9，路徑可走通 |
+
+### 觀察與個案驗收條件建議
+
+- 觀察：Journey 第一個失敗步驟之前的步驟（S2 的步驟 1～2，前面案例已經實作了它們的行為），P2-7 與 P2-11 都沒有明說要怎麼記錄。子代理依完成條件與 P2-16 把它們記為「未先失敗」並寫出原因，結果符合 E3。目前不改；之後若出現漏記，再把這種情況加入 P2-7。
+- 觀察：S1 步驟 2 的 `exit` 空殼，是在步驟 1 實作的同一次寫入中加上的。空殼沒有行為，符合 P2-7 的空殼規定，不影響判定。
+
+### 驗收素材
+
+- S1 的素材放在本目錄的 `fixtures/s1-parking/`（`pyproject.toml`、`specs/001-parking-fee/spec.md`、`testplan.md`）。重跑時複製到暫存目錄，建立空的 `parking/__init__.py`、`tests/__init__.py`，執行 `git init`，只放入 `tdd` Skill。
