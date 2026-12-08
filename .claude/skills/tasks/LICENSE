@@ -1,0 +1,44 @@
+本 skill（tasks）為自建 Skill，含下列來源的衍生內容：
+
+1. GitHub Spec Kit（https://github.com/github/spec-kit ，MIT License，Copyright GitHub, Inc.）：
+   `templates/tasks.md` 與 `templates/tasks.example.md` 的 tasks.md 整體結構與英文固定段落
+   （front matter、Format、Path Conventions、Phase 1 Setup／Phase 2 Foundational／User Story Phase／Polish、
+   Checkpoint、Dependencies & Execution Order、Parallel Example、Implementation Strategy、Notes）。
+   範例最早由 Spec Kit 的 speckit-tasks 產出，經使用者改寫為「購物車與結帳」情境後定稿。
+   Reference Loading Contract、依技術端點分組、Must Read／Optional 參考、本 Skill 的 SOP、RuleFile 與
+   `scripts/check_tasks.py` 為重新撰寫，未直接複製上述專案的檔案。
+2. GitHub Spec Kit v1.4.2（tag `v1.4.2`，commit `1e421b5`）`templates/commands/tasks.md` 第 74、81、201-204 行：
+   以資料模型為欄位約束的唯一來源、任務以欄位引用取代重抄的約束、任務自己新增或收窄的限制要標出且不得矛盾、
+   寫出前確認每個受約束欄位都有引用。本 Skill 改寫為 `data/data-model.dbml` 的 `table.column` 引用，
+   受約束欄位以 data-plan 的「驗證」「轉換」「跨欄位」界定；RuleFile 條列、範例與 `scripts/check_tasks.py`
+   的檢查為重新撰寫，未直接複製上游檔案。
+3. GitHub Spec Kit v1.4.2（tag `v1.4.2`，commit `1e421b5`）的 `speckit.converge` 命令：
+   實作後把缺口附加為 `tasks.md` 檔尾的新 Phase、附加前的內容不變的做法。
+   本 Skill 改寫為讀取 `converge` 產出的 `convergence.md`，只附加最新一輪「附加任務」且未被引用的缺口；
+   Phase 4 的 SOP、RuleFile 的 Rule 6 與 `scripts/pending_gaps.py` 為重新撰寫，未直接複製上游檔案。
+
+以下依授權要求，保留其原始授權全文。
+
+---
+
+MIT License
+
+Copyright GitHub, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
