@@ -30,14 +30,14 @@ description: 要在 TDD 開始前為每個待開發系統介面規劃測試時�
 
 1. `READ` `templates/testplan.md` 與 `templates/testplan.example.md`，載入骨架與範例，命名載入結果為「testplan 樣板組」。
 2. `WRITE` 依「testplan 樣板組」將「測試規劃」寫入「目標 spec」所在目錄的 `testplan.md`，不修改目錄中的其他檔案。
-3. `CHECK` 在專案根目錄執行 `grep -oE '(FR|NFR|SC)-[0-9]+' <目標 spec 路徑> | sort -u | while read -r id; do grep -q -- "$id" <testplan.md 路徑> && echo "找到 $id" || echo "缺少 $id"; done`，將命令與輸出記為「需求編號查核結果」。
-4. `CHECK` 「需求編號查核結果」沒有「缺少」，`testplan.md` 沒有殘留的 `{{`，且標頭與段落結構和「testplan 樣板組」一致；未通過時修正 `testplan.md` 後重新執行步驟 3 與本步驟。
+3. `DELEGATE` 在本 Skill 目錄執行 `uv run --script scripts/check_testplan.py --spec <目標 spec 絕對路徑> --testplan <testplan.md 絕對路徑>`，從標準輸出取得 JSON「testplan 查核結果」；若缺少 `uv`，依 https://docs.astral.sh/uv/getting-started/installation/ 的目前平台安裝說明安裝後重試，安裝失敗時回報原因並停止。
+4. `CHECK` 退出狀態為零、標準輸出為可解析的 JSON，且「testplan 查核結果」的 `findings` 為空；不為空時依每個問題修正 `testplan.md` 後重新執行步驟 3 與本步驟；退出狀態不為零時依標準錯誤輸出修正參數後重新執行步驟 3，仍失敗時回報原因並停止。
 
-完成條件：`testplan.md` 已寫入目標 spec 目錄，「需求編號查核結果」沒有「缺少」，且結構與樣板組一致。
+完成條件：`testplan.md` 已寫入目標 spec 目錄，且「testplan 查核結果」的 `findings` 為空。
 
 ## Phase 4 -- 確認測試計劃
 
-1. `WRITE` 向使用者展示 `testplan.md` 路徑、各測試組的 seam 數與案例數、「不納入」的需求與理由、「風險與未涵蓋」，以及「需求編號查核結果」，請使用者明確確認。
+1. `WRITE` 向使用者展示 `testplan.md` 路徑、各測試組的 seam 數與案例數、「不納入」的需求與理由、「風險與未涵蓋」，以及「testplan 查核結果」，請使用者明確確認。
 2. `CHECK` 使用者回覆：要求修改時，依回覆修正「測試規劃」後返回 Phase 3；明確確認時，回報 `testplan.md` 已可交給 `tdd` 依案例編號開發；未明確確認時停止執行。
 
 完成條件：使用者已明確確認目前版本的 `testplan.md`；或使用者未確認，已停止執行。
