@@ -31,6 +31,31 @@ uv run ptw --now . -k leaving               # 路徑後面的參數會原樣傳�
 - 在 watch 畫面按 `Enter` 立即重跑、`f` 只跑上次失敗的測試、`w` 看完整選單、`q` 離開。
 - 全部測試約 30 秒，平常寫程式時建議只盯正在改的測試檔。
 
+## 程式結構（三層式）
+
+```
+src/pvp1a2b_backend/
+├── main.py               組裝三層，建立 FastAPI app
+├── api/                  表現層：只處理 HTTP
+│   ├── routes.py           解析請求 → 呼叫服務 → 回傳 JSON
+│   ├── presenters.py       把 Room 轉成某位玩家看得到的 JSON（遊戲結束前藏住對手答案）
+│   └── errors.py           業務錯誤 → HTTP 狀態碼
+├── services/             業務層（使用案例）：決定什麼時候鎖、鎖哪幾間房、什麼時候存
+│   ├── player_service.py   進入平臺、用 token 認出玩家
+│   └── room_service.py     配對、看房間、設定答案、準備、開始、猜測、離開
+├── domain/               業務層（規則）：純 Python，不知道資料庫與 HTTP
+│   ├── room.py             Room：配對、準備、對戰、離開、斷線的所有規則
+│   ├── rules.py            暱稱／配對碼／數字格式，以及幾 A 幾 B 的計分
+│   ├── player.py           Player
+│   └── errors.py           業務錯誤（InvalidInput、NotAllowedNow……）
+└── persistence/          資料層：MySQL 存取
+    ├── tables.py           資料表
+    ├── room_store.py       鎖住房間，在資料列和 Room 之間轉換
+    └── player_store.py     玩家的存取
+```
+
+依賴方向只有一個：`api → services → domain`，`services → persistence → domain`。要看業務規則，從 `domain/room.py` 讀起。
+
 ## API
 
 除了建立玩家，其他請求都要帶 `Authorization: Bearer <token>`。錯誤回應為 `{"detail": "<繁體中文提示>"}`。
