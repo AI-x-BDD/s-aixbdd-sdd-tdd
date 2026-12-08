@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import StrEnum
 
-from .errors import NotAllowedNow, NotHost
+from .errors import InvalidInput, NotAllowedNow, NotHost
 from .player import Player, PlayerId
 from .rules import Score, parse_number, score
 
@@ -44,6 +44,12 @@ class GuessRecord:
     score: Score
 
 
+@dataclass(frozen=True)
+class ChatMessage:
+    player: Player
+    text: str
+
+
 @dataclass
 class Room:
     code: str
@@ -57,6 +63,8 @@ class Room:
     winner_id: PlayerId | None = None
     end_reason: EndReason | None = None
     revealed_secrets: dict[PlayerId, str] | None = None
+    messages: list[ChatMessage] = field(default_factory=list)
+    departed: set[PlayerId] = field(default_factory=set)
 
     @classmethod
     def open(cls, code: str, host: Player, now: datetime) -> "Room":
@@ -83,6 +91,11 @@ class Room:
     def opponent_of(self, player_id: PlayerId) -> Seat:
         return next(seat for seat in self.seats if seat.player.id != player_id)
 
+    @property
+    def opponent_has_left(self) -> bool:
+        """對戰中離開、斷線，或結束後離開，聊天室就只能看不能傳。"""
+        return self.end_reason == EndReason.OPPONENT_LEFT or bool(self.departed)
+
     def can_start(self, player_id: PlayerId) -> bool:
         """房主、兩人到齊、都已準備，才可以開始（FR-013）。"""
         return (
@@ -107,6 +120,7 @@ class Room:
         - 最後一個人離開：房間關閉。
         """
         if self.status == RoomStatus.FINISHED:
+            self.departed.add(player_id)  # 座位保留給結束畫面，只記下他走了
             return
         if self.status == RoomStatus.PLAYING:
             winner = self.opponent_of(player_id).player.id
@@ -116,6 +130,7 @@ class Room:
         if not self.seats:
             self.status = RoomStatus.CLOSED
             return
+        self.messages.clear()  # 下一位對手不該看到這段對話
         remaining = self.seats[0]
         remaining.ready = False
         self.host_id = remaining.player.id
@@ -182,6 +197,17 @@ class Room:
             raise NotAllowedNow("遊戲還沒開始")
         if self.turn_player_id != player_id:
             raise NotAllowedNow("還沒輪到你")
+
+    # ---- 聊天 ----
+
+    def send_message(self, player_id: PlayerId, text: str) -> None:
+        if self.is_waiting_for_opponent:
+            raise NotAllowedNow("請等對手加入再聊天")
+        if not text.strip() or len(text) > 100:
+            raise InvalidInput("請輸入 1 到 100 個字的訊息")
+        if self.opponent_has_left:
+            raise NotAllowedNow("對手已離開，不能再傳訊息")
+        self.messages.append(ChatMessage(self.seat_of(player_id).player, text))
 
     # ---- 在線判定 ----
 

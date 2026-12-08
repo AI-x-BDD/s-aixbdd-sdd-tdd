@@ -78,6 +78,11 @@ class RoomService:
             room.guess(player.id, number)
         return room
 
+    def send_message(self, player: Player, room_id: int, text: str) -> Room:
+        with self._room_of(player, room_id) as room:
+            room.send_message(player.id, text)
+        return room
+
     def leave(self, player: Player, room_id: int) -> None:
         self._check_in(player, room_id)
         with self._rooms.transaction() as rooms:

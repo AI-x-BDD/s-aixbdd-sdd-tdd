@@ -45,6 +45,12 @@ class RoomRow(Base):
     guesses: Mapped[list["GuessRow"]] = relationship(
         order_by="GuessRow.id", cascade="all, delete-orphan"
     )
+    messages: Mapped[list["MessageRow"]] = relationship(
+        order_by="MessageRow.id", cascade="all, delete-orphan"
+    )
+    departures: Mapped[list["DepartureRow"]] = relationship(
+        cascade="all, delete-orphan"
+    )
 
 
 class MemberRow(Base):
@@ -62,6 +68,29 @@ class MemberRow(Base):
 
     room: Mapped[RoomRow] = relationship(back_populates="members")
     player: Mapped[PlayerRow] = relationship(lazy="joined")
+
+
+class MessageRow(Base):
+    """聊天訊息：依 id 排序就是送出順序。"""
+
+    __tablename__ = "messages"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    room_id: Mapped[int] = mapped_column(ForeignKey("rooms.id"))
+    player_id: Mapped[int] = mapped_column(ForeignKey("players.id"))
+    text: Mapped[str] = mapped_column(String(100))
+
+    player: Mapped[PlayerRow] = relationship(lazy="joined")
+
+
+class DepartureRow(Base):
+    """遊戲結束後離開房間的玩家；用獨立資料表，既有資料庫不必改欄位。"""
+
+    __tablename__ = "room_departures"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    room_id: Mapped[int] = mapped_column(ForeignKey("rooms.id"))
+    player_id: Mapped[int] = mapped_column(ForeignKey("players.id"))
 
 
 class GuessRow(Base):

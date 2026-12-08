@@ -42,7 +42,7 @@ src/pvp1a2b_backend/
 │   └── errors.py           業務錯誤 → HTTP 狀態碼
 ├── services/             業務層（使用案例）：決定什麼時候鎖、鎖哪幾間房、什麼時候存
 │   ├── player_service.py   進入平臺、用 token 認出玩家
-│   └── room_service.py     配對、看房間、設定答案、準備、開始、猜測、離開
+│   └── room_service.py     配對、看房間、設定答案、準備、開始、猜測、聊天、離開
 ├── domain/               業務層（規則）：純 Python，不知道資料庫與 HTTP
 │   ├── room.py             Room：配對、準備、對戰、離開、斷線的所有規則
 │   ├── rules.py            暱稱／配對碼／數字格式，以及幾 A 幾 B 的計分
@@ -70,6 +70,7 @@ src/pvp1a2b_backend/
 | POST | `/api/rooms/{id}/ready` | 標示準備 |
 | POST | `/api/rooms/{id}/start` | 房主開始遊戲 |
 | POST | `/api/rooms/{id}/guesses` `{guess}` | 送出猜測 |
-| POST | `/api/rooms/{id}/leave` | 離開房間 |
+| POST | `/api/rooms/{id}/messages` `{text}` | 傳送聊天訊息（1 到 100 個字；等待對手時或對手離開後不能傳） |
+| POST | `/api/rooms/{id}/leave` | 離開房間（遊戲結束後呼叫，會讓對手知道你已離開） |
 
 斷線判定：對戰中對手超過 `DISCONNECT_TIMEOUT_SECONDS`（預設 30）沒有呼叫任何房間 API，就判對手離開。

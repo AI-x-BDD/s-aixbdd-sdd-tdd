@@ -27,6 +27,10 @@ class GuessRequest(BaseModel):
     guess: str
 
 
+class MessageRequest(BaseModel):
+    text: str
+
+
 def build_router(players: PlayerService, rooms: RoomService) -> APIRouter:
     router = APIRouter(prefix="/api")
 
@@ -75,5 +79,9 @@ def build_router(players: PlayerService, rooms: RoomService) -> APIRouter:
     @router.post("/rooms/{room_id}/guesses")
     def guess(room_id: int, body: GuessRequest, me: Me):
         return present_room(rooms.guess(me, room_id, body.guess), me.id)
+
+    @router.post("/rooms/{room_id}/messages")
+    def send_message(room_id: int, body: MessageRequest, me: Me):
+        return present_room(rooms.send_message(me, room_id, body.text), me.id)
 
     return router

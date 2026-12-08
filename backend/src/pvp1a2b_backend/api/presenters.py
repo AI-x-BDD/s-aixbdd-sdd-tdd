@@ -17,6 +17,11 @@ def present_room(room: Room, viewer_id: PlayerId) -> dict:
         "my_secret": room.seat_of(viewer_id).secret,
         "can_start": room.can_start(viewer_id),
         "game": _present_game(room) if room.first_player_id else None,
+        "opponent_left": room.opponent_has_left,
+        "messages": [
+            {"player_id": m.player.id, "nickname": m.player.nickname, "text": m.text}
+            for m in room.messages
+        ],
     }
 
 

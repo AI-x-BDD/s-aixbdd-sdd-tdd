@@ -152,3 +152,9 @@ button.secondary {
   color: var(--error);
   margin: 0;
 }
+
+/* 聊天訊息照原樣顯示，保留空白 */
+.chat li {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

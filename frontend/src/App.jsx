@@ -109,6 +109,36 @@ function Preparing({ player, room, act }) {
   )
 }
 
+function Chat({ room, act }) {
+  const [text, setText] = useState('')
+
+  return (
+    <div className="chat">
+      <ul data-testid="chat">
+        {room.messages.map((m, i) => (
+          <li key={i}>
+            {m.nickname}：{m.text}
+          </li>
+        ))}
+      </ul>
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault()
+          if (await act('POST', 'messages', { text })) setText('')
+        }}
+      >
+        <label>
+          聊天訊息
+          <input value={text} onChange={(e) => setText(e.target.value)} />
+        </label>
+        <button type="submit" disabled={room.opponent_left}>
+          傳送
+        </button>
+      </form>
+    </div>
+  )
+}
+
 function nicknameOf(room, id) {
   return room.players.find((p) => p.id === id)?.nickname ?? ''
 }
@@ -161,7 +191,7 @@ function Finished({ room, onBack }) {
   return (
     <>
       <h2>{nicknameOf(room, game.winner_id)} 獲勝</h2>
-      {game.end_reason === 'opponent_left' && <p>對手已離開</p>}
+      {room.opponent_left && <p>對手已離開</p>}
       <ul className="secrets">
         {room.players.map((p) => (
           <li key={p.id}>
@@ -207,7 +237,8 @@ function Room({ player, room, setRoom, onBack }) {
       {room.status === 'waiting' && <p className="hint">等待對手加入</p>}
       {room.status === 'preparing' && <Preparing player={player} room={room} act={act} />}
       {room.status === 'playing' && <Playing player={player} room={room} act={act} />}
-      {room.status === 'finished' && <Finished room={room} onBack={onBack} />}
+      {room.status === 'finished' && <Finished room={room} onBack={leave} />}
+      {['preparing', 'playing', 'finished'].includes(room.status) && <Chat room={room} act={act} />}
       {error && <p role="alert">{error}</p>}
       {room.status !== 'finished' && (
         <button type="button" className="secondary" onClick={leave}>
