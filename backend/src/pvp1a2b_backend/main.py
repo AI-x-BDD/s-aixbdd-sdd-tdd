@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+from datetime import timedelta
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, Header
@@ -9,9 +10,13 @@ from sqlalchemy.orm import sessionmaker
 from . import actions
 from .config import Settings
 from .api.errors import game_error_handler
+from .api.presenters import present_room
 from .domain.errors import GameError, NotFound, NotSignedIn
 from .models import Base, PlayerRow, RoomRow
+from .persistence.room_store import RoomStore
 from .repository import Repository
+from .services.room_service import RoomService
+from .domain.room import Player
 from .domain.rules import parse_match_code, parse_nickname
 from .views import room_view
 
@@ -37,7 +42,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     engine = create_engine(
         settings.database_url, pool_pre_ping=True, isolation_level="READ COMMITTED"
     )
-    repo = Repository(sessionmaker(engine, expire_on_commit=False))
+    sessions = sessionmaker(engine, expire_on_commit=False)
+    repo = Repository(sessions)
+    room_service = RoomService(
+        RoomStore(sessions), timedelta(seconds=settings.disconnect_timeout_seconds)
+    )
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -60,6 +69,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if player is None:
             raise NotSignedIn("請先輸入暱稱進入平臺")
         return player
+
+    def as_player(row: PlayerRow) -> Player:
+        return Player(row.id, row.nickname)
 
     Me = Annotated[PlayerRow, Depends(current_player)]
 
@@ -85,11 +97,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         room_id = repo.current_room_id(player.id)
         if room_id is None:
             raise NotFound("你還沒有進入房間，請輸入配對碼")
-        return room_view(member_room(room_id, player), player.id)
+        return present_room(room_service.look(as_player(player), room_id), player.id)
 
     @app.get("/api/rooms/{room_id}")
     def get_room(room_id: int, player: Me):
-        return room_view(member_room(room_id, player), player.id)
+        return present_room(room_service.look(as_player(player), room_id), player.id)
 
     @app.post("/api/rooms/{room_id}/leave", status_code=204)
     def leave(room_id: int, player: Me):
@@ -103,13 +115,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.put("/api/rooms/{room_id}/secret")
     def set_secret(room_id: int, body: SetSecret, player: Me):
-        return act(
-            room_id, player, lambda r: actions.set_secret(r, player.id, body.secret)
-        )
+        room = room_service.set_secret(as_player(player), room_id, body.secret)
+        return present_room(room, player.id)
 
     @app.post("/api/rooms/{room_id}/ready")
     def ready(room_id: int, player: Me):
-        return act(room_id, player, lambda r: actions.ready(r, player.id))
+        room = room_service.get_ready(as_player(player), room_id)
+        return present_room(room, player.id)
 
     @app.post("/api/rooms/{room_id}/start")
     def start(room_id: int, player: Me):

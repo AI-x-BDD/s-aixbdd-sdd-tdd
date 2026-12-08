@@ -12,17 +12,6 @@ def _member(room: RoomRow, player_id: int) -> MemberRow:
     return next(m for m in room.members if m.player_id == player_id)
 
 
-def set_secret(room: RoomRow, player_id: int, secret: str) -> None:
-    member = _member(room, player_id)
-    member.secret = parse_number(secret)
-    member.ready = False
-
-
-def ready(room: RoomRow, player_id: int) -> None:
-    member = _member(room, player_id)
-    if member.secret is None:
-        raise NotAllowedNow("請先設定秘密答案")
-    member.ready = True
 
 
 def can_start(room: RoomRow, player_id: int) -> bool:
