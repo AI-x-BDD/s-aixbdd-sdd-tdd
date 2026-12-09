@@ -138,6 +138,7 @@ test('FE-05 對手離開結束畫面後的聊天室', async ({ browser }) => {
   // Arrange
   const { ming, hua } = await finishedGame(browser)
   await say(ming, '好玩')
+  await expect(chat(ming)).toHaveText(['小明：好玩'])
 
   // Act
   await hua.getByRole('button', { name: '回到輸入配對碼' }).click()
@@ -153,6 +154,7 @@ test('FE-06 對戰中對手離開後的聊天室', async ({ browser }) => {
   await startGame(players)
   const { ming, hua } = players
   await say(ming, '加油')
+  await expect(chat(ming)).toHaveText(['小明：加油'])
 
   // Act
   await hua.getByRole('button', { name: '離開房間' }).click()
@@ -221,6 +223,7 @@ test('FE-10 對手離開結束畫面後無法傳送', async ({ browser }) => {
   // Arrange
   const { ming, hua } = await finishedGame(browser)
   await say(ming, '好玩')
+  await expect(chat(ming)).toHaveText(['小明：好玩'])
 
   // Act
   await hua.getByRole('button', { name: '回到輸入配對碼' }).click()
