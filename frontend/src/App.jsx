@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { request } from './api.js'
 import './App.css'
 
@@ -254,15 +254,23 @@ export default function App() {
   const [room, setRoom] = useState(null)
 
   const roomId = room?.id
+  // 離開房間時加一：離開前已送出、離開後才到的輪詢回應就會被丟掉，不會把玩家拉回房間
+  const leaves = useRef(0)
+
+  function leaveRoom() {
+    leaves.current += 1
+    setRoom(null)
+  }
 
   useEffect(() => {
     if (!player || !roomId) return
     let active = true
     const timer = setInterval(async () => {
+      const leavesBefore = leaves.current
       try {
         // 讀「我目前的房間」：被系統移到同配對碼的另一間房時也會跟過去（FR-016）
         const latest = await request('/players/me/room', { token: player.token })
-        if (active) setRoom(latest)
+        if (active && leavesBefore === leaves.current) setRoom(latest)
       } catch {
         // 下一次輪詢再試
       }
@@ -281,7 +289,7 @@ export default function App() {
       </header>
       {!player && <NicknameForm onEnter={setPlayer} />}
       {player && !room && <CodeForm player={player} onMatched={setRoom} />}
-      {player && room && <Room player={player} room={room} setRoom={setRoom} onBack={() => setRoom(null)} />}
+      {player && room && <Room player={player} room={room} setRoom={setRoom} onBack={leaveRoom} />}
     </main>
   )
 }
