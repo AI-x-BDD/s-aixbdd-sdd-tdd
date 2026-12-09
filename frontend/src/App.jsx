@@ -1,8 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import { request } from './api.js'
+import Backdrop from './Backdrop.jsx'
+import ChatDrawer from './ChatDrawer.jsx'
 import './App.css'
 
 const POLL_MS = 500
+
+// 面板上方的 HUD 小標
+function Kicker({ children }) {
+  return (
+    <p className="kicker" aria-hidden="true">
+      {children}
+    </p>
+  )
+}
 
 function NicknameForm({ onEnter }) {
   const [nickname, setNickname] = useState('')
@@ -18,7 +29,8 @@ function NicknameForm({ onEnter }) {
   }
 
   return (
-    <form className="card" onSubmit={submit}>
+    <form className="panel screen" onSubmit={submit}>
+      <Kicker>身分登錄</Kicker>
       <h2>輸入暱稱</h2>
       <label>
         暱稱
@@ -44,12 +56,13 @@ function CodeForm({ player, onMatched }) {
   }
 
   return (
-    <form className="card" onSubmit={submit}>
+    <form className="panel screen" onSubmit={submit}>
+      <Kicker>配對大廳</Kicker>
       <h2>輸入配對碼</h2>
-      <p>和朋友約好同一組 4 位數字，就能進入同一間房間。</p>
+      <p className="hint">和朋友約好同一組 4 位數字，就能進入同一間房間。</p>
       <label>
         配對碼
-        <input value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" />
+        <input className="digits" value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" />
       </label>
       <button type="submit">配對</button>
       {error && <p role="alert">{error}</p>}
@@ -78,7 +91,7 @@ function Preparing({ player, room, act }) {
   const isHost = room.host_id === player.id
 
   return (
-    <>
+    <div className="screen">
       <form
         onSubmit={(e) => {
           e.preventDefault()
@@ -87,54 +100,25 @@ function Preparing({ player, room, act }) {
       >
         <label>
           秘密答案
-          <input value={secret} onChange={(e) => setSecret(e.target.value)} inputMode="numeric" />
+          <input className="digits" value={secret} onChange={(e) => setSecret(e.target.value)} inputMode="numeric" />
         </label>
-        <button type="submit">設定答案</button>
+        <button type="submit" className="outline">
+          設定答案
+        </button>
       </form>
-      {room.my_secret && <p>你的答案：{room.my_secret}</p>}
-      <button type="button" onClick={() => act('POST', 'ready')}>
-        準備
-      </button>
-      {isHost ? (
-        <>
+      {room.my_secret && <p className="my-secret">你的答案：{room.my_secret}</p>}
+      <div className="actions">
+        <button type="button" className="outline" onClick={() => act('POST', 'ready')}>
+          準備
+        </button>
+        {isHost && (
           <button type="button" disabled={!room.can_start} onClick={() => act('POST', 'start')}>
             開始遊戲
           </button>
-          {!room.can_start && <p className="hint">請等對手準備好再開始</p>}
-        </>
-      ) : (
-        <p className="hint">等待房主開始</p>
-      )}
-    </>
-  )
-}
-
-function Chat({ room, act }) {
-  const [text, setText] = useState('')
-
-  return (
-    <div className="chat">
-      <ul data-testid="chat">
-        {room.messages.map((m, i) => (
-          <li key={i}>
-            {m.nickname}：{m.text}
-          </li>
-        ))}
-      </ul>
-      <form
-        onSubmit={async (e) => {
-          e.preventDefault()
-          if (await act('POST', 'messages', { text })) setText('')
-        }}
-      >
-        <label>
-          聊天訊息
-          <input value={text} onChange={(e) => setText(e.target.value)} />
-        </label>
-        <button type="submit" disabled={room.opponent_left}>
-          傳送
-        </button>
-      </form>
+        )}
+      </div>
+      {isHost && !room.can_start && <p className="hint">請等對手準備好再開始</p>}
+      {!isHost && <p className="hint">等待房主開始</p>}
     </div>
   )
 }
@@ -148,7 +132,7 @@ function GuessLog({ room }) {
     <ol className="guesses" data-testid="guesses">
       {room.game.guesses.map((g, i) => (
         <li key={i}>
-          {g.nickname}：{g.guess} → {g.a}A{g.b}B
+          {g.nickname}：{g.guess} → <strong>{g.a}A{g.b}B</strong>
         </li>
       ))}
     </ol>
@@ -160,9 +144,10 @@ function Playing({ player, room, act }) {
   const myTurn = room.game.turn_player_id === player.id
 
   return (
-    <>
+    <div className="screen">
+      <Kicker>交戰區</Kicker>
       <h2>對戰中</h2>
-      <p>
+      <p className="hint">
         先手：<span data-testid="first-player">{nicknameOf(room, room.game.first_player_id)}</span>
       </p>
       <p className={myTurn ? 'turn mine' : 'turn'}>
@@ -176,22 +161,23 @@ function Playing({ player, room, act }) {
       >
         <label>
           猜測
-          <input value={number} onChange={(e) => setNumber(e.target.value)} inputMode="numeric" />
+          <input className="digits" value={number} onChange={(e) => setNumber(e.target.value)} inputMode="numeric" />
         </label>
         <button type="submit">送出猜測</button>
       </form>
-      <p className="hint">你的答案：{room.my_secret}</p>
+      <p className="my-secret">你的答案：{room.my_secret}</p>
       <GuessLog room={room} />
-    </>
+    </div>
   )
 }
 
 function Finished({ room, onBack }) {
   const { game } = room
   return (
-    <>
-      <h2>{nicknameOf(room, game.winner_id)} 獲勝</h2>
-      {room.opponent_left && <p>對手已離開</p>}
+    <div className="screen">
+      <Kicker>戰果結算</Kicker>
+      <h2 className="winner">{nicknameOf(room, game.winner_id)} 獲勝</h2>
+      {room.opponent_left && <p className="notice">對手已離開</p>}
       <ul className="secrets">
         {room.players.map((p) => (
           <li key={p.id}>
@@ -203,20 +189,20 @@ function Finished({ room, onBack }) {
       <button type="button" onClick={onBack}>
         回到輸入配對碼
       </button>
-    </>
+    </div>
   )
 }
 
 function Room({ player, room, setRoom, onBack }) {
-  const [error, setError] = useState('')
+  const [error, setError] = useState(null)
 
   async function act(method, action, body) {
     try {
       setRoom(await request(`/rooms/${room.id}/${action}`, { method, body, token: player.token }))
-      setError('')
+      setError(null)
       return true
     } catch (err) {
-      setError(err.message)
+      setError({ action, message: err.message })
       return false
     }
   }
@@ -226,32 +212,46 @@ function Room({ player, room, setRoom, onBack }) {
       await request(`/rooms/${room.id}/leave`, { method: 'POST', token: player.token })
       onBack()
     } catch (err) {
-      setError(err.message)
+      setError({ action: 'leave', message: err.message })
     }
   }
 
+  const chatting = ['preparing', 'playing', 'finished'].includes(room.status)
+  // 傳訊息的錯誤顯示在抽屜裡，其他錯誤顯示在主面板
+  const chatError = chatting && error?.action === 'messages'
+
   return (
-    <section className="card">
-      {['waiting', 'preparing'].includes(room.status) && <h2>房間 {room.code}</h2>}
-      <PlayerList room={room} />
-      {room.status === 'waiting' && <p className="hint">等待對手加入</p>}
-      {room.status === 'preparing' && <Preparing player={player} room={room} act={act} />}
-      {room.status === 'playing' && <Playing player={player} room={room} act={act} />}
-      {room.status === 'finished' && <Finished room={room} onBack={leave} />}
-      {['preparing', 'playing', 'finished'].includes(room.status) && <Chat room={room} act={act} />}
-      {error && <p role="alert">{error}</p>}
-      {room.status !== 'finished' && (
-        <button type="button" className="secondary" onClick={leave}>
-          離開房間
-        </button>
-      )}
-    </section>
+    <>
+      <section className="panel">
+        {['waiting', 'preparing'].includes(room.status) && <h2 className="room-title">
+            房間 <span className="code">{room.code}</span>
+          </h2>}
+        <PlayerList room={room} />
+        {room.status === 'waiting' && (
+          <div className="screen waiting">
+            <div className="radar" aria-hidden="true" />
+            <p className="hint">等待對手加入</p>
+          </div>
+        )}
+        {room.status === 'preparing' && <Preparing player={player} room={room} act={act} />}
+        {room.status === 'playing' && <Playing player={player} room={room} act={act} />}
+        {room.status === 'finished' && <Finished room={room} onBack={leave} />}
+        {error && !chatError && <p role="alert">{error.message}</p>}
+        {room.status !== 'finished' && (
+          <button type="button" className="ghost" onClick={leave}>
+            離開房間
+          </button>
+        )}
+      </section>
+      {chatting && <ChatDrawer room={room} act={act} error={chatError ? error.message : ''} />}
+    </>
   )
 }
 
 export default function App() {
   const [player, setPlayer] = useState(null)
   const [room, setRoom] = useState(null)
+  const [motion, setMotion] = useState(true)
 
   const roomId = room?.id
   // 離開房間時加一：離開前已送出、離開後才到的輪詢回應就會被丟掉，不會把玩家拉回房間
@@ -282,14 +282,22 @@ export default function App() {
   }, [player, roomId])
 
   return (
-    <main>
-      <header>
-        <h1>1A2B 線上對戰</h1>
-        {player && <p className="me">玩家：{player.nickname}</p>}
-      </header>
-      {!player && <NicknameForm onEnter={setPlayer} />}
-      {player && !room && <CodeForm player={player} onMatched={setRoom} />}
-      {player && room && <Room player={player} room={room} setRoom={setRoom} onBack={leaveRoom} />}
-    </main>
+    <div className={motion ? 'app' : 'app still'}>
+      <Backdrop />
+      <button type="button" className="motion-toggle" onClick={() => setMotion(!motion)}>
+        {motion ? '暫停動效' : '播放動效'}
+      </button>
+      <main>
+        <header className={room ? 'hero compact' : 'hero'}>
+          <h1>
+            <span className="brand">1A2B</span> <span className="brand-sub">線上對戰</span>
+          </h1>
+          {player && <p className="me">玩家：{player.nickname}</p>}
+        </header>
+        {!player && <NicknameForm onEnter={setPlayer} />}
+        {player && !room && <CodeForm player={player} onMatched={setRoom} />}
+        {player && room && <Room player={player} room={room} setRoom={setRoom} onBack={leaveRoom} />}
+      </main>
+    </div>
   )
 }

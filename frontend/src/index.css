@@ -1,32 +1,205 @@
+/* 暗色賽博龐克對戰風：色票、字體與舞台背景 */
 :root {
-  --bg: #f7f7f5;
-  --surface: #ffffff;
-  --text: #1d1d1b;
-  --muted: #6b6b66;
-  --line: #e2e2dc;
-  --accent: #2f6fde;
-  --ok: #1f7a3a;
-  --ok-bg: #e3f3e7;
-  --error: #c0362c;
-  font-family: system-ui, 'PingFang TC', 'Noto Sans TC', sans-serif;
+  --void: #03050c;
+  --cyan: #00f0ff;
+  --magenta: #ff2bd6;
+  --acid: #f8ff3c;
+  --text: #e6f6ff;
+  --muted: #8fa8c4;
+  --danger: #ff6b8b;
+  --glass: rgb(10 18 38 / 0.62);
+  --line: rgb(0 240 255 / 0.32);
+
+  --font-display: 'Orbitron', 'Noto Sans TC', sans-serif;
+  --font-mono: 'Share Tech Mono', 'Noto Sans TC', monospace;
+
+  color-scheme: dark;
+  font-family: 'Noto Sans TC', system-ui, sans-serif;
   color: var(--text);
-  background: var(--bg);
+  background: var(--void);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #151514;
-    --surface: #1e1e1c;
-    --text: #ececea;
-    --muted: #a0a09a;
-    --line: #34342f;
-    --accent: #5b8ff0;
-    --ok: #7fd197;
-    --ok-bg: #1f3a27;
-    --error: #f07a70;
-  }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
+}
+
+/* ---------- 舞台背景：全部不接收點擊 ---------- */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  /* 靜態部分合成一張背景：青／洋紅光暈、虛空底色 */
+  background:
+    radial-gradient(closest-side circle at 0 0, rgb(0 240 255 / 0.3), transparent) 0 0 / 70vmax 70vmax no-repeat,
+    radial-gradient(closest-side circle at 100% 100%, rgb(255 43 214 / 0.32), transparent) 100% 100% / 70vmax 70vmax no-repeat,
+    var(--void);
+}
+
+.backdrop > * {
+  position: absolute;
+}
+
+.beam {
+  top: -20vh;
+  width: 18vw;
+  height: 110vh;
+  transform-origin: top center;
+}
+
+.beam-left {
+  left: 14vw;
+  background: radial-gradient(closest-side at 50% 0, rgb(0 240 255 / 0.24), transparent);
+  rotate: 18deg;
+}
+
+.beam-right {
+  right: 14vw;
+  background: radial-gradient(closest-side at 50% 0, rgb(255 43 214 / 0.22), transparent);
+  rotate: -18deg;
+}
+
+.orb {
+  top: 4vh;
+  left: calc(50% - 17rem);
+  width: 34rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 240 255 / 0.16), rgb(255 43 214 / 0.1) 55%, transparent);
+  box-shadow: inset 0 0 60px rgb(0 240 255 / 0.1);
+}
+
+/* 透視地板網格 */
+.floor {
+  right: -25%;
+  bottom: 0;
+  left: -25%;
+  height: 40vh;
+  overflow: hidden;
+  transform: perspective(420px) rotateX(58deg);
+  transform-origin: bottom center;
+  opacity: 0.7;
+}
+
+.grid {
+  position: absolute;
+  inset: -64px 0 0;
+  background-image:
+    linear-gradient(rgb(0 240 255 / 0.45) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 43 214 / 0.38) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.particle {
+  bottom: -8px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 8px 2px var(--cyan);
+  opacity: 0;
+}
+
+.particle:nth-of-type(3n) {
+  background: var(--magenta);
+  box-shadow: 0 0 8px 2px var(--magenta);
+}
+
+.particle:nth-of-type(7n) {
+  background: var(--acid);
+  box-shadow: 0 0 8px 2px var(--acid);
+}
+
+.scanlines {
+  inset: 0;
+  background: repeating-linear-gradient(transparent 0 3px, rgb(0 0 0 / 0.26) 3px 4px);
+}
+
+.sweep {
+  top: -18vh;
+  right: 0;
+  left: 0;
+  height: 18vh;
+  background: linear-gradient(transparent, rgb(0 240 255 / 0.07), transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .grid {
+    animation: grid-advance 1.6s linear infinite;
+  }
+
+  .orb {
+    animation: orb-pulse 4s ease-in-out infinite;
+  }
+
+  .beam {
+    animation: beam-sway 9s ease-in-out infinite alternate;
+  }
+
+  .particle {
+    animation: particle-rise linear infinite;
+  }
+
+  .sweep {
+    animation: scan-sweep 7s linear infinite;
+  }
+
+  /* 緩慢明暗，每秒最多變化 2 次，不做快速閃爍 */
+  .scanlines {
+    animation: scan-flicker 4s steps(4) infinite;
+  }
+
+  .app.still .backdrop * {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes grid-advance {
+  to {
+    transform: translateY(64px);
+  }
+}
+
+@keyframes orb-pulse {
+  50% {
+    scale: 1.12;
+    opacity: 0.6;
+  }
+}
+
+@keyframes beam-sway {
+  to {
+    translate: 6vw 0;
+    opacity: 0.55;
+  }
+}
+
+@keyframes scan-sweep {
+  to {
+    translate: 0 130vh;
+  }
+}
+
+@keyframes scan-flicker {
+  50% {
+    opacity: 0.65;
+  }
+}
+
+@keyframes particle-rise {
+  from {
+    opacity: 0.9;
+  }
+
+  to {
+    translate: 0 -100vh;
+    opacity: 0;
+  }
 }
