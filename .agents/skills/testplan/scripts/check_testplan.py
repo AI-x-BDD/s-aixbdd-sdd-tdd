@@ -6,6 +6,29 @@
 
 The skeleton is read from ../templates/testplan.md next to this script.
 
+The testplan groups its cases by User Story: in the "## 測試案例" section,
+each "### US<n> ..." heading starts a User Story section, and each
+"#### <prefix>-<two digits> <name>" heading under it starts a case.
+
+Checks:
+- every FR, NFR and SC number in spec.md appears in testplan.md;
+- no {{PLACEHOLDER}} is left, and the fixed skeleton text appears in order;
+- case fields follow the order for the case type (TDD Slice and
+  Acceptance Journey use ten fields; NFR 驗證 uses its own nine fields);
+- case IDs use two digits, and each prefix counts from 01 across the file;
+- every referenced case ID exists;
+- a TDD Slice does not use 「接續」 in its preconditions;
+- an Acceptance Journey has as many numbered input steps as expected outputs;
+- endpoint paths are not abbreviated with "...";
+- the "## 開發順序" table lists every "### User Story <n>" of spec.md once,
+  and the User Story sections follow the same order;
+- each User Story section has exactly one Acceptance Journey; TDD Slices with
+  the Journey's prefix come after it, other TDD Slices come before it, and
+  NFR 驗證 cases come last;
+- the "## NFR 涵蓋" table lists every NFR number of spec.md;
+- the "案例" column of the "## 需求涵蓋" table and the cases' 需求依據
+  agree in both directions.
+
 The script only reads files. It prints one JSON object to standard output:
 {"findings": [{"check": ..., "location": ..., "message": ...}]}
 An empty "findings" list means every check passed. Findings do not change
@@ -21,7 +44,7 @@ import re
 import sys
 from pathlib import Path
 
-FIELDS = [
+SLICE_FIELDS = [
     "類型",
     "介面／seam",
     "意圖",
@@ -33,8 +56,28 @@ FIELDS = [
     "預期 Red",
     "需求依據",
 ]
+NFR_FIELDS = [
+    "類型",
+    "介面／seam",
+    "意圖",
+    "前置條件",
+    "量測步驟",
+    "觀測通道",
+    "通過門檻",
+    "執行時機",
+    "需求依據",
+]
+SLICE = "TDD Slice"
+JOURNEY = "Acceptance Journey"
+NFR_CHECK = "NFR 驗證"
+FIELDS_BY_TYPE = {SLICE: SLICE_FIELDS, JOURNEY: SLICE_FIELDS, NFR_CHECK: NFR_FIELDS}
+
 REQ_RE = re.compile(r"\b(?:FR|NFR|SC)-\d+\b")
-CASE_HEADING_RE = re.compile(r"^### ([A-Z]+)-(\d+)\s+\S")
+NFR_RE = re.compile(r"\bNFR-\d+\b")
+SPEC_STORY_RE = re.compile(r"^### User Story (\d+)\b", re.M)
+STORY_HEADING_RE = re.compile(r"^### US(\d+)\s+\S")
+CASE_HEADING_RE = re.compile(r"^#### ([A-Z]+)-(\d+)\s+\S")
+ROW_STORY_RE = re.compile(r"^US(\d+)\b")
 FIELD_RE = re.compile(r"^- \*\*(.+?)\*\*：(.*)$")
 NUMBERED_RE = re.compile(r"^\s+\d+\.\s")
 PLACEHOLDER_RE = re.compile(r"\{\{[A-Z0-9_]+\}\}")
@@ -52,11 +95,57 @@ def read(path: Path) -> str:
         sys.exit(f"無法讀取 {path}：{error}")
 
 
-def parse_cases(lines: list[str]) -> list[dict]:
-    """Split the testplan into case blocks keyed by their heading."""
+def section_lines(lines: list[str], title: str) -> list[str]:
+    """Return the lines of the "## <title>" section, without its heading."""
+    result: list[str] = []
+    inside = False
+    for line in lines:
+        if line.startswith("## "):
+            inside = line.strip() == f"## {title}"
+            continue
+        if inside:
+            result.append(line)
+    return result
+
+
+def table_rows(lines: list[str]) -> list[list[str]]:
+    """Return the cells of every table row, skipping header separators."""
+    rows = []
+    for line in lines:
+        if not line.startswith("|"):
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if all(set(cell) <= {"-", ":", " "} for cell in cells):
+            continue
+        rows.append(cells)
+    return rows
+
+
+def parse_cases(lines: list[str]) -> tuple[list[dict], list[str]]:
+    """Split the 測試案例 section into User Story sections and case blocks.
+
+    Returns the cases in file order and the User Story numbers of the
+    sections in file order.
+    """
     cases: list[dict] = []
+    stories: list[str] = []
+    story: str | None = None
     current: dict | None = None
+    inside = False
     for number, line in enumerate(lines, start=1):
+        if line.startswith("## "):
+            inside = line.strip() == "## 測試案例"
+            story = None
+            current = None
+            continue
+        if not inside:
+            continue
+        story_heading = STORY_HEADING_RE.match(line)
+        if story_heading:
+            story = story_heading.group(1)
+            stories.append(story)
+            current = None
+            continue
         heading = CASE_HEADING_RE.match(line)
         if heading:
             current = {
@@ -64,6 +153,7 @@ def parse_cases(lines: list[str]) -> list[dict]:
                 "digits": heading.group(2),
                 "id": f"{heading.group(1)}-{heading.group(2)}",
                 "line": number,
+                "story": story,
                 "body": [],
             }
             cases.append(current)
@@ -75,7 +165,8 @@ def parse_cases(lines: list[str]) -> list[dict]:
             current["body"].append(line)
     for case in cases:
         case["fields"] = parse_fields(case["body"])
-    return cases
+        case["type"] = field_text(case, "類型").strip()
+    return cases, stories
 
 
 def parse_fields(body: list[str]) -> list[tuple[str, str, list[str]]]:
@@ -153,9 +244,23 @@ def check_fields(cases: list[dict]) -> list[dict]:
     results = []
     for case in cases:
         names = [name for name, _, _ in case["fields"]]
-        if names != FIELDS:
+        expected = FIELDS_BY_TYPE.get(case["type"])
+        if expected is None:
             results.append(
-                finding("case_fields", case["id"], f"欄位應依序為 {'、'.join(FIELDS)}，實際為 {'、'.join(names)}")
+                finding(
+                    "case_type",
+                    case["id"],
+                    f"類型必須是 {'、'.join(FIELDS_BY_TYPE)} 其中一種，實際為「{case['type']}」",
+                )
+            )
+            continue
+        if names != expected:
+            results.append(
+                finding(
+                    "case_fields",
+                    case["id"],
+                    f"{case['type']} 的欄位應依序為 {'、'.join(expected)}，實際為 {'、'.join(names)}",
+                )
             )
     return results
 
@@ -165,11 +270,15 @@ def check_ids(cases: list[dict]) -> list[dict]:
     expected: dict[str, int] = {}
     for case in cases:
         if len(case["digits"]) != 2:
-            results.append(finding("case_ids", case["id"], "ID 必須是測試組前綴加兩位數"))
+            results.append(finding("case_ids", case["id"], "ID 必須是前綴加兩位數"))
         want = expected.get(case["prefix"], 0) + 1
         if int(case["digits"]) != want:
             results.append(
-                finding("case_ids", case["id"], f"同一組應從 01 起連號，這裡應為 {case['prefix']}-{want:02d}")
+                finding(
+                    "case_ids",
+                    case["id"],
+                    f"同一前綴在整份文件從 01 起連號，這裡應為 {case['prefix']}-{want:02d}",
+                )
             )
         expected[case["prefix"]] = int(case["digits"])
     return results
@@ -186,14 +295,14 @@ def check_continuation(cases: list[dict]) -> list[dict]:
     return [
         finding("slice_continuation", case["id"], "TDD Slice 的前置條件使用了「接續」")
         for case in cases
-        if "TDD Slice" in field_text(case, "類型") and "接續" in field_text(case, "前置條件")
+        if case["type"] == SLICE and "接續" in field_text(case, "前置條件")
     ]
 
 
 def check_journeys(cases: list[dict]) -> list[dict]:
     results = []
     for case in cases:
-        if "Acceptance Journey" not in field_text(case, "類型"):
+        if case["type"] != JOURNEY:
             continue
         counts = {}
         for name in ("輸入", "預期輸出"):
@@ -218,25 +327,102 @@ def check_paths(lines: list[str]) -> list[dict]:
     ]
 
 
+def check_development_order(spec: str, lines: list[str], stories: list[str]) -> list[dict]:
+    results = []
+    spec_stories = SPEC_STORY_RE.findall(spec)
+    order: list[str] = []
+    for cells in table_rows(section_lines(lines, "開發順序"))[1:]:
+        story = ROW_STORY_RE.match(cells[1]) if len(cells) > 1 else None
+        if story:
+            order.append(story.group(1))
+        else:
+            results.append(finding("development_order", "|".join(cells), "開發順序表的 User Story 欄必須以 US<n> 開頭"))
+    for story in spec_stories:
+        count = order.count(story)
+        if count != 1:
+            results.append(
+                finding("development_order", f"US{story}", f"開發順序表必須恰好列出一次，實際 {count} 次")
+            )
+    for story in sorted(set(order) - set(spec_stories)):
+        results.append(finding("development_order", f"US{story}", "spec.md 沒有這個 User Story"))
+    if stories != order:
+        results.append(
+            finding(
+                "story_sections",
+                "測試案例",
+                f"User Story 節的順序必須與開發順序表相同：表為 {order}，節為 {stories}",
+            )
+        )
+    return results
+
+
+def check_story_sections(cases: list[dict]) -> list[dict]:
+    results = []
+    by_story: dict[str, list[dict]] = {}
+    for case in cases:
+        if case["story"] is None:
+            results.append(finding("story_sections", case["id"], "案例必須位於 ### US<n> 節底下"))
+            continue
+        by_story.setdefault(case["story"], []).append(case)
+    for story, items in by_story.items():
+        journeys = [index for index, case in enumerate(items) if case["type"] == JOURNEY]
+        if len(journeys) != 1:
+            results.append(
+                finding(
+                    "story_journey",
+                    f"US{story}",
+                    f"每個 User Story 節必須恰好一個 Acceptance Journey，實際 {len(journeys)} 個",
+                )
+            )
+            continue
+        at = journeys[0]
+        journey_prefix = items[at]["prefix"]
+        seen_nfr = False
+        for index, case in enumerate(items):
+            if case["type"] == NFR_CHECK:
+                seen_nfr = True
+                continue
+            if seen_nfr:
+                results.append(finding("story_order", case["id"], "NFR 驗證必須排在 User Story 節的最後"))
+            if case["type"] != SLICE:
+                continue
+            if case["prefix"] == journey_prefix and index < at:
+                results.append(
+                    finding("story_order", case["id"], f"與 Journey 同前綴的 TDD Slice 必須排在 {items[at]['id']} 之後")
+                )
+            if case["prefix"] != journey_prefix and index > at:
+                results.append(
+                    finding("story_order", case["id"], f"與 Journey 不同前綴的 TDD Slice 必須排在 {items[at]['id']} 之前")
+                )
+    return results
+
+
+def check_nfr_coverage(spec: str, lines: list[str]) -> list[dict]:
+    listed = set()
+    for cells in table_rows(section_lines(lines, "NFR 涵蓋"))[1:]:
+        match = NFR_RE.match(cells[0]) if cells else None
+        if match:
+            listed.add(match.group(0))
+    missing = sorted(set(NFR_RE.findall(spec)) - listed, key=lambda r: int(r.split("-")[1]))
+    return [finding("nfr_coverage", req, "「NFR 涵蓋」表沒有列出這條 NFR") for req in missing]
+
+
 def check_coverage(lines: list[str], cases: list[dict]) -> list[dict]:
     prefixes = {case["prefix"] for case in cases}
+    rows = table_rows(section_lines(lines, "需求涵蓋"))
+    results: list[dict] = []
+    if not rows or "案例" not in rows[0]:
+        return [finding("coverage", "需求涵蓋", "需求涵蓋表必須有「案例」欄")]
+    column = rows[0].index("案例")
     table: dict[str, set[str]] = {}
-    inside = False
-    for line in lines:
-        if line.startswith("## "):
-            inside = line.strip() == "## 需求涵蓋"
-            continue
-        if not inside or not line.startswith("|"):
-            continue
-        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+    for cells in rows[1:]:
         req = REQ_RE.match(cells[0]) if cells else None
-        if req:
-            table.setdefault(req.group(0), set()).update(expand_ids(" ".join(cells[1:]), prefixes))
+        if req and column < len(cells):
+            table.setdefault(req.group(0), set()).update(expand_ids(cells[column], prefixes))
     cited: dict[str, set[str]] = {}
     for case in cases:
         for req in REQ_RE.findall(field_text(case, "需求依據")):
             cited.setdefault(req, set()).add(case["id"])
-    results = []
     for req in sorted(set(table) | set(cited)):
         in_table = table.get(req, set())
         in_cases = cited.get(req, set())
@@ -261,7 +447,7 @@ def main() -> None:
     plan = read(args.testplan)
     skeleton = read(Path(__file__).resolve().parent.parent / "templates" / "testplan.md")
     lines = plan.splitlines()
-    cases = parse_cases(lines)
+    cases, stories = parse_cases(lines)
 
     findings: list[dict] = []
     findings += check_requirements(spec, plan)
@@ -273,6 +459,9 @@ def main() -> None:
     findings += check_continuation(cases)
     findings += check_journeys(cases)
     findings += check_paths(lines)
+    findings += check_development_order(spec, lines, stories)
+    findings += check_story_sections(cases)
+    findings += check_nfr_coverage(spec, lines)
     findings += check_coverage(lines, cases)
 
     print(json.dumps({"findings": findings}, ensure_ascii=False, indent=2))

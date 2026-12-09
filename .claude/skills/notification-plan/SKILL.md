@@ -41,6 +41,6 @@ description: 已有 plan.md 與 Planner 產出、要在 tasks 之前為沒有 Pl
 2. `WRITE` 依「通知規劃樣板組」與「通知設計」，將 `notification/plan.md` 寫入「目標 spec」所在目錄，不建立或修改其他檔案；說明文字語言依「憲法檢查清單」，沒有規定時使用繁體中文，識別字維持原文。
 3. `DELEGATE` 在本 Skill 目錄執行 `uv run --script scripts/check_notification_plan.py --spec-dir <目標 spec 目錄絕對路徑> --interfaces <負責介面編號，以逗號分隔> <notification/plan.md 絕對路徑>`，取得「規劃檢查結果」；若缺少 `uv`，依 https://docs.astral.sh/uv/getting-started/installation/ 的目前平台安裝說明安裝後重試，安裝失敗時回報原因並停止。
 4. `CHECK` 「規劃檢查結果」沒有 `issues`，逐條驗證「憲法檢查清單」與「通知規劃檢查清單」，比對 `notification/plan.md` 與「通知規劃樣板組」的段落結構並確認沒有殘留的 `{{`；腳本因參數或環境錯誤而失敗時修正後重新執行步驟 3；未通過時修正 `notification/plan.md` 後返回步驟 3，最多 3 輪，第 3 輪仍未通過時將未通過的項目記為「未通過項」。
-5. `WRITE` 向使用者回報 `notification/plan.md` 的路徑、每個「負責介面」的章節、「不在範疇介面」與理由、經 `clarify` 決定的業務規則、「上游衝突」（含處理 Skill，沒有時寫「無」）、`warnings`、「未通過項」（沒有時說明全部通過）與「憲法遵循」（已讀取的憲法檔路徑，都不存在時寫「沒有憲法檔」；必須／不得規則是否全部通過；經 `clarify` 決定的「憲法衝突」），以及下一步：處理「上游衝突」後執行 `tasks`。
+5. `WRITE` 向使用者回報 `notification/plan.md` 的路徑、每個「負責介面」的章節、「不在範疇介面」與理由、經 `clarify` 決定的業務規則、「上游衝突」（含處理 Skill，沒有時寫「無」）、`warnings`、「未通過項」（沒有時說明全部通過）與「憲法遵循」（已讀取的憲法檔路徑，都不存在時寫「沒有憲法檔」；必須／不得規則是否全部通過；經 `clarify` 決定的「憲法衝突」），以及下一步：處理「上游衝突」後執行 `testplan`。
 
 完成條件：`notification/plan.md` 已寫入「目標 spec」所在目錄，「規劃檢查結果」、「通知規劃檢查清單」與樣板結構已通過或未通過的項目已記為「未通過項」，且已回報。

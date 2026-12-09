@@ -18,6 +18,25 @@ cited as `table.column` in at least one task's Must Read reference to that
 file; Optional references do not count. A missing data model, or one without
 constrained fields, adds no coverage issue. The JSON report lists them under
 field_citations. The DBML is parsed as text; no external tool is used.
+
+The spec directory must contain testplan.md. Every task carries exactly one step
+label: `/tdd 紅燈 <case>`, `/tdd 綠燈 <case>`, `/tdd 重構 <case>` or `[非 TDD]`.
+A `[非 TDD]` task states 「原因：」; a `/tdd` task has no [P] and its first Must
+Read is `testplan.md` → <case>. Every TDD Slice and Acceptance Journey of
+testplan.md has three adjacent tasks (紅燈, 綠燈, 重構) in the Phase of its User
+Story, in the case order of testplan.md; every NFR 驗證 case has exactly one
+`[非 TDD]` task that names it. User Story Phases follow the testplan.md
+「開發順序」. References to testplan.md may name case IDs, Fixture「…」,
+測試組「…」 and 環境「…」; each must exist in testplan.md.
+
+A Convergence Phase (append mode) must sit at the end of the file and follow
+the format of rules/任務清單-格式規範.md Rule 6: heading `## Phase <N>:
+Convergence` with the next Phase number, the Purpose line, no endpoint group
+headings, tasks marked [非 TDD] with 「原因：convergence 缺口」, a description
+that ends with the gap id in parentheses, `convergence.md` → G# as the first
+Must Read, and the Checkpoint line. Problems of the last Convergence Phase are
+issues; problems of earlier ones, which append mode must not edit, are
+warnings. The severity order of the gaps is not checked.
 Reads files only; writes nothing and makes no network access.
 """
 
@@ -53,6 +72,22 @@ DBML_NOTE_RE = re.compile(r"\bnote\s*:\s*('''.*?'''|'(?:[^'\\]|\\.)*'|\"(?:[^\"\
 CROSS_FIELD_RE = re.compile(r"跨欄位：")
 CROSS_FIELD_PAREN_RE = re.compile(r"（([^（）]*?)；[^（）]*）")
 DATA_MODEL = Path("data") / "data-model.dbml"
+TESTPLAN = "testplan.md"
+STEP_RE = re.compile(r"/tdd (紅燈|綠燈|重構) ([A-Z]+-\d{2})\b")
+NON_TDD = "[非 TDD]"
+LEAD_RE = re.compile(r"^\s*(?:\[P\]\s*)?(?:\[US\d+\]\s*)?(?:\[P\]\s*)?")
+CASE_ID_RE = re.compile(r"\b([A-Z]+-\d{2})\b")
+TP_STORY_RE = re.compile(r"^### US(\d+)\s+\S")
+TP_CASE_RE = re.compile(r"^#### ([A-Z]+-\d{2})\s+\S")
+STEPS = ["紅燈", "綠燈", "重構"]
+CONVERGENCE = "convergence.md"
+# Also matches malformed headings, so that they can be reported.
+CONV_ANY_RE = re.compile(r"^#{2,6}\s+(?:Phase\s*\d+\s*[:：]\s*)?Convergence(?![A-Za-z])", re.I)
+CONV_HEADING_RE = re.compile(r"^## Phase (\d+): Convergence\s*$")
+CONV_PURPOSE_RE = re.compile(r"^\*\*Purpose\*\*: 處理 `convergence\.md` 第 (\d+) 輪的附加任務（(G\d+(?:、G\d+)*)）$")
+CONV_CHECKPOINT_RE = re.compile(r"^\*\*Checkpoint\*\*: convergence\.md 第 (\d+) 輪的附加任務完成，可以再執行 converge$")
+CONV_REASON = "convergence 缺口"
+CONV_HINT = "；修正前先完整讀取 rules/任務清單-格式規範.md Rule 6"
 
 
 def requirement_exists(requirement: str, text: str) -> bool:
@@ -299,6 +334,234 @@ def parse_tasks(lines: list[str]) -> tuple[list[dict], list[dict], list[dict]]:
     return phases, tasks, groups
 
 
+def tp_section(lines: list[str], title: str) -> list[str]:
+    result: list[str] = []
+    inside = False
+    for line in lines:
+        if line.startswith("## "):
+            inside = line.strip() == f"## {title}"
+            continue
+        if inside:
+            result.append(line)
+    return result
+
+
+def tp_first_column(lines: list[str]) -> set[str]:
+    names = set()
+    for line in lines:
+        if line.startswith("|"):
+            cell = line.strip().strip("|").split("|")[0].strip()
+            if cell and not set(cell) <= {"-", ":"}:
+                names.add(cell)
+    return names
+
+
+def parse_testplan(text: str) -> dict:
+    """Return cases (id, type, story), development order, fixtures, test groups and environment labels."""
+    lines = text.splitlines()
+    cases: list[dict] = []
+    story = None
+    for line in tp_section(lines, "測試案例"):
+        m = TP_STORY_RE.match(line)
+        if m:
+            story = int(m.group(1))
+            continue
+        m = TP_CASE_RE.match(line)
+        if m:
+            cases.append({"id": m.group(1), "type": "", "story": story})
+            continue
+        m = re.match(r"^- \*\*類型\*\*：(.+)$", line)
+        if m and cases and not cases[-1]["type"]:
+            cases[-1]["type"] = m.group(1).strip()
+    order = []
+    for line in tp_section(lines, "開發順序"):
+        m = re.match(r"^\|\s*\d+\s*\|\s*US(\d+)\b", line)
+        if m:
+            order.append(int(m.group(1)))
+    data = tp_section(lines, "測試資料與環境")
+    env_part, fixture_part, inside = [], [], None
+    for line in data:
+        if line.startswith("### "):
+            inside = line.strip()[4:]
+            continue
+        (env_part if inside == "環境" else fixture_part if inside == "Fixtures" else []).append(line)
+    groups = set()
+    for line in tp_section(lines, "待開發系統介面"):
+        if line.startswith("|"):
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if len(cells) == 4:
+                groups.add(cells[0])
+    return {
+        "cases": cases,
+        "order": order,
+        "fixtures": tp_first_column(fixture_part) - {"Fixture"},
+        "groups": groups - {"測試組"},
+        "envs": set(re.findall(r"^- \*\*(.+?)\*\*：", "\n".join(env_part), re.M)),
+    }
+
+
+def check_testplan_locator(locator: str, tp: dict) -> list[str]:
+    """Return the parts of a testplan.md locator that cannot be found."""
+    missing: list[str] = []
+    known = {c["id"] for c in tp["cases"]}
+    kinds = {"Fixture": ("fixtures", "Fixture"), "測試組": ("groups", "測試組"), "環境": ("envs", "環境")}
+    mode = None
+    found_any = False
+    for part in re.split(r"、", locator):
+        part = part.strip()
+        for word in kinds:
+            if part.startswith(word + "「"):
+                mode = word
+                part = part[len(word):]
+                break
+        quoted = QUOTE_RE.findall(part)
+        if quoted and mode:
+            found_any = True
+            key, label = kinds[mode]
+            for name in quoted:
+                if name not in tp[key]:
+                    missing.append(f"{label}「{name}」")
+            continue
+        for case_id in CASE_ID_RE.findall(part):
+            found_any = True
+            if case_id not in known:
+                missing.append(case_id)
+    if not found_any:
+        missing.append(f"無法定位的部位「{locator}」")
+    return missing
+
+
+def check_steps(tasks: list[dict], phases: list[dict], tp: dict) -> list[str]:
+    issues: list[str] = []
+    case_by_id = {c["id"]: c for c in tp["cases"]}
+    for task in tasks:
+        text = task["text"]
+        steps = STEP_RE.findall(text)
+        count = len(steps) + text.count(NON_TDD)
+        if count != 1:
+            issues.append(f"{task['id']} 必須恰好帶一個步驟標籤（/tdd 紅燈、綠燈、重構或 [非 TDD]），實際 {count} 個")
+            continue
+        rest = LEAD_RE.sub("", text, count=1)
+        if not (rest.startswith("/tdd ") or rest.startswith(NON_TDD)):
+            issues.append(f"{task['id']} 的步驟標籤必須寫在 [USk] 之後、描述之前")
+        if NON_TDD in text:
+            task["step"] = None
+            if "原因：" not in text:
+                issues.append(f"{task['id']} 是 [非 TDD] 任務，描述必須寫出「原因：」")
+            continue
+        step, case_id = steps[0]
+        task["step"] = (step, case_id)
+        if "[P]" in text:
+            issues.append(f"{task['id']} 是 /tdd 任務，不得標 [P]")
+        first = task["must"][0] if task["must"] else None
+        if not first or first["file"] != TESTPLAN or (first["locator"] or "").strip() != case_id:
+            issues.append(f"{task['id']} 的第一項 Must Read 必須是 `testplan.md` → {case_id}")
+        case = case_by_id.get(case_id)
+        if case is None:
+            issues.append(f"{task['id']} 的案例 {case_id} 不在 testplan.md")
+        elif case["type"] == "NFR 驗證":
+            issues.append(f"{task['id']} 的案例 {case_id} 是 NFR 驗證，必須寫成 [非 TDD] 任務")
+    tdd_cases = [c for c in tp["cases"] if c["type"] in ("TDD Slice", "Acceptance Journey")]
+    for case in tdd_cases:
+        idx = [i for i, t in enumerate(tasks) if t.get("step") and t["step"][1] == case["id"]]
+        steps = [tasks[i]["step"][0] for i in idx]
+        adjacent = bool(idx) and idx == list(range(idx[0], idx[0] + len(idx)))
+        if steps != STEPS or not adjacent:
+            issues.append(f"testplan.md 的 {case['id']} 必須恰好有三個相鄰任務，依序為 /tdd 紅燈、綠燈、重構；實際為 {steps}")
+            continue
+        stories = {tasks[i]["phase"]["story"] for i in idx}
+        if stories != {case["story"]}:
+            issues.append(f"{case['id']} 的任務必須位於 User Story {case['story']} 的 Phase")
+    sequence: list[str] = []
+    for task in tasks:
+        if task.get("step") and (not sequence or sequence[-1] != task["step"][1]):
+            sequence.append(task["step"][1])
+    expected = [c["id"] for c in tdd_cases]
+    if sequence != expected:
+        issues.append("/tdd 任務的案例順序必須與 testplan.md 相同")
+    for case in tp["cases"]:
+        if case["type"] != "NFR 驗證":
+            continue
+        hits = [t["id"] for t in tasks if t.get("step") is None and NON_TDD in t["text"]
+                and re.search(rf"\b{re.escape(case['id'])}\b", t["text"])]
+        if len(hits) != 1:
+            issues.append(f"testplan.md 的 NFR 驗證 {case['id']} 必須恰好有一個 [非 TDD] 任務，實際 {len(hits)} 個")
+    story_order = [p["story"] for p in phases if p["story"] is not None]
+    if tp["order"] and story_order != tp["order"]:
+        issues.append(f"User Story Phase 的順序必須與 testplan.md「開發順序」相同：開發順序為 {tp['order']}，Phase 為 {story_order}")
+    return issues
+
+
+def check_convergence_phase(lines: list[str], start: int, end: int, tasks: list[dict]) -> list[str]:
+    """Check the Convergence Phase whose heading is lines[start] and whose content ends before lines[end]."""
+    problems: list[str] = []
+    where = f"第 {start + 1} 行的 Convergence Phase"
+    earlier = [int(m.group(1)) for line in lines[:start] if (m := re.match(r"^## Phase (\d+):", line))]
+    expected = max(earlier, default=0) + 1
+    heading = CONV_HEADING_RE.match(lines[start])
+    if not heading or int(heading.group(1)) != expected:
+        problems.append(f"第 {start + 1} 行標題必須是「## Phase {expected}: Convergence」，實際為「{lines[start].strip()}」")
+
+    body = [(number, line.strip()) for number, line in enumerate(lines[start + 1:end], start + 2)
+            if line.strip() and line.strip() != "---"]
+    purpose = CONV_PURPOSE_RE.match(body[0][1]) if body else None
+    if not purpose:
+        problems.append(f"{where}，標題之後必須是「**Purpose**: 處理 `convergence.md` 第 <輪次> 輪的附加任務"
+                        "（<G 編號，以「、」分隔>）」")
+    checkpoint = CONV_CHECKPOINT_RE.match(body[-1][1]) if body else None
+    if not checkpoint:
+        problems.append(f"{where}，最後一行必須是「**Checkpoint**: convergence.md 第 <輪次> 輪的附加任務完成，"
+                        "可以再執行 converge」")
+    if purpose and checkpoint and purpose.group(1) != checkpoint.group(1):
+        problems.append(f"{where}，Purpose 寫第 {purpose.group(1)} 輪，Checkpoint 寫第 {checkpoint.group(1)} 輪，必須相同")
+    for number, line in body:
+        if line.startswith("### "):
+            problems.append(f"第 {number} 行「{line}」：Convergence Phase 不分端點組")
+
+    if not tasks:
+        problems.append(f"{where}，沒有任何任務")
+    gaps: list[str] = []
+    for task in tasks:
+        first = task["must"][0] if task["must"] else None
+        gap = (first["locator"] or "").strip() if first and first["file"] == CONVERGENCE else ""
+        if re.fullmatch(r"G\d+", gap):
+            gaps.append(gap)
+        else:
+            gap = ""
+            problems.append(f"{task['id']} 的第一項 Must Read 必須是 `convergence.md` → G<編號>，只寫一個 G 編號")
+        description, _, reason = task["text"].partition("原因：")
+        if NON_TDD not in description or reason.strip().rstrip("。") != CONV_REASON:
+            problems.append(f"{task['id']} 必須標 [非 TDD]，並以「原因：{CONV_REASON}」結尾")
+        if not re.search(rf"[（、]{gap or 'G[0-9]+'}）$", description.strip().rstrip("。")):
+            problems.append(f"{task['id']} 的描述在「原因：」之前必須以括號結尾，最後一項是本任務的 G 編號，"
+                            f"例如（FR-001、{gap or 'G1'}）")
+    if purpose and tasks and len(gaps) == len(tasks) and set(purpose.group(2).split("、")) != set(gaps):
+        problems.append(f"{where}，Purpose 的 G 編號必須等於任務引用的 G 編號：{'、'.join(dict.fromkeys(gaps))}")
+    return problems
+
+
+def check_convergence(lines: list[str], tasks: list[dict]) -> tuple[list[str], list[str]]:
+    """Return (issues, warnings) about the Convergence Phases of tasks.md."""
+    issues: list[str] = []
+    warnings: list[str] = []
+    starts = [i for i, line in enumerate(lines) if CONV_ANY_RE.match(line)]
+    inside: set[str] = set()
+    for start in starts:
+        end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ") or i in starts), len(lines))
+        own = [t for t in tasks if start < t["line"] - 1 < end]
+        inside.update(t["id"] for t in own)
+        target = issues if start == starts[-1] else warnings
+        target.extend(check_convergence_phase(lines, start, end, own))
+    if starts:
+        for i in range(starts[0] + 1, len(lines)):
+            if lines[i].startswith("## ") and i not in starts:
+                issues.append(f"第 {i + 1} 行「{lines[i].strip()}」排在 Convergence Phase 之後；Convergence Phase 必須在檔尾")
+    for task in tasks:
+        if task["id"] not in inside and any(ref["file"] == CONVERGENCE for ref in task["must"]):
+            issues.append(f"{task['id']} 引用 `convergence.md`，必須位於檔尾的 Convergence Phase")
+    return [issue + CONV_HINT for issue in issues], warnings
+
+
 def check(spec_dir: Path, tasks_path: Path) -> dict:
     text = tasks_path.read_text(encoding="utf-8")
     lines = text.splitlines()
@@ -332,6 +595,18 @@ def check(spec_dir: Path, tasks_path: Path) -> dict:
         for number, raw in task["bad"]:
             issues.append(f"第 {number} 行參考格式不符 `檔案` → 部位 — Why：理由：{raw}")
 
+    testplan_path = spec_dir / TESTPLAN
+    tp = None
+    if testplan_path.is_file():
+        tp = parse_testplan(testplan_path.read_text(encoding="utf-8"))
+        issues.extend(check_steps(tasks, phases, tp))
+    else:
+        issues.append("spec 目錄沒有 testplan.md")
+
+    conv_issues, conv_warnings = check_convergence(lines, tasks)
+    issues.extend(conv_issues)
+    warnings.extend(conv_warnings)
+
     cache: dict[Path, str] = {}
     dbml_cache: dict[Path, dict[str, dict]] = {}
     data_model = (spec_dir / DATA_MODEL).resolve()
@@ -348,6 +623,11 @@ def check(spec_dir: Path, tasks_path: Path) -> dict:
                 issues.append(f"第 {ref['line']} 行（{task['id']}）參考的檔案不存在：{ref['file']}")
                 continue
             if not ref["locator"]:
+                continue
+            if ref["file"] == TESTPLAN and tp is not None:
+                missing = check_testplan_locator(ref["locator"], tp)
+                if missing:
+                    issues.append(f"第 {ref['line']} 行（{task['id']}）在 {ref['file']} 找不到：{'、'.join(missing)}")
                 continue
             if path not in cache:
                 cache[path] = path.read_text(encoding="utf-8", errors="replace")

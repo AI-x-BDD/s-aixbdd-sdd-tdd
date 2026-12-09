@@ -2,32 +2,45 @@
 
 ## 測試範疇
 
+- **規劃依據**：`plan.md` 的「系統介面盤點」、`contracts/openapi.yaml`、`data/data-model.dbml`、`ui/plan.md`。本計劃不另外盤點介面。
 - **不納入**：
   - SC-001、SC-002：要量測「首次使用的玩家」的實際表現，自動測試無法代表真人，改由上線前找 5 位玩家試玩。
   - Out of Scope 的觀戰、帳號戰績、聊天、再戰一局、和電腦對戰：第一版不開發，不寫測試。
 
+## 開發順序
+
+User Story 依彼此的依賴排序，不依 spec.md 的優先序；排在後面的 User Story 才能依賴前面的 User Story。
+
+| 順序 | User Story | 依賴 | 理由 |
+| ---- | ---------- | ---- | ---- |
+| 1 | US2 用配對碼和朋友進入同一間房間（P2） | 無 | 其他故事的 Fixture 都要先有玩家與房間 |
+| 2 | US3 雙方設定秘密答案並由房主開局（P3） | US2 | Fixture「準備中房間」用 US2 的配對 API 建立 |
+| 3 | US1 與對手輪流猜數字進行 1A2B 對戰（P1） | US2、US3 | Fixture「對戰中房間」用 US3 的開局 API 建立 |
+
+- 開發順序和 spec 的優先序不同。US1 優先序最高，但它的前置條件要用到 US2、US3 的 API。
+- 每個 User Story 內的案例依下列順序排列：資料庫 TDD Slice → 後端 TDD Slice → Acceptance Journey → 前端 TDD Slice → NFR 驗證。
+
 ## 待開發系統介面
 
-本次沒有 plan.md。介面依 spec.md 與既有程式碼盤點。
+本節沿用 `plan.md`「系統介面盤點」的編號。
 
-| 編號 | 介面 | 端點類型 | 程式碼位置 | 測試組 |
-| ---- | ---- | -------- | ---------- | ------ |
-| F1 | 進入平臺與配對畫面 | 前端（使用者 → 前端） | `frontend/src/App.jsx` 的 `NicknameForm`、`CodeForm` | 前端畫面測試 |
-| F2 | 房間準備畫面 | 前端（使用者 → 前端） | `frontend/src/App.jsx` 的 `Room`、`Preparing` | 前端畫面測試 |
-| F3 | 對戰與結果畫面 | 前端（使用者 → 前端） | `frontend/src/App.jsx` 的 `Playing`、`Finished` | 前端畫面測試 |
-| B1 | 玩家 API | 後端（前端 → 後端） | `backend/src/pvp1a2b_backend/api/routes.py` 的 `POST /api/players` | 後端測試 |
-| B2 | 配對 API | 後端（前端 → 後端） | `backend/src/pvp1a2b_backend/api/routes.py` 的 `POST /api/matches` | 後端測試 |
-| B3 | 房間 API | 後端（前端 → 後端） | `backend/src/pvp1a2b_backend/api/routes.py` 的 `/api/rooms/{room_id}/*` 與 `GET /api/players/me/room` | 後端測試 |
-| D1 | 玩家與房間資料存取 | 資料庫（後端 → MySQL） | `backend/src/pvp1a2b_backend/persistence/room_store.py`、`player_store.py` | 後端測試 |
+| 編號 | 介面 | 端點類型 | 斷言來源 | User Story | 測試組 |
+| ---- | ---- | -------- | -------- | ---------- | ------ |
+| D1 | 玩家與房間資料存取 | 資料庫（後端 → MySQL） | `data/data-model.dbml` → `Table players`、`Table rooms` | US2、US1 | 後端測試 |
+| B1 | 玩家 API | 後端（前端 → 後端） | `contracts/openapi.yaml` → `createPlayer` | US2 | 後端測試 |
+| B2 | 配對 API | 後端（前端 → 後端） | `contracts/openapi.yaml` → `createMatch` | US2、US3、US1 | 後端測試 |
+| B3 | 房間 API | 後端（前端 → 後端） | `contracts/openapi.yaml` → `getRoom`、`getMyRoom`、`setSecret`、`markReady`、`startGame`、`submitGuess`、`leaveRoom` | US2、US3、US1 | 後端測試 |
+| F1 | 進入平臺與配對畫面 | 前端（使用者 → 前端） | `ui/plan.md` → §4 `index.html` | US2 | 前端畫面測試 |
+| F2 | 房間準備畫面 | 前端（使用者 → 前端） | `ui/plan.md` → §4 `room.html` | US3 | 前端畫面測試 |
+| F3 | 對戰與結果畫面 | 前端（使用者 → 前端） | `ui/plan.md` → §4 `game.html` | US1 | 前端畫面測試 |
 
 | 測試組 | 涵蓋介面 | 測試層級 | 測試命令 |
 | ------ | -------- | -------- | -------- |
-| 後端測試 | B1、B2、B3、D1 | Repository 整合測試：直接呼叫 `RoomStore` 連真的 MySQL 8.4；API E2E：真的 uvicorn server 加真的 MySQL 8.4，用 httpx 模擬多位玩家 | `cd backend && uv run pytest` |
+| 後端測試 | D1、B1、B2、B3 | Repository 整合測試：直接呼叫 `RoomStore` 連真的 MySQL 8.4；API E2E：真的 uvicorn server 加真的 MySQL 8.4，用 httpx 模擬多位玩家 | `cd backend && uv run pytest` |
 | 前端畫面測試 | F1、F2、F3 | 瀏覽器 E2E：Playwright 開多個瀏覽器 context → Vite → FastAPI → MySQL | `cd frontend && npm run test:e2e` |
 
 - D1 由 BE-01～BE-03 直接測試 `RoomStore`；其他案例由 B1～B3 的回應驗證資料有正確保存。
-- 開發順序：先 D1 的 Repository 案例，再後端 API 案例，最後前端畫面測試。前端畫面測試的每個案例都呼叫真的後端。
-- 斷言來源：狀態碼與回應欄位取自 `api/routes.py`、`api/presenters.py`、`api/errors.py`；錯誤訊息取自 `domain/rules.py`、`domain/room.py`、`services/room_service.py`、`services/player_service.py`；畫面文字與按鈕名稱取自 `frontend/src/App.jsx`。
+- 斷言來源：狀態碼、回應欄位與錯誤訊息取自 `contracts/openapi.yaml`；欄位約束取自 `data/data-model.dbml`；畫面文字與按鈕名稱取自 `ui/plan.md`。
 
 ## Seams
 
@@ -35,61 +48,64 @@
 
 ### 後端測試
 
-| seam | 介面 | 能抓到 | 抓不到 |
-| ---- | ---- | ------ | ------ |
-| `RoomStore.transaction()` 回傳的 `add`、`get`、`find_waiting` | D1 | 房間欄位存入後讀不回來、同一組配對碼存出兩間等待中房間 | API 回應的格式 |
-| `POST /api/players` | B1、D1 | 暱稱長度檢查錯誤、沒有發 token | 前端是否顯示暱稱 |
-| `POST /api/matches` | B2、D1 | 開房與加房判斷錯誤、同時開房時配對錯誤 | 玩家在畫面上看不到對手暱稱 |
-| `PUT /api/rooms/{room_id}/secret`、`POST /api/rooms/{room_id}/ready`、`POST /api/rooms/{room_id}/start` | B3 | 未準備就能開局、對手看得到答案、改答案沒有取消準備、先手沒有依亂數決定 | 開始按鈕在畫面上是否停用 |
-| `POST /api/rooms/{room_id}/guesses` | B3、D1 | 幾 A 幾 B 算錯、沒有換人、猜到 4A 沒結束 | 雙方畫面 1 秒內是否更新 |
-| `POST /api/rooms/{room_id}/leave`、`GET /api/players/me/room` | B3、D1 | 離開後房主、準備狀態與等待中房間處理錯誤 | 被移到別間房的玩家，畫面是否跟過去 |
-| `GET /api/rooms/{room_id}`（同時是在線報到） | B3 | 斷線超過時限沒有判對手獲勝、開局前閒置被誤判斷線 | 真實網路斷線的偵測時間 |
+| seam | 介面 | User Story | 能抓到 | 抓不到 |
+| ---- | ---- | ---------- | ------ | ------ |
+| `RoomStore.transaction()` 回傳的 `add`、`get`、`find_waiting` | D1 | US2 | 房間欄位存入後讀不回來、同一組配對碼存出兩間等待中房間 | API 回應的格式 |
+| `POST /api/players` | B1、D1 | US2 | 暱稱長度檢查錯誤、沒有發 token | 前端是否顯示暱稱 |
+| `POST /api/matches` | B2、D1 | US2、US3、US1 | 開房與加房判斷錯誤、同時開房時配對錯誤 | 玩家在畫面上看不到對手暱稱 |
+| `PUT /api/rooms/{room_id}/secret`、`POST /api/rooms/{room_id}/ready`、`POST /api/rooms/{room_id}/start` | B3 | US3、US1 | 未準備就能開局、對手看得到答案、改答案沒有取消準備、先手沒有依亂數決定 | 開始按鈕在畫面上是否停用 |
+| `POST /api/rooms/{room_id}/guesses` | B3、D1 | US1 | 幾 A 幾 B 算錯、沒有換人、猜到 4A 沒結束 | 雙方畫面 1 秒內是否更新 |
+| `POST /api/rooms/{room_id}/leave`、`GET /api/players/me/room` | B3、D1 | US2、US3、US1 | 離開後房主、準備狀態與等待中房間處理錯誤 | 被移到別間房的玩家，畫面是否跟過去 |
+| `GET /api/rooms/{room_id}`（同時是在線報到） | B3 | US3、US1 | 斷線超過時限沒有判對手獲勝、開局前閒置被誤判斷線 | 真實網路斷線的偵測時間 |
 
 ### 前端畫面測試
 
-| seam | 介面 | 能抓到 | 抓不到 |
-| ---- | ---- | ------ | ------ |
-| 完整遊玩路徑（兩個瀏覽器 context 操作同一間房） | F1、F2、F3 | 畫面流程斷掉、輪詢沒有同步對手狀態、結果畫面沒公開答案 | 後端在高併發下的配對正確性 |
-| 輸入與狀態提示 | F1、F2、F3 | 錯誤訊息沒有顯示或不是繁體中文、按鈕該停用時沒停用 | 後端錯誤碼的完整清單 |
-| 離開房間 | F2、F3 | 離開後留下的玩家畫面沒更新、被移房的玩家畫面沒跟過去 | 斷線 30 秒的判定（交給後端測試） |
+| seam | 介面 | User Story | 能抓到 | 抓不到 |
+| ---- | ---- | ---------- | ------ | ------ |
+| 配對路徑（兩個瀏覽器 context 用同一組配對碼） | F1 | US2 | 輸入暱稱後畫面沒換、配對後看不到對手 | 後端在高併發下的配對正確性 |
+| 準備路徑 | F2 | US3 | 準備狀態沒有同步、非房主看得到開始按鈕 | 答案是否洩漏在 API 回應（交給後端測試） |
+| 對戰路徑 | F3 | US1 | 猜測紀錄沒有同步、結果畫面沒公開答案 | 幾 A 幾 B 的所有組合（交給後端測試） |
+| 輸入與狀態提示 | F1、F2、F3 | US2、US3、US1 | 錯誤訊息沒有顯示或不是繁體中文、按鈕該停用時沒停用 | 後端錯誤碼的完整清單 |
+| 離開房間 | F2、F3 | US3、US1 | 離開後留下的玩家畫面沒更新、被移房的玩家畫面沒跟過去 | 斷線 30 秒的判定（交給後端測試） |
 
 ## 測試資料與環境
 
 ### 環境
 
 - **資料庫**：`docker compose up -d --wait` 啟動 MySQL 8.4（host port 3307）。後端測試用 `pvp1a2b_test`，每個案例前清空所有資料表。前端畫面測試用 `pvp1a2b_e2e`，每次執行前清空所有資料表。
-- **斷線時限**：BE-38～BE-40 使用另外啟動、斷線時限設為 1 秒的 server；其他案例使用預設的 30 秒。
-- **先手**：後端測試與前端畫面測試啟動的 server，都把先手固定為房主（開房的玩家）。只有 BE-26 使用另外啟動、先手固定為非房主的 server。所以除了 BE-26，對戰中的先手都是小明，後手都是小華。
+- **斷線時限**：BE-42～BE-44 使用另外啟動、斷線時限設為 1 秒的 server；其他案例使用預設的 30 秒。
+- **先手**：後端測試與前端畫面測試啟動的 server，都把先手固定為房主（開房的玩家）。只有 BE-30 使用另外啟動、先手固定為非房主的 server。所以除了 BE-30，對戰中的先手都是小明，後手都是小華。
 - **時間**：Repository 案例傳給 `Room.open` 的 `now` 是 `2026-03-01 10:00:00`。API 與畫面案例使用 server 的目前時間，預期輸出不寫時間值。
+- **NFR 量測**：NV-01 以 `cd frontend && npm run test:nfr` 執行，由 Playwright 重複操作並計時；連前端畫面測試使用的 `pvp1a2b_e2e`，執行前清空所有資料表。
 
 ### Fixtures
 
-| Fixture | 內容 | 建立方式 |
-| ------- | ---- | -------- |
-| 空資料庫 | 所有資料表都是空的，沒有玩家與房間 | 環境段「資料庫」已在每個案例前清空，不需另外建立 |
-| Repository 中的小明 | 玩家小明，token `token-xiaoming` | 空資料庫 + `PlayerStore.add("小明", "token-xiaoming")` |
-| Repository 中的小華 | 玩家小華，token `token-xiaohua` | `PlayerStore.add("小華", "token-xiaohua")` |
-| Repository 中的等待中房間 | 小明用配對碼 `1234` 開的房間，`status` 為 `waiting`，座位只有小明 | Repository 中的小明 + 一個交易 `rooms.add(Room.open("1234", 小明, now))`（`now` 見環境段「時間」） |
-| 已進入的玩家 | 小明、小華、小美、小傑四位玩家，各自有 token。下文「小明的 `id`」指建立小明時回應中的 `id`，其他玩家相同 | 依序呼叫 `POST /api/players`，body 為 `{"nickname": "小明"}`、`{"nickname": "小華"}`、`{"nickname": "小美"}`、`{"nickname": "小傑"}` |
-| 等待中房間 | 小明用配對碼 `1234` 開房，`status: "waiting"`。下文的 `{room_id}` 是這次回應的 `id` | 已進入的玩家 + 小明送出 `{"code": "1234"}` |
-| 準備中房間 | 小明（房主）與小華在 `1234`，`status: "preparing"`，雙方都還沒設答案 | 等待中房間 + 小華送出 `{"code": "1234"}` |
-| 小華已準備 | 準備中房間，小華答案 `0371`、已準備；小明還沒設答案 | 準備中房間 + 小華呼叫 `PUT /api/rooms/{room_id}/secret`，body 為 `{"secret": "0371"}`，再呼叫 `POST /api/rooms/{room_id}/ready` |
-| 雙方已準備 | 小明答案 `5079`、小華答案 `0371`，兩人都已準備 | 小華已準備 + 小明呼叫 `PUT /api/rooms/{room_id}/secret`，body 為 `{"secret": "5079"}`，再呼叫 `POST /api/rooms/{room_id}/ready` |
-| 對戰中房間 | `status: "playing"`，先手是小明（環境段「先手」），還沒有猜測紀錄 | 雙方已準備 + 小明呼叫 `POST /api/rooms/{room_id}/start` |
-| 已結束的房間 | 小明猜中小華的答案獲勝，`status: "finished"`，猜測紀錄恰好 1 筆 | 對戰中房間 + 小明呼叫 `POST /api/rooms/{room_id}/guesses`，body 為 `{"guess": "0371"}` |
-| 兩間 1234 房間 | 房間 A：小明（房主）與小華，`preparing`；房間 B：小美獨自等待。房間 A 的 `id` 取自小明開房的回應，房間 B 的 `id` 取自小美的回應 | 準備中房間 + 小美送出 `{"code": "1234"}` |
-| 未進入平臺的瀏覽器 | 一個 Playwright context 開啟首頁，畫面顯示「輸入暱稱」，還沒有輸入暱稱 | 開一個新的瀏覽器，開啟首頁 |
-| 瀏覽器玩家 | 每位玩家一個 Playwright context，已輸入暱稱並按「進入平臺」 | 每位玩家開一個新的瀏覽器，在「暱稱」輸入自己的暱稱，按「進入平臺」 |
-| 不重複配對碼 | 每個前端案例使用不同的 4 位數配對碼，避免平行執行時配對到其他案例的房間；下文以 `0001` 表示 | 每個前端案例選一個其他案例沒有用過的 4 位數配對碼 |
-| 同房的瀏覽器玩家 | 小明（房主）與小華各自一個已進入平臺的瀏覽器，用配對碼 `0001` 進入同一間房 | 瀏覽器玩家小明、小華 + 小明、小華依序在「配對碼」輸入 `0001`，按「配對」 |
-| 小華已準備的同房玩家 | 同房的瀏覽器玩家，小華已設答案 `0371` 並按「準備」 | 同房的瀏覽器玩家 + 小華在「秘密答案」輸入 `0371`，按「設定答案」，再按「準備」 |
-| 已開局的瀏覽器玩家 | 同房的瀏覽器玩家，小明答案 `5079`、小華答案 `0371`，小明已按「開始遊戲」；先手是小明（環境段「先手」） | 小華已準備的同房玩家 + 小明在「秘密答案」輸入 `5079`，按「設定答案」與「準備」，再按「開始遊戲」 |
+| Fixture | 內容 | 建立方式 | 最早可用 |
+| ------- | ---- | -------- | -------- |
+| 空資料庫 | 所有資料表都是空的，沒有玩家與房間 | 環境段「資料庫」已在每個案例前清空，不需另外建立 | US2 第一個案例 |
+| Repository 中的小明 | 玩家小明，token `token-xiaoming` | 空資料庫 + `PlayerStore.add("小明", "token-xiaoming")` | US2 第一個案例 |
+| Repository 中的小華 | 玩家小華，token `token-xiaohua` | `PlayerStore.add("小華", "token-xiaohua")` | US2 第一個案例 |
+| Repository 中的等待中房間 | 小明用配對碼 `1234` 開的房間，`status` 為 `waiting`，座位只有小明 | Repository 中的小明 + 一個交易 `rooms.add(Room.open("1234", 小明, now))`（`now` 見環境段「時間」） | US2 BE-01 之後 |
+| 已進入的玩家 | 小明、小華、小美、小傑四位玩家，各自有 token。下文「小明的 `id`」指建立小明時回應中的 `id`，其他玩家相同 | 依序呼叫 `POST /api/players`，body 為 `{"nickname": "小明"}`、`{"nickname": "小華"}`、`{"nickname": "小美"}`、`{"nickname": "小傑"}` | US2 BE-04 之後 |
+| 等待中房間 | 小明用配對碼 `1234` 開房，`status: "waiting"`。下文的 `{room_id}` 是這次回應的 `id` | 已進入的玩家 + 小明送出 `{"code": "1234"}` | US2 BE-08 之後 |
+| 準備中房間 | 小明（房主）與小華在 `1234`，`status: "preparing"`，雙方都還沒設答案 | 等待中房間 + 小華送出 `{"code": "1234"}` | US2 BE-10 之後 |
+| 兩間 1234 房間 | 房間 A：小明（房主）與小華，`preparing`；房間 B：小美獨自等待。房間 A 的 `id` 取自小明開房的回應，房間 B 的 `id` 取自小美的回應 | 準備中房間 + 小美送出 `{"code": "1234"}` | US2 BE-11 之後 |
+| 小華已準備 | 準備中房間，小華答案 `0371`、已準備；小明還沒設答案 | 準備中房間 + 小華呼叫 `PUT /api/rooms/{room_id}/secret`，body 為 `{"secret": "0371"}`，再呼叫 `POST /api/rooms/{room_id}/ready` | US3 BE-17 之後 |
+| 雙方已準備 | 小明答案 `5079`、小華答案 `0371`，兩人都已準備 | 小華已準備 + 小明呼叫 `PUT /api/rooms/{room_id}/secret`，body 為 `{"secret": "5079"}`，再呼叫 `POST /api/rooms/{room_id}/ready` | US3 BE-17 之後 |
+| 對戰中房間 | `status: "playing"`，先手是小明（環境段「先手」），還沒有猜測紀錄 | 雙方已準備 + 小明呼叫 `POST /api/rooms/{room_id}/start` | US3 BE-23 之後 |
+| 已結束的房間 | 小明猜中小華的答案獲勝，`status: "finished"`，猜測紀錄恰好 1 筆 | 對戰中房間 + 小明呼叫 `POST /api/rooms/{room_id}/guesses`，body 為 `{"guess": "0371"}` | US1 BE-36 之後 |
+| 未進入平臺的瀏覽器 | 一個 Playwright context 開啟首頁，畫面顯示「輸入暱稱」，還沒有輸入暱稱 | 開一個新的瀏覽器，開啟首頁 | US2 第一個案例 |
+| 不重複配對碼 | 每個前端案例使用不同的 4 位數配對碼，避免平行執行時配對到其他案例的房間；下文以 `0001` 表示 | 每個前端案例選一個其他案例沒有用過的 4 位數配對碼 | US2 第一個案例 |
+| 瀏覽器玩家 | 每位玩家一個 Playwright context，已輸入暱稱並按「進入平臺」 | 每位玩家開一個新的瀏覽器，在「暱稱」輸入自己的暱稱，按「進入平臺」 | US2 FE-01 之後 |
+| 同房的瀏覽器玩家 | 小明（房主）與小華各自一個已進入平臺的瀏覽器，用配對碼 `0001` 進入同一間房 | 瀏覽器玩家小明、小華 + 小明、小華依序在「配對碼」輸入 `0001`，按「配對」 | US2 FE-01 之後 |
+| 小華已準備的同房玩家 | 同房的瀏覽器玩家，小華已設答案 `0371` 並按「準備」 | 同房的瀏覽器玩家 + 小華在「秘密答案」輸入 `0371`，按「設定答案」，再按「準備」 | US3 FE-04 之後 |
+| 已開局的瀏覽器玩家 | 同房的瀏覽器玩家，小明答案 `5079`、小華答案 `0371`，小明已按「開始遊戲」；先手是小明（環境段「先手」） | 小華已準備的同房玩家 + 小明在「秘密答案」輸入 `5079`，按「設定答案」與「準備」，再按「開始遊戲」 | US3 FE-04 之後 |
 
 **驗算**：`0458` 對 `0371` 是 1A0B；`2468` 對 `5079` 是 0A0B；`0371` 對 `0371` 是 4A0B。
 
 ## 測試案例
 
-每個案例是一個 red → green 循環。`tdd` 依編號順序開發，先做完後端測試，再做前端畫面測試。
+每個 TDD Slice 與 Acceptance Journey 是一個紅燈 → 綠燈 → 重構循環。`tasks` 把每個案例拆成 `/tdd 紅燈`、`/tdd 綠燈`、`/tdd 重構` 三個任務。NFR 驗證案例不屬於 TDD 循環，由 `tasks` 排成 `[非 TDD]` 任務。
 
 各欄位的用法：
 
@@ -100,6 +116,7 @@
 - **必須不變** → Assert：輸入前已經存在、輸入後必須相同的狀態。只從觀測通道讀取，不另做會改變狀態的操作。沒有這種狀態時寫「無」並寫出原因。
 - **意圖**、**預期 Red** → 意圖驗證：意圖只寫一個要防止的錯誤；預期 Red 寫這個錯誤發生時，從觀測通道會讀到的值。功能還沒實作時的失敗（例如路由不存在的 404）不寫在預期 Red。
 - **需求依據**：意圖被破壞時會違反的需求。流程經過、但沒有斷言的需求不列。
+- **量測步驟**、**通過門檻**、**執行時機**：只用在 NFR 驗證。量測步驟寫重複的操作與次數，使用具體值；通過門檻寫可以直接判定通過或失敗的數值條件；執行時機寫在哪個案例或 User Story 之後執行。NFR 驗證的類型、介面／seam、意圖、前置條件、觀測通道與需求依據，用法同 TDD Slice。
 
 比對方式：
 
@@ -109,9 +126,12 @@
 - 「看到「文字」」、「沒有「文字」」：頁面上有或沒有這段文字。
 - 「1 秒內」：在 1 秒內等到這個結果，超過 1 秒就失敗。
 
-### 後端測試
+### US2 用配對碼和朋友進入同一間房間（開發順序 1）
 
-### BE-01 房間存入後能完整讀回
+- **涵蓋需求**：US2-1～US2-8、FR-007～FR-010、FR-014、FR-016、NFR-001、NFR-002
+- **Independent Test**：由 FE-01 驗證
+
+#### BE-01 房間存入後能完整讀回
 
 - **類型**：TDD Slice
 - **介面／seam**：D1／`RoomStore.transaction()` 的 `add`、`get`
@@ -124,7 +144,7 @@
 - **預期 Red**：讀回的 `Room` 至少有一個欄位和存入的不同，例如 `seats` 是空的
 - **需求依據**：FR-009
 
-### BE-02 依配對碼找到等待中房間
+#### BE-02 依配對碼找到等待中房間
 
 - **類型**：TDD Slice
 - **介面／seam**：D1／`RoomStore.transaction()` 的 `find_waiting`
@@ -137,7 +157,7 @@
 - **預期 Red**：`find_waiting("5678")` 回傳小明的房間
 - **需求依據**：FR-008
 
-### BE-03 同一組配對碼只能存一間等待中房間
+#### BE-03 同一組配對碼只能存一間等待中房間
 
 - **類型**：TDD Slice
 - **介面／seam**：D1／`RoomStore.transaction()` 的 `add`
@@ -150,7 +170,7 @@
 - **預期 Red**：新增成功，沒有丟出例外
 - **需求依據**：FR-009、US2-5
 
-### BE-04 輸入暱稱進入平臺
+#### BE-04 輸入暱稱進入平臺
 
 - **類型**：TDD Slice
 - **介面／seam**：B1／`POST /api/players`
@@ -163,7 +183,7 @@
 - **預期 Red**：201，但回應沒有 `token`，或 `token` 是空字串
 - **需求依據**：FR-014、US2-1
 
-### BE-05 空暱稱被拒絕
+#### BE-05 空暱稱被拒絕
 
 - **類型**：TDD Slice
 - **介面／seam**：B1／`POST /api/players`
@@ -176,7 +196,7 @@
 - **預期 Red**：回應 201，回應有 `token`
 - **需求依據**：FR-014、US2-2、NFR-002
 
-### BE-06 暱稱長度上限是 12 個字
+#### BE-06 暱稱長度上限是 12 個字
 
 - **類型**：TDD Slice
 - **介面／seam**：B1／`POST /api/players`
@@ -189,7 +209,7 @@
 - **預期 Red**：13 個字的請求回 201
 - **需求依據**：FR-014、NFR-002
 
-### BE-07 沒有 token 不能配對
+#### BE-07 沒有 token 不能配對
 
 - **類型**：TDD Slice
 - **介面／seam**：B2／`POST /api/matches`
@@ -202,7 +222,7 @@
 - **預期 Red**：回應 200，回傳一間 `"code": "1234"` 的房間
 - **需求依據**：FR-014、NFR-002
 
-### BE-08 沒有等待中房間時開新房
+#### BE-08 沒有等待中房間時開新房
 
 - **類型**：TDD Slice
 - **介面／seam**：B2／`POST /api/matches`
@@ -215,7 +235,7 @@
 - **預期 Red**：回應不是 200，小明沒有拿到房間
 - **需求依據**：FR-009、US2-3
 
-### BE-09 讀取自己目前的房間
+#### BE-09 讀取自己目前的房間
 
 - **類型**：TDD Slice
 - **介面／seam**：B3／`GET /api/players/me/room`
@@ -228,7 +248,7 @@
 - **預期 Red**：小明的第二個回應 404，`detail` 等於「你還沒有進入房間，請輸入配對碼」
 - **需求依據**：FR-016（留下的玩家靠這個端點找到被移到的房間）
 
-### BE-10 加入同配對碼的等待中房間
+#### BE-10 加入同配對碼的等待中房間
 
 - **類型**：TDD Slice
 - **介面／seam**：B2／`POST /api/matches`
@@ -241,7 +261,7 @@
 - **預期 Red**：小華回應的 `id` 不等於 `{room_id}`，`host_id` 等於小華的 `id`
 - **需求依據**：FR-008、US2-4
 
-### BE-11 房間已滿時開另一間新房
+#### BE-11 房間已滿時開另一間新房
 
 - **類型**：TDD Slice
 - **介面／seam**：B2／`POST /api/matches`
@@ -254,7 +274,7 @@
 - **預期 Red**：小美回應的 `id` 等於 `{room_id}`，`players` 有 3 人
 - **需求依據**：FR-010、US2-6
 
-### BE-12 配對碼格式錯誤被拒絕
+#### BE-12 配對碼格式錯誤被拒絕
 
 - **類型**：TDD Slice
 - **介面／seam**：B2／`POST /api/matches`
@@ -267,7 +287,7 @@
 - **預期 Red**：回應 200，回傳一間 `"code": "12a4"` 的房間
 - **需求依據**：FR-007、US2-7、NFR-002
 
-### BE-13 配對碼可以重複數字與 0 開頭
+#### BE-13 配對碼可以重複數字與 0 開頭
 
 - **類型**：TDD Slice
 - **介面／seam**：B2／`POST /api/matches`
@@ -280,7 +300,7 @@
 - **預期 Red**：回應 422，配對碼被拒絕
 - **需求依據**：FR-007
 
-### BE-14 兩人同時送出同一組新配對碼
+#### BE-14 兩人同時送出同一組新配對碼
 
 - **類型**：TDD Slice
 - **介面／seam**：B2、D1／`POST /api/matches`
@@ -293,345 +313,7 @@
 - **預期 Red**：兩人拿到不同的 `id`，兩個回應都是 `"status": "waiting"`
 - **需求依據**：FR-009、US2-5
 
-### BE-15 不在房間裡的人讀不到房間
-
-- **類型**：TDD Slice
-- **介面／seam**：B3／`GET /api/rooms/{room_id}`
-- **意圖**：防止其他玩家偷看別人的房間
-- **前置條件**：Fixture「等待中房間」
-- **輸入**：小美呼叫 `GET /api/rooms/{room_id}`
-- **觀測通道**：小美的回應；小明讀取 `GET /api/rooms/{room_id}`
-- **預期輸出**：小美收到 404，`detail` 等於「找不到這間房間，請重新輸入配對碼」
-- **必須不變**：小明讀到的 `players` 仍恰好是小明
-- **預期 Red**：小美收到 200，回應有小明房間的 `players`
-- **需求依據**：FR-015、NFR-002
-
-### BE-16 對手看得到準備狀態
-
-- **類型**：TDD Slice
-- **介面／seam**：B3／`PUT /api/rooms/{room_id}/secret`、`POST /api/rooms/{room_id}/ready`
-- **意圖**：防止玩家準備後，對手讀到的準備狀態沒有更新
-- **前置條件**：Fixture「準備中房間」
-- **輸入**：小華呼叫 `PUT /api/rooms/{room_id}/secret`，body 為 `{"secret": "0371"}`，再呼叫 `POST /api/rooms/{room_id}/ready`
-- **觀測通道**：小明讀取 `GET /api/rooms/{room_id}` 的回應
-- **預期輸出**：`players` 中小華的 `"ready": true`
-- **必須不變**：`players` 中小明的 `"ready": false`
-- **預期 Red**：`players` 中小華的 `"ready": false`
-- **需求依據**：FR-012、US3-1
-
-### BE-17 準備階段看不到對手答案
-
-- **類型**：TDD Slice
-- **介面／seam**：B3／`GET /api/rooms/{room_id}`
-- **意圖**：防止準備階段，對手的秘密答案出現在自己讀到的房間資料
-- **前置條件**：Fixture「小華已準備」
-- **輸入**：小明呼叫 `GET /api/rooms/{room_id}`
-- **觀測通道**：小明的回應
-- **預期輸出**：整份回應不含 `0371`，`my_secret` 是 `null`
-- **必須不變**：`players` 中小華的 `"ready": true`
-- **預期 Red**：回應含 `0371`，例如出現在小華的玩家資料中
-- **需求依據**：FR-015、US3-1、SC-005
-
-### BE-18 沒有答案不能準備
-
-- **類型**：TDD Slice
-- **介面／seam**：B3／`POST /api/rooms/{room_id}/ready`
-- **意圖**：防止沒有答案的玩家準備，開局後對手無從猜起
-- **前置條件**：Fixture「準備中房間」
-- **輸入**：小華沒有設答案就呼叫 `POST /api/rooms/{room_id}/ready`
-- **觀測通道**：回應；小明讀取房間
-- **預期輸出**：409，`detail` 等於「請先設定秘密答案」
-- **必須不變**：小明讀到 `players` 中小華的 `"ready": false`
-- **預期 Red**：回應 200，小明讀到小華的 `"ready": true`
-- **需求依據**：FR-012、US3-2、NFR-002
-
-### BE-19 答案有重複數字被拒絕
-
-- **類型**：TDD Slice
-- **介面／seam**：B3／`PUT /api/rooms/{room_id}/secret`
-- **意圖**：防止秘密答案違反 4 個不重複數字的規則
-- **前置條件**：Fixture「準備中房間」
-- **輸入**：小明送出 `{"secret": "1123"}`
-- **觀測通道**：回應；小明讀取房間
-- **預期輸出**：422，`detail` 等於「請輸入 4 個不重複的數字」
-- **必須不變**：小明讀到的 `my_secret` 仍是 `null`
-- **預期 Red**：回應 200，小明讀到 `"my_secret": "1123"`
-- **需求依據**：FR-011、US3-3、NFR-002
-
-### BE-20 答案可以 0 開頭
-
-- **類型**：TDD Slice
-- **介面／seam**：B3／`PUT /api/rooms/{room_id}/secret`
-- **意圖**：防止 0 開頭的答案被當成 3 位數拒絕
-- **前置條件**：Fixture「準備中房間」
-- **輸入**：小明送出 `{"secret": "0371"}`
-- **觀測通道**：回應
-- **預期輸出**：200，`"my_secret": "0371"`
-- **必須不變**：`players` 中小明的 `"ready": false`
-- **預期 Red**：回應 422，答案被拒絕
-- **需求依據**：FR-011
-
-### BE-21 改答案會取消準備
-
-- **類型**：TDD Slice
-- **介面／seam**：B3／`PUT /api/rooms/{room_id}/secret`
-- **意圖**：防止玩家準備後偷換答案，對手卻以為對方仍已準備
-- **前置條件**：Fixture「小華已準備」
-- **輸入**：小華送出 `{"secret": "5078"}`
-- **觀測通道**：小明讀取房間
-- **預期輸出**：`players` 中小華的 `"ready": false`
-- **必須不變**：`"status": "preparing"`
-- **預期 Red**：`players` 中小華的 `"ready": true`
-- **需求依據**：FR-012、US3-4
-
-### BE-22 雙方準備後房主開始遊戲
-
-- **類型**：TDD Slice
-- **介面／seam**：B3／`POST /api/rooms/{room_id}/start`
-- **意圖**：防止雙方都已準備時，房主仍無法開局
-- **前置條件**：Fixture「雙方已準備」
-- **輸入**：小明呼叫 `POST /api/rooms/{room_id}/start`
-- **觀測通道**：回應
-- **預期輸出**：200，`"status": "playing"`，`game.guesses` 恰好是空陣列
-- **必須不變**：`players` 仍恰好是小明與小華
-- **預期 Red**：回應 409，`"status"` 仍是 `"preparing"`
-- **需求依據**：FR-013、US3-5
-
-### BE-23 對手還沒準備不能開始
-
-- **類型**：TDD Slice
-- **介面／seam**：B3／`POST /api/rooms/{room_id}/start`
-- **意圖**：防止房主在對手還沒準備時開局
-- **前置條件**：Fixture「準備中房間」；小明呼叫 `PUT /api/rooms/{room_id}/secret`，body 為 `{"secret": "5079"}`，再呼叫 `POST /api/rooms/{room_id}/ready`
-- **輸入**：小明呼叫 `POST /api/rooms/{room_id}/start`
-- **觀測通道**：回應；小明讀取房間
-- **預期輸出**：409，`detail` 等於「請等對手準備好再開始」
-- **必須不變**：小明讀到 `"status": "preparing"`，`"can_start": false`
-- **預期 Red**：回應 200，`"status": "playing"`
-- **需求依據**：FR-013、US3-6、NFR-002
-
-### BE-24 房主獨自一人不能開始
-
-- **類型**：TDD Slice
-- **介面／seam**：B3／`POST /api/rooms/{room_id}/start`
-- **意圖**：防止只有一位玩家就開局
-- **前置條件**：Fixture「等待中房間」；小明呼叫 `PUT /api/rooms/{room_id}/secret`，body 為 `{"secret": "5079"}`，再呼叫 `POST /api/rooms/{room_id}/ready`
-- **輸入**：小明呼叫 `POST /api/rooms/{room_id}/start`
-- **觀測通道**：回應；小明讀取房間
-- **預期輸出**：409，`detail` 等於「請等對手準備好再開始」
-- **必須不變**：小明讀到 `"status": "waiting"`
-- **預期 Red**：回應 200，`"status": "playing"`
-- **需求依據**：FR-013、NFR-002
-
-### BE-25 非房主不能開始
-
-- **類型**：TDD Slice
-- **介面／seam**：B3／`POST /api/rooms/{room_id}/start`
-- **意圖**：防止非房主搶先開局
-- **前置條件**：Fixture「雙方已準備」
-- **輸入**：小華呼叫 `POST /api/rooms/{room_id}/start`
-- **觀測通道**：回應；小華讀取房間
-- **預期輸出**：403，`detail` 等於「只有房主可以開始遊戲，請等待房主開始」
-- **必須不變**：小華讀到 `"status": "preparing"`，`"can_start": false`
-- **預期 Red**：回應 200，`"status": "playing"`
-- **需求依據**：FR-013、US3-7、NFR-002
-
-### BE-26 先手依亂數結果決定
-
-- **類型**：TDD Slice
-- **介面／seam**：B3／`POST /api/rooms/{room_id}/start`、`GET /api/rooms/{room_id}`
-- **意圖**：防止先手寫死成房主，沒有依亂數結果決定
-- **前置條件**：環境段「先手」中先手固定為非房主的 server；Fixture「雙方已準備」
-- **輸入**：小明呼叫 `POST /api/rooms/{room_id}/start`，接著小明與小華各讀取一次房間
-- **觀測通道**：兩個讀取的回應
-- **預期輸出**：兩個回應的 `game.first_player_id` 與 `game.turn_player_id` 都等於小華的 `id`
-- **必須不變**：兩個回應的 `host_id` 仍等於小明的 `id`
-- **預期 Red**：`game.first_player_id` 等於小明的 `id`（房主）
-- **需求依據**：FR-001、US1-1
-
-### BE-27 猜測後記錄幾 A 幾 B
-
-- **類型**：TDD Slice
-- **介面／seam**：B3／`POST /api/rooms/{room_id}/guesses`
-- **意圖**：防止幾 A 幾 B 算錯
-- **前置條件**：Fixture「對戰中房間」
-- **輸入**：小明送出 `{"guess": "0458"}`
-- **觀測通道**：小明的回應
-- **預期輸出**：`game.guesses` 恰好 1 筆：`"nickname": "小明"`，`"guess": "0458"`，`"a": 1`，`"b": 0`（見驗算）
-- **必須不變**：`"status": "playing"`
-- **預期 Red**：該筆的 `a`、`b` 不是 `1`、`0`
-- **需求依據**：FR-004、US1-2、SC-003
-
-### BE-28 猜測後換對手猜
-
-- **類型**：TDD Slice
-- **介面／seam**：B3／`POST /api/rooms/{room_id}/guesses`
-- **意圖**：防止猜測後沒有換對手猜
-- **前置條件**：Fixture「對戰中房間」
-- **輸入**：小明送出 `{"guess": "0458"}`
-- **觀測通道**：小明的回應；小華讀取房間
-- **預期輸出**：兩個回應的 `game.turn_player_id` 都等於小華的 `id`
-- **必須不變**：小華讀到 `"status": "playing"`
-- **預期 Red**：`game.turn_player_id` 仍等於小明的 `id`
-- **需求依據**：FR-004、US1-2
-
-### BE-29 還沒輪到的人不能猜
-
-- **類型**：TDD Slice
-- **介面／seam**：B3／`POST /api/rooms/{room_id}/guesses`
-- **意圖**：防止後手搶先猜測
-- **前置條件**：Fixture「對戰中房間」
-- **輸入**：小華送出 `{"guess": "1234"}`
-- **觀測通道**：回應；小明讀取房間
-- **預期輸出**：409，`detail` 等於「還沒輪到你」
-- **必須不變**：小明讀到 `game.guesses` 恰好是空陣列，`game.turn_player_id` 仍等於小明的 `id`
-- **預期 Red**：回應 200，`game.guesses` 有 1 筆小華的猜測
-- **需求依據**：FR-002、US1-3、NFR-002
-
-### BE-30 猜測格式錯誤不換人
-
-- **類型**：TDD Slice
-- **介面／seam**：B3／`POST /api/rooms/{room_id}/guesses`
-- **意圖**：防止格式錯誤的猜測被當成一次有效猜測
-- **前置條件**：Fixture「對戰中房間」
-- **輸入**：小明送出 `{"guess": "1123"}`
-- **觀測通道**：回應；小明讀取房間
-- **預期輸出**：422，`detail` 等於「請輸入 4 個不重複的數字」
-- **必須不變**：小明讀到 `game.guesses` 恰好是空陣列，`game.turn_player_id` 仍等於小明的 `id`
-- **預期 Red**：回應 200，`game.guesses` 有 1 筆 `"guess": "1123"`，`turn_player_id` 換成小華的 `id`
-- **需求依據**：FR-003、US1-4、NFR-002
-
-### BE-31 開局前不能猜
-
-- **類型**：TDD Slice
-- **介面／seam**：B3／`POST /api/rooms/{room_id}/guesses`
-- **意圖**：防止準備階段就開始猜測
-- **前置條件**：Fixture「雙方已準備」（還沒開始）
-- **輸入**：小明送出 `{"guess": "0371"}`
-- **觀測通道**：回應；小明讀取房間
-- **預期輸出**：409，`detail` 等於「遊戲還沒開始」
-- **必須不變**：小明讀到 `"status": "preparing"`，`game` 是 `null`
-- **預期 Red**：回應不是 409：沒有開局檢查時，猜測被接受（200），或處理猜測時出錯（500）
-- **需求依據**：FR-002、NFR-002
-
-### BE-32 猜中 4A 結束遊戲
-
-- **類型**：TDD Slice
-- **介面／seam**：B3／`POST /api/rooms/{room_id}/guesses`
-- **意圖**：防止猜中 4A 後遊戲沒有結束
-- **前置條件**：Fixture「對戰中房間」
-- **輸入**：小明送出 `{"guess": "0371"}`（小華的答案）
-- **觀測通道**：小明的回應
-- **預期輸出**：`"status": "finished"`，`game.winner_id` 等於小明的 `id`，`"end_reason": "guessed"`
-- **必須不變**：`players` 仍恰好是小明與小華
-- **預期 Red**：`"status": "playing"`，`game.turn_player_id` 換成小華的 `id`
-- **需求依據**：FR-005、US1-5
-
-### BE-33 遊戲結束後公開雙方答案
-
-- **類型**：TDD Slice
-- **介面／seam**：B3／`GET /api/rooms/{room_id}`
-- **意圖**：防止遊戲結束後沒有公開雙方答案
-- **前置條件**：Fixture「已結束的房間」
-- **輸入**：小明與小華各讀取一次房間
-- **觀測通道**：兩個回應
-- **預期輸出**：兩個回應的 `game.secrets` 都恰好有兩筆：小明的 `id` 對應 `"5079"`，小華的 `id` 對應 `"0371"`
-- **必須不變**：兩個回應都是 `"status": "finished"`，`game.winner_id` 等於小明的 `id`
-- **預期 Red**：`game.secrets` 是 `null`
-- **需求依據**：FR-015、US1-6
-
-### BE-34 對戰中看不到對手答案
-
-- **類型**：TDD Slice
-- **介面／seam**：B3／`GET /api/rooms/{room_id}`
-- **意圖**：防止分出勝負前洩漏對手答案
-- **前置條件**：Fixture「對戰中房間」；小明送出 `{"guess": "2468"}`
-- **輸入**：小明與小華各讀取一次房間
-- **觀測通道**：兩個回應
-- **預期輸出**：小明的整份回應不含 `0371`，小華的整份回應不含 `5079`，兩人的 `game.secrets` 都是 `null`
-- **必須不變**：小明的 `"my_secret": "5079"`，小華的 `"my_secret": "0371"`
-- **預期 Red**：`game.secrets` 有值，小明的回應含 `0371`
-- **需求依據**：FR-015、SC-005
-
-### BE-35 遊戲結束後再猜，提示遊戲已經結束
-
-- **類型**：TDD Slice
-- **介面／seam**：B3／`POST /api/rooms/{room_id}/guesses`
-- **意圖**：防止結束後送出猜測的玩家，收到「還沒輪到你」這類錯誤的原因
-- **前置條件**：Fixture「已結束的房間」
-- **輸入**：小華送出 `{"guess": "1234"}`
-- **觀測通道**：回應；小明讀取房間
-- **預期輸出**：409，`detail` 等於「遊戲已經結束」
-- **必須不變**：小明讀到 `game.guesses` 仍恰好 1 筆，`game.winner_id` 仍等於小明的 `id`
-- **預期 Red**：回應 409，`detail` 等於「還沒輪到你」
-- **需求依據**：FR-005、NFR-002
-
-### BE-36 遊戲結束後可以配對新房
-
-- **類型**：TDD Slice
-- **介面／seam**：B2／`POST /api/matches`
-- **意圖**：防止結束後玩家被舊房間卡住，無法開始下一局
-- **前置條件**：Fixture「已結束的房間」
-- **輸入**：小明送出 `{"code": "2468"}`
-- **觀測通道**：回應；小明呼叫 `GET /api/players/me/room`；小華讀取 `GET /api/rooms/{room_id}`
-- **預期輸出**：200，`id` 不等於 `{room_id}`，`"code": "2468"`，`"status": "waiting"`；`GET /api/players/me/room` 的 `id` 等於這個新房間的 `id`
-- **必須不變**：小華讀到舊房間仍是 `"status": "finished"`，`game.winner_id` 等於小明的 `id`
-- **預期 Red**：回應 409，`GET /api/players/me/room` 仍回傳 `{room_id}`
-- **需求依據**：FR-005、US1-6
-
-### BE-37 對戰中離開，對手獲勝
-
-- **類型**：TDD Slice
-- **介面／seam**：B3／`POST /api/rooms/{room_id}/leave`
-- **意圖**：防止有人中途離開後，留下的玩家永遠等不到結果
-- **前置條件**：Fixture「對戰中房間」
-- **輸入**：小華呼叫 `POST /api/rooms/{room_id}/leave`
-- **觀測通道**：小華的回應；小明讀取房間
-- **預期輸出**：小華收到 204；小明讀到 `"status": "finished"`，`game.winner_id` 等於小明的 `id`，`"end_reason": "opponent_left"`
-- **必須不變**：小明讀到 `game.guesses` 恰好是空陣列
-- **預期 Red**：小明讀到 `"status": "playing"`
-- **需求依據**：FR-006、US1-7
-
-### BE-38 斷線超過時限，對手獲勝
-
-- **類型**：TDD Slice
-- **介面／seam**：B3／`GET /api/rooms/{room_id}`
-- **意圖**：防止對手關掉瀏覽器後，遊戲永遠不會結束
-- **前置條件**：環境段「斷線時限」的 1 秒 server；Fixture「對戰中房間」
-- **輸入**：小華 1.5 秒沒有讀取房間，之後小明讀取房間
-- **觀測通道**：小明的回應
-- **預期輸出**：`"status": "finished"`，`game.winner_id` 等於小明的 `id`，`"end_reason": "opponent_left"`
-- **必須不變**：`game.guesses` 恰好是空陣列
-- **預期 Red**：`"status": "playing"`
-- **需求依據**：FR-006、US1-7
-
-### BE-39 持續輪詢的玩家不會被判斷線
-
-- **類型**：TDD Slice
-- **介面／seam**：B3／`GET /api/rooms/{room_id}`
-- **意圖**：防止正常輪詢的玩家被誤判斷線
-- **前置條件**：環境段「斷線時限」的 1 秒 server；Fixture「對戰中房間」
-- **輸入**：小明與小華每 0.3 秒輪流讀取房間，持續 2 秒
-- **觀測通道**：最後一次讀取的回應
-- **預期輸出**：`"status": "playing"`，`game.winner_id` 是 `null`
-- **必須不變**：`game.turn_player_id` 仍等於小明的 `id`
-- **預期 Red**：`"status": "finished"`，`"end_reason": "opponent_left"`
-- **需求依據**：FR-006
-
-### BE-40 開局前的閒置不算斷線
-
-- **類型**：TDD Slice
-- **介面／seam**：B3／`POST /api/rooms/{room_id}/start`
-- **意圖**：防止準備階段等太久，一開局就被判斷線
-- **前置條件**：環境段「斷線時限」的 1 秒 server；Fixture「雙方已準備」
-- **輸入**：雙方閒置 1.5 秒後，小明呼叫 `POST /api/rooms/{room_id}/start`，接著小華讀取房間
-- **觀測通道**：小華的回應
-- **預期輸出**：`"status": "playing"`，`game.winner_id` 是 `null`
-- **必須不變**：`players` 仍恰好是小明與小華
-- **預期 Red**：`"status": "finished"`，`"end_reason": "opponent_left"`
-- **需求依據**：FR-006
-
-### BE-41 等待中離開後，配對碼可以重新開房
+#### BE-15 等待中離開後，配對碼可以重新開房
 
 - **類型**：TDD Slice
 - **介面／seam**：B3／`POST /api/rooms/{room_id}/leave`
@@ -644,92 +326,28 @@
 - **預期 Red**：小美回應的 `id` 等於 `{room_id}`
 - **需求依據**：FR-016、US2-8
 
-### BE-42 開局前房主離開，對手成為房主
-
-- **類型**：TDD Slice
-- **介面／seam**：B3／`POST /api/rooms/{room_id}/leave`
-- **意圖**：防止房主離開後，留下的玩家沒有成為房主而無法開局
-- **前置條件**：Fixture「小華已準備」
-- **輸入**：小明呼叫 `POST /api/rooms/{room_id}/leave`，接著小華讀取房間
-- **觀測通道**：小華的回應
-- **預期輸出**：`host_id` 等於小華的 `id`，`"status": "waiting"`，`players` 恰好是小華，小華的 `"ready": false`
-- **必須不變**：`"code": "1234"`
-- **預期 Red**：`host_id` 仍等於小明的 `id`
-- **需求依據**：FR-016、US3-8
-
-### BE-43 留下的玩家被移到同配對碼的等待中房間
-
-- **類型**：TDD Slice
-- **介面／seam**：B3／`POST /api/rooms/{room_id}/leave`、`GET /api/players/me/room`
-- **意圖**：防止同一組配對碼同時有兩間等待中房間，讓兩位等待的玩家互相等不到
-- **前置條件**：Fixture「兩間 1234 房間」
-- **輸入**：小明呼叫 `POST /api/rooms/{房間 A 的 id}/leave`，接著小華呼叫 `GET /api/players/me/room`
-- **觀測通道**：小華的回應；小美讀取 `GET /api/rooms/{房間 B 的 id}`
-- **預期輸出**：小華回應的 `id` 等於房間 B 的 `id`，`"status": "preparing"`，`players` 恰好是小美與小華
-- **必須不變**：小美讀到的 `host_id` 仍等於小美的 `id`
-- **預期 Red**：小華回應的 `id` 等於房間 A 的 `id`，`"status": "waiting"`
-- **需求依據**：FR-016、US3-9
-
-### BE-44 移房後沒有等待中的 1234 房間
-
-- **類型**：TDD Slice
-- **介面／seam**：B2／`POST /api/matches`
-- **意圖**：防止移房後關閉的房間仍能被配對
-- **前置條件**：Fixture「兩間 1234 房間」；小明呼叫 `POST /api/rooms/{房間 A 的 id}/leave`
-- **輸入**：小傑送出 `{"code": "1234"}`
-- **觀測通道**：小傑的回應；小美讀取 `GET /api/rooms/{房間 B 的 id}`
-- **預期輸出**：小傑回應的 `id` 不等於房間 A 與房間 B 的 `id`，`"status": "waiting"`，`host_id` 等於小傑的 `id`
-- **必須不變**：小美讀到的 `players` 仍恰好是小美與小華
-- **預期 Red**：小傑回應的 `id` 等於房間 A 的 `id`
-- **需求依據**：FR-009、FR-016
-
-### BE-45 重新啟動 server 後對戰狀態不變
-
-- **類型**：TDD Slice
-- **介面／seam**：B3、D1／`GET /api/rooms/{room_id}`
-- **意圖**：防止對戰狀態只存在記憶體，重新啟動後消失
-- **前置條件**：Fixture「對戰中房間」；小明送出 `{"guess": "0458"}`
-- **輸入**：小明讀取房間；連同一個資料庫重新啟動一個 server；小明向新 server 讀取房間
-- **觀測通道**：重新啟動前後的兩個回應
-- **預期輸出**：新 server 回應的 `game.guesses` 等於重新啟動前的 `game.guesses`，`game.turn_player_id` 等於小華的 `id`
-- **必須不變**：新 server 回應的 `"my_secret": "5079"`
-- **預期 Red**：新 server 回應 404，房間不存在
-- **需求依據**：FR-004
-
-### 前端畫面測試
-
-### FE-01 兩人從配對玩到分出勝負
+#### FE-01 兩位玩家用同一組配對碼進入同一間房
 
 - **類型**：Acceptance Journey
-- **介面／seam**：F1、F2、F3／完整遊玩路徑
-- **意圖**：防止兩位玩家無法從配對一路完成一局
-- **前置條件**：Fixture「瀏覽器玩家」小明、小華；Fixture「不重複配對碼」`0001`
+- **介面／seam**：F1／配對路徑
+- **意圖**：防止兩位玩家輸入同一組配對碼後，沒有進入同一間房
+- **前置條件**：Fixture「未進入平臺的瀏覽器」小明、小華；Fixture「不重複配對碼」`0001`
 - **輸入**：
-  1. 小明在「配對碼」輸入 `0001`，按「配對」。
-  2. 小華在「配對碼」輸入 `0001`，按「配對」。
-  3. 小華在「秘密答案」輸入 `0371`，按「設定答案」，再按「準備」。
-  4. 小明在「秘密答案」輸入 `5079`，按「設定答案」，再按「準備」。
-  5. 小明按「開始遊戲」。
-  6. 小明在「猜測」輸入 `0458`，按「送出猜測」。
-  7. 小華在「猜測」輸入 `2468`，按「送出猜測」。
-  8. 小明在「猜測」輸入 `0371`，按「送出猜測」。
-  9. 小華按「回到輸入配對碼」。
-- **觀測通道**：小明與小華兩個頁面的畫面文字；`data-testid="players"`；`data-testid="first-player"`；`data-testid="guesses"`
+  1. 小明在「暱稱」輸入「小明」，按「進入平臺」。
+  2. 小明在「配對碼」輸入 `0001`，按「配對」。
+  3. 小華在「暱稱」輸入「小華」，按「進入平臺」。
+  4. 小華在「配對碼」輸入 `0001`，按「配對」。
+- **觀測通道**：小明與小華兩個頁面的畫面文字；`data-testid="players"`
 - **預期輸出**：
-  1. 步驟 1 後，小明看到「等待對手加入」。
-  2. 步驟 2 後，1 秒內，雙方的 `players` 恰好是「小明」與「小華」。
-  3. 步驟 3 後，1 秒內，小明看到小華「已準備」；小華看到「等待房主開始」，沒有「開始遊戲」按鈕。
-  4. 步驟 4 後，小明的「開始遊戲」按鈕可以按。
-  5. 步驟 5 後，1 秒內，雙方看到「對戰中」，`first-player` 都顯示「小明」。
-  6. 步驟 6 後，1 秒內，小華的 `guesses` 包含「小明：0458 → 1A0B」，小華看到「輪到你了」。
-  7. 步驟 7 後，1 秒內，小明的 `guesses` 包含「小華：2468 → 0A0B」，小明看到「輪到你了」。
-  8. 步驟 8 後，1 秒內，雙方看到「小明 獲勝」、「小明的答案：5079」與「小華的答案：0371」。
-  9. 步驟 9 後，小華看到「輸入配對碼」。
-- **必須不變**：步驟 1～7 每一步之後，小明的頁面沒有「0371」，小華的頁面沒有「5079」
+  1. 步驟 1 後，小明看到「輸入配對碼」。
+  2. 步驟 2 後，小明看到「等待對手加入」，`players` 恰好是「小明」。
+  3. 步驟 3 後，小華看到「輸入配對碼」。
+  4. 步驟 4 後，1 秒內，雙方的 `players` 恰好是「小明」與「小華」，「小明」標示「房主」。
+- **必須不變**：步驟 2～4 每一步之後，小明的頁面沒有「輸入暱稱」
 - **預期 Red**：在第一個尚未實作的步驟，找不到該步驟預期輸出的文字，Playwright 等待逾時
-- **需求依據**：US1-1、US1-2、US1-5、US1-6、US2-3、US2-4、US3-1、US3-5、US3-7、FR-001、FR-004、FR-005、FR-008、FR-013、FR-015、NFR-001、SC-003、SC-004、SC-005
+- **需求依據**：US2-1、US2-3、US2-4、FR-008、FR-009、FR-014、NFR-001
 
-### FE-02 沒有暱稱不能進入平臺
+#### FE-02 沒有暱稱不能進入平臺
 
 - **類型**：TDD Slice
 - **介面／seam**：F1／輸入與狀態提示
@@ -742,7 +360,7 @@
 - **預期 Red**：頁面沒有「請輸入 1 到 12 個字的暱稱」
 - **需求依據**：US2-2、FR-014、NFR-002
 
-### FE-03 配對碼格式錯誤時提示
+#### FE-03 配對碼格式錯誤時提示
 
 - **類型**：TDD Slice
 - **介面／seam**：F1／輸入與狀態提示
@@ -755,7 +373,213 @@
 - **預期 Red**：頁面沒有「請輸入 4 位數字的配對碼」
 - **需求依據**：US2-7、FR-007、NFR-002
 
-### FE-04 沒設答案就準備時提示
+### US3 雙方設定秘密答案並由房主開局（開發順序 2）
+
+- **涵蓋需求**：US3-1～US3-9、FR-001、FR-009、FR-011～FR-013、FR-015、FR-016、NFR-001、NFR-002、SC-005
+- **Independent Test**：由 FE-04 驗證
+
+#### BE-16 不在房間裡的人讀不到房間
+
+- **類型**：TDD Slice
+- **介面／seam**：B3／`GET /api/rooms/{room_id}`
+- **意圖**：防止其他玩家偷看別人的房間
+- **前置條件**：Fixture「等待中房間」
+- **輸入**：小美呼叫 `GET /api/rooms/{room_id}`
+- **觀測通道**：小美的回應；小明讀取 `GET /api/rooms/{room_id}`
+- **預期輸出**：小美收到 404，`detail` 等於「找不到這間房間，請重新輸入配對碼」
+- **必須不變**：小明讀到的 `players` 仍恰好是小明
+- **預期 Red**：小美收到 200，回應有小明房間的 `players`
+- **需求依據**：FR-015、NFR-002
+
+#### BE-17 對手看得到準備狀態
+
+- **類型**：TDD Slice
+- **介面／seam**：B3／`PUT /api/rooms/{room_id}/secret`、`POST /api/rooms/{room_id}/ready`
+- **意圖**：防止玩家準備後，對手讀到的準備狀態沒有更新
+- **前置條件**：Fixture「準備中房間」
+- **輸入**：小華呼叫 `PUT /api/rooms/{room_id}/secret`，body 為 `{"secret": "0371"}`，再呼叫 `POST /api/rooms/{room_id}/ready`
+- **觀測通道**：小明讀取 `GET /api/rooms/{room_id}` 的回應
+- **預期輸出**：`players` 中小華的 `"ready": true`
+- **必須不變**：`players` 中小明的 `"ready": false`
+- **預期 Red**：`players` 中小華的 `"ready": false`
+- **需求依據**：FR-012、US3-1
+
+#### BE-18 準備階段看不到對手答案
+
+- **類型**：TDD Slice
+- **介面／seam**：B3／`GET /api/rooms/{room_id}`
+- **意圖**：防止準備階段，對手的秘密答案出現在自己讀到的房間資料
+- **前置條件**：Fixture「小華已準備」
+- **輸入**：小明呼叫 `GET /api/rooms/{room_id}`
+- **觀測通道**：小明的回應
+- **預期輸出**：整份回應不含 `0371`，`my_secret` 是 `null`
+- **必須不變**：`players` 中小華的 `"ready": true`
+- **預期 Red**：回應含 `0371`，例如出現在小華的玩家資料中
+- **需求依據**：FR-015、US3-1、SC-005
+
+#### BE-19 沒有答案不能準備
+
+- **類型**：TDD Slice
+- **介面／seam**：B3／`POST /api/rooms/{room_id}/ready`
+- **意圖**：防止沒有答案的玩家準備，開局後對手無從猜起
+- **前置條件**：Fixture「準備中房間」
+- **輸入**：小華沒有設答案就呼叫 `POST /api/rooms/{room_id}/ready`
+- **觀測通道**：回應；小明讀取房間
+- **預期輸出**：409，`detail` 等於「請先設定秘密答案」
+- **必須不變**：小明讀到 `players` 中小華的 `"ready": false`
+- **預期 Red**：回應 200，小明讀到小華的 `"ready": true`
+- **需求依據**：FR-012、US3-2、NFR-002
+
+#### BE-20 答案有重複數字被拒絕
+
+- **類型**：TDD Slice
+- **介面／seam**：B3／`PUT /api/rooms/{room_id}/secret`
+- **意圖**：防止秘密答案違反 4 個不重複數字的規則
+- **前置條件**：Fixture「準備中房間」
+- **輸入**：小明送出 `{"secret": "1123"}`
+- **觀測通道**：回應；小明讀取房間
+- **預期輸出**：422，`detail` 等於「請輸入 4 個不重複的數字」
+- **必須不變**：小明讀到的 `my_secret` 仍是 `null`
+- **預期 Red**：回應 200，小明讀到 `"my_secret": "1123"`
+- **需求依據**：FR-011、US3-3、NFR-002
+
+#### BE-21 答案可以 0 開頭
+
+- **類型**：TDD Slice
+- **介面／seam**：B3／`PUT /api/rooms/{room_id}/secret`
+- **意圖**：防止 0 開頭的答案被當成 3 位數拒絕
+- **前置條件**：Fixture「準備中房間」
+- **輸入**：小明送出 `{"secret": "0371"}`
+- **觀測通道**：回應
+- **預期輸出**：200，`"my_secret": "0371"`
+- **必須不變**：`players` 中小明的 `"ready": false`
+- **預期 Red**：回應 422，答案被拒絕
+- **需求依據**：FR-011
+
+#### BE-22 改答案會取消準備
+
+- **類型**：TDD Slice
+- **介面／seam**：B3／`PUT /api/rooms/{room_id}/secret`
+- **意圖**：防止玩家準備後偷換答案，對手卻以為對方仍已準備
+- **前置條件**：Fixture「小華已準備」
+- **輸入**：小華送出 `{"secret": "5078"}`
+- **觀測通道**：小明讀取房間
+- **預期輸出**：`players` 中小華的 `"ready": false`
+- **必須不變**：`"status": "preparing"`
+- **預期 Red**：`players` 中小華的 `"ready": true`
+- **需求依據**：FR-012、US3-4
+
+#### BE-23 雙方準備後房主開始遊戲
+
+- **類型**：TDD Slice
+- **介面／seam**：B3／`POST /api/rooms/{room_id}/start`
+- **意圖**：防止雙方都已準備時，房主仍無法開局
+- **前置條件**：Fixture「雙方已準備」
+- **輸入**：小明呼叫 `POST /api/rooms/{room_id}/start`
+- **觀測通道**：回應
+- **預期輸出**：200，`"status": "playing"`，`game.guesses` 恰好是空陣列
+- **必須不變**：`players` 仍恰好是小明與小華
+- **預期 Red**：回應 409，`"status"` 仍是 `"preparing"`
+- **需求依據**：FR-013、US3-5
+
+#### BE-24 對手還沒準備不能開始
+
+- **類型**：TDD Slice
+- **介面／seam**：B3／`POST /api/rooms/{room_id}/start`
+- **意圖**：防止房主在對手還沒準備時開局
+- **前置條件**：Fixture「準備中房間」；小明呼叫 `PUT /api/rooms/{room_id}/secret`，body 為 `{"secret": "5079"}`，再呼叫 `POST /api/rooms/{room_id}/ready`
+- **輸入**：小明呼叫 `POST /api/rooms/{room_id}/start`
+- **觀測通道**：回應；小明讀取房間
+- **預期輸出**：409，`detail` 等於「請等對手準備好再開始」
+- **必須不變**：小明讀到 `"status": "preparing"`，`"can_start": false`
+- **預期 Red**：回應 200，`"status": "playing"`
+- **需求依據**：FR-013、US3-6、NFR-002
+
+#### BE-25 房主獨自一人不能開始
+
+- **類型**：TDD Slice
+- **介面／seam**：B3／`POST /api/rooms/{room_id}/start`
+- **意圖**：防止只有一位玩家就開局
+- **前置條件**：Fixture「等待中房間」；小明呼叫 `PUT /api/rooms/{room_id}/secret`，body 為 `{"secret": "5079"}`，再呼叫 `POST /api/rooms/{room_id}/ready`
+- **輸入**：小明呼叫 `POST /api/rooms/{room_id}/start`
+- **觀測通道**：回應；小明讀取房間
+- **預期輸出**：409，`detail` 等於「請等對手準備好再開始」
+- **必須不變**：小明讀到 `"status": "waiting"`
+- **預期 Red**：回應 200，`"status": "playing"`
+- **需求依據**：FR-013、NFR-002
+
+#### BE-26 非房主不能開始
+
+- **類型**：TDD Slice
+- **介面／seam**：B3／`POST /api/rooms/{room_id}/start`
+- **意圖**：防止非房主搶先開局
+- **前置條件**：Fixture「雙方已準備」
+- **輸入**：小華呼叫 `POST /api/rooms/{room_id}/start`
+- **觀測通道**：回應；小華讀取房間
+- **預期輸出**：403，`detail` 等於「只有房主可以開始遊戲，請等待房主開始」
+- **必須不變**：小華讀到 `"status": "preparing"`，`"can_start": false`
+- **預期 Red**：回應 200，`"status": "playing"`
+- **需求依據**：FR-013、US3-7、NFR-002
+
+#### BE-27 開局前房主離開，對手成為房主
+
+- **類型**：TDD Slice
+- **介面／seam**：B3／`POST /api/rooms/{room_id}/leave`
+- **意圖**：防止房主離開後，留下的玩家沒有成為房主而無法開局
+- **前置條件**：Fixture「小華已準備」
+- **輸入**：小明呼叫 `POST /api/rooms/{room_id}/leave`，接著小華讀取房間
+- **觀測通道**：小華的回應
+- **預期輸出**：`host_id` 等於小華的 `id`，`"status": "waiting"`，`players` 恰好是小華，小華的 `"ready": false`
+- **必須不變**：`"code": "1234"`
+- **預期 Red**：`host_id` 仍等於小明的 `id`
+- **需求依據**：FR-016、US3-8
+
+#### BE-28 留下的玩家被移到同配對碼的等待中房間
+
+- **類型**：TDD Slice
+- **介面／seam**：B3／`POST /api/rooms/{room_id}/leave`、`GET /api/players/me/room`
+- **意圖**：防止同一組配對碼同時有兩間等待中房間，讓兩位等待的玩家互相等不到
+- **前置條件**：Fixture「兩間 1234 房間」
+- **輸入**：小明呼叫 `POST /api/rooms/{房間 A 的 id}/leave`，接著小華呼叫 `GET /api/players/me/room`
+- **觀測通道**：小華的回應；小美讀取 `GET /api/rooms/{房間 B 的 id}`
+- **預期輸出**：小華回應的 `id` 等於房間 B 的 `id`，`"status": "preparing"`，`players` 恰好是小美與小華
+- **必須不變**：小美讀到的 `host_id` 仍等於小美的 `id`
+- **預期 Red**：小華回應的 `id` 等於房間 A 的 `id`，`"status": "waiting"`
+- **需求依據**：FR-016、US3-9
+
+#### BE-29 移房後沒有等待中的 1234 房間
+
+- **類型**：TDD Slice
+- **介面／seam**：B2／`POST /api/matches`
+- **意圖**：防止移房後關閉的房間仍能被配對
+- **前置條件**：Fixture「兩間 1234 房間」；小明呼叫 `POST /api/rooms/{房間 A 的 id}/leave`
+- **輸入**：小傑送出 `{"code": "1234"}`
+- **觀測通道**：小傑的回應；小美讀取 `GET /api/rooms/{房間 B 的 id}`
+- **預期輸出**：小傑回應的 `id` 不等於房間 A 與房間 B 的 `id`，`"status": "waiting"`，`host_id` 等於小傑的 `id`
+- **必須不變**：小美讀到的 `players` 仍恰好是小美與小華
+- **預期 Red**：小傑回應的 `id` 等於房間 A 的 `id`
+- **需求依據**：FR-009、FR-016
+
+#### FE-04 雙方設定答案並準備後，房主開始遊戲
+
+- **類型**：Acceptance Journey
+- **介面／seam**：F2／準備路徑
+- **意圖**：防止雙方都設好答案並準備後，房主仍無法開始遊戲
+- **前置條件**：Fixture「同房的瀏覽器玩家」
+- **輸入**：
+  1. 小華在「秘密答案」輸入 `0371`，按「設定答案」，再按「準備」。
+  2. 小明在「秘密答案」輸入 `5079`，按「設定答案」，再按「準備」。
+  3. 小明按「開始遊戲」。
+- **觀測通道**：小明與小華兩個頁面的畫面文字與「開始遊戲」按鈕；`data-testid="players"`；`data-testid="first-player"`
+- **預期輸出**：
+  1. 步驟 1 後，1 秒內，小明看到小華「已準備」，小明的「開始遊戲」按鈕停用。
+  2. 步驟 2 後，小明的「開始遊戲」按鈕可以按；小華看到「等待房主開始」，沒有「開始遊戲」按鈕。
+  3. 步驟 3 後，1 秒內，雙方看到「對戰中」，`first-player` 都顯示「小明」。
+- **必須不變**：步驟 1～3 每一步之後，小明的頁面沒有「0371」，小華的頁面沒有「5079」
+- **預期 Red**：在第一個尚未實作的步驟，找不到該步驟預期輸出的文字，Playwright 等待逾時
+- **需求依據**：US3-1、US3-5、US3-7、FR-001、FR-012、FR-013、FR-015、NFR-001、SC-005
+
+#### FE-05 沒設答案就準備時提示
 
 - **類型**：TDD Slice
 - **介面／seam**：F2／輸入與狀態提示
@@ -768,7 +592,7 @@
 - **預期 Red**：小華的頁面沒有「請先設定秘密答案」
 - **需求依據**：US3-2、FR-012、NFR-002
 
-### FE-05 答案格式錯誤時提示
+#### FE-06 答案格式錯誤時提示
 
 - **類型**：TDD Slice
 - **介面／seam**：F2／輸入與狀態提示
@@ -781,7 +605,7 @@
 - **預期 Red**：小華的頁面沒有「請輸入 4 個不重複的數字」
 - **需求依據**：US3-3、FR-011、NFR-002
 
-### FE-06 對手沒準備時開始按鈕停用
+#### FE-07 對手沒準備時開始按鈕停用
 
 - **類型**：TDD Slice
 - **介面／seam**：F2／輸入與狀態提示
@@ -794,7 +618,7 @@
 - **預期 Red**：「開始遊戲」按鈕可以按
 - **需求依據**：US3-6、FR-013
 
-### FE-07 改答案後雙方看到取消準備
+#### FE-08 改答案後雙方看到取消準備
 
 - **類型**：TDD Slice
 - **介面／seam**：F2／輸入與狀態提示
@@ -807,46 +631,7 @@
 - **預期 Red**：小明的 `players` 中，小華仍是「已準備」
 - **需求依據**：US3-4、FR-012
 
-### FE-08 還沒輪到時猜測被拒絕
-
-- **類型**：TDD Slice
-- **介面／seam**：F3／輸入與狀態提示
-- **意圖**：防止後手搶先猜測時沒有提示
-- **前置條件**：Fixture「已開局的瀏覽器玩家」
-- **輸入**：小華在「猜測」輸入 `1234`，按「送出猜測」
-- **觀測通道**：小華頁面的 `role="alert"` 與 `data-testid="guesses"`
-- **預期輸出**：小華的 `role="alert"` 顯示「還沒輪到你」
-- **必須不變**：小華的 `guesses` 是 0 筆
-- **預期 Red**：小華的頁面沒有「還沒輪到你」
-- **需求依據**：US1-3、FR-002、NFR-002
-
-### FE-09 猜測格式錯誤時提示
-
-- **類型**：TDD Slice
-- **介面／seam**：F3／輸入與狀態提示
-- **意圖**：防止格式錯誤的猜測沒有提示
-- **前置條件**：Fixture「已開局的瀏覽器玩家」
-- **輸入**：小明在「猜測」輸入 `1123`，按「送出猜測」
-- **觀測通道**：小明頁面的 `role="alert"`、畫面文字與 `data-testid="guesses"`
-- **預期輸出**：小明的 `role="alert"` 顯示「請輸入 4 個不重複的數字」
-- **必須不變**：小明的 `guesses` 是 0 筆，小明仍看到「輪到你了」
-- **預期 Red**：小明的頁面沒有「請輸入 4 個不重複的數字」
-- **需求依據**：US1-4、FR-003、NFR-002
-
-### FE-10 對戰中對手離開，留下的玩家看到獲勝
-
-- **類型**：TDD Slice
-- **介面／seam**：F3／離開房間
-- **意圖**：防止對手離開後，留下的玩家畫面停在對戰中
-- **前置條件**：Fixture「已開局的瀏覽器玩家」
-- **輸入**：小華按「離開房間」
-- **觀測通道**：小明頁面的畫面文字與 `data-testid="guesses"`
-- **預期輸出**：1 秒內，小明看到「小明 獲勝」與「對手已離開」
-- **必須不變**：小明的 `guesses` 是 0 筆
-- **預期 Red**：小明的頁面仍是「對戰中」
-- **需求依據**：US1-7、FR-006
-
-### FE-11 開局前房主離開，對手成為房主
+#### FE-09 開局前房主離開，對手成為房主
 
 - **類型**：TDD Slice
 - **介面／seam**：F2／離開房間
@@ -859,7 +644,7 @@
 - **預期 Red**：小華的 `players` 仍包含「小明」
 - **需求依據**：US3-8、FR-016
 
-### FE-12 被移到同配對碼的房間後畫面跟著換房
+#### FE-10 被移到同配對碼的房間後畫面跟著換房
 
 - **類型**：TDD Slice
 - **介面／seam**：F2／離開房間
@@ -872,42 +657,333 @@
 - **預期 Red**：小華的 `players` 恰好是「小華」，停在「等待對手加入」
 - **需求依據**：US3-9、FR-016
 
+### US1 與對手輪流猜數字進行 1A2B 對戰（開發順序 3）
+
+- **涵蓋需求**：US1-1～US1-7、FR-001～FR-006、FR-015、NFR-001、NFR-002、SC-003～SC-005
+- **Independent Test**：由 FE-11 驗證
+
+#### BE-30 先手依亂數結果決定
+
+- **類型**：TDD Slice
+- **介面／seam**：B3／`POST /api/rooms/{room_id}/start`、`GET /api/rooms/{room_id}`
+- **意圖**：防止先手寫死成房主，沒有依亂數結果決定
+- **前置條件**：環境段「先手」中先手固定為非房主的 server；Fixture「雙方已準備」
+- **輸入**：小明呼叫 `POST /api/rooms/{room_id}/start`，接著小明與小華各讀取一次房間
+- **觀測通道**：兩個讀取的回應
+- **預期輸出**：兩個回應的 `game.first_player_id` 與 `game.turn_player_id` 都等於小華的 `id`
+- **必須不變**：兩個回應的 `host_id` 仍等於小明的 `id`
+- **預期 Red**：`game.first_player_id` 等於小明的 `id`（房主）
+- **需求依據**：FR-001、US1-1
+
+#### BE-31 猜測後記錄幾 A 幾 B
+
+- **類型**：TDD Slice
+- **介面／seam**：B3／`POST /api/rooms/{room_id}/guesses`
+- **意圖**：防止幾 A 幾 B 算錯
+- **前置條件**：Fixture「對戰中房間」
+- **輸入**：小明送出 `{"guess": "0458"}`
+- **觀測通道**：小明的回應
+- **預期輸出**：`game.guesses` 恰好 1 筆：`"nickname": "小明"`，`"guess": "0458"`，`"a": 1`，`"b": 0`（見驗算）
+- **必須不變**：`"status": "playing"`
+- **預期 Red**：該筆的 `a`、`b` 不是 `1`、`0`
+- **需求依據**：FR-004、US1-2、SC-003
+
+#### BE-32 猜測後換對手猜
+
+- **類型**：TDD Slice
+- **介面／seam**：B3／`POST /api/rooms/{room_id}/guesses`
+- **意圖**：防止猜測後沒有換對手猜
+- **前置條件**：Fixture「對戰中房間」
+- **輸入**：小明送出 `{"guess": "0458"}`
+- **觀測通道**：小明的回應；小華讀取房間
+- **預期輸出**：兩個回應的 `game.turn_player_id` 都等於小華的 `id`
+- **必須不變**：小華讀到 `"status": "playing"`
+- **預期 Red**：`game.turn_player_id` 仍等於小明的 `id`
+- **需求依據**：FR-004、US1-2
+
+#### BE-33 還沒輪到的人不能猜
+
+- **類型**：TDD Slice
+- **介面／seam**：B3／`POST /api/rooms/{room_id}/guesses`
+- **意圖**：防止後手搶先猜測
+- **前置條件**：Fixture「對戰中房間」
+- **輸入**：小華送出 `{"guess": "1234"}`
+- **觀測通道**：回應；小明讀取房間
+- **預期輸出**：409，`detail` 等於「還沒輪到你」
+- **必須不變**：小明讀到 `game.guesses` 恰好是空陣列，`game.turn_player_id` 仍等於小明的 `id`
+- **預期 Red**：回應 200，`game.guesses` 有 1 筆小華的猜測
+- **需求依據**：FR-002、US1-3、NFR-002
+
+#### BE-34 猜測格式錯誤不換人
+
+- **類型**：TDD Slice
+- **介面／seam**：B3／`POST /api/rooms/{room_id}/guesses`
+- **意圖**：防止格式錯誤的猜測被當成一次有效猜測
+- **前置條件**：Fixture「對戰中房間」
+- **輸入**：小明送出 `{"guess": "1123"}`
+- **觀測通道**：回應；小明讀取房間
+- **預期輸出**：422，`detail` 等於「請輸入 4 個不重複的數字」
+- **必須不變**：小明讀到 `game.guesses` 恰好是空陣列，`game.turn_player_id` 仍等於小明的 `id`
+- **預期 Red**：回應 200，`game.guesses` 有 1 筆 `"guess": "1123"`，`turn_player_id` 換成小華的 `id`
+- **需求依據**：FR-003、US1-4、NFR-002
+
+#### BE-35 開局前不能猜
+
+- **類型**：TDD Slice
+- **介面／seam**：B3／`POST /api/rooms/{room_id}/guesses`
+- **意圖**：防止準備階段就開始猜測
+- **前置條件**：Fixture「雙方已準備」（還沒開始）
+- **輸入**：小明送出 `{"guess": "0371"}`
+- **觀測通道**：回應；小明讀取房間
+- **預期輸出**：409，`detail` 等於「遊戲還沒開始」
+- **必須不變**：小明讀到 `"status": "preparing"`，`game` 是 `null`
+- **預期 Red**：回應不是 409：沒有開局檢查時，猜測被接受（200），或處理猜測時出錯（500）
+- **需求依據**：FR-002、NFR-002
+
+#### BE-36 猜中 4A 結束遊戲
+
+- **類型**：TDD Slice
+- **介面／seam**：B3／`POST /api/rooms/{room_id}/guesses`
+- **意圖**：防止猜中 4A 後遊戲沒有結束
+- **前置條件**：Fixture「對戰中房間」
+- **輸入**：小明送出 `{"guess": "0371"}`（小華的答案）
+- **觀測通道**：小明的回應
+- **預期輸出**：`"status": "finished"`，`game.winner_id` 等於小明的 `id`，`"end_reason": "guessed"`
+- **必須不變**：`players` 仍恰好是小明與小華
+- **預期 Red**：`"status": "playing"`，`game.turn_player_id` 換成小華的 `id`
+- **需求依據**：FR-005、US1-5
+
+#### BE-37 遊戲結束後公開雙方答案
+
+- **類型**：TDD Slice
+- **介面／seam**：B3／`GET /api/rooms/{room_id}`
+- **意圖**：防止遊戲結束後沒有公開雙方答案
+- **前置條件**：Fixture「已結束的房間」
+- **輸入**：小明與小華各讀取一次房間
+- **觀測通道**：兩個回應
+- **預期輸出**：兩個回應的 `game.secrets` 都恰好有兩筆：小明的 `id` 對應 `"5079"`，小華的 `id` 對應 `"0371"`
+- **必須不變**：兩個回應都是 `"status": "finished"`，`game.winner_id` 等於小明的 `id`
+- **預期 Red**：`game.secrets` 是 `null`
+- **需求依據**：FR-015、US1-6
+
+#### BE-38 對戰中看不到對手答案
+
+- **類型**：TDD Slice
+- **介面／seam**：B3／`GET /api/rooms/{room_id}`
+- **意圖**：防止分出勝負前洩漏對手答案
+- **前置條件**：Fixture「對戰中房間」；小明送出 `{"guess": "2468"}`
+- **輸入**：小明與小華各讀取一次房間
+- **觀測通道**：兩個回應
+- **預期輸出**：小明的整份回應不含 `0371`，小華的整份回應不含 `5079`，兩人的 `game.secrets` 都是 `null`
+- **必須不變**：小明的 `"my_secret": "5079"`，小華的 `"my_secret": "0371"`
+- **預期 Red**：`game.secrets` 有值，小明的回應含 `0371`
+- **需求依據**：FR-015、SC-005
+
+#### BE-39 遊戲結束後再猜，提示遊戲已經結束
+
+- **類型**：TDD Slice
+- **介面／seam**：B3／`POST /api/rooms/{room_id}/guesses`
+- **意圖**：防止結束後送出猜測的玩家，收到「還沒輪到你」這類錯誤的原因
+- **前置條件**：Fixture「已結束的房間」
+- **輸入**：小華送出 `{"guess": "1234"}`
+- **觀測通道**：回應；小明讀取房間
+- **預期輸出**：409，`detail` 等於「遊戲已經結束」
+- **必須不變**：小明讀到 `game.guesses` 仍恰好 1 筆，`game.winner_id` 仍等於小明的 `id`
+- **預期 Red**：回應 409，`detail` 等於「還沒輪到你」
+- **需求依據**：FR-005、NFR-002
+
+#### BE-40 遊戲結束後可以配對新房
+
+- **類型**：TDD Slice
+- **介面／seam**：B2／`POST /api/matches`
+- **意圖**：防止結束後玩家被舊房間卡住，無法開始下一局
+- **前置條件**：Fixture「已結束的房間」
+- **輸入**：小明送出 `{"code": "2468"}`
+- **觀測通道**：回應；小明呼叫 `GET /api/players/me/room`；小華讀取 `GET /api/rooms/{room_id}`
+- **預期輸出**：200，`id` 不等於 `{room_id}`，`"code": "2468"`，`"status": "waiting"`；`GET /api/players/me/room` 的 `id` 等於這個新房間的 `id`
+- **必須不變**：小華讀到舊房間仍是 `"status": "finished"`，`game.winner_id` 等於小明的 `id`
+- **預期 Red**：回應 409，`GET /api/players/me/room` 仍回傳 `{room_id}`
+- **需求依據**：FR-005、US1-6
+
+#### BE-41 對戰中離開，對手獲勝
+
+- **類型**：TDD Slice
+- **介面／seam**：B3／`POST /api/rooms/{room_id}/leave`
+- **意圖**：防止有人中途離開後，留下的玩家永遠等不到結果
+- **前置條件**：Fixture「對戰中房間」
+- **輸入**：小華呼叫 `POST /api/rooms/{room_id}/leave`
+- **觀測通道**：小華的回應；小明讀取房間
+- **預期輸出**：小華收到 204；小明讀到 `"status": "finished"`，`game.winner_id` 等於小明的 `id`，`"end_reason": "opponent_left"`
+- **必須不變**：小明讀到 `game.guesses` 恰好是空陣列
+- **預期 Red**：小明讀到 `"status": "playing"`
+- **需求依據**：FR-006、US1-7
+
+#### BE-42 斷線超過時限，對手獲勝
+
+- **類型**：TDD Slice
+- **介面／seam**：B3／`GET /api/rooms/{room_id}`
+- **意圖**：防止對手關掉瀏覽器後，遊戲永遠不會結束
+- **前置條件**：環境段「斷線時限」的 1 秒 server；Fixture「對戰中房間」
+- **輸入**：小華 1.5 秒沒有讀取房間，之後小明讀取房間
+- **觀測通道**：小明的回應
+- **預期輸出**：`"status": "finished"`，`game.winner_id` 等於小明的 `id`，`"end_reason": "opponent_left"`
+- **必須不變**：`game.guesses` 恰好是空陣列
+- **預期 Red**：`"status": "playing"`
+- **需求依據**：FR-006、US1-7
+
+#### BE-43 持續輪詢的玩家不會被判斷線
+
+- **類型**：TDD Slice
+- **介面／seam**：B3／`GET /api/rooms/{room_id}`
+- **意圖**：防止正常輪詢的玩家被誤判斷線
+- **前置條件**：環境段「斷線時限」的 1 秒 server；Fixture「對戰中房間」
+- **輸入**：小明與小華每 0.3 秒輪流讀取房間，持續 2 秒
+- **觀測通道**：最後一次讀取的回應
+- **預期輸出**：`"status": "playing"`，`game.winner_id` 是 `null`
+- **必須不變**：`game.turn_player_id` 仍等於小明的 `id`
+- **預期 Red**：`"status": "finished"`，`"end_reason": "opponent_left"`
+- **需求依據**：FR-006
+
+#### BE-44 開局前的閒置不算斷線
+
+- **類型**：TDD Slice
+- **介面／seam**：B3／`POST /api/rooms/{room_id}/start`
+- **意圖**：防止準備階段等太久，一開局就被判斷線
+- **前置條件**：環境段「斷線時限」的 1 秒 server；Fixture「雙方已準備」
+- **輸入**：雙方閒置 1.5 秒後，小明呼叫 `POST /api/rooms/{room_id}/start`，接著小華讀取房間
+- **觀測通道**：小華的回應
+- **預期輸出**：`"status": "playing"`，`game.winner_id` 是 `null`
+- **必須不變**：`players` 仍恰好是小明與小華
+- **預期 Red**：`"status": "finished"`，`"end_reason": "opponent_left"`
+- **需求依據**：FR-006
+
+#### BE-45 重新啟動 server 後對戰狀態不變
+
+- **類型**：TDD Slice
+- **介面／seam**：B3、D1／`GET /api/rooms/{room_id}`
+- **意圖**：防止對戰狀態只存在記憶體，重新啟動後消失
+- **前置條件**：Fixture「對戰中房間」；小明送出 `{"guess": "0458"}`
+- **輸入**：小明讀取房間；連同一個資料庫重新啟動一個 server；小明向新 server 讀取房間
+- **觀測通道**：重新啟動前後的兩個回應
+- **預期輸出**：新 server 回應的 `game.guesses` 等於重新啟動前的 `game.guesses`，`game.turn_player_id` 等於小華的 `id`
+- **必須不變**：新 server 回應的 `"my_secret": "5079"`
+- **預期 Red**：新 server 回應 404，房間不存在
+- **需求依據**：FR-004
+
+#### FE-11 兩人輪流猜測直到分出勝負
+
+- **類型**：Acceptance Journey
+- **介面／seam**：F3／對戰路徑
+- **意圖**：防止兩位玩家開局後，無法輪流猜測並分出勝負
+- **前置條件**：Fixture「已開局的瀏覽器玩家」
+- **輸入**：
+  1. 小明在「猜測」輸入 `0458`，按「送出猜測」。
+  2. 小華在「猜測」輸入 `2468`，按「送出猜測」。
+  3. 小明在「猜測」輸入 `0371`，按「送出猜測」。
+  4. 小華按「回到輸入配對碼」。
+- **觀測通道**：小明與小華兩個頁面的畫面文字；`data-testid="guesses"`
+- **預期輸出**：
+  1. 步驟 1 後，1 秒內，小華的 `guesses` 包含「小明：0458 → 1A0B」，小華看到「輪到你了」。
+  2. 步驟 2 後，1 秒內，小明的 `guesses` 包含「小華：2468 → 0A0B」，小明看到「輪到你了」。
+  3. 步驟 3 後，1 秒內，雙方看到「小明 獲勝」、「小明的答案：5079」與「小華的答案：0371」。
+  4. 步驟 4 後，小華看到「輸入配對碼」。
+- **必須不變**：步驟 1～2 每一步之後，小明的頁面沒有「0371」，小華的頁面沒有「5079」
+- **預期 Red**：在第一個尚未實作的步驟，找不到該步驟預期輸出的文字，Playwright 等待逾時
+- **需求依據**：US1-2、US1-5、US1-6、FR-004、FR-005、FR-015、NFR-001、SC-003、SC-004、SC-005
+
+#### FE-12 還沒輪到時猜測被拒絕
+
+- **類型**：TDD Slice
+- **介面／seam**：F3／輸入與狀態提示
+- **意圖**：防止後手搶先猜測時沒有提示
+- **前置條件**：Fixture「已開局的瀏覽器玩家」
+- **輸入**：小華在「猜測」輸入 `1234`，按「送出猜測」
+- **觀測通道**：小華頁面的 `role="alert"` 與 `data-testid="guesses"`
+- **預期輸出**：小華的 `role="alert"` 顯示「還沒輪到你」
+- **必須不變**：小華的 `guesses` 是 0 筆
+- **預期 Red**：小華的頁面沒有「還沒輪到你」
+- **需求依據**：US1-3、FR-002、NFR-002
+
+#### FE-13 猜測格式錯誤時提示
+
+- **類型**：TDD Slice
+- **介面／seam**：F3／輸入與狀態提示
+- **意圖**：防止格式錯誤的猜測沒有提示
+- **前置條件**：Fixture「已開局的瀏覽器玩家」
+- **輸入**：小明在「猜測」輸入 `1123`，按「送出猜測」
+- **觀測通道**：小明頁面的 `role="alert"`、畫面文字與 `data-testid="guesses"`
+- **預期輸出**：小明的 `role="alert"` 顯示「請輸入 4 個不重複的數字」
+- **必須不變**：小明的 `guesses` 是 0 筆，小明仍看到「輪到你了」
+- **預期 Red**：小明的頁面沒有「請輸入 4 個不重複的數字」
+- **需求依據**：US1-4、FR-003、NFR-002
+
+#### FE-14 對戰中對手離開，留下的玩家看到獲勝
+
+- **類型**：TDD Slice
+- **介面／seam**：F3／離開房間
+- **意圖**：防止對手離開後，留下的玩家畫面停在對戰中
+- **前置條件**：Fixture「已開局的瀏覽器玩家」
+- **輸入**：小華按「離開房間」
+- **觀測通道**：小明頁面的畫面文字與 `data-testid="guesses"`
+- **預期輸出**：1 秒內，小明看到「小明 獲勝」與「對手已離開」
+- **必須不變**：小明的 `guesses` 是 0 筆
+- **預期 Red**：小明的頁面仍是「對戰中」
+- **需求依據**：US1-7、FR-006
+
+#### NV-01 對手 1 秒內看到猜測的比例
+
+- **類型**：NFR 驗證
+- **介面／seam**：F3、B3／對戰路徑
+- **意圖**：防止猜測同步大多數時候超過 1 秒
+- **前置條件**：Fixture「已開局的瀏覽器玩家」
+- **量測步驟**：小明與小華輪流送出共 100 次不會猜中的猜測（`1234`、`5678` 交替）；每次記下從按「送出猜測」到對手頁面 `data-testid="guesses"` 出現該筆的時間
+- **觀測通道**：對手頁面的 `data-testid="guesses"`；量測腳本記錄的 100 個時間
+- **通過門檻**：至少 95 個時間小於或等於 1 秒
+- **執行時機**：US1 全部 TDD Slice 與 Acceptance Journey 完成後執行一次；上線前再執行一次
+- **需求依據**：NFR-001、SC-004
+
+## NFR 涵蓋
+
+| NFR | 內容 | 涵蓋方式 | 案例 | 理由 |
+| --- | ---- | -------- | ---- | ---- |
+| NFR-001 | 狀態變化 1 秒內同步到對手畫面 | Acceptance Journey 的「1 秒內」斷言 + NFR 驗證 | FE-01、FE-04、FE-11、NV-01 | Journey 每次狀態變化只量一次，95% 的比例要由 NV-01 統計 |
+| NFR-002 | 介面文字與錯誤訊息使用臺灣繁體中文，並說明正確輸入方式 | TDD Slice | BE-05～BE-07、BE-12、BE-16、BE-19、BE-20、BE-24～BE-26、BE-33～BE-35、BE-39、FE-02、FE-03、FE-05、FE-06、FE-12、FE-13 | 錯誤訊息是固定文字，可以直接斷言 |
+
 ## 需求涵蓋
 
-| 需求 | 後端測試 | 前端畫面測試 |
-| ---- | -------- | ------------ |
-| FR-001 先手隨機並顯示 | BE-26 | FE-01 |
-| FR-002 只有輪到的人能猜 | BE-29、BE-31 | FE-08 |
-| FR-003 猜測格式 | BE-30 | FE-09 |
-| FR-004 計分、猜測紀錄與換人 | BE-27、BE-28、BE-45 | FE-01 |
-| FR-005 4A 結束與回到配對 | BE-32、BE-35、BE-36 | FE-01 |
-| FR-006 對戰中離開或斷線 | BE-37～BE-40 | FE-10 |
-| FR-007 配對碼格式 | BE-12、BE-13 | FE-03 |
-| FR-008 加入等待中房間 | BE-02、BE-10 | FE-01 |
-| FR-009 開新房與同時送出 | BE-01、BE-03、BE-08、BE-14、BE-44 | — |
-| FR-010 房間已滿開新房 | BE-11 | — |
-| FR-011 秘密答案格式 | BE-19、BE-20 | FE-05 |
-| FR-012 準備與改答案取消準備 | BE-16、BE-18、BE-21 | FE-04、FE-07 |
-| FR-013 開始條件 | BE-22～BE-25 | FE-01、FE-06 |
-| FR-014 暱稱進入平臺 | BE-04～BE-07 | FE-02 |
-| FR-015 結束前隱藏、結束後公開答案 | BE-15、BE-17、BE-33、BE-34 | FE-01 |
-| FR-016 開局前離開 | BE-09、BE-41～BE-44 | FE-11、FE-12 |
-| NFR-001 1 秒內同步 | — | FE-01 |
-| NFR-002 繁體中文錯誤訊息 | BE-05～BE-07、BE-12、BE-15、BE-18、BE-19、BE-23～BE-25、BE-29～BE-31、BE-35 | FE-02～FE-05、FE-08、FE-09 |
-| SC-003 幾 A 幾 B 正確 | BE-27 | FE-01 |
-| SC-004 對手 1 秒內看到猜測 | — | FE-01 |
-| SC-005 結束前看不到對手答案 | BE-17、BE-34 | FE-01 |
+| 需求 | User Story | 案例 |
+| ---- | ---------- | ---- |
+| FR-001 先手隨機並顯示 | US3、US1 | BE-30、FE-04 |
+| FR-002 只有輪到的人能猜 | US1 | BE-33、BE-35、FE-12 |
+| FR-003 猜測格式 | US1 | BE-34、FE-13 |
+| FR-004 計分、猜測紀錄與換人 | US1 | BE-31、BE-32、BE-45、FE-11 |
+| FR-005 4A 結束與回到配對 | US1 | BE-36、BE-39、BE-40、FE-11 |
+| FR-006 對戰中離開或斷線 | US1 | BE-41～BE-44、FE-14 |
+| FR-007 配對碼格式 | US2 | BE-12、BE-13、FE-03 |
+| FR-008 加入等待中房間 | US2 | BE-02、BE-10、FE-01 |
+| FR-009 開新房與同時送出 | US2、US3 | BE-01、BE-03、BE-08、BE-14、BE-29、FE-01 |
+| FR-010 房間已滿開新房 | US2 | BE-11 |
+| FR-011 秘密答案格式 | US3 | BE-20、BE-21、FE-06 |
+| FR-012 準備與改答案取消準備 | US3 | BE-17、BE-19、BE-22、FE-04、FE-05、FE-08 |
+| FR-013 開始條件 | US3 | BE-23～BE-26、FE-04、FE-07 |
+| FR-014 暱稱進入平臺 | US2 | BE-04～BE-07、FE-01、FE-02 |
+| FR-015 結束前隱藏、結束後公開答案 | US3、US1 | BE-16、BE-18、BE-37、BE-38、FE-04、FE-11 |
+| FR-016 開局前離開 | US2、US3 | BE-09、BE-15、BE-27～BE-29、FE-09、FE-10 |
+| NFR-001 1 秒內同步 | US2、US3、US1 | FE-01、FE-04、FE-11、NV-01 |
+| NFR-002 繁體中文錯誤訊息 | US2、US3、US1 | BE-05～BE-07、BE-12、BE-16、BE-19、BE-20、BE-24～BE-26、BE-33～BE-35、BE-39、FE-02、FE-03、FE-05、FE-06、FE-12、FE-13 |
+| SC-003 幾 A 幾 B 正確 | US1 | BE-31、FE-11 |
+| SC-004 對手 1 秒內看到猜測 | US1 | FE-11、NV-01 |
+| SC-005 結束前看不到對手答案 | US3、US1 | BE-18、BE-38、FE-04、FE-11 |
 
-- FR-009、FR-010 的同時送出與房間已滿，在瀏覽器裡難以穩定重現，只在後端測試驗證。
-- NFR-001、SC-004 要量測畫面更新時間，只在前端畫面測試驗證。
-- FR-001 的「隨機」由 BE-26 驗證先手依亂數結果決定；FE-01 只驗證畫面顯示先手的暱稱。
-- 各案例的需求依據只列斷言會抓到的違反。US2-1 的輸入暱稱在 Fixture「瀏覽器玩家」中完成，FE-01 沒有斷言它，所以 US2-1 只由 BE-04 驗證。
+- FR-009 的同時送出與 FR-010 的房間已滿，在瀏覽器裡難以穩定重現，只在後端測試驗證；FE-01 只驗證開房的玩家成為房主。
+- NFR-001 與 SC-004 要量測畫面更新時間，只由前端畫面測試的 Acceptance Journey 與 NV-01 驗證。
+- FR-001 的「隨機」由 BE-30 驗證先手依亂數結果決定；FE-04 只驗證畫面顯示先手的暱稱。
+- 各案例的需求依據只列斷言會抓到的違反。FE-04 的配對在 Fixture「同房的瀏覽器玩家」中完成，沒有斷言配對結果，所以不列 FR-008。
 
 ## 風險與未涵蓋
 
-- **先手的控制方式**：`domain/room.py` 的 `start` 已能傳入先手的選法，但 server 啟動時還沒有對應的設定。開發第一個開局案例 BE-22 前，要先讓測試啟動的 server 能指定先手。先手的機率分布沒有驗證。
-- **US2-1 的畫面**：輸入暱稱後畫面顯示「小明」，沒有前端案例斷言，只由 BE-04 驗證後端回應。
+- **開發順序和優先序不同**：US1（P1）排在最後。要等三個 User Story 都完成，才能展示一整局對戰。
+- **先手的控制方式**：`plan.md` 沒有寫測試時怎麼指定先手。開發第一個開局案例 BE-23 前，要先讓測試啟動的 server 能指定先手。先手的機率分布沒有驗證。
 - **斷線 30 秒的實際時間**：測試把時限縮短成 1 秒，只驗證判定邏輯，沒有驗證 30 秒的設定值。
-- **SC-004 的 95% 比例**：FE-01 只量兩次猜測，沒有統計 95% 的比例。上線前用 100 次猜測量測一次。
+- **NV-01 的執行環境**：量測在本機執行，沒有涵蓋真實網路延遲。
 - **SC-001、SC-002**：需要真人試玩，不在自動測試範圍。
-- **斷言來源是既有程式碼**：本次沒有 API 合約與 UI 規劃，狀態碼、欄位與訊息取自目前的程式碼。之後產出 contracts/ 或 ui/plan.md 時，要重新核對這些斷言。

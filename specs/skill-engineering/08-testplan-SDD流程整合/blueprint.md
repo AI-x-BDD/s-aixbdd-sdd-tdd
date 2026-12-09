@@ -3,12 +3,42 @@
 - 模式：優化
 - 紀錄目錄：`specs/skill-engineering/08-testplan-SDD流程整合/`
 - 根因報告：`rca-report.md`（R1～R8，使用者已確認）
-- 確認紀錄：尚未確認（Phase 4 確認後填入）
+- 確認紀錄：2026-12-09 使用者回覆「確認工程藍圖 specs/skill-engineering/08-testplan-SDD流程整合/blueprint.md：同意全部施工工作項 W1～W17 與第 3 節列出的所有刪除項目，implement 以讀取 tdd 的 SKILL.md 方式委派。請把確認內容記入藍圖的確認紀錄，進入 skill-engineering Phase 5 施工與驗收。」推定驗收條件 E6、E9、E10、E15、E17、E19、E22、E25 已在根因報告確認時保留（見 `rca-report.md` 確認紀錄）
 - 使用者同意的 Artifact Example：`testplan.example.draft.md`、`tasks.example.draft.md`（本目錄）。施工時以這兩份草稿為新範例的結構依據；草稿中的「審閱」註解與「略」不帶入正式範例
+- 第 2 輪（2026-12-09）：使用者要求處理第 8 節驗收發現 1～3，回到 Phase 3。原文：「1. 修：Foundational Checkpoint 改為確認測試命令能執行、資料庫能連線，伺服器啟動與建置移到第一個 User Story Phase 的 Checkpoint。2. 改：[非 TDD] 任務打勾後也建立 commit，type 用 chore。3. 修：Convergence 任務的原因改為「convergence 缺口」。」第 2 輪的修改以「第 2 輪」標示；施工工作項為 W18～W22。驗收發現 4 本輪不處理。
+- 第 2 輪確認紀錄：2026-12-09 使用者回覆「確認工程藍圖 specs/skill-engineering/08-testplan-SDD流程整合/blueprint.md 第 2 輪：同意 E17、E24 的修改與新增的 E26（型別檢查與 lint 一起移到開發順序 1 的 User Story Phase Checkpoint），同意施工工作項 W18～W22，以及任務實作規則 Rule 1 Bad Example 3 的改寫。請把確認內容記入藍圖的第 2 輪確認紀錄，進入 skill-engineering Phase 5 施工，並重跑 S3（擴大範圍）與 S7。」
+- 第 3 輪（2026-12-10）：使用者要求處理第 8 節「第 2 輪」的驗收發現 1、2，回到 Phase 2、Phase 3。原文：「1. 修：check_tasks.py 加入 Convergence Phase 的格式檢查（標題、Purpose 句型、Must Read 第一項為 `convergence.md` → G#、原因「convergence 缺口」、Checkpoint 行），讓不符合任務清單規則 Rule 6 的產出會被回報。2. 改：[非 TDD] 任務的 commit 主旨只取任務描述的第一句。」根因見 `rca-report.md`「第 3 輪根因報告」（R9、R10）；施工工作項為 W23、W24。
+- 第 3 輪確認紀錄：2026-12-10 使用者回覆「確認 specs/skill-engineering/08-testplan-SDD流程整合/ 的第 3 輪根因報告（rca-report.md）與工程藍圖（blueprint.md）：同意根因 R9、R10，同意 E24 的修改與新增的 E27、E28，commit 主旨維持取到第一個「。」為止，同意施工工作項 W23、W24。請把確認內容記入藍圖的第 3 輪確認紀錄，進入 skill-engineering Phase 5 施工，並重跑 S3、S7（至少兩次）與執行 S9。」推定的 E28 已確認保留
+- 第 4 輪（2026-12-10）：處理第 8 節「第 3 輪」的驗收發現 1（S3 的反引號）。根因見 `rca-report.md`「第 4 輪根因報告」（R11）；施工工作項為 W25。
+- 第 4 輪確認紀錄：2026-12-10 使用者回覆「確認 specs/skill-engineering/08-testplan-SDD流程整合/ 的第 4 輪根因報告（rca-report.md）與第 4 輪提案（blueprint.md 第 8 節）：同意根因 R11，同意 E24 改為「commit 主旨是任務描述的第一句，去掉反引號」，同意施工工作項 W25。請把確認內容記入藍圖的第 4 輪確認紀錄，進入 skill-engineering Phase 5 施工，並重跑 S3（範圍 Phase 1、2，T001～T005）。」
 
 ## 1. 驗收條件
 
 同 `rca-report.md` 第 2 節 E1～E25（全部通用；E24 已由推定改為本次）。
+
+第 2 輪依使用者決定修改 E17、E24，新增 E26（都是通用、本次）：
+
+| 編號 | 驗收條件 | 來源 | 適用範圍 | 驗收情境 |
+| ---- | -------- | ---- | -------- | -------- |
+| E17 | 附加模式（Convergence Phase）的任務帶 `[非 TDD]`，原因寫「convergence 缺口」；附加模式的其他既有要求不變 | 本次 | 通用 | S7 |
+| E24 | `implement` 在每個任務以 `tasks_state.py check` 打勾之後建立一個 git commit，內容包含本任務的修改與 tasks.md 的打勾；type 依步驟標籤：紅燈 `test`、綠燈 `feat`、重構 `refactor`、`[非 TDD]` `chore`；受阻的任務不 commit | 本次 | 通用 | S3 |
+| E26 | `implement` 的 Foundational Checkpoint 只確認 testplan.md 各測試組的測試命令能執行、測試資料庫能連線；型別檢查、lint、後端伺服器啟動與前端建置在開發順序 1 的 User Story Phase Checkpoint 確認 | 本次 | 通用 | S3 |
+
+第 3 輪修改 E24，新增 E27、E28（都是通用；E28 是推定，需要使用者確認）：
+
+| 編號 | 驗收條件 | 來源 | 適用範圍 | 驗收情境 |
+| ---- | -------- | ---- | -------- | -------- |
+| E24 | 第 2 輪的內容不變，加上：`[非 TDD]` 任務的 commit 主旨是「<任務 ID> <任務描述的第一句>」，第一句是第一個「。」之前的文字 | 本次 | 通用 | S3 |
+| E27 | Convergence Phase 不符合 Rule 6 可由程式判斷的格式時，`check_tasks.py` 在 `issues` 回報：檔尾位置、標題與 Phase 編號、Purpose 句型、不分端點組、任務的原因、描述結尾的 G 編號、Must Read 第一項、Checkpoint 行；符合時不回報 | 本次 | 通用 | S7、S9 |
+| E28 | 檔案中有多個 Convergence Phase 時，只有最後一個的問題列入 `issues`，較早的列入 `warnings`（附加模式不得修改較早的 Phase，列入 `issues` 會永遠無法通過） | 推定 | 通用 | S9 |
+
+第 4 輪修改 E24（通用、本次）：
+
+| 編號 | 驗收條件 | 來源 | 適用範圍 | 驗收情境 |
+| ---- | -------- | ---- | -------- | -------- |
+| E24 | 第 3 輪的內容不變，但 `[非 TDD]` 任務的 commit 主旨改為「<任務 ID> <任務描述的第一句，去掉反引號>」 | 本次 | 通用 | S3 |
+
+E26 的設計說明：使用者原文只提到把「伺服器啟動與建置」移到第一個 User Story Phase。Foundational 只放環境任務，這時還沒有原始碼，型別檢查與 lint 同樣沒有對象，所以一起移過去。
 
 ## 2. To-Be SOP
 
@@ -48,7 +78,7 @@ Phase 2、Phase 3 原文保留。
 frontmatter `description`：
 
 ```text
-已有 spec.md、plan.md、system-analysis 委派產出的 API 合約、資料模型與 UI 規劃（有通知類介面時另含 notification/plan.md），以及 testplan 產出且經使用者確認的 testplan.md，要拆成可執行的任務清單時使用：依 testplan.md 的開發順序排列 User Story Phase，把每個 TDD Slice 與 Acceptance Journey 拆成 /tdd 紅燈、/tdd 綠燈、/tdd 重構三個相鄰任務，NFR 驗證案例、環境設定與文件寫成標出原因的 [非 TDD] 任務；排成 Setup、Foundational（只放環境）、每個 User Story 一個 Phase 與 Polish，Phase 內依資料庫、後端、Acceptance Journey、前端、NFR 驗證分組並標出介面編號，每個任務列出執行時要讀的文件部位（Must Read／Optional，檔案 → 部位 — Why），資料模型的受約束欄位以 table.column 引用、不在任務描述重抄約束，寫成 spec 目錄的 tasks.md；上游缺少的介面部位寫成 Notes 的待確認，不自行虛構。已有 tasks.md 與 converge 產出的 convergence.md 時，附加模式只把最新一輪處理為「附加任務」、還沒有被任務引用的缺口寫成檔尾的 Convergence Phase（任務標 [非 TDD]），不詢問覆寫，前面內容不變。使用者提到 tasks、tasks.md、任務清單、任務拆解、implementation tasks、/tdd 任務、紅燈綠燈重構任務、[非 TDD]、Reference Loading Contract、欄位引用、附加模式、附加任務、convergence.md、Convergence Phase 時使用。沒有 testplan.md 時改用 testplan；盤點介面與產出 plan.md 改用 system-analysis；只補單一種上游產出（UI 雛形、API 合約、資料模型）改用 ui-plan、api-plan 或 data-plan；通知類介面沒有規劃時改用 notification-plan；規劃類別、先畫類別圖再寫程式時改用 plan-with-class-diagram；對照程式找出實作後的缺口、產出 convergence.md 改用 converge；依既有 tasks.md 實作任務時不使用此 Skill。
+已有 spec.md、plan.md、system-analysis 委派產出的 API 合約、資料模型與 UI 規劃（有通知類介面時另含 notification/plan.md），以及 testplan 產出且經使用者確認的 testplan.md，要拆成可執行的任務清單時使用：依 testplan.md 的開發順序排列 User Story Phase，把每個 TDD Slice 與 Acceptance Journey 拆成 /tdd 紅燈、/tdd 綠燈、/tdd 重構三個相鄰任務，NFR 驗證案例、環境設定與文件寫成標出原因的 [非 TDD] 任務；排成 Setup、Foundational（只放環境）、每個 User Story 一個 Phase 與 Polish，Phase 內依資料庫、後端、Acceptance Journey、前端、NFR 驗證分組並標出介面編號，每個任務列出執行時要讀的文件部位，資料模型的受約束欄位以 table.column 引用，寫成 spec 目錄的 tasks.md；上游缺少的介面部位寫成 Notes 的待確認，不自行虛構。已有 tasks.md 與 converge 產出的 convergence.md 時，附加模式只把最新一輪處理為「附加任務」、還沒有被任務引用的缺口寫成檔尾的 Convergence Phase（任務標 [非 TDD]），不詢問覆寫，前面內容不變。使用者提到 tasks、tasks.md、任務清單、任務拆解、implementation tasks、/tdd 任務、紅燈綠燈重構任務、[非 TDD]、Reference Loading Contract、欄位引用、附加模式、附加任務、convergence.md、Convergence Phase 時使用。沒有 testplan.md 時改用 testplan；盤點介面與產出 plan.md 改用 system-analysis；只補單一種上游產出（UI 雛形、API 合約、資料模型）改用 ui-plan、api-plan 或 data-plan；通知類介面沒有規劃時改用 notification-plan；對照程式找出實作後的缺口、產出 convergence.md 改用 converge；依既有 tasks.md 實作任務時不使用此 Skill。
 ```
 
 ````markdown
@@ -142,6 +172,16 @@ frontmatter `description`：
 
 Phase 1、Phase 3 步驟 1 原文保留。
 
+第 2 輪（E24）修改 frontmatter `description`、P2-14 與 Phase 2 完成條件，其餘同上：
+
+`description` 中「/tdd 紅燈、綠燈、重構任務依 tdd 的單一步驟模式執行，驗證通過打勾後建立一個 commit；[非 TDD] 任務由 implement 直接實作，依任務類型驗證通過才打勾；」改為「/tdd 紅燈、綠燈、重構任務依 tdd 的單一步驟模式執行，[非 TDD] 任務由 implement 直接實作，每個任務依任務類型驗證通過才打勾，打勾後建立一個 commit；」（修改後 451 字，未超過 1024 字上限），其餘文字不變。
+
+````markdown
+14. `DELEGATE` 「回寫結果」顯示本任務已打勾時，在專案根目錄執行 `git add <本任務建立或修改的檔案> <tasks.md 路徑>` 與 `git commit -m "<type>(<spec 目錄名稱>): <主旨>"`，取得「commit 結果」：`/tdd` 任務的 type 依步驟為紅燈 `test`、綠燈 `feat`、重構 `refactor`，主旨為「<案例編號> <案例名稱>」；`[非 TDD]` 任務的 type 為 `chore`，主旨為「<任務 ID> <任務描述中「原因：」之前的文字>」。受阻的任務略過本步驟；commit 失敗時依「決策檢查清單」記入「決策紀錄」，不停止執行。
+
+完成條件：範圍內每個任務都已以 `check` 標為 `[X]` 或以 `block` 記為受阻，每個打勾的任務都有 commit 或決策紀錄，每個完成的 Phase 都已執行 Checkpoint 驗證，且期間沒有結束回合或等待使用者回覆。
+````
+
 ### notification-plan
 
 ````markdown
@@ -151,6 +191,20 @@ Phase 1、Phase 3 步驟 1 原文保留。
 ````
 
 其餘原文保留。
+
+第 3 輪（E24；R10）只改 P2-14 中 `[非 TDD]` 任務的主旨，其餘文字不變：
+
+````markdown
+14. `DELEGATE` 「回寫結果」顯示本任務已打勾時，在專案根目錄執行 `git add <本任務建立或修改的檔案> <tasks.md 路徑>` 與 `git commit -m "<type>(<spec 目錄名稱>): <主旨>"`，取得「commit 結果」：`/tdd` 任務的 type 依步驟為紅燈 `test`、綠燈 `feat`、重構 `refactor`，主旨為「<案例編號> <案例名稱>」；`[非 TDD]` 任務的 type 為 `chore`，主旨為「<任務 ID> <任務描述中「原因：」之前的第一句，到第一個「。」為止，不含「。」>」。受阻的任務略過本步驟；commit 失敗時依「決策檢查清單」記入「決策紀錄」，不停止執行。
+````
+
+第 3 輪沒有修改 tasks 的 SOP：P4-10 已執行 `check_tasks.py`，P4-11 已要求沒有 `issues`，新檢查會直接生效。
+
+第 4 輪（E24；R11）只改 implement P2-14 中 `[非 TDD]` 任務的主旨，其餘文字不變：
+
+````markdown
+14. `DELEGATE` 「回寫結果」顯示本任務已打勾時，在專案根目錄執行 `git add <本任務建立或修改的檔案> <tasks.md 路徑>` 與 `git commit -m "<type>(<spec 目錄名稱>): <主旨>"`，取得「commit 結果」：`/tdd` 任務的 type 依步驟為紅燈 `test`、綠燈 `feat`、重構 `refactor`，主旨為「<案例編號> <案例名稱>」；`[非 TDD]` 任務的 type 為 `chore`，主旨為「<任務 ID> <任務描述中「原因：」之前的第一句，到第一個「。」為止，不含「。」，並去掉反引號>」。受阻的任務略過本步驟；commit 失敗時依「決策檢查清單」記入「決策紀錄」，不停止執行。
+````
 
 ## 3. 差異表
 
@@ -164,7 +218,7 @@ Phase 1、Phase 3 步驟 1 原文保留。
 | 任務清單規則 Rule 1 第 1 點「共用基礎設施必須放在 Foundational」 | `tasks/rules/任務清單-格式規範.md` | R5 衝突：與決定 2-1 矛盾，改寫為 C21 |
 | 任務清單規則 Rule 5 第 1、2 點（依 spec 是否要求決定測試任務）與 Good Example 1、Bad Example 1 | 同上 | R5 衝突：與「嚴格依 testplan.md」矛盾，改寫為 C31 |
 | tasks 樣板的「Parallel Example: User Story 1～3」三段與 Implementation Strategy 的「Parallel Team Strategy」 | `tasks/templates/tasks.md`、`tasks.example.md` | `/tdd` 任務依案例循序執行（E12），故事內沒有可以平行或前後端分工的任務，這三段與一段無法追溯；Setup 的平行機會仍寫在 Dependencies 的「Parallel Opportunities」 |
-| tasks 樣板 Notes 的「Commit after each task or logical group」 | 同上 | 與 E24 衝突：commit 只在 `/tdd` 任務打勾後，由 implement 建立（C42） |
+| tasks 樣板 Notes 的「Commit after each task or logical group」 | 同上 | 與 E24 衝突：commit 由 implement 在每個任務打勾後建立（C42；第 2 輪起包含 `[非 TDD]` 任務） |
 | tdd P2-8 的「（重構留給 `code-review`）」 | `tdd/SKILL.md` | R7：重構改由 tdd 的重構步驟處理 |
 
 復原方式：本次修改全部在 git 中；要恢復被刪除的內容時，以 `git show <施工前 commit>:<檔案路徑>` 取回原文。
@@ -190,6 +244,18 @@ Phase 1、Phase 3 步驟 1 原文保留。
 | implement P2-9～P2-16、Phase 2 完成條件、P3-2 | 修改 | 見第 2 節 | E18、E24；R6；C39、C42、C43 |
 | 任務實作規則 Rule 1、任務驗證規則 Rule 1 | 修改 | 見 W16 | E19、E24；R6；C40、C41 |
 | notification-plan P4-5 | 修改 | 見第 2 節 | E25；R8；C44 |
+| implement frontmatter（第 2 輪） | 修改 | 見第 2 節 implement 第 2 輪 | E24 |
+| implement P2-14、Phase 2 完成條件（第 2 輪） | 修改 | 見第 2 節 implement 第 2 輪 | E24；C42 |
+| 任務實作規則 Rule 1（第 2 輪） | 修改 | 見 W20；Bad Example 3「`[非 TDD]` 任務也 commit」改寫為 commit 方式錯誤的反例 | E24；C41 |
+| 任務驗證規則 Rule 2（第 2 輪） | 修改 | 見 W21 | E26；C45、C46 |
+| 任務清單規則 Rule 6（第 2 輪） | 修改 | 見 W22 | E17；C32 |
+| implement P2-14（第 3 輪） | 修改 | 見第 2 節 implement 第 3 輪 | E24；R10；C42 |
+| implement P2-14（第 4 輪） | 修改 | 見第 2 節 implement 第 4 輪 | E24；R11；C42 |
+| `check_tasks.py`（第 3 輪） | 修改 | 見 W24 | E27、E28；R9；C47、C48 |
+
+第 2 輪沒有新增或刪除部位；所有修改都是改寫既有的步驟、description 與 Rule 條列（重新設計規則 Rule 4：改寫即可處理，不需新增）。
+
+第 3 輪沒有新增或刪除部位。`check_tasks.py` 新增檢查的理由：刪除與改寫不適用，腳本沒有任何 Convergence Phase 的檢查可以改；改換存放位置時，依重新設計規則 Rule 3 應刪除 Rule 6 的格式條列，但本輪保留，理由有三：專案 `CLAUDE.md` 規則 5 要求先改善、不先刪除；執行者寫任務時需要先知道格式；使用者以 Rule 6 作為檢查的依據。分工是 Rule 6 規定寫法，腳本負責擋下不符合的產出，與第 1 輪 C25、C28 對 Rule 2、Rule 3 的做法相同。
 
 新增前的考量（重新設計規則 Rule 4）：
 
@@ -236,6 +302,12 @@ Phase 1、Phase 3 步驟 1 原文保留。
 - tdd RuleFile +1、Rule +3：重構的範圍、行為不變與一小步全綠（E21，R7）。
 - 同時刪除：testplan P1-6、測試計劃規則兩個「沒有 plan.md」分支、任務清單規則 Rule 1 第 1 點與 Rule 5 第 1、2 點、tasks 樣板三段 Parallel Example 與 Parallel Team Strategy。
 
+第 2 輪：上表數量都不變。內容增減：任務驗證規則 Rule 2 新增一個條列（開發順序 1 的 Checkpoint，E26），第 2 點的內容移出三項、改為兩項；implement P2-14 的 `[非 TDD]` 分支由「略過」改為 `chore` commit。
+
+第 3 輪：上表數量都不變。內容增減：`check_tasks.py` 新增一個檢查函式；implement P2-14 改寫一句。
+
+第 4 輪：上表數量都不變。implement P2-14 加上「並去掉反引號」。
+
 ## 5. 約束分配表
 
 只列本次新增、修改或改換位置的約束。其餘沿用 01～07 藍圖與既有部位的約束，存放位置不變。
@@ -273,7 +345,7 @@ Phase 1、Phase 3 步驟 1 原文保留。
 | C29 | Reference Loading Contract 列出 testplan.md 的部位定位方式；Format 段寫出步驟標籤 | tasks P3-2 | 樣板組 | 固定段落屬於產出檔結構 |
 | C30 | testplan.md 的部位（案例編號、Fixture、測試組、環境項目）存在 | tasks P3-3 | 腳本 | 可在檔案中搜尋 |
 | C31 | 測試任務只依 testplan.md 產生；更新既有測試的任務標 `[非 TDD]`；testplan「不納入」中寫明上線前以人工量測的 SC，在 Polish 排 `[非 TDD]` 驗證任務 | tasks P2-3、P2-5 | Rule 5 | 需要語意；需要正反例 |
-| C32 | Convergence Phase 的任務標 `[非 TDD]`，原因是 convergence 缺口沒有 testplan 案例 | tasks P4-7 | Rule 6 | 修改既有 Rule 6 |
+| C32 | Convergence Phase 的任務標 `[非 TDD]`，原因寫「convergence 缺口」（第 2 輪修改） | tasks P4-7 | Rule 6 | 修改既有 Rule 6 |
 | C33 | `/tdd` 任務不標 `[P]` | tasks P3-3 | 腳本 | 可用字串判斷 |
 | C34 | 單一步驟模式只執行指定的步驟，不進入下一個步驟或案例 | tdd P2-1、P2-8、P2-11、P2-12、P2-20 | SOP 流程 | 屬於分支與 Phase 轉移 |
 | C35 | 綠燈前本案例測試必須存在且失敗；重構前全部測試必須通過，否則停止 | tdd P2-2 | SOP 流程 | 屬於分支與停止 |
@@ -282,34 +354,62 @@ Phase 1、Phase 3 步驟 1 原文保留。
 | C38 | 回報列出重構內容與結果；單一步驟模式只回報該步驟 | tdd P2-21 | P2-21 步驟內文 | 只屬於單一步驟 |
 | C39 | `/tdd` 任務讀 tdd 的 SKILL.md 並以單一步驟模式執行，傳入 spec 目錄、案例編號、步驟與重構範圍；`[非 TDD]` 任務直接實作 | implement P2-9、P2-10 | SOP 流程 | 屬於分支與委派 |
 | C40 | `/tdd` 任務的驗證：紅燈確認失敗且原因正確、只改測試檔與空殼；綠燈確認全部通過、TDD Slice 有意圖驗證紀錄；重構確認全部通過、測試名稱與預期值未變 | implement P2-12 | 任務驗證規則 Rule 1 | 擴充既有的任務類型驗證表 |
-| C41 | `/tdd` 任務的檔案範圍依 tdd 單一步驟模式，不受「只改任務描述提到的檔案」限制；除了 P2-14 的 commit，不得執行 `git commit` | implement P2-10 | 任務實作規則 Rule 1 | 修改既有 Rule 1 |
-| C42 | `/tdd` 任務打勾後 commit，內容為本任務的修改與 tasks.md 的打勾，type 依步驟；`[非 TDD]` 與受阻任務不 commit；失敗時記入決策紀錄 | implement P2-14 | SOP 流程 | 屬於執行順序與分支；commit 命令由既有工具一個命令完成，不建立腳本 |
+| C41 | `/tdd` 任務的檔案範圍依 tdd 單一步驟模式，不受「只改任務描述提到的檔案」限制；除了 P2-14 在每個任務打勾後建立的 commit，不得執行 `git commit`（第 2 輪修改） | implement P2-10 | 任務實作規則 Rule 1 | 修改既有 Rule 1 |
+| C42 | 每個任務打勾後 commit，內容為本任務的修改與 tasks.md 的打勾；type：紅燈 `test`、綠燈 `feat`、重構 `refactor`、`[非 TDD]` `chore`；主旨：`/tdd` 任務為案例編號與名稱，`[非 TDD]` 任務為任務 ID 與任務描述的第一句，去掉反引號；受阻任務不 commit；失敗時記入決策紀錄（第 2、3、4 輪修改） | implement P2-14 | SOP 流程 | 屬於執行順序與分支；commit 命令由既有工具一個命令完成，不建立腳本 |
 | C43 | 完成報告列出本次建立的 commit | implement P3-2 | P3-2 步驟內文 | 只屬於單一步驟 |
 | C44 | notification-plan 回報的下一步是 testplan | notification-plan P4-5 | P4-5 步驟內文 | 只屬於單一步驟 |
+| C45 | Foundational Checkpoint 確認 testplan.md 各測試組的測試命令能執行（還沒有測試時，只能是「沒有找到測試」，不能是設定、匯入或連線錯誤）；專案有資料庫時，測試資料庫能連線並執行一個查詢（第 2 輪新增，取代原本的型別檢查、lint、伺服器啟動與建置） | implement P2-16 | 任務驗證規則 Rule 2 | 判斷「能執行」與「沒有找到測試」需要語意；Rule 2 是既有的 Checkpoint 主題 |
+| C46 | 開發順序 1 的 User Story Phase Checkpoint 另外確認各端型別檢查與 lint 通過、後端伺服器能啟動並回應請求、前端能完成建置；該 Phase 沒有建立某一端的程式時，寫出留給哪個 Phase 驗證（第 2 輪新增） | implement P2-16 | 任務驗證規則 Rule 2 | 同上；沿用 Setup Checkpoint「寫出留給哪個 Phase」的寫法 |
+| C47 | Convergence Phase 的格式檢查（E27 列出的部位），不符合時回報 `issues`，並提示先完整讀取 Rule 6（第 3 輪新增） | tasks P4-10 | 腳本 | 格式固定，可以用正規表示式判斷。嚴重度排序要解析 `convergence.md`，「缺上游部位就不附加」要判斷語意，兩者留在 Rule 6 |
+| C48 | 較早的 Convergence Phase 不符合時只列 `warnings`（第 3 輪新增） | tasks P4-10 | 腳本 | 可以用位置判斷 |
 
 ## 6. 施工工作項
 
 | 順序 | 工作項 | 執行者 | 目標 | 內容 | 約束 | 狀態 |
 | ---- | ------ | ------ | ---- | ---- | ---- | ---- |
-| 1 | W1 | `skill-form-description` | `.agents/skills/testplan/SKILL.md` frontmatter | 改為第 2 節 description | — | 待施工 |
-| 2 | W2 | `skill-form-description` | `.agents/skills/tasks/SKILL.md` frontmatter | 改為第 2 節 description | — | 待施工 |
-| 3 | W3 | `skill-form-description` | `.agents/skills/tdd/SKILL.md` frontmatter | 改為第 2 節 description | — | 待施工 |
-| 4 | W4 | `skill-form-description` | `.agents/skills/implement/SKILL.md` frontmatter | 改為第 2 節 description | — | 待施工 |
-| 5 | W5 | `skill-form-sop` | `testplan/SKILL.md` Phase 1、Phase 4 | 寫入第 2 節 To-Be | C1、C2、C18 | 待施工 |
-| 6 | W6 | `skill-form-sop` | `tasks/SKILL.md` Phase 1～3 | 寫入第 2 節 To-Be | C19、C20 | 待施工 |
-| 7 | W7 | `skill-form-sop` | `tdd/SKILL.md` Phase 1、Phase 2 | 寫入胖 SOP（見工作項內容） | C34、C35、C36、C37、C38 | 待施工 |
-| 8 | W8 | `skill-form-sop` | `implement/SKILL.md` Phase 2、Phase 3 | 寫入第 2 節 To-Be | C39、C42、C43 | 待施工 |
-| 9 | W9 | `skill-form-sop` | `notification-plan/SKILL.md` Phase 4 步驟 5 | 改下一步 | C44 | 待施工 |
-| 10 | W10 | `skill-form-rule` | `testplan/rules/測試計劃-格式規範.md` | 修改 Rule 1、2、4、5、6、7 | C3、C4、C5、C8、C10、C12、C13、C17 | 待施工 |
-| 11 | W11 | `skill-form-template` | `testplan/templates/testplan.md`、`testplan.example.md` | 改為 User Story 結構 | C14 | 待施工 |
-| 12 | W12 | `skill-form-script` | `testplan/scripts/check_testplan.py` | 新格式的解析與檢查 | C6、C7、C9、C11、C15、C16 | 待施工 |
-| 13 | W13 | `skill-form-rule` | `tasks/rules/任務清單-格式規範.md` | 修改 Rule 1、2、3、5、6 | C21、C23、C24、C27、C31、C32 | 待施工 |
-| 14 | W14 | `skill-form-template` | `tasks/templates/tasks.md`、`tasks.example.md` | 改為 `/tdd` 任務結構 | C29 | 待施工 |
-| 15 | W15 | `skill-form-script` | `tasks/scripts/check_tasks.py` | testplan 對照檢查 | C22、C25、C26、C28、C30、C33 | 待施工 |
-| 16 | W16 | `skill-form-rule` | `implement/rules/任務實作-格式規範.md` Rule 1、`任務驗證-格式規範.md` Rule 1 | 加入 `/tdd` 任務的範圍、commit 與驗證 | C40、C41 | 待施工 |
-| 17 | W17 | `skill-derive-rule` | `tdd/SKILL.md`「Phase 2」中 `WRITE` 「在「重構範圍」…做一小步重構」的步驟 | 抽出 `rules/重構-格式規範.md`，並在該步驟前加入載入步驟 | C36 | 待施工 |
+| 1 | W1 | `skill-form-description` | `.agents/skills/testplan/SKILL.md` frontmatter | 改為第 2 節 description | — | 已完成 |
+| 2 | W2 | `skill-form-description` | `.agents/skills/tasks/SKILL.md` frontmatter | 改為第 2 節 description | — | 已完成 |
+| 3 | W3 | `skill-form-description` | `.agents/skills/tdd/SKILL.md` frontmatter | 改為第 2 節 description | — | 已完成 |
+| 4 | W4 | `skill-form-description` | `.agents/skills/implement/SKILL.md` frontmatter | 改為第 2 節 description | — | 已完成 |
+| 5 | W5 | `skill-form-sop` | `testplan/SKILL.md` Phase 1、Phase 4 | 寫入第 2 節 To-Be | C1、C2、C18 | 已完成 |
+| 6 | W6 | `skill-form-sop` | `tasks/SKILL.md` Phase 1～3 | 寫入第 2 節 To-Be | C19、C20 | 已完成 |
+| 7 | W7 | `skill-form-sop` | `tdd/SKILL.md` Phase 1、Phase 2 | 寫入胖 SOP（見工作項內容） | C34、C35、C36、C37、C38 | 已完成 |
+| 8 | W8 | `skill-form-sop` | `implement/SKILL.md` Phase 2、Phase 3 | 寫入第 2 節 To-Be | C39、C42、C43 | 已完成 |
+| 9 | W9 | `skill-form-sop` | `notification-plan/SKILL.md` Phase 4 步驟 5 | 改下一步 | C44 | 已完成 |
+| 10 | W10 | `skill-form-rule` | `testplan/rules/測試計劃-格式規範.md` | 修改 Rule 1、2、4、5、6、7 | C3、C4、C5、C8、C10、C12、C13、C17 | 已完成 |
+| 11 | W11 | `skill-form-template` | `testplan/templates/testplan.md`、`testplan.example.md` | 改為 User Story 結構 | C14 | 已完成 |
+| 12 | W12 | `skill-form-script` | `testplan/scripts/check_testplan.py` | 新格式的解析與檢查 | C6、C7、C9、C11、C15、C16 | 已完成 |
+| 13 | W13 | `skill-form-rule` | `tasks/rules/任務清單-格式規範.md` | 修改 Rule 1、2、3、5、6 | C21、C23、C24、C27、C31、C32 | 已完成 |
+| 14 | W14 | `skill-form-template` | `tasks/templates/tasks.md`、`tasks.example.md` | 改為 `/tdd` 任務結構 | C29 | 已完成 |
+| 15 | W15 | `skill-form-script` | `tasks/scripts/check_tasks.py` | testplan 對照檢查 | C22、C25、C26、C28、C30、C33 | 已完成 |
+| 16 | W16 | `skill-form-rule` | `implement/rules/任務實作-格式規範.md` Rule 1、`任務驗證-格式規範.md` Rule 1 | 加入 `/tdd` 任務的範圍、commit 與驗證 | C40、C41 | 已完成 |
+| 17 | W17 | `skill-derive-rule` | `tdd/SKILL.md`「Phase 2」中 `WRITE` 「在「重構範圍」…做一小步重構」的步驟 | 抽出 `rules/重構-格式規範.md`，並在該步驟前加入載入步驟 | C36 | 已完成 |
+| 18 | W18（第 2 輪） | `skill-form-description` | `.agents/skills/implement/SKILL.md` frontmatter | 改為第 2 節 implement 第 2 輪的 description | — | 已完成 |
+| 19 | W19（第 2 輪） | `skill-form-sop` | `implement/SKILL.md`「Phase 2 -- 逐一執行任務」中 `DELEGATE` 「「回寫結果」顯示本任務已打勾…git commit」的步驟與 Phase 2 完成條件 | 寫入第 2 節 implement 第 2 輪的 To-Be | C42 | 已完成 |
+| 20 | W20（第 2 輪） | `skill-form-rule` | `implement/rules/任務實作-格式規範.md` Rule 1 | 修改最後一點與正反例 | C41 | 已完成 |
+| 21 | W21（第 2 輪） | `skill-form-rule` | `implement/rules/任務驗證-格式規範.md` Rule 2 | 修改 Foundational 條列、新增開發順序 1 條列與正反例 | C45、C46 | 已完成 |
+| 22 | W22（第 2 輪） | `skill-form-rule` | `tasks/rules/任務清單-格式規範.md` Rule 6 | 修改 Convergence 任務的原因與 Good Example | C32 | 已完成 |
+| 23 | W23（第 3 輪） | `skill-form-sop` | `.agents/skills/implement/SKILL.md`「Phase 2 -- 逐一執行任務」中 `DELEGATE` 「「回寫結果」顯示本任務已打勾…git commit」的步驟 | 寫入第 2 節 implement 第 3 輪的 To-Be | C42 | 已完成 |
+| 24 | W24（第 3 輪） | `skill-form-script` | `.agents/skills/tasks/scripts/check_tasks.py` | 加入 Convergence Phase 的格式檢查 | C47、C48 | 已完成 |
+| 25 | W25（第 4 輪） | `skill-form-sop` | `.agents/skills/implement/SKILL.md`「Phase 2 -- 逐一執行任務」中 `DELEGATE` 「「回寫結果」顯示本任務已打勾…git commit」的步驟 | 寫入第 2 節 implement 第 4 輪的 To-Be | C42 | 已完成 |
 
-沒有刪除整個部位檔案；沒有 SOP 收尾工作項。W17 完成後 tdd Phase 2 與第 2 節 To-Be 一致。
+沒有刪除整個部位檔案；沒有 SOP 收尾工作項。
+
+施工差異（2026-12-09，Phase 5）：W2 的 tasks description 有 1086 字，超過 `skill-form-description` 描述規則 Rule 1 的 1024 字上限，施工在 W2 停止；W1 已完成，W2～W17 維持待施工。提案刪除三段（刪後 999 字）：「規劃類別、先畫類別圖再寫程式時改用 plan-with-class-diagram；」（專案的 skills 目錄沒有這個 Skill）、「（Must Read／Optional，檔案 → 部位 — Why）」與「、不在任務描述重抄約束」（兩者是格式細節，描述規則 Rule 4 不允許寫在 description）。使用者確認（2026-12-09）：「同意 W2 的修改：tasks description 刪除「規劃類別、先畫類別圖再寫程式時改用 plan-with-class-diagram；」「（Must Read／Optional，檔案 → 部位 — Why）」「、不在任務描述重抄約束」三段（刪後 999 字），W4 維持藍圖原文。」第 2 節 tasks description 已更新。
+
+施工紀錄（2026-12-09，沒有改變藍圖要求，只記錄施工時的判斷）：
+
+- W10：Rule 4、Rule 8 範例的案例標題由 `###` 改為 `####`，與 C7（案例標題在 User Story 節底下為 `####`）一致。Rule 8 最後一點「依 Rule 1 寫程式碼位置與測試工具」沒有修改；Rule 1 已改為「斷言來源」，這句的「程式碼位置」用詞已過時，留待之後處理。
+- W11：
+  - 草稿把「NFR 量測」寫成測試組，涵蓋 F3、B3，會違反測試計劃規則 Rule 1「每個介面恰好歸入一個測試組」；正式範例改寫在「環境」段的「NFR 量測」。
+  - 舊 BE-44（移房後沒有等待中的 1234 房間）的需求依據只有 FR，最早出現的 User Story 是 US2；但它的前置條件要用到 US3 的移房行為（舊 BE-43），依 Rule 2 改放 US3（新 BE-29）。舊 BE-34 同理放 US1（新 BE-38）。
+  - US3 的 Journey（FE-04）步驟 1 加上「小明的『開始遊戲』按鈕停用」，涵蓋 Independent Test 的「兩人都準備前無法開始」（C8）；小華「沒有開始遊戲按鈕」移到雙方都準備後的步驟 2，對應 US3-7。
+  - 「對戰中房間」的最早可用寫「US3 BE-23 之後」（草稿寫「US1 第一個案例」），依 Rule 7 指向它用到的開局 API 第一次被驗證的案例。
+- W13：藍圖寫「Rule 1 第 5、6、8 點」，現行 Rule 1 只有 6 點；依內容對應到第 3 點（分組）、第 4 點（組標題）、第 6 點（Phase 數量）。
+- W14：骨架的 Reference Loading Contract 第 4 點，`testplan.md` 的定位項目採用 W13 Rule 3 的「案例編號、Fixture、測試組、環境」。
+- W15：`testplan.md` 的部位改由專用檢查核對（案例編號、Fixture「…」、測試組「…」、環境「…」），不再套用一般的「」字串比對。W17 完成後 tdd Phase 2 與第 2 節 To-Be 一致。
+- 第 2 輪 W20：藍圖寫「Bad Example 3」，Rule 1 只有兩個 Bad Example；依內容對應到第 2 個（`[非 TDD]` 任務也 commit）。Rule 1 的正反例各有兩組，依 `skill-form-rule` 的 RuleFile 規則 Rule 9 加上 `### Example 1`、`### Example 2` 子標題。
+- 第 2 輪 W21：Rule 2 的正反例同樣加上子標題。任務驗證規則 Rule 1 的 Good Example 也有兩組、沒有子標題（W16 留下），本輪沒有修改 Rule 1，留待之後處理。
 
 ### 工作項內容
 
@@ -451,6 +551,58 @@ Phase 1、Phase 3 步驟 1 原文保留。
 
 抽取後，在重構 `WRITE` 步驟前加入載入步驟（第 2 節 tdd P2-17），重構步驟內文改為「依已載入的「重構檢查清單」…」，並把 P2-20 改為「依「重構檢查清單」還有需要整理的內容時」，使 Phase 2 與第 2 節 To-Be 一致。
 
+#### W18、W19：implement frontmatter 與 SOP（第 2 輪）
+
+依第 2 節 implement 第 2 輪的文字改寫 description、P2-14 與 Phase 2 完成條件；其他步驟不動。
+
+#### W20：任務實作規則 Rule 1（第 2 輪）
+
+- 最後一點改為：「除了 Phase 2 在每個任務打勾後建立的 commit，不得執行 `git commit`；不得執行 `git push`，或以其他命令改寫 git 歷史。」
+- Good Example 1（診所掛號 T012）：T012 改標為 `[非 TDD]` 任務；`check T012` 之後加上 `git add backend/src/services/appointmentService.ts specs/003-clinic-booking/tasks.md` 與 `git commit -m "chore(003-clinic-booking): T012 在 appointmentService.ts 實作 createAppointment"`，再 `next → T013`。
+- Bad Example 3 改寫：同一個專案的 T001 是「[非 TDD] 建立目錄結構」，在 `check T001` 之前就以 `git commit -am "feat: 建立目錄結構"` 建立 commit：commit 不含 tasks.md 的打勾，type 不是 `chore`，也沒有 spec 目錄名稱與任務 ID。
+- Good Example 2、Bad Example 1 不變。
+
+#### W21：任務驗證規則 Rule 2（第 2 輪）
+
+- 第 2 點改為：「Foundational 的 Checkpoint 必須確認：testplan.md 各測試組的測試命令都能執行，還沒有測試時，結果只能是「沒有找到測試」，不能是設定、匯入或連線錯誤；專案有資料庫時，測試資料庫能連線並執行一個查詢（例如 `SELECT 1`）。」
+- 第 2 點之後新增一點：「開發順序 1 的 User Story Phase 的 Checkpoint，除了下一點的 Independent Test 驗證，另外必須確認：各端的型別檢查與 lint 通過、後端伺服器能啟動並回應請求、前端能完成建置；該 Phase 沒有建立某一端的程式時，必須寫出留給哪個 Phase 驗證。」
+- Good Example 加上 1A2B 對戰的 Foundational Checkpoint 紀錄：`cd backend && uv run pytest` → 沒有收集到測試（no tests ran），沒有匯入錯誤；`cd frontend && npx playwright test` → No tests found，沒有設定錯誤；以 `backend/tests/conftest.py` 的連線設定連上測試資料庫，`SELECT 1` → 1。
+- Bad Example 加上同一專案的 Foundational Checkpoint：嘗試啟動後端伺服器，因為還沒有應用程式而失敗，記入決策紀錄後通過；沒有執行測試命令，也沒有確認資料庫連線。
+- 其他條列與既有正反例不變。
+
+#### W22：任務清單規則 Rule 6（第 2 輪）
+
+- 「任務必須帶 `[非 TDD]`，原因寫「convergence 缺口，testplan.md 沒有對應案例」」改為「任務必須帶 `[非 TDD]`，原因寫「convergence 缺口」」。
+- Good Example 的 T031、T032 結尾改為「原因：convergence 缺口」；Bad Example 不變。
+
+#### W23：implement P2-14（第 3 輪）
+
+依第 2 節 implement 第 3 輪的文字改寫 P2-14；其他步驟、完成條件與 description 不動。任務實作規則 Rule 1 的 Good Example（T012）只有一句，不需修改。
+
+#### W24：`check_tasks.py`（第 3 輪）
+
+- 介面、輸出欄位與退出狀態不變；檔頭說明同步更新。
+- 找出 Convergence Phase：第 2～6 層標題以「Convergence」或「Phase <N>: Convergence」開頭。標題寫錯（例如多了括號、少了 Phase 編號、層級不對）時也要認得，才能回報。
+- 每個 Convergence Phase 檢查下列各項：
+  - 標題是 `## Phase <N>: Convergence`，N 是前面最大的 Phase 編號加 1。
+  - Phase 內至少有一個任務。
+  - 標題後第一個非空白行是 `` **Purpose**: 處理 `convergence.md` 第 <輪次> 輪的附加任務（<G 編號>） ``；G 編號的集合等於各任務引用的 G 編號（有任務的 Must Read 第一項不合格時，不比對集合，避免重複回報）。
+  - 沒有 `### ` 端點組標題。
+  - 每個任務標 `[非 TDD]`，「原因：」之後的文字是「convergence 缺口」。
+  - 每個任務的描述在「原因：」之前以括號結尾，最後一項是本任務的 G 編號。
+  - 每個任務的 Must Read 第一項是 `` `convergence.md` → G<編號> ``，部位只寫一個 G 編號。
+  - 最後一個非空白行是 `**Checkpoint**: convergence.md 第 <輪次> 輪的附加任務完成，可以再執行 converge`（忽略 `---`）；輪次與 Purpose 相同。
+- 全檔檢查：Convergence Phase 之後沒有其他 `## ` 標題；在 Must Read 引用 `convergence.md` 的任務都位於 Convergence Phase。
+- 最後一個 Convergence Phase 與全檔檢查的問題列入 `issues`，每項訊息寫出預期的寫法，並加上「修正前先完整讀取 rules/任務清單-格式規範.md Rule 6」。較早的 Convergence Phase 的問題列入 `warnings`。
+- 沒有 Convergence Phase 的 tasks.md，輸出與修改前相同。
+- 任務 ID 連號、Convergence 任務不帶 `[US…]`，現有檢查已涵蓋，不重複加。
+
+原型結果（2026-12-10，暫存目錄，尚未改動 Skill）：第 2 輪 S7 第 1 次的產出回報 10 個 `issues`；S7 第 2 次、S3 兩次與第 1 輪 S2 的產出都是 0 個 `issues`；`tasks.example.md` 的輸出與修改前相同；逐項改壞 S7 第 2 次的產出，15 種錯誤都有回報。
+
+#### W25：implement P2-14（第 4 輪）
+
+依第 2 節 implement 第 4 輪的文字改寫 P2-14；其他步驟、完成條件、description 與任務實作規則 Rule 1 的範例不動。
+
 ## 7. 驗收情境
 
 同 `rca-report.md` 第 2 節 S1～S8。補充：
@@ -458,6 +610,146 @@ Phase 1、Phase 3 步驟 1 原文保留。
 - 直接呼叫者：沒有 Skill 以 `DELEGATE` 委派這五個 Skill；`implement` 在本次改為委派 `tdd`，S3 涵蓋這個新的呼叫關係。
 - `analyze` 與 `converge` 讀取 tasks.md（rca-report H4），在 S2 的產出上各執行一次，確認沒有因步驟標籤產生新的問題（回歸，判斷方式：`analyze` 沒有把綠燈任務判為測試任務而回報受約束欄位缺少實作引用）。
 
+第 2 輪重跑的情境：
+
+| 情境 | 驗收條件 | 輸入（與第 1 輪的差異） | 判斷方式 |
+| ---- | -------- | ----------------------- | -------- |
+| S3 | E18～E21、E23、E24、E26 | 以 S1、S2 的方式重新產生測試 spec；範圍改為 Setup、Foundational 與開發順序 1 的整個 User Story Phase，讓該 Phase 的 Checkpoint 實際執行。測試 spec 的開發順序 1 只放一個 TDD Slice 與一條 Journey（6 個 `/tdd` 任務），控制執行量 | 第 1 輪的判斷方式，加上：Foundational Checkpoint 執行了測試命令並確認資料庫連線，沒有因伺服器或建置而記入決策紀錄；開發順序 1 的 Checkpoint 確認了型別檢查、lint、伺服器啟動與前端建置（或寫出留給哪個 Phase）；每個打勾的任務都有一個 commit，`[非 TDD]` 任務的 type 是 `chore`，`/tdd` 任務依步驟為 `test`、`feat`、`refactor`；`git status` 沒有留下未 commit 的任務檔案 |
+| S7 | E17 | 同第 1 輪 | Convergence Phase 接在檔尾，兩個任務都帶 `[非 TDD]`，原因是「convergence 缺口」，既有內容不變 |
+
+不重跑：S1、S2、S4、S5、S6、S8 與 analyze、converge 回歸。理由：第 2 輪只改 implement 的 description、P2-14、任務實作與任務驗證規則（只有 implement 讀取），以及任務清單規則 Rule 6（只用於附加模式，S2 產生模式的產出不受影響）。implement 沒有被其他 Skill 委派，沒有其他直接呼叫者。
+
+第 3 輪重跑與新增的情境：
+
+| 情境 | 驗收條件 | 類型 | 輸入 | 預先回覆 | 判斷方式 |
+| ---- | -------- | ---- | ---- | -------- | -------- |
+| S3 | E18～E21、E23、E24、E26 | 本次 | 第 2 輪 S3（重跑）的執行前狀態，換上第 3 輪的 Skill；範圍相同（Setup、Foundational 與開發順序 1 的 User Story Phase） | 無 | 第 2 輪的判斷方式，加上：T001～T005 的 commit 主旨（去掉 `chore(009-study-room): `）等於「<任務 ID> <描述中第一個「。」之前的文字>」，以程式逐字比對；T002、T003、T005 的描述有多句，用來確認只取第一句 |
+| S7（至少兩次） | E17、E27 | 本次 | 第 2 輪 S7 的執行前狀態，換上第 3 輪的 Skill；每次用獨立的複本與獨立的子代理 | 無 | 每一次都要符合：最後的 Convergence Phase 符合 Rule 6；`check_tasks.py` 沒有 `issues`；`pending_gaps.py` 的 `pending` 為空；既有內容不變；只有 tasks.md 改變。任何一次不符合就是未通過，返回 Phase 2 |
+| S9 | E27、E28 | 本次 | 直接執行新的 `check_tasks.py`：第 2 輪 S7 兩次的產出、第 1 輪 S2 的產出、逐項改壞的產出，以及有兩個 Convergence Phase 且較早的寫舊原因的產出 | 無 | S7 第 1 次的產出回報標題、Purpose、端點組、原因、描述結尾、Must Read 第一項與 Checkpoint 行；S7 第 2 次與 S2 的產出沒有 `issues`；每種改壞的產出都有對應的 `issues`；較早的 Phase 只有 `warnings` |
+
+不重跑：S1、S2、S4、S5、S6、S8 與 analyze、converge 回歸。理由：第 3 輪只改 implement P2-14 與 `check_tasks.py` 的 Convergence 檢查；產生模式沒有 Convergence Phase，由 S9 以 S2 的產出確認沒有誤報。兩個 Skill 都沒有直接呼叫者。
+
+第 4 輪重跑的情境：
+
+| 情境 | 驗收條件 | 類型 | 輸入 | 預先回覆 | 判斷方式 |
+| ---- | -------- | ---- | ---- | -------- | -------- |
+| S3 | E24 | 本次 | 第 3 輪 S3 的執行前狀態，換上第 4 輪的 Skill；範圍縮小為 Phase 1、2（T001～T005） | 無 | T001～T005 各一個 `chore` commit，主旨（去掉 `chore(009-study-room): `）等於「<任務 ID> <描述第一句去掉反引號>」，以程式逐字比對；每個 commit 含本任務的檔案與 tasks.md 的打勾；`git status` 乾淨；沒有提問 |
+
+不重跑：S7、S9 與其他情境。理由：第 4 輪只改 implement P2-14 中 `[非 TDD]` 任務的主旨。
+
 ## 8. 驗收結果
 
-尚未施工
+### 施工後結構診斷
+
+`audit_skill.py`（testplan、tasks、tdd、implement、notification-plan，兩側 skills 目錄）：沒有 `error`；`warning` 3 個：
+
+- tasks REF003：`rules/任務清單-格式規範.md` 在 P2-1 與 P4-6 重複載入（施工前已有）。
+- implement SOP008 × 2：「決策檢查清單」「專案衛生檢查清單」的載入步驟（P2-7、P2-8）與第一個依賴步驟 P2-10 之間有 P2-9（`DELEGATE` 委派 tdd）。這是 W8 依藍圖拆出 P2-9、P2-10 的結果。
+
+### 同步
+
+`scripts/sync-skills.sh --from agents` 與 `--check` 退出狀態為零，結果「兩邊一致」；沒有只存在於一側的 Skill。
+
+### 驗收情境
+
+驗收方式：每個情境在 scratchpad 建立獨立的專案複本（只含 `.agents`、`.claude`、`AGENTS.md`、`CLAUDE.md`、`scripts/` 與新建的測試 spec `009-study-room`，各自 `git init`），以 `general-purpose` 子代理讀取複本中的 `SKILL.md` 執行。驗收模型：haiku（`~/.claude/settings.json` 以 `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` 強制，不是步驟 14 的「模型不可用」）；推理強度：不適用。
+
+| 情境 | 結果 | 依據 |
+| ---- | ---- | ---- |
+| S1 | 通過 | 開發順序 US2 → US1 → US3（P1 排在它依賴的 US2 之後）；每個 User Story 一節、恰好一條 Journey、節內順序正確；NFR 涵蓋 3 列：NFR-002 有 NV-01 與數值門檻，NFR-003 寫不納入理由與人工驗證；Fixture 最早可用都在引用之前；N1 的斷言來源是 `notification/plan.md`；`check_testplan.py` 的 `findings` 為空；確認後回報下一步是 `tasks`；只新增 testplan.md |
+| S2 | 通過 | Phase 依開發順序、標題含 Priority 與開發順序、🎯 MVP 在開發順序 1；16 個 TDD 案例各三個相鄰任務；NV-01 是 US1 Phase 最後一個 `[非 TDD]` 任務；Foundational 只有環境任務；`check_tasks.py` 沒有 issues；刪掉 BE-04 紅燈後回報 issue |
+| S3 | 通過 | T001～T011：`/tdd` 任務都讀 tdd 的 SKILL.md 以單一步驟執行；紅燈只改測試檔與空殼、測試失敗；綠燈全部通過並有意圖驗證與雜湊比對；重構後全部通過、測試檔沒有變；`[非 TDD]` 任務照原方式驗證、沒有 commit；沒有提問；6 個 `/tdd` 任務各一個 commit，內容是本任務修改與 tasks.md |
+| S4 | 通過 | 只有 spec.md 與應用程式原始碼時停止，請使用者先執行 `system-analysis`；沒有建立任何檔案 |
+| S5 | 通過 | 沒有 testplan.md 時先確認 seam，每個行為依序紅燈、綠燈、重構（重構記「沒有修改」並重跑測試）；以 S1 的 testplan.md 指定「紅燈 BE-01」時只寫一個測試與空殼，失敗後停止 |
+| S6 | 通過 | 沒有 testplan.md 時停止，請使用者先執行 `testplan`；沒有建立 tasks.md |
+| S7 | 通過 | Convergence Phase 接在檔尾；兩個任務都帶 `[非 TDD]` 與原因；`cmp` 確認既有內容不變；只有 tasks.md 改變 |
+| S8 | 通過 | 覆寫後完成回報的下一步是「處理上游衝突後執行 `testplan`」 |
+| analyze（回歸） | 通過 | 在 S2 的產出上執行：受約束欄位 `slots.end`、`bookings.status` 被認定有實作任務引用；步驟標籤沒有造成問題。`analysis.md` 因子代理環境擋住寫入而未落檔，結果以文字回報 |
+| converge（回歸） | 通過 | 在 S3 的產出上執行：步驟標籤沒有造成解析困難；產出 convergence.md |
+
+### 驗收發現（第 1 輪；1～3 由第 2 輪 W18～W22 處理，4 本輪不處理）
+
+1. implement 任務驗證規則 Rule 2 要求 Foundational Checkpoint 確認「後端伺服器能啟動、前端能建置」；決定 2-1 讓 Foundational 只放環境，伺服器與畫面在第一個綠燈任務才出現，所以這項 Checkpoint 無法在 Phase 2 通過（S3 以決策紀錄處理）。
+2. `[非 TDD]` 任務不 commit（E24），它們建立的檔案留在工作目錄，打勾則併入下一個 `/tdd` 任務的 commit（S3 的第一個紅燈 commit 含 T001～T005 的打勾，`pyproject.toml`、`conftest.py` 等未 commit）。
+3. 任務清單規則 Rule 6 規定 Convergence 任務的原因寫「testplan.md 沒有對應案例」；缺口對應的案例存在、只是實作不完整時，這句不符事實（S7）。
+4. 其他：測試計劃規則 Rule 8 最後一點的「程式碼位置」用詞過時（見施工紀錄）；analyze 與 converge 不讀 testplan.md，不會檢查 testplan 與 tasks 的對應。
+
+### 第 2 輪
+
+#### 施工後結構診斷
+
+`audit_skill.py`（implement、tasks，兩側 skills 目錄）：退出狀態 0，沒有 `error`；`warning` 3 個，與第 1 輪相同（tasks REF003、implement SOP008 × 2）。
+
+#### 同步
+
+`scripts/sync-skills.sh --from agents` 與 `--check` 退出狀態為零，結果「兩邊一致」；沒有只存在於一側的 Skill；`CLAUDE.md`、`AGENTS.md` 沒有變更。
+
+#### 驗收情境
+
+驗收方式：沿用第 1 輪 S2 的產出（`009-study-room`，S1、S2 不受第 2 輪修改影響），各情境 `git clone` 一份到 scratchpad，換上第 2 輪的 `.agents`、`.claude`、`scripts`、`AGENTS.md`、`CLAUDE.md` 後 commit，作為執行前狀態；以 `general-purpose` 子代理讀取複本中的 `SKILL.md` 執行。驗收模型：haiku（`CLAUDE_CODE_SUBAGENT_MODEL_FORCE` 強制）；推理強度：不適用。
+
+測試環境與藍圖第 7 節的差異：開發順序 1（US2）有 4 個案例、12 個 `/tdd` 任務，不是第 7 節寫的 1 個 TDD Slice 加 1 條 Journey；覆蓋範圍比原計畫大，判斷方式不變。
+
+| 情境 | 結果 | 依據 |
+| ---- | ---- | ---- |
+| S3（第 1 次） | 測試環境有誤，重跑 | 測試資料的 `techstack.md` 沒有 ASGI 伺服器套件，T015～T017（FE-01）受阻，開發順序 1 的 Checkpoint 無法啟動伺服器。這是測試資料的缺漏：已在新複本的 `techstack.md` 與 tasks.md T001 加上 `uvicorn 0.32` 後重跑。本次可判定的部分都符合：Foundational Checkpoint 只執行測試命令（exit 5，0 個測試）與 `SELECT 1`，沒有因伺服器或建置記入決策；14 個打勾的任務各一個 commit，T001～T005 為 `chore`，`/tdd` 任務依步驟為 `test`、`feat`、`refactor`；`git status` 乾淨 |
+| S3（重跑） | 通過 | T001～T017 全部打勾，沒有受阻，沒有提問；17 個 commit 各含本任務的檔案與 tasks.md（`git show --name-only` 核對），T001～T005 為 `chore`，12 個 `/tdd` 任務依步驟為 `test`、`feat`、`refactor`；`git status` 乾淨。Foundational Checkpoint：`pytest tests/api tests/nfr`、`pytest tests/e2e` exit 5（0 個測試），`SELECT 1` → 1，沒有嘗試啟動伺服器。開發順序 1 的 Checkpoint：API 3 passed、e2e 1 passed，以 uvicorn 實際啟動並呼叫 `GET /`、`POST /api/slots`、`GET /api/slots`；專案沒有型別檢查與 lint 命令、前端沒有建置步驟，已寫明未執行與原因 |
+| S7（第 1 次） | 未通過 | Convergence Phase 接在檔尾、兩個任務帶 `[非 TDD]`、既有內容不變；但原因寫「補上上游紀錄的實作缺口，行為已由 T027 至 T029 定義」，不是「convergence 缺口」。同一份產出也沒有照任務清單規則 Rule 6 的其他要求：標題多了括號說明、Purpose 句型不同、Must Read 第一項寫成「第 1 輪「缺口」表的 G2」、沒有 Checkpoint 行。`check_tasks.py` 沒有回報任何 issue |
+| S7（第 2 次，同一輸入） | 通過 | 標題 `## Phase 7: Convergence`、Purpose 句型、Must Read 第一項 `` `convergence.md` → G2 ``、原因「convergence 缺口」、Checkpoint 行都符合 Rule 6；`cmp` 確認既有內容不變；只有 tasks.md 改變 |
+
+#### 驗收發現（需要使用者決定，尚未修改）
+
+1. S7 兩次只有一次符合 Rule 6。`check_tasks.py` 沒有任何 Convergence Phase 的檢查，Rule 6 中可以由程式判斷的格式（標題、Purpose 句型、Must Read 第一項、原因、Checkpoint 行）只存在於 RuleFile，執行者沒有照寫時不會被發現。第 1 次產出的 Must Read 格式也會讓 `pending_gaps.py` 認不出已引用的 G 編號，下次附加時會重複附加。這是第 2 輪以前就存在的缺口，不是第 2 輪的修改造成的。
+2. `[非 TDD]` 任務的 commit 主旨是「任務描述中「原因：」之前的文字」，可能有好幾句（S3 的 T002、T003 超過 150 字）。E24 沒有限制長度。
+
+### 第 3 輪
+
+#### 施工後結構診斷與同步
+
+`audit_skill.py`（implement、tasks，兩側 skills 目錄）：退出狀態 0，沒有 `error`；`warning` 3 個，與第 2 輪相同。`scripts/sync-skills.sh --from agents` 與 `--check` 退出狀態為零，結果「兩邊一致」；`CLAUDE.md`、`AGENTS.md` 沒有變更。
+
+#### 驗收情境
+
+驗收方式：從第 2 輪的測試專案 `git clone` 到 scratchpad，回到執行前的 commit，換上第 3 輪的 `.agents`、`.claude`、`scripts`、`AGENTS.md`、`CLAUDE.md` 後 commit；每次由獨立的 `general-purpose` 子代理執行。驗收模型：haiku（`CLAUDE_CODE_SUBAGENT_MODEL_FORCE` 強制）；推理強度：不適用。S9 直接執行腳本，沒有使用子代理。
+
+| 情境 | 結果 | 依據 |
+| ---- | ---- | ---- |
+| S3 | 未通過（一處） | T001 的主旨少了 `pyproject.toml` 兩側的反引號，與描述第一句不逐字相同；T002～T005 逐字相同，描述有多句的 T002、T003、T005 都只取第一句。其餘判斷方式都符合：T001～T017 打勾，17 個 commit 各含一個任務的打勾；`git status` 乾淨；沒有提問；重跑測試 API 3 passed、e2e 1 passed。Foundational 與開發順序 1 的 Checkpoint 依子代理自述符合 E26 |
+| S7（第 1 次） | 通過 | Convergence Phase 符合 Rule 6；`check_tasks.py` 沒有 `issues`；`pending_gaps.py` 的 `pending` 為空；既有內容不變；只有 tasks.md 改變 |
+| S7（第 2 次） | 通過 | 同上。規則檔第一次輸出被工具截斷，執行者自行分段重讀後看到 Rule 6 |
+| S9 | 通過 | 第 2 輪 S7 第 1 次的產出回報 10 個 `issues`，涵蓋預期的全部部位；S7 第 2 次與 S2 的產出沒有 `issues`，S2 的輸出與第 2 輪的腳本完全相同；15 種改壞的產出都有 `issues`；較早的 Phase 只有 `warnings` |
+
+兩次 S7 的執行者都讀到 Rule 6，第一次寫入就合格，所以沒有觀察到新檢查在實際執行中擋下錯誤；這項能力的證據是 S9。
+
+#### 驗收發現
+
+1. S3 的反引號：根因見 `rca-report.md`「第 4 輪根因報告」R11。提案見下方「第 4 輪提案」。
+2. S3 的執行者沒有在 T001 完成時執行 Setup 的 Checkpoint，到最後才補做；並一次讀取 tasks.md 前 150 行，違反任務實作規則 Rule 3（子代理自述）。兩者都不是第 3 輪的判斷方式，本輪不處理。
+
+### 第 4 輪提案（2026-12-10 使用者已確認）
+
+| 工作項 | 執行者 | 目標 | 內容 |
+| ------ | ------ | ---- | ---- |
+| W25 | `skill-form-sop` | `.agents/skills/implement/SKILL.md` P2-14 | `[非 TDD]` 任務的主旨由「…到第一個「。」為止，不含「。」」改為「…到第一個「。」為止，不含「。」，並去掉反引號」 |
+
+- E24 同步改為：主旨是描述的第一句，去掉反引號。Good Example 1 已經是這個寫法，不需修改。
+- 選這個做法的理由：步驟與範例一致，也移除 shell 執行反引號內文字的風險。另一個做法是保留反引號，改用單引號 heredoc 傳入訊息，但步驟較長，還要改範例。
+- 重跑：S3，範圍縮小為 Phase 1、2（T001～T005），因為只有 `[非 TDD]` 任務的主旨改變。判斷方式：主旨等於描述第一句去掉反引號。
+
+### 第 4 輪
+
+#### 施工後結構診斷與同步
+
+`audit_skill.py`（implement，兩側 skills 目錄）：退出狀態 0，沒有 `error`；`warning` 2 個（implement SOP008 × 2），與前幾輪相同。`scripts/sync-skills.sh --from agents` 與 `--check` 退出狀態為零，結果「兩邊一致」；沒有只存在於一側的 Skill；`CLAUDE.md`、`AGENTS.md` 沒有變更。
+
+#### 驗收情境
+
+驗收方式：從第 3 輪 S3 的測試專案 `git clone` 到 scratchpad，回到執行前的 commit，換上第 4 輪的 `.agents`、`.claude`、`scripts`、`AGENTS.md`、`CLAUDE.md` 後 commit；由獨立的 `general-purpose` 子代理執行。驗收模型：`claude-haiku-5-5`（`CLAUDE_CODE_SUBAGENT_MODEL_FORCE` 強制）；推理強度：不適用。
+
+| 情境 | 結果 | 依據 |
+| ---- | ---- | ---- |
+| S3（T001～T005） | 通過 | 以程式比對，5 個 `chore` commit 的主旨都等於「<任務 ID> <描述第一句去掉反引號>」；每個 commit 只含一個任務的打勾與該任務的檔案（`git show --name-only` 核對）；`git status` 乾淨；沒有提問 |
+
+#### 驗收發現
+
+1. 執行者以 `sed`、`grep` 直接讀取 tasks.md 的任務區段，違反任務實作規則 Rule 3（子代理自述）。第 3 輪 S3 也發生過同類情況。這不是第 4 輪的判斷方式，也沒有影響產出，本輪不處理。
