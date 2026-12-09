@@ -1,6 +1,8 @@
 // 離開房間（FR-006、FR-016）
 import { expect, test } from '@playwright/test'
-import { enterCode, newPlayer, setSecretAndReady, uniqueCode } from './players.js'
+import { closePlayers, enterCode, newPlayer, setSecretAndReady, uniqueCode } from './players.js'
+
+test.afterEach(closePlayers)
 
 async function twoInRoom(browser) {
   const code = uniqueCode()

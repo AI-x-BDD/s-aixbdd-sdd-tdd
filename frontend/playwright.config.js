@@ -16,7 +16,16 @@ export default defineConfig({
     baseURL: `http://127.0.0.1:${FRONTEND_PORT}`,
     trace: 'retain-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  // 無限循環的背景動畫在無頭瀏覽器（軟體繪圖）下，8 個以上的分頁會讓整輪慢 2～3 倍。
+  // 所以一般測試用「減少動態」；另開 motion 專案在動畫全開時檢查主要路徑仍能操作。
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'], reducedMotion: 'reduce' } },
+    {
+      name: 'motion',
+      testMatch: /(full-game|chat-drawer)\.spec\.js/,
+      use: { ...devices['Desktop Chrome'], reducedMotion: 'no-preference' },
+    },
+  ],
   webServer: [
     {
       name: 'backend',

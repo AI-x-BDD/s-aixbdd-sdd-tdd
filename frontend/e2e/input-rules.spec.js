@@ -1,6 +1,8 @@
 // 格式錯誤與狀態限制的提示（FR-003、FR-007、FR-011～FR-014、NFR-002）
 import { expect, test } from '@playwright/test'
-import { enterCode, guess, newPlayer, setSecretAndReady, uniqueCode } from './players.js'
+import { closePlayers, enterCode, guess, newPlayer, setSecretAndReady, uniqueCode } from './players.js'
+
+test.afterEach(closePlayers)
 
 async function twoInRoom(browser) {
   const code = uniqueCode()

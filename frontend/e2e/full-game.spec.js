@@ -1,6 +1,8 @@
 // 完整遊玩路徑：暱稱 → 配對 → 設答案與準備 → 開局 → 輪流猜到 4A → 結果 → 回到輸入配對碼
 import { expect, test } from '@playwright/test'
-import { enterCode, guess, newPlayer, setSecretAndReady, uniqueCode } from './players.js'
+import { closePlayers, enterCode, guess, newPlayer, setSecretAndReady, uniqueCode } from './players.js'
+
+test.afterEach(closePlayers)
 
 test('完整遊玩路徑', async ({ browser }) => {
   const code = uniqueCode()

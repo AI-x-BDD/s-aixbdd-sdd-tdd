@@ -1,6 +1,8 @@
 // 002 房間內聊天室：依 specs/002-in-room-chat/testplan.md 的案例
 import { expect, test } from '@playwright/test'
-import { enterCode, guess, newPlayer, setSecretAndReady, uniqueCode } from './players.js'
+import { closePlayers, enterCode, guess, newPlayer, setSecretAndReady, uniqueCode } from './players.js'
+
+test.afterEach(closePlayers)
 
 async function twoInRoom(browser) {
   const code = uniqueCode()
