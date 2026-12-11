@@ -78,6 +78,11 @@ class RoomService:
             room.guess(player.id, number)
         return room
 
+    def use_triple_guess(self, player: Player, room_id: int) -> Room:
+        with self._room_of(player, room_id) as room:
+            room.use_triple_guess(player.id)
+        return room
+
     def send_message(self, player: Player, room_id: int, text: str) -> Room:
         with self._room_of(player, room_id) as room:
             room.send_message(player.id, text)

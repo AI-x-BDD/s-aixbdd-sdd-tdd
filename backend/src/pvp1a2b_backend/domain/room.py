@@ -53,6 +53,7 @@ class SkillUse:
     skill: SkillKind
     guess_count: int  # 使用時本局已有的猜測數
     stun_pending: bool = False
+    id: int | None = None
 
 
 @dataclass(frozen=True)

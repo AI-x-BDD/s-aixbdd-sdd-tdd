@@ -42,6 +42,16 @@ def _present_game(room: Room) -> dict:
         "winner_id": room.winner_id,
         "end_reason": room.end_reason,
         "secrets": _present_secrets(room.revealed_secrets),
+        "skill_uses": [
+            {
+                "id": use.id,
+                "player_id": use.player_id,
+                "nickname": room.seat_of(use.player_id).player.nickname,
+                "skill": use.skill,
+                "guess_count": use.guess_count,
+            }
+            for use in room.skill_uses
+        ],
     }
 
 

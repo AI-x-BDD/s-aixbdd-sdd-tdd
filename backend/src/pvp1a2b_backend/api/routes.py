@@ -80,6 +80,10 @@ def build_router(players: PlayerService, rooms: RoomService) -> APIRouter:
     def guess(room_id: int, body: GuessRequest, me: Me):
         return present_room(rooms.guess(me, room_id, body.guess), me.id)
 
+    @router.post("/rooms/{room_id}/skills/triple-guess")
+    def use_triple_guess(room_id: int, me: Me):
+        return present_room(rooms.use_triple_guess(me, room_id), me.id)
+
     @router.post("/rooms/{room_id}/messages")
     def send_message(room_id: int, body: MessageRequest, me: Me):
         return present_room(rooms.send_message(me, room_id, body.text), me.id)

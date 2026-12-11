@@ -92,6 +92,10 @@ class LockedRooms:
     def save_changes(self) -> None:
         for room, row in self._tracked:
             _write(room, row)
+        self._session.flush()  # 新增的資料列這時才有 id
+        for room, row in self._tracked:
+            for use, use_row in zip(room.skill_uses, row.skill_uses):
+                use.id = use_row.id
 
     def _track(self, row: RoomRow) -> Room:
         room = _read(row)
@@ -123,7 +127,7 @@ def _read(row: RoomRow) -> Room:
             for m in row.messages
         ],
         skill_uses=[
-            SkillUse(u.player_id, SkillKind(u.skill), u.guess_count, u.stun_pending)
+            SkillUse(u.player_id, SkillKind(u.skill), u.guess_count, u.stun_pending, u.id)
             for u in row.skill_uses
         ],
         departed={d.player_id for d in row.departures},
