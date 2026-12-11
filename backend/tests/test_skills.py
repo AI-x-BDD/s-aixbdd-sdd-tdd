@@ -436,3 +436,23 @@ def test_be24_更改答案的使用紀錄存入後能讀回(room_store, player_s
 
     # Assert
     assert room.seat_of(ming_id).secret == "5079"
+
+
+def b_turn(client) -> tuple[Player, Player]:
+    """Fixture「輪到 B 的對戰」：輪到 B，猜測紀錄有 A 的 1458（1A1B）。"""
+    a, b = battle(client)
+    a.post("guesses", {"guess": "1458"})
+    return a, b
+
+
+def test_be25_更改答案後仍輪到自己(client):
+    # Arrange
+    a, b = b_turn(client)
+
+    # Act
+    res = b.post("skills/change-secret", {"secret": "5079"})
+
+    # Assert
+    assert res.status_code == 200
+    assert res.json()["game"]["turn_player_id"] == b.id
+    assert res.json()["status"] == "playing"

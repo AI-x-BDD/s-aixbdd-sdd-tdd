@@ -799,7 +799,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
 
 ### 後端（B1–B4）
 
-- [ ] T130 [US2] /tdd 紅燈 BE-25：在 `backend/tests/test_skills.py` 為「更改答案後仍輪到自己」寫失敗的測試（FR-005、US2-2）
+- [X] T130 [US2] /tdd 紅燈 BE-25：在 `backend/tests/test_skills.py` 為「更改答案後仍輪到自己」寫失敗的測試（FR-005、US2-2）
   - **Must Read**
     - `testplan.md` → BE-25 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
     - `testplan.md` → Fixture「輪到 B 的對戰」 — Why：前置條件的建立方式
