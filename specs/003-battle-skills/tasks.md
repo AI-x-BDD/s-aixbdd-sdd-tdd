@@ -888,7 +888,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `testplan.md` → 測試組「後端測試」 — Why：執行全部測試的命令
     - `contracts/openapi.yaml` → `useChangeSecret`、`InvalidInput` — Why：第 5 項檢查與狀態碼
     - `data/data-model.dbml` → `Table room_members` — Why：相同答案由 domain 檢查，不在資料庫檢查
-- [ ] T147 [US2] /tdd 重構 BE-30：整理 `backend/tests/test_skills.py`、`backend/src/pvp1a2b_backend/domain/room.py`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-006、US2-6）
+- [X] T147 [US2] /tdd 重構 BE-30：整理 `backend/tests/test_skills.py`、`backend/src/pvp1a2b_backend/domain/room.py`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-006、US2-6）
   - **Must Read**
     - `testplan.md` → BE-30 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「後端測試」 — Why：每一小步後執行全部測試的命令
