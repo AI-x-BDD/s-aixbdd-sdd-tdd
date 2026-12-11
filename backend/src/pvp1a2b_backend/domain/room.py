@@ -205,6 +205,11 @@ class Room:
             SkillUse(player_id, SkillKind.TRIPLE_GUESS, len(self.guesses))
         )
 
+    @property
+    def triple_guess_remaining(self) -> int | None:
+        """進行中的連猜還可以猜幾次；沒有進行中的連猜時是 None（FR-001）。"""
+        return self._triple_guesses_left(self.turn_player_id) or None
+
     def _triple_guesses_left(self, player_id: PlayerId) -> int:
         """連猜三次還可以猜幾次；沒有在連猜時是 0。"""
         use = self._skill_use_of(player_id, SkillKind.TRIPLE_GUESS)

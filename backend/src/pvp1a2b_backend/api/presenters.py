@@ -52,6 +52,7 @@ def _present_game(room: Room) -> dict:
             }
             for use in room.skill_uses
         ],
+        "triple_guess_remaining": room.triple_guess_remaining,
     }
 
 
