@@ -71,6 +71,27 @@ function CodeForm({ player, onMatched }) {
   )
 }
 
+// 技能的顯示順序與名稱
+const SKILLS = [
+  ['triple_guess', '連猜三次'],
+  ['change_secret', '更改答案'],
+]
+
+function SkillStatus({ available }) {
+  return (
+    <span className="chips">
+      {SKILLS.map(([skill, name]) => {
+        const usable = available.includes(skill)
+        return (
+          <span key={skill} className={usable ? 'chip' : 'chip used'}>
+            {name} <b>{usable ? '可用' : '已用'}</b>
+          </span>
+        )
+      })}
+    </span>
+  )
+}
+
 function PlayerList({ room }) {
   return (
     <ul className="players" data-testid="players">
@@ -81,6 +102,7 @@ function PlayerList({ room }) {
           {room.status === 'preparing' && (
             <span className={p.ready ? 'ready' : 'not-ready'}>{p.ready ? '已準備' : '尚未準備'}</span>
           )}
+          {room.status === 'playing' && <SkillStatus available={room.game.available_skills[p.id]} />}
         </li>
       ))}
     </ul>

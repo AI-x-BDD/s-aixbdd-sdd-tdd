@@ -416,6 +416,25 @@ dialog p {
   margin: 14px 0;
 }
 
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.chip {
+  padding: 2px 6px;
+  border: 1px solid currentcolor;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--cyan);
+}
+
+.chip.used {
+  color: var(--danger);
+}
+
 .remaining {
   margin: 0;
   font-family: var(--font-mono);

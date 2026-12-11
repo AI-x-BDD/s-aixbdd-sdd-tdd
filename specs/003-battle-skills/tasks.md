@@ -482,7 +482,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `testplan.md` → Fixture「對戰中的瀏覽器玩家」 — Why：前置條件的建立方式
     - `testplan.md` → 環境「先手」、「動效」 — Why：代換 A、B 的暱稱，以及執行本案例的瀏覽器設定
     - `testplan.md` → 測試組「前端畫面測試」 — Why：執行本案例測試的命令
-- [ ] T073 [US1] /tdd 綠燈 FE-02：在 `frontend/src/App.jsx`、`frontend/src/App.css` 加入雙方狀態列，依 `game.available_skills` 顯示「可用」或「已用」；按「先不用」或 Esc 只關閉提示，不呼叫 API；並做意圖驗證（FR-013、US1-18）
+- [X] T073 [US1] /tdd 綠燈 FE-02：在 `frontend/src/App.jsx`、`frontend/src/App.css` 加入雙方狀態列，依 `game.available_skills` 顯示「可用」或「已用」；按「先不用」或 Esc 只關閉提示，不呼叫 API；並做意圖驗證（FR-013、US1-18）
   - **Must Read**
     - `testplan.md` → FE-02 — Why：要通過的預期輸出，以及意圖驗證要破壞的行為
     - `testplan.md` → 測試組「前端畫面測試」 — Why：執行全部測試的命令
