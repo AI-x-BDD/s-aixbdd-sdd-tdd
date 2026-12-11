@@ -945,7 +945,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `testplan.md` → Fixture「答案不同的對戰」 — Why：前置條件的建立方式
     - `testplan.md` → 環境「先手」、「操作簡稱」 — Why：代換 A、B，以及各簡稱對應的 API
     - `testplan.md` → 測試組「後端測試」 — Why：執行本案例測試的命令
-- [ ] T158 [US2] /tdd 綠燈 BE-34：確認 `backend/src/pvp1a2b_backend/api/presenters.py` 給對手的回應不含新舊答案；前面案例的實作已涵蓋的部分不重寫；並做意圖驗證（FR-008、SC-004、US2-10）
+- [X] T158 [US2] /tdd 綠燈 BE-34：確認 `backend/src/pvp1a2b_backend/api/presenters.py` 給對手的回應不含新舊答案；前面案例的實作已涵蓋的部分不重寫；並做意圖驗證（FR-008、SC-004、US2-10）
   - **Must Read**
     - `testplan.md` → BE-34 — Why：要通過的預期輸出，以及意圖驗證要破壞的行為
     - `testplan.md` → 測試組「後端測試」 — Why：執行全部測試的命令
