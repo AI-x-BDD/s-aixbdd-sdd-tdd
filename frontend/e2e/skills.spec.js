@@ -249,3 +249,16 @@ test('FE-05 用過連猜三次後雙方看到已用', async ({ browser }) => {
     await expect(statusOf(page, aName)).toContainText('更改答案 可用')
   }
 })
+
+test('FE-06 還沒輪到時不能用技能', async ({ browser }) => {
+  // Arrange
+  const { a, aName } = await battle(browser)
+
+  // Act
+  await guess(a, '1458')
+
+  // Assert
+  await expect(a.getByRole('button', { name: '連猜三次' })).toBeDisabled()
+  await expect(a.getByText('還沒輪到你')).toBeVisible()
+  await expect(statusOf(a, aName)).toContainText('連猜三次 可用')
+})
