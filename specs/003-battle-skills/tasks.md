@@ -672,7 +672,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
   - **Must Read**
     - `testplan.md` → FE-13 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「前端畫面測試」 — Why：每一小步後執行全部測試的命令
-- [ ] T109 [US1] /tdd 紅燈 FE-14：在 `frontend/e2e/skills.spec.js` 為「暫停動效時不播放短動畫」寫失敗的測試（FR-012）
+- [X] T109 [US1] /tdd 紅燈 FE-14：在 `frontend/e2e/skills.spec.js` 為「暫停動效時不播放短動畫」寫失敗的測試（FR-012）
   - **Must Read**
     - `testplan.md` → FE-14 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
     - `testplan.md` → Fixture「A 已用連猜三次的瀏覽器玩家」 — Why：前置條件的建立方式

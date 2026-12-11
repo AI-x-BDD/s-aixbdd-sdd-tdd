@@ -377,3 +377,19 @@ test('FE-13 減少動態時改用靜態提示', async ({ browser }) => {
   for (const page of [a, b]) expect(await effects(page, 'skill-effect')).toEqual([])
   await expectStillPlaying([a, b])
 })
+
+test('FE-14 暫停動效時不播放短動畫', async ({ browser }) => {
+  // Arrange
+  const { a, b, aName } = await usedTripleGuess(browser)
+  await b.getByRole('button', { name: '暫停動效' }).click()
+  await watchEffects(b)
+
+  // Act
+  await guess(a, '1458')
+  await expectGuessLogged([b], `${aName}：1458 → 1A1B`)
+  await b.waitForTimeout(1_000)
+
+  // Assert
+  expect(await effects(b, 'guess-effect')).toEqual([])
+  await expect(b.getByRole('button', { name: '播放動效' })).toBeVisible()
+})
