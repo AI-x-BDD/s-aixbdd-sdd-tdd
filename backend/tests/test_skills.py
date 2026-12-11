@@ -232,3 +232,30 @@ def test_be12_連猜中格式錯誤不扣次數(client):
     for room in (a.current_room(), b.current_room()):
         assert room["game"]["triple_guess_remaining"] == 2
         assert len(room["game"]["guesses"]) == 1
+
+
+def a_used_up_triple_guess(client) -> tuple[Player, Player]:
+    """Fixture「A 用完連猜三次」：輪到 B，A 的停牌待執行。"""
+    a, b = a_has_two_guesses_left(client)
+    a.post("guesses", {"guess": "5678"})
+    a.post("guesses", {"guess": "5687"})
+    return a, b
+
+
+def stun_pending_of(player: Player, game: dict) -> bool:
+    [use] = [u for u in game["skill_uses"] if u["player_id"] == player.id]
+    return use["stun_pending"]
+
+
+def test_be13_連猜用完後雙方讀得到停牌(client):
+    # Arrange
+    a, b = a_has_two_guesses_left(client)
+
+    # Act
+    a.post("guesses", {"guess": "5678"})
+    a.post("guesses", {"guess": "5687"})
+
+    # Assert
+    for room in (a.current_room(), b.current_room()):
+        assert stun_pending_of(a, room["game"]) is True
+        assert room["status"] == "playing"
