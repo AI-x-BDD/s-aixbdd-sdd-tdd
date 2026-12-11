@@ -470,3 +470,25 @@ test('FE-18 快速連猜時短動畫不排隊', async ({ browser }) => {
   await expectShownWithinOneSecond([a, b], 'guess-effect', pressedAt)
   await expectStillPlaying([a, b])
 })
+
+test('雙方接連用連猜三次，兩人的停牌都提示（FR-003）', async ({ browser }) => {
+  // Arrange
+  const { a, b, aName, bName } = await battle(browser)
+
+  // Act
+  for (const [page, name] of [
+    [a, aName],
+    [b, bName],
+  ]) {
+    await confirmTripleGuess(page)
+    await expectBothSee([a, b], '連猜三次剩餘 3 次')
+    for (const number of ['1458', '5678', '5687']) {
+      await guess(page, number)
+      await expectGuessLogged([a, b], `${name}：${number}`)
+    }
+  }
+
+  // Assert
+  for (const name of [aName, bName]) await expectBothSee([a, b], `${name} 停牌，本回合已跳過`)
+  await expect(a.getByText('輪到你了')).toBeVisible()
+})
