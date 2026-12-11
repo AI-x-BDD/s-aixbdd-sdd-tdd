@@ -469,7 +469,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `research.md` → §4 — Why：以已播放的最大編號決定要播放的動畫
     - `research.md` → §5 — Why：特效層的元素、時間與 `<dialog>`
     - `contracts/openapi.yaml` → `useTripleGuess`、`createGuess`、`Game` — Why：畫面呼叫的 API 與讀取的欄位
-- [ ] T071 [US1] /tdd 重構 FE-01：整理 `frontend/e2e/skills.spec.js`、`frontend/src/App.jsx`、`frontend/src/App.css`、`frontend/src/SkillEffects.jsx`、`frontend/src/SkillEffects.css`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（US1-1～US1-5、US1-9～US1-11、US1-17、US1-19、FR-001、FR-003、FR-011、FR-013、FR-014、NFR-001、SC-001、SC-003）
+- [X] T071 [US1] /tdd 重構 FE-01：整理 `frontend/e2e/skills.spec.js`、`frontend/src/App.jsx`、`frontend/src/App.css`、`frontend/src/SkillEffects.jsx`、`frontend/src/SkillEffects.css`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（US1-1～US1-5、US1-9～US1-11、US1-17、US1-19、FR-001、FR-003、FR-011、FR-013、FR-014、NFR-001、SC-001、SC-003）
   - **Must Read**
     - `testplan.md` → FE-01 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「前端畫面測試」 — Why：每一小步後執行全部測試的命令
