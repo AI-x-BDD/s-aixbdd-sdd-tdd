@@ -360,3 +360,20 @@ test('FE-12 技能動畫不重播', async ({ browser }) => {
   await expectEffects([a, b], 'skill-effect', [`${aName} · 連猜三次`])
   await expectStillPlaying([a, b])
 })
+
+// 在 chromium 專案（減少動態）執行，見 playwright.config.js
+test('FE-13 減少動態時改用靜態提示', async ({ browser }) => {
+  // Arrange
+  const { a, b, aName } = await battle(browser)
+  await watchEffects(a, b)
+
+  // Act
+  await confirmTripleGuess(a)
+
+  // Assert
+  await Promise.all(
+    [a, b].map((page) => expect(page.getByRole('status')).toHaveText(`${aName} 使用了連猜三次`)),
+  )
+  for (const page of [a, b]) expect(await effects(page, 'skill-effect')).toEqual([])
+  await expectStillPlaying([a, b])
+})
