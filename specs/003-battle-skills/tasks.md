@@ -284,7 +284,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `testplan.md` → BE-12 — Why：要通過的預期輸出，以及意圖驗證要破壞的行為
     - `testplan.md` → 測試組「後端測試」 — Why：執行全部測試的命令
     - `contracts/openapi.yaml` → `createGuess`、`triple_guess_remaining` — Why：格式錯誤不扣剩餘次數
-- [ ] T038 [US1] /tdd 重構 BE-12：整理 `backend/tests/test_skills.py`、`backend/src/pvp1a2b_backend/domain/room.py`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-004、US1-8）
+- [X] T038 [US1] /tdd 重構 BE-12：整理 `backend/tests/test_skills.py`、`backend/src/pvp1a2b_backend/domain/room.py`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-004、US1-8）
   - **Must Read**
     - `testplan.md` → BE-12 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「後端測試」 — Why：每一小步後執行全部測試的命令
