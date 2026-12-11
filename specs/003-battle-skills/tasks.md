@@ -606,7 +606,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `testplan.md` → 測試組「前端畫面測試」 — Why：執行全部測試的命令
     - `research.md` → §5 — Why：`SkillEffects` 不隨房間狀態卸載
     - `research.md` → §4 — Why：結束後資料仍在 `game` 內
-- [ ] T096 [US1] /tdd 重構 FE-09：整理 `frontend/e2e/skills.spec.js`、`frontend/src/App.jsx`、`frontend/src/SkillEffects.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-014、NFR-001）
+- [X] T096 [US1] /tdd 重構 FE-09：整理 `frontend/e2e/skills.spec.js`、`frontend/src/App.jsx`、`frontend/src/SkillEffects.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-014、NFR-001）
   - **Must Read**
     - `testplan.md` → FE-09 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「前端畫面測試」 — Why：每一小步後執行全部測試的命令
