@@ -3,6 +3,8 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
+import pytest
+from pvp1a2b_backend.domain.errors import NotAllowedNow
 from pvp1a2b_backend.domain.room import Room, RoomStatus
 
 from players import Player
@@ -418,3 +420,19 @@ def test_be23_新答案存入後能讀回(room_store, player_store):
     # Assert
     assert room.seat_of(ming_id).secret == "5079"
     assert room.seat_of(hua_id).secret == "1234"
+
+
+def test_be24_更改答案的使用紀錄存入後能讀回(room_store, player_store):
+    # Arrange
+    room_id, ming_id, _ = room_in_battle(room_store, player_store)
+
+    # Act
+    with room_store.transaction() as rooms:
+        rooms.get(room_id).change_secret(ming_id, "5079")
+    with room_store.transaction() as rooms:
+        room = rooms.get(room_id)
+        with pytest.raises(NotAllowedNow):
+            room.change_secret(ming_id, "0567")
+
+    # Assert
+    assert room.seat_of(ming_id).secret == "5079"
