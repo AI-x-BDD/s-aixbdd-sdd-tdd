@@ -94,7 +94,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `testplan.md` → Fixture「Repository 中的對戰」 — Why：前置條件的建立方式
     - `testplan.md` → 環境「資料庫」、「先手」、「時間」 — Why：測試資料庫、固定的先手與 `now`
     - `testplan.md` → 測試組「後端測試」 — Why：執行本案例測試的命令
-- [ ] T004 [US1] /tdd 綠燈 BE-01：在 `backend/src/pvp1a2b_backend/domain/room.py` 加入 `use_triple_guess(player_id)`，並讓 `guess` 在連猜期間不換人；本任務第一次需要技能紀錄，一併在 `backend/src/pvp1a2b_backend/persistence/tables.py` 建立 `skill_uses` 資料表，在 `backend/src/pvp1a2b_backend/persistence/room_store.py` 加入技能紀錄的讀寫；並做意圖驗證（FR-001）
+- [X] T004 [US1] /tdd 綠燈 BE-01：在 `backend/src/pvp1a2b_backend/domain/room.py` 加入 `use_triple_guess(player_id)`，並讓 `guess` 在連猜期間不換人；本任務第一次需要技能紀錄，一併在 `backend/src/pvp1a2b_backend/persistence/tables.py` 建立 `skill_uses` 資料表，在 `backend/src/pvp1a2b_backend/persistence/room_store.py` 加入技能紀錄的讀寫；並做意圖驗證（FR-001）
   - **Must Read**
     - `testplan.md` → BE-01 — Why：要通過的預期輸出，以及意圖驗證要破壞的行為
     - `testplan.md` → 測試組「後端測試」 — Why：執行全部測試的命令

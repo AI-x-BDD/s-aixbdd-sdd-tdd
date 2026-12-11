@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String
+from sqlalchemy import Boolean, DateTime, Enum, ForeignKey, Integer, String, UniqueConstraint
 from sqlalchemy.dialects.mysql import DATETIME
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
@@ -50,6 +50,9 @@ class RoomRow(Base):
     )
     departures: Mapped[list["DepartureRow"]] = relationship(
         cascade="all, delete-orphan"
+    )
+    skill_uses: Mapped[list["SkillUseRow"]] = relationship(
+        order_by="SkillUseRow.id", cascade="all, delete-orphan"
     )
 
 
@@ -106,3 +109,26 @@ class GuessRow(Base):
     b: Mapped[int] = mapped_column(Integer)
 
     player: Mapped[PlayerRow] = relationship(lazy="joined")
+
+
+class SkillUseRow(Base):
+    """技能使用紀錄；用獨立資料表，既有資料庫不必改欄位。"""
+
+    __tablename__ = "skill_uses"
+    # 每位玩家每局每個技能最多用一次（FR-009）
+    __table_args__ = (
+        UniqueConstraint(
+            "room_id", "player_id", "skill", name="uq_skill_uses_room_player_skill"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    room_id: Mapped[int] = mapped_column(ForeignKey("rooms.id"))
+    player_id: Mapped[int] = mapped_column(ForeignKey("players.id"))
+    skill: Mapped[str] = mapped_column(
+        Enum("triple_guess", "change_secret", name="skill_kind")
+    )
+    guess_count: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    stun_pending: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default="0"
+    )

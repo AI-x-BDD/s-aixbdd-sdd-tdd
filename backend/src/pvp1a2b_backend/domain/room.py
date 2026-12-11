@@ -14,6 +14,9 @@ from .player import Player, PlayerId
 from .rules import Score, parse_number, score
 
 
+TRIPLE_GUESSES = 3
+
+
 class RoomStatus(StrEnum):
     WAITING = "waiting"  # 只有房主，等對手輸入同一組配對碼
     PREPARING = "preparing"  # 兩人到齊，各自設定答案並準備
@@ -35,6 +38,21 @@ class Seat:
     last_seen_at: datetime
     secret: str | None = None
     ready: bool = False
+
+
+class SkillKind(StrEnum):
+    TRIPLE_GUESS = "triple_guess"  # 連猜三次
+    CHANGE_SECRET = "change_secret"  # 更改答案
+
+
+@dataclass
+class SkillUse:
+    """一位玩家用過的一個技能。"""
+
+    player_id: PlayerId
+    skill: SkillKind
+    guess_count: int  # 使用時本局已有的猜測數
+    stun_pending: bool = False
 
 
 @dataclass(frozen=True)
@@ -65,6 +83,7 @@ class Room:
     revealed_secrets: dict[PlayerId, str] | None = None
     messages: list[ChatMessage] = field(default_factory=list)
     departed: set[PlayerId] = field(default_factory=set)
+    skill_uses: list[SkillUse] = field(default_factory=list)
 
     @classmethod
     def open(cls, code: str, host: Player, now: datetime) -> "Room":
@@ -180,7 +199,17 @@ class Room:
     # ---- 技能 ----
 
     def use_triple_guess(self, player_id: PlayerId) -> None:
-        raise NotImplementedError
+        """使用後這一回合可以猜三次（FR-001）。"""
+        self.skill_uses.append(
+            SkillUse(player_id, SkillKind.TRIPLE_GUESS, len(self.guesses))
+        )
+
+    def _triple_guesses_left(self, player_id: PlayerId) -> int:
+        """連猜三次還可以猜幾次；沒有在連猜時是 0。"""
+        for use in self.skill_uses:
+            if use.player_id == player_id and use.skill == SkillKind.TRIPLE_GUESS:
+                return max(0, TRIPLE_GUESSES - (len(self.guesses) - use.guess_count))
+        return 0
 
     # ---- 對戰 ----
 
@@ -192,7 +221,7 @@ class Room:
         self.guesses.append(GuessRecord(self.seat_of(player_id).player, number, result))
         if result.is_all_correct:
             self._finish(winner_id=player_id, reason=EndReason.GUESSED)
-        else:
+        elif self._triple_guesses_left(player_id) == 0:
             self.turn_player_id = self.opponent_of(player_id).player.id
 
     def _require_turn_of(self, player_id: PlayerId) -> None:

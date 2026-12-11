@@ -12,9 +12,25 @@ from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session, sessionmaker
 
 from ..domain.player import Player
-from ..domain.room import ChatMessage, EndReason, GuessRecord, Room, RoomStatus, Seat
+from ..domain.room import (
+    ChatMessage,
+    EndReason,
+    GuessRecord,
+    Room,
+    RoomStatus,
+    Seat,
+    SkillKind,
+    SkillUse,
+)
 from ..domain.rules import Score
-from .tables import DepartureRow, GuessRow, MemberRow, MessageRow, RoomRow
+from .tables import (
+    DepartureRow,
+    GuessRow,
+    MemberRow,
+    MessageRow,
+    RoomRow,
+    SkillUseRow,
+)
 
 
 class ConcurrentUpdate(Exception):
@@ -106,6 +122,10 @@ def _read(row: RoomRow) -> Room:
             ChatMessage(Player(m.player_id, m.player.nickname), m.text)
             for m in row.messages
         ],
+        skill_uses=[
+            SkillUse(u.player_id, SkillKind(u.skill), u.guess_count)
+            for u in row.skill_uses
+        ],
         departed={d.player_id for d in row.departures},
         first_player_id=row.first_player_id,
         turn_player_id=row.turn_player_id,
@@ -125,6 +145,7 @@ def _write(room: Room, row: RoomRow) -> None:
     row.revealed_secrets = _encode_secrets(room.revealed_secrets)
     _write_seats(room, row)
     _write_messages(room, row)
+    _write_skill_uses(room, row)
     for player_id in room.departed - {d.player_id for d in row.departures}:
         row.departures.append(DepartureRow(player_id=player_id))
     for record in room.guesses[len(row.guesses) :]:
@@ -143,6 +164,17 @@ def _write_messages(room: Room, row: RoomRow) -> None:
         row.messages.clear()
     for message in room.messages[len(row.messages) :]:
         row.messages.append(MessageRow(player_id=message.player.id, text=message.text))
+
+
+def _write_skill_uses(room: Room, row: RoomRow) -> None:
+    for use in room.skill_uses[len(row.skill_uses) :]:
+        row.skill_uses.append(
+            SkillUseRow(
+                player_id=use.player_id,
+                skill=use.skill,
+                guess_count=use.guess_count,
+            )
+        )
 
 
 def _write_seats(room: Room, row: RoomRow) -> None:
