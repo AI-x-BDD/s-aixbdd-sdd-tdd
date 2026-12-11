@@ -339,3 +339,23 @@ def test_be18_連猜途中離開由對手獲勝(client):
     assert room["game"]["winner_id"] == b.id
     assert room["game"]["end_reason"] == "opponent_left"
     assert len(room["game"]["guesses"]) == 1
+
+
+def a_turn_again(client) -> tuple[Player, Player]:
+    """Fixture「再次輪到 A」：A 已用過連猜三次，停牌結束後輪到 A。"""
+    a, b = a_stun_skipped(client)
+    b.post("guesses", {"guess": "5687"})
+    return a, b
+
+
+def test_be19_用過的連猜三次不能再用(client):
+    # Arrange
+    a, b = a_turn_again(client)
+
+    # Act
+    res = a.post("skills/triple-guess")
+
+    # Assert
+    assert res.status_code == 409
+    assert res.json()["detail"] == "這個技能已用過"
+    assert len(b.current_room()["game"]["skill_uses"]) == 1

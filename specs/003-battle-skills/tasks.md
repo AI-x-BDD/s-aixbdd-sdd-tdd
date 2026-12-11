@@ -387,7 +387,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
   - **Must Read**
     - `testplan.md` → BE-18 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「後端測試」 — Why：每一小步後執行全部測試的命令
-- [ ] T057 [US1] /tdd 紅燈 BE-19：在 `backend/tests/test_skills.py` 為「用過的連猜三次不能再用」寫失敗的測試（FR-009、US1-14）
+- [X] T057 [US1] /tdd 紅燈 BE-19：在 `backend/tests/test_skills.py` 為「用過的連猜三次不能再用」寫失敗的測試（FR-009、US1-14）
   - **Must Read**
     - `testplan.md` → BE-19 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
     - `testplan.md` → Fixture「再次輪到 A」 — Why：前置條件的建立方式
