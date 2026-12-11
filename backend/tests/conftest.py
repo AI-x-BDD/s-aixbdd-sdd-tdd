@@ -9,9 +9,12 @@ import httpx
 import pytest
 import uvicorn
 from sqlalchemy import create_engine, text
+from sqlalchemy.orm import sessionmaker
 
 from pvp1a2b_backend.config import Settings
 from pvp1a2b_backend.main import create_app
+from pvp1a2b_backend.persistence.player_store import PlayerStore
+from pvp1a2b_backend.persistence.room_store import RoomStore
 
 TEST_DATABASE_URL = os.environ.get(
     "TEST_DATABASE_URL",
@@ -75,6 +78,23 @@ def clean_database(base_url):
         conn.execute(text("SET FOREIGN_KEY_CHECKS = 1"))
     engine.dispose()
     yield
+
+
+@pytest.fixture
+def sessions():
+    engine = create_engine(TEST_DATABASE_URL, isolation_level="READ COMMITTED")
+    yield sessionmaker(engine, expire_on_commit=False)
+    engine.dispose()
+
+
+@pytest.fixture
+def room_store(sessions):
+    return RoomStore(sessions)
+
+
+@pytest.fixture
+def player_store(sessions):
+    return PlayerStore(sessions)
 
 
 @pytest.fixture

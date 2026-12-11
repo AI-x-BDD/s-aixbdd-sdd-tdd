@@ -1,0 +1,38 @@
+"""E2E：對戰技能（specs/003-battle-skills）。"""
+
+from datetime import datetime
+
+from pvp1a2b_backend.domain.room import Room, RoomStatus
+
+NOW = datetime(2026, 3, 1, 10, 0, 0)
+
+
+def room_in_battle(room_store, player_store) -> tuple[int, int]:
+    """Fixture「Repository 中的對戰」：小明先手，雙方答案都是 1234。回傳房間與小明的 id。"""
+    ming = player_store.add("小明", "token-xiaoming")
+    hua = player_store.add("小華", "token-xiaohua")
+    room = Room.open("2468", ming, NOW)
+    room.join(hua, NOW)
+    for player in (ming, hua):
+        room.set_secret(player.id, "1234")
+        room.get_ready(player.id)
+    room.start(ming.id, NOW, pick_first=lambda player_ids: ming.id)
+    with room_store.transaction() as rooms:
+        rooms.add(room)
+    return room.id, ming.id
+
+
+def test_be01_連猜三次的使用紀錄存入後能讀回(room_store, player_store):
+    # Arrange
+    room_id, ming_id = room_in_battle(room_store, player_store)
+
+    # Act
+    with room_store.transaction() as rooms:
+        rooms.get(room_id).use_triple_guess(ming_id)
+    with room_store.transaction() as rooms:
+        room = rooms.get(room_id)
+        room.guess(ming_id, "5678")
+
+    # Assert
+    assert room.turn_player_id == ming_id
+    assert room.status == RoomStatus.PLAYING

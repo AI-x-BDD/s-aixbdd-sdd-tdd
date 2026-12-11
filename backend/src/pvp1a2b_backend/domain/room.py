@@ -177,6 +177,11 @@ class Room:
         self.first_player_id = pick_first([seat.player.id for seat in self.seats])
         self.turn_player_id = self.first_player_id
 
+    # ---- 技能 ----
+
+    def use_triple_guess(self, player_id: PlayerId) -> None:
+        raise NotImplementedError
+
     # ---- 對戰 ----
 
     def guess(self, player_id: PlayerId, number: str) -> None:

@@ -88,7 +88,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
 
 ### 資料庫（D1）
 
-- [ ] T003 [US1] /tdd 紅燈 BE-01：在 `backend/tests/test_skills.py` 為「連猜三次的使用紀錄存入後能讀回」寫失敗的測試；本任務第一次需要 Repository 測試，一併在 `backend/tests/conftest.py` 建立連到測試資料庫的 `RoomStore`、`PlayerStore` fixture（FR-001）
+- [X] T003 [US1] /tdd 紅燈 BE-01：在 `backend/tests/test_skills.py` 為「連猜三次的使用紀錄存入後能讀回」寫失敗的測試；本任務第一次需要 Repository 測試，一併在 `backend/tests/conftest.py` 建立連到測試資料庫的 `RoomStore`、`PlayerStore` fixture（FR-001）
   - **Must Read**
     - `testplan.md` → BE-01 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
     - `testplan.md` → Fixture「Repository 中的對戰」 — Why：前置條件的建立方式
