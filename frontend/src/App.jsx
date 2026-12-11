@@ -3,6 +3,7 @@ import { request } from './api.js'
 import Backdrop from './Backdrop.jsx'
 import ChatDrawer from './ChatDrawer.jsx'
 import SkillEffects from './SkillEffects.jsx'
+import { TRIPLE_GUESSES } from './skills.js'
 import './App.css'
 
 const POLL_MS = 500
@@ -193,19 +194,24 @@ function TripleGuessButton({ disabled, onConfirm }) {
   )
 }
 
-// 剛被跳過回合的玩家暱稱：看到停牌從待執行變成已執行時出現，下一次猜測後消失
-function useSkippedPlayer(game) {
-  const pendingIds = game.skill_uses.filter((use) => use.stun_pending).map((use) => use.id)
-  const [seen, setSeen] = useState({ pendingIds, skipped: null })
+// 剛被跳過回合的玩家暱稱：看到停牌變成已執行時出現，下一次猜測後消失
+function useSkippedPlayers(game) {
+  // 停牌已執行：連猜三次都猜完，而且沒有待執行的停牌。雙方同時被跳過時，後者不會出現 stun_pending
+  const served = game.skill_uses.filter(
+    (use) =>
+      use.skill === 'triple_guess' && !use.stun_pending && game.guesses.length >= use.guess_count + TRIPLE_GUESSES,
+  )
+  const servedIds = served.map((use) => use.id)
+  const [seen, setSeen] = useState({ servedIds, nicknames: [], guessCount: 0 })
 
-  if (seen.pendingIds.join() !== pendingIds.join()) {
-    const done = game.skill_uses.find((use) => !use.stun_pending && seen.pendingIds.includes(use.id))
+  if (seen.servedIds.join() !== servedIds.join()) {
     setSeen({
-      pendingIds,
-      skipped: done ? { nickname: done.nickname, guessCount: game.guesses.length } : seen.skipped,
+      servedIds,
+      nicknames: served.filter((use) => !seen.servedIds.includes(use.id)).map((use) => use.nickname),
+      guessCount: game.guesses.length,
     })
   }
-  return seen.skipped?.guessCount === game.guesses.length ? seen.skipped.nickname : null
+  return seen.guessCount === game.guesses.length ? seen.nicknames : []
 }
 
 // 不能用連猜三次的原因；可以用時是空字串
@@ -219,7 +225,7 @@ function Playing({ player, room, act, guessError }) {
   const [number, setNumber] = useState('')
   const myTurn = room.game.turn_player_id === player.id
   const skillHint = whyTripleGuessDisabled(room.game, player.id)
-  const skippedPlayer = useSkippedPlayer(room.game)
+  const skippedPlayers = useSkippedPlayers(room.game)
 
   return (
     <div className="screen">
@@ -238,7 +244,11 @@ function Playing({ player, room, act, guessError }) {
             {use.nickname} 下一回合停牌
           </p>
         ))}
-      {skippedPlayer && <p className="stun">{skippedPlayer} 停牌，本回合已跳過</p>}
+      {skippedPlayers.map((nickname) => (
+        <p key={nickname} className="stun">
+          {nickname} 停牌，本回合已跳過
+        </p>
+      ))}
       <div className="actions">
         <TripleGuessButton disabled={Boolean(skillHint)} onConfirm={() => act('POST', 'skills/triple-guess')} />
       </div>

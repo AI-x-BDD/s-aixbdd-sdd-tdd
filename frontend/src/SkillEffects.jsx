@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import './SkillEffects.css'
+import { TRIPLE_GUESSES } from './skills.js'
 
 const SKILL_MS = 1500
 const GUESS_MS = 600
-const TRIPLE_GUESSES = 3
 
 const SKILL_NAMES = { triple_guess: '連猜三次' }
 
