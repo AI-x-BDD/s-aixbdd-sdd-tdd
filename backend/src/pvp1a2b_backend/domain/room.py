@@ -206,10 +206,17 @@ class Room:
 
     def _triple_guesses_left(self, player_id: PlayerId) -> int:
         """連猜三次還可以猜幾次；沒有在連猜時是 0。"""
+        use = self._skill_use_of(player_id, SkillKind.TRIPLE_GUESS)
+        if use is None:
+            return 0
+        return max(0, TRIPLE_GUESSES - (len(self.guesses) - use.guess_count))
+
+    def _skill_use_of(self, player_id: PlayerId, skill: SkillKind) -> SkillUse | None:
+        """玩家這個技能的使用紀錄；還沒用過是 None。"""
         for use in self.skill_uses:
-            if use.player_id == player_id and use.skill == SkillKind.TRIPLE_GUESS:
-                return max(0, TRIPLE_GUESSES - (len(self.guesses) - use.guess_count))
-        return 0
+            if use.player_id == player_id and use.skill == skill:
+                return use
+        return None
 
     # ---- 對戰 ----
 
@@ -217,12 +224,23 @@ class Room:
         """輪到的玩家猜對手的答案；猜到 4A 就獲勝，否則換對手（FR-002～FR-005）。"""
         self._require_turn_of(player_id)
         number = parse_number(number)
+        is_last_of_triple = self._triple_guesses_left(player_id) == 1
         result = score(self.opponent_of(player_id).secret, number)
         self.guesses.append(GuessRecord(self.seat_of(player_id).player, number, result))
         if result.is_all_correct:
             self._finish(winner_id=player_id, reason=EndReason.GUESSED)
         elif self._triple_guesses_left(player_id) == 0:
-            self.turn_player_id = self.opponent_of(player_id).player.id
+            if is_last_of_triple:  # 連猜用完，下一個回合停牌（FR-003）
+                use = self._skill_use_of(player_id, SkillKind.TRIPLE_GUESS)
+                use.stun_pending = True
+            self._pass_turn()
+
+    def _pass_turn(self) -> None:
+        """換對手；對手有待執行的停牌時，再換回來（FR-003）。"""
+        next_player_id = self.opponent_of(self.turn_player_id).player.id
+        use = self._skill_use_of(next_player_id, SkillKind.TRIPLE_GUESS)
+        if use is None or not use.stun_pending:
+            self.turn_player_id = next_player_id
 
     def _require_turn_of(self, player_id: PlayerId) -> None:
         if self.status == RoomStatus.FINISHED:

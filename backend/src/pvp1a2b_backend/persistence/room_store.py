@@ -123,7 +123,7 @@ def _read(row: RoomRow) -> Room:
             for m in row.messages
         ],
         skill_uses=[
-            SkillUse(u.player_id, SkillKind(u.skill), u.guess_count)
+            SkillUse(u.player_id, SkillKind(u.skill), u.guess_count, u.stun_pending)
             for u in row.skill_uses
         ],
         departed={d.player_id for d in row.departures},
@@ -173,6 +173,7 @@ def _write_skill_uses(room: Room, row: RoomRow) -> None:
                 player_id=use.player_id,
                 skill=use.skill,
                 guess_count=use.guess_count,
+                stun_pending=use.stun_pending,
             )
         )
 
