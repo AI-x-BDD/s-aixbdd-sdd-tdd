@@ -259,3 +259,16 @@ def test_be13_連猜用完後雙方讀得到停牌(client):
     for room in (a.current_room(), b.current_room()):
         assert stun_pending_of(a, room["game"]) is True
         assert room["status"] == "playing"
+
+
+def test_be14_停牌的回合自動跳過(client):
+    # Arrange
+    a, b = a_used_up_triple_guess(client)
+
+    # Act
+    res = b.post("guesses", {"guess": "5678"})
+
+    # Assert
+    assert res.status_code == 200
+    assert res.json()["game"]["turn_player_id"] == b.id
+    assert res.json()["status"] == "playing"
