@@ -621,7 +621,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `testplan.md` → FE-10 — Why：要通過的預期輸出，以及意圖驗證要破壞的行為
     - `testplan.md` → 測試組「前端畫面測試」 — Why：執行全部測試的命令
     - `ui/plan.md` → §5「使用技能或停牌期間有玩家離開」 — Why：留下的玩家看到的畫面
-- [ ] T099 [US1] /tdd 重構 FE-10：整理 `frontend/e2e/skills.spec.js`、`frontend/src/App.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（US1-13）
+- [X] T099 [US1] /tdd 重構 FE-10：整理 `frontend/e2e/skills.spec.js`、`frontend/src/App.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（US1-13）
   - **Must Read**
     - `testplan.md` → FE-10 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「前端畫面測試」 — Why：每一小步後執行全部測試的命令
