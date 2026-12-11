@@ -409,7 +409,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `testplan.md` → Fixture「對戰中房間」 — Why：前置條件的建立方式
     - `testplan.md` → 環境「先手」、「操作簡稱」 — Why：代換 A、B，以及各簡稱對應的 API
     - `testplan.md` → 測試組「後端測試」 — Why：執行本案例測試的命令
-- [ ] T061 [US1] /tdd 綠燈 BE-20：讓 `backend/src/pvp1a2b_backend/domain/room.py` 的 `use_triple_guess` 在還沒輪到時回 409「還沒輪到你」；前面案例的實作已涵蓋的部分不重寫；並做意圖驗證（FR-010、US1-15）
+- [X] T061 [US1] /tdd 綠燈 BE-20：讓 `backend/src/pvp1a2b_backend/domain/room.py` 的 `use_triple_guess` 在還沒輪到時回 409「還沒輪到你」；前面案例的實作已涵蓋的部分不重寫；並做意圖驗證（FR-010、US1-15）
   - **Must Read**
     - `testplan.md` → BE-20 — Why：要通過的預期輸出，以及意圖驗證要破壞的行為
     - `testplan.md` → 測試組「後端測試」 — Why：執行全部測試的命令

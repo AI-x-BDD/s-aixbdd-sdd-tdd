@@ -201,6 +201,7 @@ class Room:
 
     def use_triple_guess(self, player_id: PlayerId) -> None:
         """使用後這一回合可以猜三次（FR-001）。"""
+        self._require_turn_of(player_id)
         if self._skill_use_of(player_id, SkillKind.TRIPLE_GUESS) is not None:
             raise NotAllowedNow("這個技能已用過")
         self.skill_uses.append(
