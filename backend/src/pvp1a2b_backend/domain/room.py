@@ -207,7 +207,7 @@ class Room:
     def change_secret(self, player_id: PlayerId, secret: str) -> None:
         """對戰中換成新答案（FR-005）。"""
         self._record_skill_use(player_id, SkillKind.CHANGE_SECRET)
-        self.seat_of(player_id).secret = secret
+        self.seat_of(player_id).secret = parse_number(secret)
 
     def _record_skill_use(self, player_id: PlayerId, skill: SkillKind) -> None:
         """記下技能使用；每個技能每局只能用一次（FR-009）。"""
