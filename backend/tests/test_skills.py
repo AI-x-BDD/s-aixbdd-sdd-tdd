@@ -4,6 +4,8 @@ from datetime import datetime
 
 from pvp1a2b_backend.domain.room import Room, RoomStatus
 
+from players import Player
+
 NOW = datetime(2026, 3, 1, 10, 0, 0)
 
 
@@ -76,3 +78,33 @@ def test_be03_已執行的停牌存入後不再執行(room_store, player_store):
     # Assert
     assert room.turn_player_id == ming_id
     assert room.status == RoomStatus.PLAYING
+
+
+def battle(client) -> tuple[Player, Player]:
+    """Fixture「對戰中房間」：回傳 (A, B)，A 是先手，雙方答案都是 1234。"""
+    ming = Player(client, "小明")
+    hua = Player(client, "小華")
+    for player in (ming, hua):
+        player.match("2468")
+    for player in (ming, hua):
+        player.put("secret", {"secret": "1234"})
+        player.post("ready")
+    game = ming.post("start").json()["game"]
+    return (ming, hua) if game["first_player_id"] == ming.id else (hua, ming)
+
+
+def test_be04_使用連猜三次後對手讀得到技能紀錄(client):
+    # Arrange
+    a, b = battle(client)
+
+    # Act
+    res = a.post("skills/triple-guess")
+
+    # Assert
+    assert res.status_code == 200
+    game = b.current_room()["game"]
+    [use] = game["skill_uses"]
+    assert use["player_id"] == a.id
+    assert use["nickname"] == a.nickname
+    assert use["skill"] == "triple_guess"
+    assert game["turn_player_id"] == a.id

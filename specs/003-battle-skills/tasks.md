@@ -142,7 +142,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
 
 ### 後端（B1、B3）
 
-- [ ] T012 [US1] /tdd 紅燈 BE-04：在 `backend/tests/test_skills.py` 為「使用連猜三次後對手讀得到技能紀錄」寫失敗的測試；一併在 `backend/tests/test_skills.py` 建立對戰 Fixture 的共用函式，沿用 `backend/tests/players.py` 的 `Player`（FR-011、US1-1）
+- [X] T012 [US1] /tdd 紅燈 BE-04：在 `backend/tests/test_skills.py` 為「使用連猜三次後對手讀得到技能紀錄」寫失敗的測試；一併在 `backend/tests/test_skills.py` 建立對戰 Fixture 的共用函式，沿用 `backend/tests/players.py` 的 `Player`（FR-011、US1-1）
   - **Must Read**
     - `testplan.md` → BE-04 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
     - `testplan.md` → Fixture「對戰中房間」 — Why：前置條件的建立方式
