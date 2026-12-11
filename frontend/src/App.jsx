@@ -296,7 +296,7 @@ function Finished({ room, onBack }) {
   )
 }
 
-function Room({ player, room, setRoom, onBack }) {
+function Room({ player, room, setRoom, onBack, motion }) {
   const [error, setError] = useState(null)
 
   async function act(method, action, body) {
@@ -350,7 +350,7 @@ function Room({ player, room, setRoom, onBack }) {
           </button>
         )}
       </section>
-      <SkillEffects game={room.game} />
+      <SkillEffects game={room.game} motion={motion} />
       {chatting && <ChatDrawer room={room} act={act} error={chatError ? error.message : ''} />}
     </>
   )
@@ -404,7 +404,9 @@ export default function App() {
         </header>
         {!player && <NicknameForm onEnter={setPlayer} />}
         {player && !room && <CodeForm player={player} onMatched={setRoom} />}
-        {player && room && <Room player={player} room={room} setRoom={setRoom} onBack={leaveRoom} />}
+        {player && room && (
+          <Room player={player} room={room} setRoom={setRoom} onBack={leaveRoom} motion={motion} />
+        )}
       </main>
     </div>
   )

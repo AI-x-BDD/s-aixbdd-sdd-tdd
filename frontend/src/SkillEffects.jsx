@@ -18,7 +18,7 @@ function isTripleGuess(game, number) {
 }
 
 // 技能動畫與連猜的短動畫：只播放編號比上次大的技能紀錄與猜測，所以輪詢不會重播，斷線後會補播漏掉的
-export default function SkillEffects({ game }) {
+export default function SkillEffects({ game, motion }) {
   const [effects, setEffects] = useState([])
   const lastSkillId = useRef(0)
   const lastGuess = useRef(0)
@@ -31,11 +31,12 @@ export default function SkillEffects({ game }) {
       setTimeout(() => setEffects((playing) => playing.filter((e) => e.key !== effect.key)), ms)
     }
 
+    // 暫停動效或減少動態時，技能改用靜態提示，短動畫不顯示（FR-012）
+    const still = !motion || window.matchMedia(REDUCED_MOTION).matches
+
     for (const use of game.skill_uses) {
       if (use.id <= lastSkillId.current) continue
       lastSkillId.current = use.id
-      // 減少動態時不播放動畫，改用靜態提示（FR-012）
-      const still = window.matchMedia(REDUCED_MOTION).matches
       const skill = SKILL_NAMES[use.skill]
       play(
         still
@@ -46,11 +47,11 @@ export default function SkillEffects({ game }) {
     }
     while (lastGuess.current < game.guesses.length) {
       lastGuess.current += 1
-      if (isTripleGuess(game, lastGuess.current)) {
+      if (!still && isTripleGuess(game, lastGuess.current)) {
         play({ key: `guess-${lastGuess.current}`, kind: 'guess' }, GUESS_MS)
       }
     }
-  }, [game])
+  }, [game, motion])
 
   return (
     <div className="effects">
