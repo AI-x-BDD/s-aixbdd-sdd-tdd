@@ -56,7 +56,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
 
 **Purpose**: Project initialization and basic structure
 
-- [ ] T001 [非 TDD] 在 `backend/` 執行 `docker compose up -d --wait`，再執行 `cd backend && uv run pytest` 與 `cd frontend && npm run test:e2e`，記錄既有測試的通過數，作為本次的基準；不安裝新套件（research §1）。原因：環境驗證，不是行為
+- [X] T001 [非 TDD] 在 `backend/` 執行 `docker compose up -d --wait`，再執行 `cd backend && uv run pytest` 與 `cd frontend && npm run test:e2e`，記錄既有測試的通過數，作為本次的基準；不安裝新套件（research §1）。原因：環境驗證，不是行為
   - **Must Read**
     - `testplan.md` → 環境「資料庫」 — Why：資料庫的啟動方式
     - `testplan.md` → 測試組「後端測試」、「前端畫面測試」 — Why：兩個測試命令
