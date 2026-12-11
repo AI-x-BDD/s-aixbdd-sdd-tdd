@@ -55,3 +55,24 @@ def test_be02_待執行的停牌存入後能讀回(room_store, player_store):
     # Assert
     assert room.turn_player_id == hua_id
     assert room.status == RoomStatus.PLAYING
+
+
+def test_be03_已執行的停牌存入後不再執行(room_store, player_store):
+    # Arrange
+    room_id, ming_id, hua_id = room_in_battle(room_store, player_store)
+
+    # Act
+    with room_store.transaction() as rooms:
+        room = rooms.get(room_id)
+        room.use_triple_guess(ming_id)
+        for number in ("5678", "5687", "5768"):
+            room.guess(ming_id, number)
+    with room_store.transaction() as rooms:
+        rooms.get(room_id).guess(hua_id, "5678")
+    with room_store.transaction() as rooms:
+        room = rooms.get(room_id)
+        room.guess(hua_id, "5687")
+
+    # Assert
+    assert room.turn_player_id == ming_id
+    assert room.status == RoomStatus.PLAYING

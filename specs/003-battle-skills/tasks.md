@@ -123,7 +123,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
   - **Must Read**
     - `testplan.md` → BE-02 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「後端測試」 — Why：每一小步後執行全部測試的命令
-- [ ] T009 [US1] /tdd 紅燈 BE-03：在 `backend/tests/test_skills.py` 為「已執行的停牌存入後不再執行」寫失敗的測試（FR-003、SC-001）
+- [X] T009 [US1] /tdd 紅燈 BE-03：在 `backend/tests/test_skills.py` 為「已執行的停牌存入後不再執行」寫失敗的測試（FR-003、SC-001）
   - **Must Read**
     - `testplan.md` → BE-03 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
     - `testplan.md` → Fixture「Repository 中的對戰」 — Why：前置條件的建立方式
