@@ -383,7 +383,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `research.md` → §2 — Why：連猜剩餘次數、`_pass_turn()` 換人與停牌的規則
   - **Optional**
     - `spec.md` → Edge Cases「使用技能或停牌期間有玩家離開」 — Why：需要確認由誰獲勝時
-- [ ] T056 [US1] /tdd 重構 BE-18：整理 `backend/tests/test_skills.py`、`backend/src/pvp1a2b_backend/domain/room.py`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（US1-13）
+- [X] T056 [US1] /tdd 重構 BE-18：整理 `backend/tests/test_skills.py`、`backend/src/pvp1a2b_backend/domain/room.py`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（US1-13）
   - **Must Read**
     - `testplan.md` → BE-18 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「後端測試」 — Why：每一小步後執行全部測試的命令
