@@ -49,6 +49,7 @@ def _present_game(room: Room) -> dict:
                 "nickname": room.seat_of(use.player_id).player.nickname,
                 "skill": use.skill,
                 "guess_count": use.guess_count,
+                "stun_pending": use.stun_pending,
             }
             for use in room.skill_uses
         ],
