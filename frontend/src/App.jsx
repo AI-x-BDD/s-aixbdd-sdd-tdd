@@ -208,7 +208,7 @@ function useSkippedPlayer(game) {
   return seen.skipped?.guessCount === game.guesses.length ? seen.skipped.nickname : null
 }
 
-function Playing({ player, room, act }) {
+function Playing({ player, room, act, guessError }) {
   const [number, setNumber] = useState('')
   const myTurn = room.game.turn_player_id === player.id
   const skippedPlayer = useSkippedPlayer(room.game)
@@ -245,10 +245,17 @@ function Playing({ player, room, act }) {
       >
         <label>
           猜測
-          <input className="digits" value={number} onChange={(e) => setNumber(e.target.value)} inputMode="numeric" />
+          <input
+            className="digits"
+            value={number}
+            onChange={(e) => setNumber(e.target.value)}
+            inputMode="numeric"
+            aria-invalid={Boolean(guessError)}
+          />
         </label>
         <button type="submit">送出猜測</button>
       </form>
+      {guessError && <p role="alert">{guessError}</p>}
       <p className="my-secret">你的答案：{room.my_secret}</p>
       <GuessLog room={room} />
     </div>
@@ -303,6 +310,8 @@ function Room({ player, room, setRoom, onBack }) {
   const chatting = ['preparing', 'playing', 'finished'].includes(room.status)
   // 傳訊息的錯誤顯示在抽屜裡，其他錯誤顯示在主面板
   const chatError = chatting && error?.action === 'messages'
+  // 猜測的錯誤顯示在猜測欄下
+  const guessError = room.status === 'playing' && error?.action === 'guesses'
 
   return (
     <>
@@ -318,9 +327,11 @@ function Room({ player, room, setRoom, onBack }) {
           </div>
         )}
         {room.status === 'preparing' && <Preparing player={player} room={room} act={act} />}
-        {room.status === 'playing' && <Playing player={player} room={room} act={act} />}
+        {room.status === 'playing' && (
+          <Playing player={player} room={room} act={act} guessError={guessError ? error.message : ''} />
+        )}
         {room.status === 'finished' && <Finished room={room} onBack={leave} />}
-        {error && !chatError && <p role="alert">{error.message}</p>}
+        {error && !chatError && !guessError && <p role="alert">{error.message}</p>}
         {room.status !== 'finished' && (
           <button type="button" className="ghost" onClick={leave}>
             離開房間

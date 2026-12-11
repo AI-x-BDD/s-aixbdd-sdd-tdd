@@ -172,6 +172,11 @@ input.digits {
   letter-spacing: 0.5em;
 }
 
+input[aria-invalid='true'] {
+  border-color: var(--danger);
+  box-shadow: 0 0 12px rgb(255 107 139 / 0.45);
+}
+
 input:focus {
   border-color: var(--cyan);
   box-shadow: 0 0 14px rgb(0 240 255 / 0.55);

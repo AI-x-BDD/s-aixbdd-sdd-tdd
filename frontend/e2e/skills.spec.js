@@ -52,13 +52,21 @@ async function effects(page, kind) {
   )
 }
 
-// 在時限內，每個頁面的特效都剛好出現過這些文字
-async function expectEffects(pages, kind, texts, timeout = 1_000) {
+// 每個頁面的特效都剛好出現過這些文字
+async function expectEffects(pages, kind, texts) {
   await Promise.all(
     pages.map((page) =>
-      expect.poll(async () => (await effects(page, kind)).map((e) => e.text), { timeout, intervals: [50] }).toEqual(texts),
+      expect.poll(async () => (await effects(page, kind)).map((e) => e.text), { intervals: [50] }).toEqual(texts),
     ),
   )
+}
+
+// 最後一個特效在按下按鈕後 1 秒內出現（NFR-001）；時間由頁面記錄，不受測試查詢的延遲影響
+async function expectShownWithinOneSecond(pages, kind, pressedAt) {
+  for (const page of pages) {
+    const shown = await effects(page, kind)
+    expect(shown.at(-1).shownAt - pressedAt).toBeLessThanOrEqual(1_000)
+  }
 }
 
 async function expectBothSee(pages, text) {
@@ -103,17 +111,21 @@ test('FE-01 A 連猜三次後停牌一回合', async ({ browser }) => {
 
   // Act 2
   await a.getByRole('button', { name: '確認使用' }).click()
+  let pressedAt = Date.now()
 
   // Assert 2
   await expectEffects(both, 'skill-effect', [`${aName} · 連猜三次`])
+  await expectShownWithinOneSecond(both, 'skill-effect', pressedAt)
   await expectBothSee(both, '連猜三次剩餘 3 次')
   await expectStillPlaying(both)
 
   // Act 3
   await guess(a, '1458')
+  pressedAt = Date.now()
 
   // Assert 3
   await expectEffects(both, 'guess-effect', [''])
+  await expectShownWithinOneSecond(both, 'guess-effect', pressedAt)
   await expectGuessLogged(both, `${aName}：1458 → 1A1B`)
   await expectBothSee(both, '連猜三次剩餘 2 次')
   await expect(a.getByText('輪到你了')).toBeVisible()
@@ -121,18 +133,22 @@ test('FE-01 A 連猜三次後停牌一回合', async ({ browser }) => {
 
   // Act 4
   await guess(a, '5678')
+  pressedAt = Date.now()
 
   // Assert 4
   await expectEffects(both, 'guess-effect', ['', ''])
+  await expectShownWithinOneSecond(both, 'guess-effect', pressedAt)
   await expectGuessLogged(both, `${aName}：5678 → 0A0B`)
   await expectBothSee(both, '連猜三次剩餘 1 次')
   await expectStillPlaying(both)
 
   // Act 5
   await guess(a, '5687')
+  pressedAt = Date.now()
 
   // Assert 5
   await expectEffects(both, 'guess-effect', ['', '', ''])
+  await expectShownWithinOneSecond(both, 'guess-effect', pressedAt)
   await expectGuessLogged(both, `${aName}：5687 → 0A0B`)
   await expectBothSee(both, `${aName} 下一回合停牌`)
   await expect(b.getByText('輪到你了')).toBeVisible()
@@ -193,7 +209,7 @@ async function usedTripleGuess(browser) {
   const { a, b, aName } = players
   await watchEffects(a, b)
   await confirmTripleGuess(a)
-  await expectEffects([a, b], 'skill-effect', [`${aName} · 連猜三次`], 5_000)
+  await expectEffects([a, b], 'skill-effect', [`${aName} · 連猜三次`])
   for (const page of [a, b]) await expect(page.getByTestId('skill-effect')).toHaveCount(0)
   return players
 }
