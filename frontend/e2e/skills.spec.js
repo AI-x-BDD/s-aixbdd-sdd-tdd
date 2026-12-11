@@ -74,6 +74,20 @@ async function expectGuessLogged(pages, text) {
   for (const page of pages) await expect(page.getByTestId('guesses')).toContainText(text)
 }
 
+// 雙方狀態列中，某位玩家那一列
+const statusOf = (page, name) => page.getByTestId('players').getByRole('listitem').filter({ hasText: name })
+
+// 等兩次輪詢：操作若有送到後端，這時畫面一定已經更新
+async function settle(...pages) {
+  const polled = (page) => page.waitForResponse((res) => res.url().endsWith('/players/me/room'))
+  await Promise.all(
+    pages.map(async (page) => {
+      await polled(page)
+      await polled(page)
+    }),
+  )
+}
+
 test('FE-01 A 連猜三次後停牌一回合', async ({ browser }) => {
   // Arrange
   const { a, b, aName } = await battle(browser)
@@ -139,20 +153,6 @@ test('FE-01 A 連猜三次後停牌一回合', async ({ browser }) => {
   await expect(a.getByText('輪到你了')).toBeVisible()
   await expectStillPlaying(both)
 })
-
-// 雙方狀態列中，某位玩家那一列
-const statusOf = (page, name) => page.getByTestId('players').getByRole('listitem').filter({ hasText: name })
-
-// 等兩次輪詢：操作若有送到後端，這時畫面一定已經更新
-async function settle(...pages) {
-  const polled = (page) => page.waitForResponse((res) => res.url().endsWith('/players/me/room'))
-  await Promise.all(
-    pages.map(async (page) => {
-      await polled(page)
-      await polled(page)
-    }),
-  )
-}
 
 test('FE-02 選「先不用」不算用過', async ({ browser }) => {
   // Arrange
