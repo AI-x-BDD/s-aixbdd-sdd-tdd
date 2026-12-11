@@ -202,20 +202,18 @@ class Room:
     def use_triple_guess(self, player_id: PlayerId) -> None:
         """使用後這一回合可以猜三次（FR-001）。"""
         self._require_turn_of(player_id)
-        if self._skill_use_of(player_id, SkillKind.TRIPLE_GUESS) is not None:
-            raise NotAllowedNow("這個技能已用過")
-        self.skill_uses.append(
-            SkillUse(player_id, SkillKind.TRIPLE_GUESS, len(self.guesses))
-        )
+        self._record_skill_use(player_id, SkillKind.TRIPLE_GUESS)
 
     def change_secret(self, player_id: PlayerId, secret: str) -> None:
         """對戰中換成新答案（FR-005）。"""
-        if self._skill_use_of(player_id, SkillKind.CHANGE_SECRET) is not None:
-            raise NotAllowedNow("這個技能已用過")
-        self.skill_uses.append(
-            SkillUse(player_id, SkillKind.CHANGE_SECRET, len(self.guesses))
-        )
+        self._record_skill_use(player_id, SkillKind.CHANGE_SECRET)
         self.seat_of(player_id).secret = secret
+
+    def _record_skill_use(self, player_id: PlayerId, skill: SkillKind) -> None:
+        """記下技能使用；每個技能每局只能用一次（FR-009）。"""
+        if self._skill_use_of(player_id, skill) is not None:
+            raise NotAllowedNow("這個技能已用過")
+        self.skill_uses.append(SkillUse(player_id, skill, len(self.guesses)))
 
     def available_skills_of(self, player_id: PlayerId) -> list[SkillKind]:
         """玩家這一局還沒用過的技能（FR-009）。"""

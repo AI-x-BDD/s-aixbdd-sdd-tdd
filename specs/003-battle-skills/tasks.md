@@ -792,7 +792,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `testplan.md` → 測試組「後端測試」 — Why：執行全部測試的命令
     - `data/data-model.dbml` → `skill_uses.skill`、`Table skill_uses` — Why：寫入 `change_secret` 的紀錄與唯一索引
     - `research.md` → §2 — Why：兩個技能使用前的檢查
-- [ ] T129 [US2] /tdd 重構 BE-24：整理 `backend/tests/test_skills.py`、`backend/src/pvp1a2b_backend/domain/room.py`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-009）
+- [X] T129 [US2] /tdd 重構 BE-24：整理 `backend/tests/test_skills.py`、`backend/src/pvp1a2b_backend/domain/room.py`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-009）
   - **Must Read**
     - `testplan.md` → BE-24 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「後端測試」 — Why：每一小步後執行全部測試的命令
