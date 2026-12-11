@@ -374,3 +374,17 @@ def test_be20_還沒輪到的玩家不能用連猜三次(client):
     game = a.current_room()["game"]
     assert game["skill_uses"] == []
     assert game["turn_player_id"] == a.id
+
+
+def test_be21_用過連猜三次後不再列為可用(client):
+    # Arrange
+    a, b = battle(client)
+
+    # Act
+    a.post("skills/triple-guess")
+
+    # Assert
+    for room in (a.current_room(), b.current_room()):
+        available = room["game"]["available_skills"]
+        assert available[str(a.id)] == ["change_secret"]
+        assert available[str(b.id)] == ["triple_guess", "change_secret"]
