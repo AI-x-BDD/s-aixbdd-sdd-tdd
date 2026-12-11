@@ -571,3 +571,19 @@ def test_be32_更改答案後舊紀錄不變(client):
         assert guess["guess"] == "1458"
         assert (guess["a"], guess["b"]) == (1, 1)
         assert room["status"] == "playing"
+
+
+def test_be33_更改答案的位置可以讀到(client):
+    # Arrange
+    a, b = b_turn(client)
+
+    # Act
+    b.post("skills/change-secret", {"secret": "5079"})
+
+    # Assert
+    for room in (a.current_room(), b.current_room()):
+        [use] = room["game"]["skill_uses"]
+        assert use["player_id"] == b.id
+        assert use["skill"] == "change_secret"
+        assert use["guess_count"] == 1
+        assert len(room["game"]["guesses"]) == 1
