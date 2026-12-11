@@ -242,13 +242,12 @@ class Room:
             self._pass_turn()
 
     def _pass_turn(self) -> None:
-        """換對手；對手有待執行的停牌時，再換回來（FR-003）。"""
-        next_player_id = self.opponent_of(self.turn_player_id).player.id
-        use = self._skill_use_of(next_player_id, SkillKind.TRIPLE_GUESS)
+        """換對手；輪到的玩家有待執行的停牌時，跳過他的回合再換下一位（FR-003）。"""
+        self.turn_player_id = self.opponent_of(self.turn_player_id).player.id
+        use = self._skill_use_of(self.turn_player_id, SkillKind.TRIPLE_GUESS)
         if use is not None and use.stun_pending:
             use.stun_pending = False
-        else:
-            self.turn_player_id = next_player_id
+            self._pass_turn()
 
     def _require_turn_of(self, player_id: PlayerId) -> None:
         if self.status == RoomStatus.FINISHED:
