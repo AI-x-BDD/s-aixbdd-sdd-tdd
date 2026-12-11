@@ -301,3 +301,17 @@ test('FE-08 連猜途中猜中後顯示結果', async ({ browser }) => {
   await expectBothSee([a, b], `${aName} 獲勝`)
   await expectGuessLogged([a, b], `${aName}：1458 → 1A1B`)
 })
+
+test('FE-09 猜中的那一次也播放短動畫', async ({ browser }) => {
+  // Arrange
+  const { a, b } = await usedTripleGuess(browser)
+  await watchEffects(a, b)
+
+  // Act
+  await guess(a, '1234')
+  const pressedAt = Date.now()
+
+  // Assert
+  await expectEffects([a, b], 'guess-effect', [''])
+  await expectShownWithinOneSecond([a, b], 'guess-effect', pressedAt)
+})
