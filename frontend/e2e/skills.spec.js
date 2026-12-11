@@ -167,3 +167,17 @@ test('FE-02 選「先不用」不算用過', async ({ browser }) => {
   for (const page of [a, b]) await expect(statusOf(page, aName)).toContainText('連猜三次 可用')
   await expect(a.getByText('輪到你了')).toBeVisible()
 })
+
+test('FE-03 確認前不播放動畫', async ({ browser }) => {
+  // Arrange
+  const { a, b } = await battle(browser)
+  await watchEffects(a, b)
+
+  // Act
+  await a.getByRole('button', { name: '連猜三次' }).click()
+  await a.waitForTimeout(2_000)
+
+  // Assert
+  for (const page of [a, b]) expect(await effects(page, 'skill-effect')).toEqual([])
+  await expect(a.getByText('輪到你了')).toBeVisible()
+})
