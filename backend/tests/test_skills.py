@@ -359,3 +359,18 @@ def test_be19_用過的連猜三次不能再用(client):
     assert res.status_code == 409
     assert res.json()["detail"] == "這個技能已用過"
     assert len(b.current_room()["game"]["skill_uses"]) == 1
+
+
+def test_be20_還沒輪到的玩家不能用連猜三次(client):
+    # Arrange
+    a, b = battle(client)
+
+    # Act
+    res = b.post("skills/triple-guess")
+
+    # Assert
+    assert res.status_code == 409
+    assert res.json()["detail"] == "還沒輪到你"
+    game = a.current_room()["game"]
+    assert game["skill_uses"] == []
+    assert game["turn_player_id"] == a.id
