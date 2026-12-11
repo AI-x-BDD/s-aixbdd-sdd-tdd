@@ -610,7 +610,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
   - **Must Read**
     - `testplan.md` → FE-09 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「前端畫面測試」 — Why：每一小步後執行全部測試的命令
-- [ ] T097 [US1] /tdd 紅燈 FE-10：在 `frontend/e2e/skills.spec.js` 為「連猜途中對手離開」寫失敗的測試（US1-13）
+- [X] T097 [US1] /tdd 紅燈 FE-10：在 `frontend/e2e/skills.spec.js` 為「連猜途中對手離開」寫失敗的測試（US1-13）
   - **Must Read**
     - `testplan.md` → FE-10 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
     - `testplan.md` → Fixture「A 連猜剩 2 次的瀏覽器玩家」 — Why：前置條件的建立方式

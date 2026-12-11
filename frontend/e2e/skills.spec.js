@@ -315,3 +315,16 @@ test('FE-09 猜中的那一次也播放短動畫', async ({ browser }) => {
   await expectEffects([a, b], 'guess-effect', [''])
   await expectShownWithinOneSecond([a, b], 'guess-effect', pressedAt)
 })
+
+test('FE-10 連猜途中對手離開', async ({ browser }) => {
+  // Arrange
+  const { a, b, aName, bName } = await twoGuessesLeft(browser)
+
+  // Act
+  await a.getByRole('button', { name: '離開房間' }).click()
+
+  // Assert
+  await expectBothSee([b], `${bName} 獲勝`)
+  await expectBothSee([b], '對手已離開')
+  await expectGuessLogged([b], `${aName}：1458 → 1A1B`)
+})
