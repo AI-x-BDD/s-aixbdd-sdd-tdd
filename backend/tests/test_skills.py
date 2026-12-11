@@ -128,3 +128,16 @@ def test_be05_連猜中猜錯仍輪到同一位玩家(client):
     assert res.status_code == 200
     assert res.json()["game"]["turn_player_id"] == a.id
     assert res.json()["status"] == "playing"
+
+
+def test_be06_連猜中猜錯後剩餘次數減1(client):
+    # Arrange
+    a, b = a_used_triple_guess(client)
+
+    # Act
+    a.post("guesses", {"guess": "1458"})
+
+    # Assert
+    for room in (a.current_room(), b.current_room()):
+        assert room["game"]["triple_guess_remaining"] == 2
+        assert room["status"] == "playing"
