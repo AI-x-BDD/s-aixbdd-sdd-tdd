@@ -8,6 +8,16 @@
   pointer-events: none;
 }
 
+/* 靜態提示：畫面上方的文字，沒有動畫 */
+.still-notice {
+  width: fit-content;
+  margin: 72px auto 0;
+  padding: 8px 14px;
+  border: 1px solid var(--cyan);
+  font-family: var(--font-mono);
+  background: #0a1226;
+}
+
 .streak {
   position: absolute;
   top: 38%;

@@ -7,6 +7,8 @@ const TRIPLE_GUESSES = 3
 
 const SKILL_NAMES = { triple_guess: '連猜三次' }
 
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
+
 // 第 number 筆猜測是不是連猜三次的其中一次
 function isTripleGuess(game, number) {
   return game.skill_uses.some(
@@ -32,8 +34,13 @@ export default function SkillEffects({ game }) {
     for (const use of game.skill_uses) {
       if (use.id <= lastSkillId.current) continue
       lastSkillId.current = use.id
+      // 減少動態時不播放動畫，改用靜態提示（FR-012）
+      const still = window.matchMedia(REDUCED_MOTION).matches
+      const skill = SKILL_NAMES[use.skill]
       play(
-        { key: `skill-${use.id}`, kind: 'skill', text: `${use.nickname} · ${SKILL_NAMES[use.skill]}` },
+        still
+          ? { key: `skill-${use.id}`, kind: 'still', text: `${use.nickname} 使用了${skill}` }
+          : { key: `skill-${use.id}`, kind: 'skill', text: `${use.nickname} · ${skill}` },
         SKILL_MS,
       )
     }
@@ -47,20 +54,32 @@ export default function SkillEffects({ game }) {
 
   return (
     <div className="effects">
-      {effects.map((effect) =>
-        effect.kind === 'guess' ? (
+      <div role="status">
+        {effects
+          .filter((effect) => effect.kind === 'still')
+          .map((effect) => (
+            <p key={effect.key} className="still-notice">
+              {effect.text}
+            </p>
+          ))}
+      </div>
+      {effects
+        .filter((effect) => effect.kind === 'guess')
+        .map((effect) => (
           <div key={effect.key} className="effect guess" data-testid="guess-effect">
             <span className="streak" />
           </div>
-        ) : (
+        ))}
+      {effects
+        .filter((effect) => effect.kind === 'skill')
+        .map((effect) => (
           <div key={effect.key} className="effect triple" data-testid="skill-effect">
             <span className="streak" />
             <span className="streak" />
             <span className="streak" />
             <p className="effect-label">{effect.text}</p>
           </div>
-        ),
-      )}
+        ))}
     </div>
   )
 }

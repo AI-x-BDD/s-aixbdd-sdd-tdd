@@ -662,7 +662,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `testplan.md` → Fixture「減少動態的瀏覽器玩家」 — Why：前置條件的建立方式
     - `testplan.md` → 環境「先手」、「動效」 — Why：代換 A、B 的暱稱，以及執行本案例的瀏覽器設定
     - `testplan.md` → 測試組「前端畫面測試」 — Why：執行本案例測試的命令
-- [ ] T107 [US1] /tdd 綠燈 FE-13：作業系統設定減少動態時，`frontend/src/SkillEffects.jsx` 改以 `role="status"` 顯示「<暱稱> 使用了連猜三次」，不播放技能動畫；樣式寫在 `frontend/src/SkillEffects.css`，必要時由 `frontend/src/App.jsx` 傳入動效狀態；並做意圖驗證（FR-012、SC-003）
+- [X] T107 [US1] /tdd 綠燈 FE-13：作業系統設定減少動態時，`frontend/src/SkillEffects.jsx` 改以 `role="status"` 顯示「<暱稱> 使用了連猜三次」，不播放技能動畫；樣式寫在 `frontend/src/SkillEffects.css`，必要時由 `frontend/src/App.jsx` 傳入動效狀態；並做意圖驗證（FR-012、SC-003）
   - **Must Read**
     - `testplan.md` → FE-13 — Why：要通過的預期輸出，以及意圖驗證要破壞的行為
     - `testplan.md` → 測試組「前端畫面測試」 — Why：執行全部測試的命令
