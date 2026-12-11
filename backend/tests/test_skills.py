@@ -141,3 +141,19 @@ def test_be06_連猜中猜錯後剩餘次數減1(client):
     for room in (a.current_room(), b.current_room()):
         assert room["game"]["triple_guess_remaining"] == 2
         assert room["status"] == "playing"
+
+
+def test_be07_連猜的結果立即寫入猜測紀錄(client):
+    # Arrange
+    a, b = a_used_triple_guess(client)
+
+    # Act
+    a.post("guesses", {"guess": "1458"})
+
+    # Assert
+    room = b.current_room()
+    [guess] = room["game"]["guesses"]
+    assert guess["player_id"] == a.id
+    assert guess["guess"] == "1458"
+    assert (guess["a"], guess["b"]) == (1, 1)
+    assert room["status"] == "playing"
