@@ -587,3 +587,34 @@ def test_be33_更改答案的位置可以讀到(client):
         assert use["skill"] == "change_secret"
         assert use["guess_count"] == 1
         assert len(room["game"]["guesses"]) == 1
+
+
+def battle_with_different_secrets(client) -> tuple[Player, Player]:
+    """Fixture「答案不同的對戰」：回傳 (A, B)，輪到 A，小明的答案是 1234，小華的答案是 0567。"""
+    ming = Player(client, "小明")
+    hua = Player(client, "小華")
+    for player in (ming, hua):
+        player.match("2468")
+    ming.put("secret", {"secret": "1234"})
+    hua.put("secret", {"secret": "0567"})
+    for player in (ming, hua):
+        player.post("ready")
+    game = ming.post("start").json()["game"]
+    return (ming, hua) if game["first_player_id"] == ming.id else (hua, ming)
+
+
+def test_be34_對手看不到新舊答案(client):
+    # Arrange
+    a, b = battle_with_different_secrets(client)
+    a_original_secret = a.current_room()["my_secret"]
+    b_original_secret = b.current_room()["my_secret"]
+
+    # Act
+    a.post("skills/change-secret", {"secret": "5079"})
+
+    # Assert
+    res = b.client.get("/api/players/me/room", headers=b.headers)
+    assert a_original_secret not in res.text
+    assert "5079" not in res.text
+    assert res.json()["game"]["secrets"] is None
+    assert res.json()["my_secret"] == b_original_secret

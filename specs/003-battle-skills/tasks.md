@@ -939,7 +939,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
   - **Must Read**
     - `testplan.md` → BE-33 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「後端測試」 — Why：每一小步後執行全部測試的命令
-- [ ] T157 [US2] /tdd 紅燈 BE-34：在 `backend/tests/test_skills.py` 為「對手看不到新舊答案」寫失敗的測試（FR-008、SC-004、US2-10）
+- [X] T157 [US2] /tdd 紅燈 BE-34：在 `backend/tests/test_skills.py` 為「對手看不到新舊答案」寫失敗的測試（FR-008、SC-004、US2-10）
   - **Must Read**
     - `testplan.md` → BE-34 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
     - `testplan.md` → Fixture「答案不同的對戰」 — Why：前置條件的建立方式
