@@ -505,7 +505,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `testplan.md` → 測試組「前端畫面測試」 — Why：執行全部測試的命令
     - `ui/plan.md` → §3.3 A1、A2 — Why：何時播放動畫
     - `research.md` → §5 — Why：確認後才呼叫 API
-- [ ] T077 [US1] /tdd 重構 FE-03：整理 `frontend/e2e/skills.spec.js`、`frontend/src/App.jsx`、`frontend/src/SkillEffects.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-013）
+- [X] T077 [US1] /tdd 重構 FE-03：整理 `frontend/e2e/skills.spec.js`、`frontend/src/App.jsx`、`frontend/src/SkillEffects.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-013）
   - **Must Read**
     - `testplan.md` → FE-03 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「前端畫面測試」 — Why：每一小步後執行全部測試的命令

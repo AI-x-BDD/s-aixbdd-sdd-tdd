@@ -29,6 +29,7 @@ export default defineConfig({
       name: 'motion',
       testMatch: /(full-game|chat-drawer|skills)\.spec\.js/,
       grepInvert: /skills\.spec\.js .*FE-13\b/,
+      workers: 2, // 同時最多 4 個動畫全開的分頁；再多會過載，量不準 1 秒內出現的動畫
       use: { ...devices['Desktop Chrome'], reducedMotion: 'no-preference' },
     },
   ],
