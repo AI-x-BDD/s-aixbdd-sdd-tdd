@@ -210,6 +210,11 @@ class Room:
 
     def change_secret(self, player_id: PlayerId, secret: str) -> None:
         """對戰中換成新答案（FR-005）。"""
+        if self._skill_use_of(player_id, SkillKind.CHANGE_SECRET) is not None:
+            raise NotAllowedNow("這個技能已用過")
+        self.skill_uses.append(
+            SkillUse(player_id, SkillKind.CHANGE_SECRET, len(self.guesses))
+        )
         self.seat_of(player_id).secret = secret
 
     def available_skills_of(self, player_id: PlayerId) -> list[SkillKind]:
