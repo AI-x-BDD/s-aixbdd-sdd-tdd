@@ -452,7 +452,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
 
 ### Acceptance Journey（F1、F3、F4）
 
-- [ ] T069 [US1] /tdd 紅燈 FE-01：在 `frontend/e2e/skills.spec.js` 為「A 連猜三次後停牌一回合」寫失敗的測試；沿用 `frontend/e2e/players.js`。動畫文字用「<暱稱> · 連猜三次」，確認提示文字見 Notes 待確認 1（US1-1～US1-5、US1-9～US1-11、US1-17、US1-19、FR-001、FR-003、FR-011、FR-013、FR-014、NFR-001、SC-001、SC-003）
+- [X] T069 [US1] /tdd 紅燈 FE-01：在 `frontend/e2e/skills.spec.js` 為「A 連猜三次後停牌一回合」寫失敗的測試；沿用 `frontend/e2e/players.js`。動畫文字用「<暱稱> · 連猜三次」，確認提示文字見 Notes 待確認 1（US1-1～US1-5、US1-9～US1-11、US1-17、US1-19、FR-001、FR-003、FR-011、FR-013、FR-014、NFR-001、SC-001、SC-003）
   - **Must Read**
     - `testplan.md` → FE-01 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
     - `testplan.md` → Fixture「對戰中的瀏覽器玩家」 — Why：前置條件的建立方式

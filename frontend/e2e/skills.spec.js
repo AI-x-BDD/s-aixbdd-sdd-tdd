@@ -1,0 +1,140 @@
+// 003 對戰技能：依 specs/003-battle-skills/testplan.md 的案例
+import { expect, test } from '@playwright/test'
+import { closePlayers, enterCode, guess, newPlayer, setSecretAndReady, uniqueCode } from './players.js'
+
+test.afterEach(closePlayers)
+
+// Fixture「對戰中的瀏覽器玩家」：A 是先手，雙方答案都是 1234
+async function battle(browser) {
+  const code = uniqueCode()
+  const ming = await newPlayer(browser, '小明')
+  await enterCode(ming, code)
+  const hua = await newPlayer(browser, '小華')
+  await enterCode(hua, code)
+  for (const page of [ming, hua]) await setSecretAndReady(page, '1234')
+  await ming.getByRole('button', { name: '開始遊戲' }).click()
+  for (const page of [ming, hua]) await expect(page.getByRole('heading', { name: '對戰中' })).toBeVisible()
+  const firstName = await ming.getByTestId('first-player').textContent()
+  return firstName === '小明'
+    ? { a: ming, b: hua, aName: '小明', bName: '小華' }
+    : { a: hua, b: ming, aName: '小華', bName: '小明' }
+}
+
+// 從呼叫時開始，記下頁面上新出現的特效：出現與消失的時間（毫秒）、文字
+async function watchEffects(...pages) {
+  for (const page of pages) {
+    await page.evaluate(() => {
+      window.effects = []
+      window.effectObserver?.disconnect()
+      const selector = '[data-testid="skill-effect"], [data-testid="guess-effect"]'
+      const found = (node) =>
+        node.nodeType === 1 ? [...(node.matches(selector) ? [node] : []), ...node.querySelectorAll(selector)] : []
+      window.effectObserver = new MutationObserver((changes) => {
+        for (const change of changes) {
+          for (const node of change.addedNodes)
+            for (const el of found(node))
+              window.effects.push({ el, kind: el.dataset.testid, text: el.textContent, shownAt: Date.now() })
+          for (const node of change.removedNodes)
+            for (const el of found(node))
+              for (const effect of window.effects) if (effect.el === el) effect.goneAt = Date.now()
+        }
+      })
+      window.effectObserver.observe(document.body, { childList: true, subtree: true })
+    })
+  }
+}
+
+// watchEffects 之後新出現的特效
+async function effects(page, kind) {
+  return page.evaluate(
+    (kind) => window.effects.filter((e) => e.kind === kind).map(({ text, shownAt, goneAt }) => ({ text, shownAt, goneAt })),
+    kind,
+  )
+}
+
+// 在時限內，每個頁面的特效都剛好出現過這些文字
+async function expectEffects(pages, kind, texts, timeout = 1_000) {
+  await Promise.all(
+    pages.map((page) =>
+      expect.poll(async () => (await effects(page, kind)).map((e) => e.text), { timeout, intervals: [50] }).toEqual(texts),
+    ),
+  )
+}
+
+async function expectBothSee(pages, text) {
+  for (const page of pages) await expect(page.getByText(text)).toBeVisible()
+}
+
+async function expectStillPlaying(pages) {
+  for (const page of pages) await expect(page.getByRole('heading', { name: '對戰中' })).toBeVisible()
+}
+
+async function expectGuessLogged(pages, text) {
+  for (const page of pages) await expect(page.getByTestId('guesses')).toContainText(text)
+}
+
+test('FE-01 A 連猜三次後停牌一回合', async ({ browser }) => {
+  // Arrange
+  const { a, b, aName } = await battle(browser)
+  const both = [a, b]
+  await watchEffects(a, b)
+
+  // Act 1
+  await a.getByRole('button', { name: '連猜三次' }).click()
+
+  // Assert 1
+  await expect(a.getByText('下一回合你會停牌。確認後才會使用。')).toBeVisible()
+  await expectStillPlaying([b])
+
+  // Act 2
+  await a.getByRole('button', { name: '確認使用' }).click()
+
+  // Assert 2
+  await expectEffects(both, 'skill-effect', [`${aName} · 連猜三次`])
+  await expectBothSee(both, '連猜三次剩餘 3 次')
+  await expectStillPlaying(both)
+
+  // Act 3
+  await guess(a, '1458')
+
+  // Assert 3
+  await expectEffects(both, 'guess-effect', [''])
+  await expectGuessLogged(both, `${aName}：1458 → 1A1B`)
+  await expectBothSee(both, '連猜三次剩餘 2 次')
+  await expect(a.getByText('輪到你了')).toBeVisible()
+  await expectStillPlaying(both)
+
+  // Act 4
+  await guess(a, '5678')
+
+  // Assert 4
+  await expectEffects(both, 'guess-effect', ['', ''])
+  await expectGuessLogged(both, `${aName}：5678 → 0A0B`)
+  await expectBothSee(both, '連猜三次剩餘 1 次')
+  await expectStillPlaying(both)
+
+  // Act 5
+  await guess(a, '5687')
+
+  // Assert 5
+  await expectEffects(both, 'guess-effect', ['', '', ''])
+  await expectGuessLogged(both, `${aName}：5687 → 0A0B`)
+  await expectBothSee(both, `${aName} 下一回合停牌`)
+  await expect(b.getByText('輪到你了')).toBeVisible()
+  await expectStillPlaying(both)
+
+  // Act 6
+  await guess(b, '5678')
+
+  // Assert 6
+  await expectBothSee(both, `${aName} 停牌，本回合已跳過`)
+  await expect(b.getByText('輪到你了')).toBeVisible()
+  await expectStillPlaying(both)
+
+  // Act 7
+  await guess(b, '5687')
+
+  // Assert 7
+  await expect(a.getByText('輪到你了')).toBeVisible()
+  await expectStillPlaying(both)
+})
