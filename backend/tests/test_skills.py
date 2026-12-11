@@ -542,3 +542,17 @@ def test_be30_新答案和目前答案相同被拒絕(client):
     assert res.status_code == 422
     assert res.json()["detail"] == "新答案要和目前的答案不同"
     assert b.current_room()["my_secret"] == "1234"
+
+
+def test_be31_被拒絕的新答案不算用過(client):
+    # Arrange
+    a, b = b_turn(client)
+    b.post("skills/change-secret", {"secret": "1123"})
+
+    # Act
+    res = b.post("skills/change-secret", {"secret": "5079"})
+
+    # Assert
+    assert res.status_code == 200
+    assert res.json()["my_secret"] == "5079"
+    assert res.json()["game"]["turn_player_id"] == b.id
