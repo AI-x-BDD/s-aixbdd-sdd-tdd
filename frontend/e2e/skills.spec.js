@@ -451,3 +451,22 @@ test('FE-17 動畫播放時仍可猜測', async ({ browser }) => {
   expect(await a.evaluate(() => window.effectOnSubmit)).toBe(true)
   await expect(a.getByText('輪到你了')).toBeVisible()
 })
+
+test('FE-18 快速連猜時短動畫不排隊', async ({ browser }) => {
+  // Arrange
+  const { a, b, aName } = await battle(browser)
+  await watchEffects(a, b)
+
+  // Act
+  await confirmTripleGuess(a)
+  await expect(a.getByTestId('skill-effect')).toBeVisible()
+  await guess(a, '1458')
+  await expectGuessLogged([a], `${aName}：1458 → 1A1B`)
+  await guess(a, '5678')
+  const pressedAt = Date.now()
+
+  // Assert
+  await expectEffects([a, b], 'guess-effect', ['', ''])
+  await expectShownWithinOneSecond([a, b], 'guess-effect', pressedAt)
+  await expectStillPlaying([a, b])
+})
