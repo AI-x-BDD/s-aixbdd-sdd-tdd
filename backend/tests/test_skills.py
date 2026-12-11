@@ -479,3 +479,24 @@ def test_be26_更改答案後完成一般猜測(client):
     assert game["guesses"][1]["guess"] == "5678"
     assert game["turn_player_id"] == a.id
     assert game["guesses"][0]["guess"] == "1458"
+
+
+def b_changed_secret_and_guessed(client) -> tuple[Player, Player]:
+    """Fixture「B 已更改答案並猜完」：輪到 A，B 的答案是 5079。"""
+    a, b = b_changed_secret(client)
+    b.post("guesses", {"guess": "5678"})
+    return a, b
+
+
+def test_be27_猜中新答案獲勝(client):
+    # Arrange
+    a, b = b_changed_secret_and_guessed(client)
+
+    # Act
+    res = a.post("guesses", {"guess": "5079"})
+
+    # Assert
+    assert res.status_code == 200
+    assert res.json()["status"] == "finished"
+    assert res.json()["game"]["winner_id"] == a.id
+    assert res.json()["game"]["guesses"][0]["guess"] == "1458"
