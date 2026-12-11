@@ -181,3 +181,41 @@ test('FE-03 確認前不播放動畫', async ({ browser }) => {
   for (const page of [a, b]) expect(await effects(page, 'skill-effect')).toEqual([])
   await expect(a.getByText('輪到你了')).toBeVisible()
 })
+
+async function confirmTripleGuess(page) {
+  await page.getByRole('button', { name: '連猜三次' }).click()
+  await page.getByRole('button', { name: '確認使用' }).click()
+}
+
+// Fixture「A 已用連猜三次的瀏覽器玩家」：輪到 A，還可以猜 3 次，技能動畫已結束
+async function usedTripleGuess(browser) {
+  const players = await battle(browser)
+  const { a, b, aName } = players
+  await watchEffects(a, b)
+  await confirmTripleGuess(a)
+  await expectEffects([a, b], 'skill-effect', [`${aName} · 連猜三次`], 5_000)
+  for (const page of [a, b]) await expect(page.getByTestId('skill-effect')).toHaveCount(0)
+  return players
+}
+
+// Fixture「A 連猜剩 2 次的瀏覽器玩家」：輪到 A，猜測紀錄有「A：1458 → 1A1B」
+async function twoGuessesLeft(browser) {
+  const players = await usedTripleGuess(browser)
+  const { a, b, aName } = players
+  await guess(a, '1458')
+  await expectGuessLogged([a, b], `${aName}：1458 → 1A1B`)
+  return players
+}
+
+test('FE-04 連猜中格式錯誤時提示', async ({ browser }) => {
+  // Arrange
+  const { a } = await twoGuessesLeft(browser)
+
+  // Act
+  await guess(a, '1123')
+
+  // Assert
+  await expect(a.getByText('請輸入 4 個不重複的數字')).toBeVisible()
+  await expect(a.getByText('連猜三次剩餘 2 次')).toBeVisible()
+  await expect(a.getByTestId('guesses').getByRole('listitem')).toHaveCount(1)
+})
