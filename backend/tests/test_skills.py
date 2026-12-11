@@ -1,5 +1,6 @@
 """E2E：對戰技能（specs/003-battle-skills）。"""
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
 from pvp1a2b_backend.domain.room import Room, RoomStatus
@@ -388,3 +389,17 @@ def test_be21_用過連猜三次後不再列為可用(client):
         available = room["game"]["available_skills"]
         assert available[str(a.id)] == ["change_secret"]
         assert available[str(b.id)] == ["triple_guess", "change_secret"]
+
+
+def test_be22_同時送出兩次連猜三次只算一次(client):
+    # Arrange
+    a, b = battle(client)
+
+    # Act
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        requests = [pool.submit(a.post, "skills/triple-guess") for _ in range(2)]
+        statuses = sorted(request.result().status_code for request in requests)
+
+    # Assert
+    assert statuses == [200, 409]
+    assert b.current_room()["game"]["turn_player_id"] == a.id
