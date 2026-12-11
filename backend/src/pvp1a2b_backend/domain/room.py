@@ -209,7 +209,8 @@ class Room:
         )
 
     def change_secret(self, player_id: PlayerId, secret: str) -> None:
-        raise NotImplementedError
+        """對戰中換成新答案（FR-005）。"""
+        self.seat_of(player_id).secret = secret
 
     def available_skills_of(self, player_id: PlayerId) -> list[SkillKind]:
         """玩家這一局還沒用過的技能（FR-009）。"""

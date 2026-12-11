@@ -770,7 +770,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `testplan.md` → Fixture「Repository 中的對戰」 — Why：前置條件的建立方式
     - `testplan.md` → 環境「資料庫」、「先手」、「時間」 — Why：測試資料庫、固定的先手與 `now`
     - `testplan.md` → 測試組「後端測試」 — Why：執行本案例測試的命令
-- [ ] T125 [US2] /tdd 綠燈 BE-23：在 `backend/src/pvp1a2b_backend/domain/room.py` 加入 `change_secret(player_id, secret)`，更新該玩家的答案；並做意圖驗證（FR-005）
+- [X] T125 [US2] /tdd 綠燈 BE-23：在 `backend/src/pvp1a2b_backend/domain/room.py` 加入 `change_secret(player_id, secret)`，更新該玩家的答案；並做意圖驗證（FR-005）
   - **Must Read**
     - `testplan.md` → BE-23 — Why：要通過的預期輸出，以及意圖驗證要破壞的行為
     - `testplan.md` → 測試組「後端測試」 — Why：執行全部測試的命令
