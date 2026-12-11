@@ -204,7 +204,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `testplan.md` → 測試組「後端測試」 — Why：執行全部測試的命令
     - `contracts/openapi.yaml` → `createGuess`、`GuessRecord` — Why：有效猜測立即寫入，以及紀錄的欄位
     - `data/data-model.dbml` → `Table guesses` — Why：猜測紀錄的欄位
-- [ ] T023 [US1] /tdd 重構 BE-07：整理 `backend/tests/test_skills.py`、`backend/src/pvp1a2b_backend/domain/room.py`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-001、US1-2）
+- [X] T023 [US1] /tdd 重構 BE-07：整理 `backend/tests/test_skills.py`、`backend/src/pvp1a2b_backend/domain/room.py`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-001、US1-2）
   - **Must Read**
     - `testplan.md` → BE-07 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「後端測試」 — Why：每一小步後執行全部測試的命令
