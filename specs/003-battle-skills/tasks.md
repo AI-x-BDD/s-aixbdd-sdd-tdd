@@ -637,7 +637,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `testplan.md` → 測試組「前端畫面測試」 — Why：執行全部測試的命令
     - `research.md` → §4 — Why：斷線時已播放的編號不前進，重連後補播
     - `ui/plan.md` → §5「使用技能時對手短暫斷線」 — Why：補播的內容
-- [ ] T102 [US1] /tdd 重構 FE-11：整理 `frontend/e2e/skills.spec.js`、`frontend/src/SkillEffects.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-011、US1-16）
+- [X] T102 [US1] /tdd 重構 FE-11：整理 `frontend/e2e/skills.spec.js`、`frontend/src/SkillEffects.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-011、US1-16）
   - **Must Read**
     - `testplan.md` → FE-11 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「前端畫面測試」 — Why：每一小步後執行全部測試的命令
