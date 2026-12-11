@@ -69,6 +69,14 @@ async function expectShownWithinOneSecond(pages, kind, pressedAt) {
   }
 }
 
+// 每個特效都在出現後 2 秒內消失（NFR-002）
+async function expectGoneWithinTwoSeconds(pages, kind) {
+  for (const page of pages) {
+    await expect(page.getByTestId(kind)).toHaveCount(0)
+    for (const { shownAt, goneAt } of await effects(page, kind)) expect(goneAt - shownAt).toBeLessThanOrEqual(2_000)
+  }
+}
+
 async function expectBothSee(pages, text) {
   for (const page of pages) await expect(page.getByText(text)).toBeVisible()
 }
@@ -392,4 +400,18 @@ test('FE-14 暫停動效時不播放短動畫', async ({ browser }) => {
   // Assert
   expect(await effects(b, 'guess-effect')).toEqual([])
   await expect(b.getByRole('button', { name: '播放動效' })).toBeVisible()
+})
+
+test('FE-15 連猜三次動畫 2 秒內結束', async ({ browser }) => {
+  // Arrange
+  const { a, b, aName } = await battle(browser)
+  await watchEffects(a, b)
+
+  // Act
+  await confirmTripleGuess(a)
+
+  // Assert
+  await expectEffects([a, b], 'skill-effect', [`${aName} · 連猜三次`])
+  await expectGoneWithinTwoSeconds([a, b], 'skill-effect')
+  await expectStillPlaying([a, b])
 })
