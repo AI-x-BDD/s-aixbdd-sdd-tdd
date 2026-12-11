@@ -346,3 +346,17 @@ test('FE-11 斷線重連後補播技能動畫', async ({ browser }) => {
   await expectEffects([b], 'skill-effect', [`${aName} · 連猜三次`])
   await expectStillPlaying([b])
 })
+
+test('FE-12 技能動畫不重播', async ({ browser }) => {
+  // Arrange
+  const { a, b, aName } = await battle(browser)
+  await watchEffects(a, b)
+
+  // Act
+  await confirmTripleGuess(a)
+  await a.waitForTimeout(4_000)
+
+  // Assert
+  await expectEffects([a, b], 'skill-effect', [`${aName} · 連猜三次`])
+  await expectStillPlaying([a, b])
+})
