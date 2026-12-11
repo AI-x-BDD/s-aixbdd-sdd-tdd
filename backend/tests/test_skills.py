@@ -272,3 +272,16 @@ def test_be14_停牌的回合自動跳過(client):
     assert res.status_code == 200
     assert res.json()["game"]["turn_player_id"] == b.id
     assert res.json()["status"] == "playing"
+
+
+def test_be15_停牌執行後狀態改為已執行(client):
+    # Arrange
+    a, b = a_used_up_triple_guess(client)
+
+    # Act
+    b.post("guesses", {"guess": "5678"})
+
+    # Assert
+    for room in (a.current_room(), b.current_room()):
+        assert stun_pending_of(a, room["game"]) is False
+        assert room["status"] == "playing"
