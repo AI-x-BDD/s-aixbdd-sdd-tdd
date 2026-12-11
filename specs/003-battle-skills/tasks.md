@@ -70,7 +70,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T002 [非 TDD] 在 `frontend/playwright.config.js` 設定技能測試 `skills.spec.js` 的執行專案：FE-13 只在 `chromium` 專案（減少動態）執行，其他案例只在 `motion` 專案執行；篩選時要帶檔名，不能影響 `chat.spec.js` 中同樣以 `FE-` 開頭的測試（research §6）。原因：測試環境設定，本身不是被測行為
+- [X] T002 [非 TDD] 在 `frontend/playwright.config.js` 設定技能測試 `skills.spec.js` 的執行專案：FE-13 只在 `chromium` 專案（減少動態）執行，其他案例只在 `motion` 專案執行；篩選時要帶檔名，不能影響 `chat.spec.js` 中同樣以 `FE-` 開頭的測試（research §6）。原因：測試環境設定，本身不是被測行為
   - **Must Read**
     - `testplan.md` → 環境「動效」 — Why：哪些案例要減少動態
     - `research.md` → §6 — Why：兩個 Playwright 專案的分工
