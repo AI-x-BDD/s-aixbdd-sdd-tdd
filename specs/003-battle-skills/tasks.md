@@ -188,7 +188,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `testplan.md` → 測試組「後端測試」 — Why：執行全部測試的命令
     - `contracts/openapi.yaml` → `createGuess`、`triple_guess_remaining` — Why：剩餘次數的算法，以及沒有進行中的連猜時的值
     - `data/data-model.dbml` → `skill_uses.guess_count` — Why：計算剩餘次數的起點
-- [ ] T020 [US1] /tdd 重構 BE-06：整理 `backend/tests/test_skills.py`、`backend/src/pvp1a2b_backend/domain/room.py`、`backend/src/pvp1a2b_backend/api/presenters.py`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-001、US1-4）
+- [X] T020 [US1] /tdd 重構 BE-06：整理 `backend/tests/test_skills.py`、`backend/src/pvp1a2b_backend/domain/room.py`、`backend/src/pvp1a2b_backend/api/presenters.py`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-001、US1-4）
   - **Must Read**
     - `testplan.md` → BE-06 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「後端測試」 — Why：每一小步後執行全部測試的命令
