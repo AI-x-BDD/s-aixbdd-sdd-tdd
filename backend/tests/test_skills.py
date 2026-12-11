@@ -500,3 +500,19 @@ def test_be27_猜中新答案獲勝(client):
     assert res.json()["status"] == "finished"
     assert res.json()["game"]["winner_id"] == a.id
     assert res.json()["game"]["guesses"][0]["guess"] == "1458"
+
+
+def test_be28_猜舊答案依新答案計分(client):
+    # Arrange
+    a, b = b_changed_secret_and_guessed(client)
+
+    # Act
+    a.post("guesses", {"guess": "1234"})
+
+    # Assert
+    for room in (a.current_room(), b.current_room()):
+        guess = room["game"]["guesses"][2]
+        assert guess["player_id"] == a.id
+        assert guess["guess"] == "1234"
+        assert (guess["a"], guess["b"]) == (0, 0)
+        assert room["status"] == "playing"
