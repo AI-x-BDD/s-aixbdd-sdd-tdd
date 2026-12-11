@@ -129,7 +129,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `testplan.md` → Fixture「Repository 中的對戰」 — Why：前置條件的建立方式
     - `testplan.md` → 環境「資料庫」、「先手」、「時間」 — Why：測試資料庫、固定的先手與 `now`
     - `testplan.md` → 測試組「後端測試」 — Why：執行本案例測試的命令
-- [ ] T010 [US1] /tdd 綠燈 BE-03：讓 `backend/src/pvp1a2b_backend/domain/room.py` 的 `_pass_turn()` 在跳過回合後把停牌標為已執行，並在 `backend/src/pvp1a2b_backend/persistence/room_store.py` 更新既有的 `skill_uses` 資料列，不只新增資料列；並做意圖驗證（FR-003、SC-001）
+- [X] T010 [US1] /tdd 綠燈 BE-03：讓 `backend/src/pvp1a2b_backend/domain/room.py` 的 `_pass_turn()` 在跳過回合後把停牌標為已執行，並在 `backend/src/pvp1a2b_backend/persistence/room_store.py` 更新既有的 `skill_uses` 資料列，不只新增資料列；並做意圖驗證（FR-003、SC-001）
   - **Must Read**
     - `testplan.md` → BE-03 — Why：要通過的預期輸出，以及意圖驗證要破壞的行為
     - `testplan.md` → 測試組「後端測試」 — Why：執行全部測試的命令

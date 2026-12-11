@@ -239,7 +239,9 @@ class Room:
         """換對手；對手有待執行的停牌時，再換回來（FR-003）。"""
         next_player_id = self.opponent_of(self.turn_player_id).player.id
         use = self._skill_use_of(next_player_id, SkillKind.TRIPLE_GUESS)
-        if use is None or not use.stun_pending:
+        if use is not None and use.stun_pending:
+            use.stun_pending = False
+        else:
             self.turn_player_id = next_player_id
 
     def _require_turn_of(self, player_id: PlayerId) -> None:

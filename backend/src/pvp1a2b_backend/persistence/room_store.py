@@ -167,6 +167,8 @@ def _write_messages(room: Room, row: RoomRow) -> None:
 
 
 def _write_skill_uses(room: Room, row: RoomRow) -> None:
+    for use, use_row in zip(room.skill_uses, row.skill_uses):
+        use_row.stun_pending = use.stun_pending
     for use in room.skill_uses[len(row.skill_uses) :]:
         row.skill_uses.append(
             SkillUseRow(
