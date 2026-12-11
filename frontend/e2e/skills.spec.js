@@ -139,3 +139,31 @@ test('FE-01 A 連猜三次後停牌一回合', async ({ browser }) => {
   await expect(a.getByText('輪到你了')).toBeVisible()
   await expectStillPlaying(both)
 })
+
+// 雙方狀態列中，某位玩家那一列
+const statusOf = (page, name) => page.getByTestId('players').getByRole('listitem').filter({ hasText: name })
+
+// 等兩次輪詢：操作若有送到後端，這時畫面一定已經更新
+async function settle(...pages) {
+  const polled = (page) => page.waitForResponse((res) => res.url().endsWith('/players/me/room'))
+  await Promise.all(
+    pages.map(async (page) => {
+      await polled(page)
+      await polled(page)
+    }),
+  )
+}
+
+test('FE-02 選「先不用」不算用過', async ({ browser }) => {
+  // Arrange
+  const { a, b, aName } = await battle(browser)
+
+  // Act
+  await a.getByRole('button', { name: '連猜三次' }).click()
+  await a.getByRole('button', { name: '先不用' }).click()
+  await settle(a, b)
+
+  // Assert
+  for (const page of [a, b]) await expect(statusOf(page, aName)).toContainText('連猜三次 可用')
+  await expect(a.getByText('輪到你了')).toBeVisible()
+})

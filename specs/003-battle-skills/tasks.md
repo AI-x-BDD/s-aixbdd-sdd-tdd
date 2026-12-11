@@ -476,7 +476,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
 
 ### 前端（F1、F3、F4）
 
-- [ ] T072 [US1] /tdd 紅燈 FE-02：在 `frontend/e2e/skills.spec.js` 為「選「先不用」不算用過」寫失敗的測試（FR-013、US1-18）
+- [X] T072 [US1] /tdd 紅燈 FE-02：在 `frontend/e2e/skills.spec.js` 為「選「先不用」不算用過」寫失敗的測試（FR-013、US1-18）
   - **Must Read**
     - `testplan.md` → FE-02 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
     - `testplan.md` → Fixture「對戰中的瀏覽器玩家」 — Why：前置條件的建立方式
