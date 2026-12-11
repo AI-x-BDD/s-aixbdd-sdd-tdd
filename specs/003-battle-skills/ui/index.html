@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>對戰中｜1A2B 線上對戰</title>
+<style>
+  /* 視覺風格（ui/plan.md 第 2 節） */
+  :root {
+    --bg: #03050c;
+    --surface: #0a1226;
+    --ink: #e6f6ff;
+    --muted: #8fa8c4;
+    --line: rgb(0 240 255 / 0.32);
+    --primary: #00f0ff;
+    --primary-soft: rgb(0 240 255 / 0.14);
+    --magenta: #ff2bd6;
+    --magenta-soft: rgb(255 43 214 / 0.16);
+    --danger: #ff6b8b;
+    --danger-soft: rgb(255 107 139 / 0.14);
+    --pending: #f8ff3c;
+    --pending-soft: rgb(248 255 60 / 0.12);
+    --success: #00f0ff;
+    --success-soft: rgb(0 240 255 / 0.12);
+    --radius: 4px;
+    --shadow: 0 0 24px rgb(0 240 255 / 0.18), 0 0 60px rgb(255 43 214 / 0.12);
+    --font: "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+    --font-display: "Orbitron", "Noto Sans TC", "PingFang TC", sans-serif;
+    --font-mono: "Share Tech Mono", "Noto Sans TC", "PingFang TC", monospace;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--font); }
+  a { color: inherit; }
+  .num { font-family: var(--font-mono); letter-spacing: 0.12em; }
+  .muted { color: var(--muted); }
+
+  /* 舞台背景：全部不接收點擊 */
+  .backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: radial-gradient(closest-side circle at 0 0, rgb(0 240 255 / 0.3), transparent) 0 0 / 70vmax 70vmax no-repeat, radial-gradient(closest-side circle at 100% 100%, rgb(255 43 214 / 0.32), transparent) 100% 100% / 70vmax 70vmax no-repeat, var(--bg); }
+  .grid { position: absolute; inset: -64px 0 0; opacity: 0.18; background-image: linear-gradient(rgb(0 240 255 / 0.45) 1px, transparent 1px), linear-gradient(90deg, rgb(255 43 214 / 0.38) 1px, transparent 1px); background-size: 64px 64px; }
+  .scanlines { position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0 3px, rgb(0 0 0 / 0.26) 3px 4px); }
+  .app:not(.still) .grid { animation: grid-advance 1.6s linear infinite; }
+  @keyframes grid-advance { to { transform: translateY(64px); } }
+
+  /* 頁首 */
+  .site-header { position: sticky; top: 0; z-index: 10; background: rgb(3 5 12 / 0.86); border-bottom: 1px solid var(--line); backdrop-filter: blur(8px); }
+  .site-header .inner { max-width: 34rem; margin: 0 auto; padding: 0 16px; height: 56px; display: flex; align-items: center; gap: 12px; }
+  .brand { font-family: var(--font-display); font-size: 1.1rem; font-weight: 900; letter-spacing: 0.08em; color: var(--primary); text-decoration: none; text-shadow: 0 0 12px var(--primary); }
+  .site-nav { display: flex; margin-left: auto; }
+  .site-nav a { padding: 4px 8px; border: 1px solid transparent; font-family: var(--font-mono); color: var(--muted); text-decoration: none; }
+  .site-nav a[aria-current="page"] { color: var(--magenta); border-color: var(--line); }
+  .me { font-family: var(--font-mono); font-size: 0.85rem; color: var(--pending); white-space: nowrap; }
+  .motion-toggle { padding: 6px 10px; border: 1px solid var(--line); border-radius: 2px; background: transparent; color: var(--primary); font: inherit; font-size: 0.8rem; cursor: pointer; }
+
+  /* 版面 */
+  main { width: min(100%, 34rem); margin: 0 auto; padding: 20px 16px 96px; display: flex; flex-direction: column; gap: 16px; }
+  h2 { margin: 0; font-family: var(--font-display); font-size: 1.3rem; letter-spacing: 0.08em; text-align: center; text-shadow: 0 0 14px rgb(0 240 255 / 0.8); }
+  .kicker { margin: 0; font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.3em; text-align: center; color: var(--magenta); }
+  .panel { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 22px 20px; border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(160deg, rgb(10 18 38 / 0.8), rgb(3 5 12 / 0.86) 50%, rgb(36 12 52 / 0.66)); backdrop-filter: blur(14px); box-shadow: var(--shadow), inset 0 0 32px rgb(0 240 255 / 0.06); }
+  .panel::before, .panel::after { content: ""; position: absolute; width: 26px; height: 26px; pointer-events: none; }
+  .panel::before { top: -2px; left: -2px; border-top: 3px solid var(--primary); border-left: 3px solid var(--primary); }
+  .panel::after { right: -2px; bottom: -2px; border-right: 3px solid var(--magenta); border-bottom: 3px solid var(--magenta); }
+
+  /* 按鈕與輸入 */
+  button { padding: 11px 18px; border: 1px solid transparent; border-radius: 2px; font: inherit; font-weight: 700; letter-spacing: 0.12em; color: var(--bg); background: linear-gradient(100deg, var(--primary), var(--magenta)); box-shadow: 0 0 18px rgb(0 240 255 / 0.4); cursor: pointer; }
+  button:disabled { opacity: 0.4; box-shadow: none; cursor: not-allowed; }
+  button.ghost { color: var(--muted); background: transparent; border-color: var(--line); box-shadow: none; font-weight: 400; }
+  :focus-visible { outline: 2px solid var(--pending); outline-offset: 2px; }
+  .actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+  label { display: flex; flex-direction: column; gap: 6px; font-family: var(--font-mono); font-size: 0.9rem; letter-spacing: 0.12em; color: var(--primary); }
+  input { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 2px; font: inherit; color: var(--ink); background: rgb(3 5 12 / 0.8); }
+  input.digits { font-family: var(--font-mono); font-size: 1.5rem; letter-spacing: 0.5em; text-align: center; }
+  input:focus { border-color: var(--primary); box-shadow: 0 0 14px rgb(0 240 255 / 0.55); }
+  input:disabled { opacity: 0.45; }
+  input.invalid { border-color: var(--danger); box-shadow: 0 0 12px rgb(255 107 139 / 0.45); }
+  .guess-form, .change-form { display: flex; flex-direction: column; gap: 8px; }
+  .field-error { margin: 0; font-family: var(--font-mono); font-size: 0.85rem; color: var(--danger); }
+  .hint { margin: 0; min-height: 1.6em; font-family: var(--font-mono); text-align: center; color: var(--muted); }
+
+  /* 雙方狀態 */
+  .turn { margin: 0; font-family: var(--font-display); font-size: 1rem; letter-spacing: 0.12em; text-align: center; color: var(--muted); }
+  .turn.mine { color: var(--primary); text-shadow: 0 0 12px var(--primary); }
+  .stun-notice { margin: 0; padding: 8px 12px; border: 1px solid var(--pending); background: var(--pending-soft); color: var(--pending); font-family: var(--font-mono); font-size: 0.9rem; }
+  .players { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .side { display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid var(--line); background: rgb(3 5 12 / 0.6); }
+  .side.rival { border-color: rgb(255 43 214 / 0.4); }
+  .who { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .name { font-weight: 700; }
+  .tag { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); }
+  .secret { margin: 0; font-size: 0.85rem; color: var(--muted); }
+  .secret .num { color: var(--ink); }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chip { padding: 2px 6px; border: 1px solid var(--primary); font-size: 0.75rem; }
+  .side.rival .chip { border-color: var(--magenta); }
+  .chip b { font-weight: 400; color: var(--primary); }
+  .side.rival .chip b { color: var(--magenta); }
+  .chip.used { border-color: var(--danger); }
+  .chip.used b { color: var(--danger); }
+
+  /* 技能按鈕 */
+  .skills { display: flex; gap: 10px; }
+  .skill { flex: 1; font-family: var(--font-display); font-size: 0.85rem; color: var(--primary); background: transparent; border: 1px solid var(--primary); box-shadow: 0 0 14px rgb(0 240 255 / 0.25); }
+  .skill.change { color: var(--magenta); border-color: var(--magenta); box-shadow: 0 0 14px rgb(255 43 214 / 0.25); }
+  .skill:disabled { box-shadow: none; }
+  .remaining { margin: 0; text-align: center; font-family: var(--font-mono); color: var(--pending); }
+  .my-secret { margin: 0; text-align: center; font-family: var(--font-mono); color: var(--muted); }
+
+  /* 猜測紀錄 */
+  .guesses { display: flex; flex-direction: column; gap: 4px; max-height: 14rem; margin: 0; padding: 0; overflow: auto; list-style: none; font-family: var(--font-mono); }
+  .guesses li { padding: 4px 8px; border-left: 2px solid var(--line); }
+  .guesses strong { color: var(--primary); }
+  .guesses .change-note { border-left-color: var(--magenta); color: var(--magenta); }
+
+  /* 戰果結算 */
+  .result { display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); text-align: center; }
+  .result h2 { color: var(--primary); }
+  .secrets { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; font-family: var(--font-mono); }
+
+  /* 確認提示 */
+  dialog { width: min(92vw, 26rem); padding: 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+  dialog::backdrop { background: rgb(3 5 12 / 0.7); }
+  dialog p { margin: 0 0 16px; }
+
+  /* 技能動畫（只改 transform 與 opacity，不接收點擊） */
+  .fx { position: fixed; inset: 0; z-index: 30; overflow: hidden; pointer-events: none; }
+  .streak { position: absolute; left: -40%; width: 70%; height: 3px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--primary), var(--ink)); box-shadow: 0 0 14px var(--primary); opacity: 0; }
+  .streak.s1 { top: 38%; }
+  .streak.s2 { top: 50%; }
+  .streak.s3 { top: 62%; }
+  .fx.triple .streak { animation: streak-run 0.45s cubic-bezier(0.3, 0.7, 0.2, 1) both; }
+  .fx.triple .s2 { animation-delay: 0.12s; }
+  .fx.triple .s3 { animation-delay: 0.24s; }
+  .fx.guess .streak { animation: streak-run 0.3s ease-out both; }
+  .fx.guess .s2, .fx.guess .s3 { display: none; }
+  .blade { position: absolute; left: 50%; top: 50%; width: 120vmax; height: 6px; margin: -3px 0 0 -60vmax; background: linear-gradient(90deg, transparent, var(--magenta), var(--ink), var(--magenta), transparent); box-shadow: 0 0 22px var(--magenta); opacity: 0; transform: rotate(-24deg) scaleX(0); }
+  .fx.change .blade { animation: blade-slash 0.9s ease-out both; }
+  .fx-label { position: absolute; left: 50%; top: 50%; margin: 0; font-family: var(--font-display); font-size: 1.2rem; letter-spacing: 0.2em; white-space: nowrap; color: var(--ink); text-shadow: 0 0 16px var(--primary); transform: translate(-50%, -50%); opacity: 0; }
+  .fx.triple .fx-label, .fx.change .fx-label { animation: label-pop 1.5s ease both; }
+  @keyframes streak-run { 0% { transform: translateX(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateX(170vw); opacity: 0; } }
+  @keyframes blade-slash { 0% { transform: rotate(-24deg) scaleX(0); opacity: 0; } 35% { transform: rotate(-24deg) scaleX(1); opacity: 1; } 100% { transform: rotate(-24deg) scaleX(1); opacity: 0; } }
+  @keyframes label-pop { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); } 20%, 80% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1); } }
+
+  /* 靜態技能提示：動效暫停或減少動態時使用，只在畫面上方顯示文字 */
+  .skill-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .skill-status.still { position: fixed; top: 72px; left: 50%; z-index: 31; width: auto; height: auto; margin: 0; padding: 8px 14px; transform: translateX(-50%); clip-path: none; overflow: visible; border: 1px solid var(--primary); background: var(--surface); box-shadow: var(--shadow); font-family: var(--font-mono); color: var(--ink); }
+
+  /* 雛形狀態面板 */
+  .proto-panel { position: fixed; right: 16px; bottom: 16px; z-index: 40; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; font-size: 13px; }
+  .proto-toggle { padding: 8px 14px; border: 0; border-radius: 999px; background: var(--ink); color: var(--bg); font: inherit; cursor: pointer; box-shadow: var(--shadow); }
+  .proto-body { width: 220px; max-height: 60vh; overflow: auto; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .proto-body p { margin: 0 0 6px; color: var(--muted); }
+  .proto-body label { display: flex; gap: 8px; padding: 3px 0; cursor: pointer; font-family: var(--font); font-size: 13px; letter-spacing: 0; color: var(--ink); }
+  @media (max-width: 640px) { .proto-panel { top: 68px; bottom: auto; flex-direction: column-reverse; } }
+</style>
+</head>
+<body>
+<div class="app">
+<div class="backdrop" aria-hidden="true"><div class="grid"></div><div class="scanlines"></div></div>
+
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html">1A2B</a>
+    <nav class="site-nav" aria-label="主要導覽">
+      <a href="index.html" aria-current="page">對戰中</a>
+    </nav>
+    <span class="me">玩家：阿哲</span>
+    <button class="motion-toggle" id="motion-toggle" type="button" aria-pressed="false">暫停動效</button>
+  </div>
+</header>
+
+<main>
+  <section class="panel" aria-labelledby="battle-title">
+    <p class="kicker" aria-hidden="true">交戰區</p>
+    <h2 id="battle-title">對戰中</h2>
+    <p class="turn" id="turn"></p>
+    <p class="stun-notice" id="stun" hidden></p>
+
+    <ul class="players" aria-label="雙方狀態">
+      <li class="side">
+        <div class="who"><span class="name">阿哲</span><span class="tag">我方</span></div>
+        <p class="secret">答案 <span class="num" id="my-secret"></span></p>
+        <div class="chips">
+          <span class="chip" data-chip="me-triple">連猜三次 <b>可用</b></span>
+          <span class="chip" data-chip="me-change">更改答案 <b>可用</b></span>
+        </div>
+      </li>
+      <li class="side rival">
+        <div class="who"><span class="name">小晴</span><span class="tag">對手</span></div>
+        <p class="secret">答案 <span class="num" id="rival-secret">????</span></p>
+        <div class="chips">
+          <span class="chip" data-chip="rival-triple">連猜三次 <b>可用</b></span>
+          <span class="chip" data-chip="rival-change">更改答案 <b>可用</b></span>
+        </div>
+      </li>
+    </ul>
+
+    <div class="skills">
+      <button class="skill" id="btn-triple" type="button">連猜三次</button>
+      <button class="skill change" id="btn-change" type="button">更改答案</button>
+    </div>
+    <p class="hint" id="skill-hint" role="status"></p>
+
+    <form class="guess-form" id="guess-form" novalidate>
+      <label>猜測
+        <input class="digits" id="guess-input" inputmode="numeric" maxlength="4" autocomplete="off">
+      </label>
+      <p class="field-error" id="guess-error" hidden></p>
+      <div class="actions"><button type="submit" id="guess-submit">送出猜測</button></div>
+    </form>
+
+    <form class="change-form" id="change-form" novalidate hidden>
+      <label>新答案（4 位數字）
+        <input class="digits" id="change-input" inputmode="numeric" maxlength="4" autocomplete="off">
+      </label>
+      <p class="field-error" id="change-error" hidden></p>
+      <div class="actions">
+        <button class="ghost" id="change-cancel" type="button">取消</button>
+        <button type="submit">確認更改</button>
+      </div>
+    </form>
+
+    <p class="remaining" id="remaining" role="status"></p>
+    <p class="my-secret">你的答案：<span class="num" id="my-secret-2"></span></p>
+    <ol class="guesses" id="log" aria-label="猜測紀錄"></ol>
+
+    <section class="result" id="result" hidden>
+      <p class="kicker" aria-hidden="true">戰果結算</p>
+      <h2 id="winner"></h2>
+      <ul class="secrets">
+        <li>阿哲的答案：<span class="num" id="secret-me"></span></li>
+        <li>小晴的答案：<span class="num" id="secret-rival"></span></li>
+      </ul>
+    </section>
+  </section>
+</main>
+
+<dialog id="triple-dialog" aria-labelledby="triple-title">
+  <p class="kicker" aria-hidden="true">技能確認</p>
+  <h2 id="triple-title">使用「連猜三次」？</h2>
+  <p>確認後可以連續猜三次，每次都會立即看到幾 A 幾 B。<br>你的下一個回合會停牌，系統會自動跳過。</p>
+  <div class="actions">
+    <button class="ghost" id="triple-cancel" type="button">先不用</button>
+    <button id="triple-confirm" type="button">確認使用</button>
+  </div>
+</dialog>
+
+<div class="fx" id="fx" hidden aria-hidden="true">
+  <div class="streak s1"></div>
+  <div class="streak s2"></div>
+  <div class="streak s3"></div>
+  <div class="blade"></div>
+  <p class="fx-label" id="fx-label"></p>
+</div>
+<p class="skill-status" id="skill-status" role="status"></p>
+
+<aside class="proto-panel" aria-label="雛形狀態">
+  <div class="proto-body" hidden></div>
+  <button class="proto-toggle" type="button" aria-expanded="false"></button>
+</aside>
+</div>
+
+<script>
+  // 假資料：阿哲與小晴的對戰，兩人的答案與小晴的猜測都固定，方便對照幾 A 幾 B
+  const MOCK = {
+    me: { name: '阿哲', secret: '4862' },
+    rival: { name: '小晴', secret: '1234', guesses: ['5379', '0289', '7316', '1358'] },
+    seedGuesses: [
+      { who: 'rival', guess: '3579' },
+      { who: 'me', guess: '1458' },
+    ],
+  };
+
+  const $ = sel => document.querySelector(sel);
+  let timers = [];
+
+  const NAME = { me: MOCK.me.name, rival: MOCK.rival.name };
+  const ERR_UNIQUE = '請輸入 4 個不重複的數字';
+  const ERR_SAME = '新答案要和目前的答案不同';
+  const REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // 動畫結束後的下一個狀態，以及停留時間（毫秒）
+  const DELAY = { 'anim-triple': 1500, 'anim-change': 1500, 'anim-guess': 600, 'static-hint': 1500 };
+  const NEXT = {
+    'anim-triple': () => 'triple-active',
+    'anim-change': () => 'my-turn',
+    'anim-guess': () => (S.tripleLeft > 0 ? 'triple-active' : S.turn === 'me' ? 'my-turn' : 'rival-turn'),
+    'static-hint': () => 'triple-active',
+  };
+  const FX = {
+    'anim-triple': { skill: '連猜三次', kind: 'triple' },
+    'anim-change': { skill: '更改答案', kind: 'change' },
+    'anim-guess': { kind: 'guess' },
+    'static-hint': { skill: '連猜三次', kind: 'triple', still: true },
+  };
+
+  const el = {
+    turn: $('#turn'), stun: $('#stun'), remain: $('#remaining'), hint: $('#skill-hint'),
+    btnTriple: $('#btn-triple'), btnChange: $('#btn-change'),
+    guessForm: $('#guess-form'), guessInput: $('#guess-input'), guessSubmit: $('#guess-submit'), guessErr: $('#guess-error'),
+    changeForm: $('#change-form'), changeInput: $('#change-input'), changeErr: $('#change-error'), changeCancel: $('#change-cancel'),
+    log: $('#log'), result: $('#result'), winner: $('#winner'), secretMe: $('#secret-me'), secretRival: $('#secret-rival'),
+    mySecret: $('#my-secret'), mySecret2: $('#my-secret-2'), rivalSecret: $('#rival-secret'),
+    fx: $('#fx'), fxLabel: $('#fx-label'), status: $('#skill-status'),
+    dialog: $('#triple-dialog'), tripleConfirm: $('#triple-confirm'), tripleCancel: $('#triple-cancel'),
+    motion: $('#motion-toggle'), app: $('.app'),
+  };
+
+  let S = null;
+  let motion = !REDUCE.matches;
+
+  function score(secret, guess) {
+    let a = 0;
+    let b = 0;
+    for (let i = 0; i < 4; i += 1) {
+      if (guess[i] === secret[i]) a += 1;
+      else if (secret.includes(guess[i])) b += 1;
+    }
+    return { a, b };
+  }
+
+  const isValid = value => /^\d{4}$/.test(value) && new Set(value).size === 4;
+
+  function fresh() {
+    return {
+      scene: 'my-turn',
+      turn: 'me',
+      winner: null,
+      mySecret: MOCK.me.secret,
+      rivalSecret: MOCK.rival.secret,
+      skills: { me: { triple: 'ready', change: 'ready' }, rival: { triple: 'ready', change: 'ready' } },
+      log: [
+        { who: 'rival', guess: MOCK.seedGuesses[0].guess, ...score(MOCK.me.secret, MOCK.seedGuesses[0].guess) },
+        { who: 'me', guess: MOCK.seedGuesses[1].guess, ...score(MOCK.rival.secret, MOCK.seedGuesses[1].guess) },
+      ],
+      tripleLeft: 0,
+      usedThisTurn: false,
+      stunMe: false,
+      stunNotice: '',
+      changeOpen: false,
+      guessErr: '',
+      changeErr: '',
+      rivalTurns: 0,
+    };
+  }
+
+  const tripleReady = left => {
+    S.skills.me.triple = 'used';
+    S.usedThisTurn = true;
+    S.tripleLeft = left;
+  };
+
+  // 每個雛形狀態要設定的畫面資料
+  const PRESETS = {
+    'my-turn': () => {},
+    'triple-confirm': () => {},
+    'triple-active': () => tripleReady(3),
+    'change-open': () => { S.changeOpen = true; },
+    'invalid': () => {
+      S.changeOpen = true;
+      S.guessErr = ERR_UNIQUE;
+      S.changeErr = ERR_UNIQUE;
+      el.guessInput.value = '1123';
+      el.changeInput.value = '1123';
+    },
+    'anim-triple': () => tripleReady(3),
+    'anim-change': () => {
+      S.mySecret = '5079';
+      S.skills.me.change = 'used';
+      S.usedThisTurn = true;
+      S.log.push({ who: 'me', change: true });
+    },
+    'anim-guess': () => tripleReady(2),
+    'static-hint': () => { motion = false; tripleReady(3); },
+    'stunned': () => {
+      S.turn = 'rival';
+      S.stunNotice = `${NAME.me} 停牌，本回合已跳過`;
+      S.skills.me.triple = 'used';
+    },
+    'rival-turn': () => { S.turn = 'rival'; },
+    'result': () => { S.winner = 'me'; },
+  };
+
+  function start(scene) {
+    S = fresh();
+    motion = !REDUCE.matches;
+    el.guessInput.value = '';
+    el.changeInput.value = '';
+    PRESETS[scene]();
+    go(scene);
+  }
+
+  function later(ms, fn) {
+    timers.push(setTimeout(fn, ms));
+  }
+
+  // 切換到某個畫面狀態：清掉排程、更新面板與畫面，並安排自動的下一步
+  function go(scene) {
+    timers.forEach(clearTimeout);
+    timers = [];
+    S.scene = scene;
+    markState(scene);
+    paint();
+    if (DELAY[scene]) later(DELAY[scene], () => go(NEXT[scene]()));
+    if ((scene === 'rival-turn' || scene === 'stunned') && S.turn === 'rival' && !S.winner) {
+      later(1400, rivalGuess);
+    }
+  }
+
+  // 目前無法使用某個技能的原因；空字串代表可以用
+  function why(skill) {
+    if (S.winner) return '對局已結束';
+    if (S.turn !== 'me') return '還沒輪到你';
+    if (S.tripleLeft > 0) return '連猜中，先完成三次猜測';
+    if (S.skills.me[skill] === 'used') return '這個技能已用過';
+    if (S.usedThisTurn) return '一回合只能用一個技能';
+    return '';
+  }
+
+  function paint() {
+    const { scene } = S;
+    const mine = S.turn === 'me' && !S.winner;
+    el.turn.textContent = S.winner ? '對局結束' : mine ? '輪到你了' : `輪到 ${NAME.rival}`;
+    el.turn.classList.toggle('mine', mine);
+    el.stun.hidden = !S.stunNotice;
+    el.stun.textContent = S.stunNotice;
+    el.remain.textContent = S.tripleLeft > 0 ? `連猜三次剩餘 ${S.tripleLeft} 次` : '';
+
+    el.btnTriple.disabled = Boolean(why('triple'));
+    el.btnChange.disabled = Boolean(why('change'));
+    el.hint.textContent = [...new Set([why('triple'), why('change')].filter(Boolean))].join('；');
+
+    document.querySelectorAll('[data-chip]').forEach(chip => {
+      const [who, skill] = chip.dataset.chip.split('-');
+      const used = S.skills[who][skill] === 'used';
+      chip.classList.toggle('used', used);
+      chip.querySelector('b').textContent = used ? '已用' : '可用';
+    });
+
+    el.guessInput.disabled = !mine;
+    el.guessSubmit.disabled = !mine;
+    el.changeForm.hidden = !S.changeOpen || Boolean(S.winner);
+    const guessFailed = scene === 'invalid' && Boolean(S.guessErr);
+    const changeFailed = scene === 'invalid' && Boolean(S.changeErr);
+    el.guessErr.hidden = !guessFailed;
+    el.guessErr.textContent = guessFailed ? S.guessErr : '';
+    el.changeErr.hidden = !changeFailed;
+    el.changeErr.textContent = changeFailed ? S.changeErr : '';
+    el.guessInput.classList.toggle('invalid', guessFailed);
+    el.changeInput.classList.toggle('invalid', changeFailed);
+
+    el.mySecret.textContent = S.mySecret;
+    el.mySecret2.textContent = S.mySecret;
+    el.rivalSecret.textContent = S.winner ? S.rivalSecret : '????';
+    el.log.innerHTML = S.log.map(entry => (entry.change
+      ? `<li class="change-note">${NAME[entry.who]} 更改了答案</li>`
+      : `<li>${NAME[entry.who]}：${entry.guess} → <strong>${entry.a}A${entry.b}B</strong></li>`)).join('');
+
+    el.result.hidden = !S.winner;
+    if (S.winner) {
+      el.winner.textContent = `${NAME[S.winner]} 獲勝`;
+      el.secretMe.textContent = S.mySecret;
+      el.secretRival.textContent = S.rivalSecret;
+    }
+
+    const fx = FX[scene];
+    const playing = Boolean(fx) && motion && !fx.still;
+    el.fx.hidden = !playing;
+    el.fx.className = playing ? `fx ${fx.kind}` : 'fx';
+    el.fxLabel.textContent = playing && fx.skill ? `${NAME.me} · ${fx.skill}` : '';
+    const text = fx && fx.skill ? `${NAME.me} 使用了${fx.skill}` : '';
+    el.status.textContent = text;
+    el.status.classList.toggle('still', Boolean(text) && (!motion || Boolean(fx.still)));
+
+    if (scene === 'triple-confirm' && !el.dialog.open) el.dialog.showModal();
+    if (scene !== 'triple-confirm' && el.dialog.open) el.dialog.close();
+
+    el.motion.textContent = motion ? '暫停動效' : '播放動效';
+    el.motion.setAttribute('aria-pressed', String(!motion));
+    el.app.classList.toggle('still', !motion);
+  }
+
+  function passTurn() {
+    S.usedThisTurn = false;
+    S.stunNotice = '';
+    let next = S.turn === 'me' ? 'rival' : 'me';
+    if (next === 'me' && S.stunMe) {
+      S.stunMe = false;
+      S.stunNotice = `${NAME.me} 停牌，本回合已跳過`;
+      next = 'rival';
+    }
+    S.turn = next;
+  }
+
+  function finish(winner) {
+    S.winner = winner;
+    S.changeOpen = false;
+    go('result');
+  }
+
+  function myGuess(guess) {
+    const result = score(S.rivalSecret, guess);
+    S.log.push({ who: 'me', guess, ...result });
+    if (result.a === 4) {
+      finish('me');
+      return;
+    }
+    if (S.tripleLeft > 0) {
+      S.tripleLeft -= 1;
+      if (S.tripleLeft === 0) {
+        S.stunMe = true;
+        passTurn();
+      }
+      go('anim-guess');
+      return;
+    }
+    passTurn();
+    go(S.turn === 'me' ? 'my-turn' : 'rival-turn');
+  }
+
+  // 對手以固定的猜測順序自動行動，方便在雛形裡看到回合交替
+  function rivalGuess() {
+    const guess = MOCK.rival.guesses[S.rivalTurns % MOCK.rival.guesses.length];
+    S.rivalTurns += 1;
+    const result = score(S.mySecret, guess);
+    S.log.push({ who: 'rival', guess, ...result });
+    if (result.a === 4) {
+      finish('rival');
+      return;
+    }
+    passTurn();
+    go(S.stunNotice ? 'stunned' : S.turn === 'me' ? 'my-turn' : 'rival-turn');
+  }
+
+  function activateTriple() {
+    S.changeOpen = false;
+    tripleReady(3);
+    go('anim-triple');
+  }
+
+  el.btnTriple.addEventListener('click', () => {
+    if (!why('triple')) go('triple-confirm');
+  });
+
+  el.btnChange.addEventListener('click', () => {
+    if (why('change')) return;
+    S.changeOpen = true;
+    go('change-open');
+    el.changeInput.focus();
+  });
+
+  el.changeCancel.addEventListener('click', () => {
+    S.changeOpen = false;
+    S.changeErr = '';
+    el.changeInput.value = '';
+    go('my-turn');
+  });
+
+  el.tripleConfirm.addEventListener('click', () => {
+    el.dialog.close();
+    activateTriple();
+  });
+
+  el.tripleCancel.addEventListener('click', () => el.dialog.close());
+
+  // 按 Esc 或「先不用」都會走到這裡，技能不算用過
+  el.dialog.addEventListener('close', () => {
+    if (S.scene === 'triple-confirm') go('my-turn');
+  });
+
+  el.guessForm.addEventListener('submit', event => {
+    event.preventDefault();
+    const value = el.guessInput.value.trim();
+    if (!isValid(value)) {
+      S.guessErr = ERR_UNIQUE;
+      go('invalid');
+      return;
+    }
+    S.guessErr = '';
+    el.guessInput.value = '';
+    myGuess(value);
+  });
+
+  el.changeForm.addEventListener('submit', event => {
+    event.preventDefault();
+    const value = el.changeInput.value.trim();
+    if (!isValid(value)) {
+      S.changeErr = ERR_UNIQUE;
+      go('invalid');
+      return;
+    }
+    if (value === S.mySecret) {
+      S.changeErr = ERR_SAME;
+      go('invalid');
+      return;
+    }
+    S.mySecret = value;
+    S.changeOpen = false;
+    S.changeErr = '';
+    el.changeInput.value = '';
+    S.skills.me.change = 'used';
+    S.usedThisTurn = true;
+    S.log.push({ who: 'me', change: true });
+    go('anim-change');
+  });
+
+  el.motion.addEventListener('click', () => {
+    motion = !motion;
+    paint();
+  });
+
+  // 雛形狀態（ui/plan.md 第 4 節）
+  const STATES = [
+    { key: 'my-turn', label: '輪到我方', apply: () => start('my-turn') },
+    { key: 'triple-confirm', label: '連猜三次確認', apply: () => start('triple-confirm') },
+    { key: 'triple-active', label: '連猜三次中', apply: () => start('triple-active') },
+    { key: 'change-open', label: '更改答案中', apply: () => start('change-open') },
+    { key: 'invalid', label: '欄位驗證錯誤', apply: () => start('invalid') },
+    { key: 'anim-triple', label: '連猜三次動畫播放中', apply: () => start('anim-triple') },
+    { key: 'anim-change', label: '更改答案動畫播放中', apply: () => start('anim-change') },
+    { key: 'anim-guess', label: '猜測短動畫播放中', apply: () => start('anim-guess') },
+    { key: 'static-hint', label: '靜態技能提示', apply: () => start('static-hint') },
+    { key: 'stunned', label: '我方停牌，回合已跳過', apply: () => start('stunned') },
+    { key: 'rival-turn', label: '輪到對手', apply: () => start('rival-turn') },
+    { key: 'result', label: '戰果結算', apply: () => start('result') },
+  ];
+
+  const protoBody = $('.proto-body');
+  const protoToggle = $('.proto-toggle');
+  protoBody.innerHTML = '<p>切換畫面狀態</p>' + STATES.map(s =>
+    `<label><input type="radio" name="proto-state" value="${s.key}">${s.label}</label>`).join('');
+  protoToggle.addEventListener('click', () => {
+    protoBody.hidden = !protoBody.hidden;
+    protoToggle.setAttribute('aria-expanded', String(!protoBody.hidden));
+  });
+  protoBody.addEventListener('change', event => applyState(event.target.value));
+
+  function markState(key) {
+    protoBody.querySelector(`input[value="${key}"]`).checked = true;
+    protoToggle.textContent = '雛形狀態：' + STATES.find(s => s.key === key).label;
+  }
+
+  function applyState(key) {
+    timers.forEach(clearTimeout);
+    timers = [];
+    STATES.find(s => s.key === key).apply();
+    markState(key);
+  }
+
+  applyState('my-turn');
+</script>
+</body>
+</html>

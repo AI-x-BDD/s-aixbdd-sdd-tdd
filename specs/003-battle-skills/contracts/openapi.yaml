@@ -1,0 +1,425 @@
+openapi: 3.1.0
+info:
+  title: 1A2B 對戰技能
+  version: 0.1.0
+  description: |
+    1A2B 對戰技能（003-battle-skills）的 HTTP 介面合約，涵蓋 B1 連猜三次與猜測 API、B2 更改答案 API、B3 對戰房間狀態查詢 API、B4 開局前設定答案 API。
+    所有操作都需要 Authorization: Bearer <token> 標頭，token 由既有的 POST /api/players 取得。
+    錯誤回應共用 Error 格式 {"detail": "<提示>"}，沿用既有 API 的狀態碼：401 表示尚未進入平臺，404 表示找不到房間或玩家不在房間內，409 表示目前狀態不允許這個操作，422 表示輸入格式或內容不符合規定。
+    對手的秘密答案不出現在任何回應中；遊戲結束後才在 game.secrets 公開雙方最後的答案（FR-008）。
+servers:
+  - url: http://127.0.0.1:8000/api
+    description: 本機開發用 FastAPI 伺服器（前端經 Vite 代理 /api 轉送）
+tags:
+  - name: B1 連猜三次與猜測 API
+    description: |
+      FR-001 連續猜三次並逐次顯示結果與剩餘次數；FR-002 猜中 4A 立即結束；FR-003 連猜後下一回合停牌；FR-004 格式錯誤拒絕且不扣次數；FR-009 每局 1 次；FR-010 一回合最多 1 個技能；FR-013 確認後才算使用。
+  - name: B2 更改答案 API
+    description: |
+      FR-005 猜測前更改答案，同一回合仍可猜測；FR-006 新答案的規定；FR-007 保留舊的猜測紀錄；FR-009 每局 1 次；FR-010 一回合最多 1 個技能。
+  - name: B3 對戰房間狀態查詢 API
+    description: |
+      FR-003 停牌提示；FR-007 更改答案的標示位置；FR-008 不洩漏答案；FR-009 顯示雙方可用的技能；FR-011 技能紀錄與斷線後補播；FR-014 猜測短動畫的依據；NFR-001 輪詢同步。
+  - name: B4 開局前設定答案 API
+    description: |
+      FR-005、FR-009、FR-010 對戰中與結束後不得用此端點更改答案，更改答案只能用 B2 的技能端點。
+paths:
+  /players/me/room:
+    get:
+      operationId: getCurrentRoom
+      tags: [B3 對戰房間狀態查詢 API]
+      summary: 查詢玩家目前所在房間的最新狀態
+      security:
+        - bearerAuth: []
+      description: |
+        前端依 NFR-001 每 500 毫秒呼叫本操作（research §4 的輪詢做法）。
+        依 FR-009，game.available_skills 以玩家 id 為 key 回傳每位玩家目前還可以使用的技能。
+        依 FR-003 與 FR-011，game.skill_uses 依 id 排序回傳技能紀錄，stun_pending 表示停牌是否待執行。
+        依 FR-001，game.triple_guess_remaining 回傳進行中的連猜還可以猜的次數；沒有進行中的連猜時為 null。
+        依 FR-007，更改答案的位置由 skill_uses 的 guess_count 指出：guess_count 為使用時已送出的猜測數，標示位置在第 guess_count 筆與第 guess_count + 1 筆猜測之間。guesses 的內容不因更改答案而改變。
+        依 FR-011，斷線期間漏掉的 skill_uses 在重連後第一次成功回應時一併回傳，前端依 id 只播放尚未播過的項目。
+        依 FR-012，動效暫停只在前端處理，後端不記錄。
+        依 FR-008，回應不含對手的秘密答案；遊戲結束後才在 game.secrets 公開雙方最後的答案。
+        Edge Cases「使用技能或停牌期間有玩家離開」：遊戲以 end_reason 為 opponent_left 結束，仍回 200。
+      responses:
+        '200':
+          description: 玩家目前所在房間的最新狀態
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Room'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/RoomNotFound'
+  /rooms/{room_id}/secret:
+    parameters:
+      - name: room_id
+        in: path
+        required: true
+        description: 房間 ID
+        schema:
+          type: integer
+    put:
+      operationId: setSecret
+      tags: [B4 開局前設定答案 API]
+      summary: 在開局前設定或替換自己的秘密答案
+      security:
+        - bearerAuth: []
+      description: |
+        依 FR-005 與 FR-009，對戰中（playing）與結束後（finished）一律回 409，不得用本操作更改答案；更改答案只能使用 B2 的技能端點。
+        本操作只在等待對手（waiting）與準備中（preparing）可用。
+        依 FR-006，新答案必須是 4 個不重複的數字（0 到 9，可以 0 開頭），不符合時回 422 並提示原因，答案維持不變。
+        設定成功會取消這位玩家的準備狀態（既有規則）。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SecretRequest'
+      responses:
+        '200':
+          description: 設定後的房間狀態
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Room'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/RoomNotFound'
+        '409':
+          $ref: '#/components/responses/NotAllowedNow'
+        '422':
+          $ref: '#/components/responses/InvalidInput'
+  /rooms/{room_id}/guesses:
+    parameters:
+      - name: room_id
+        in: path
+        required: true
+        description: 房間 ID
+        schema:
+          type: integer
+    post:
+      operationId: createGuess
+      tags: [B1 連猜三次與猜測 API]
+      summary: 送出一次猜測，可以是一般猜測，也可以是連猜中的一次
+      security:
+        - bearerAuth: []
+      description: |
+        依 FR-010，只有輪到的玩家可以猜，否則回 409「還沒輪到你」。
+        依 FR-004，猜測不是 4 個不重複的數字時回 422，不寫入紀錄，也不扣除連猜剩餘次數。
+        依 FR-001，有效猜測立即寫入 guesses，並回傳最新房間狀態；連猜中剩餘次數為 3 減去使用後已送出的猜測數（game.triple_guess_remaining）。
+        猜測結果依對手目前的秘密答案計算，包括更改答案之後（FR-005）。
+        猜中 4A：遊戲立即結束，猜的玩家獲勝，剩餘的連猜次數作廢（FR-002），回 200。
+        一般猜測（本回合未使用技能）沒有猜中：換對手（FR-010）。
+        連猜中（本回合已用連猜三次，且使用後已送出的猜測數未滿 3）沒有猜中：不換人，同一位玩家繼續猜（FR-001）。
+        連猜第 3 次仍沒有猜中：換對手，並把這位玩家連猜三次紀錄的 stun_pending 設為 true，該玩家的下一個回合停牌（FR-003）。
+        換人時，若下一位玩家有待執行的停牌，該回合自動跳過並再換下一位，直到沒有待執行的停牌為止；雙方都停牌時各跳過一次（FR-003，Edge Cases「雙方接連使用連猜三次」）。
+        同時送達的請求在房間鎖內依序判斷，後到的請求通常因已換人而回 409（FR-010）。
+        遊戲未在進行中或已結束時回 409。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GuessRequest'
+      responses:
+        '200':
+          description: 猜測寫入後的房間狀態（猜中時遊戲已結束，winner_id 為猜的玩家）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Room'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/RoomNotFound'
+        '409':
+          $ref: '#/components/responses/NotAllowedNow'
+        '422':
+          $ref: '#/components/responses/InvalidInput'
+  /rooms/{room_id}/skills/triple-guess:
+    parameters:
+      - name: room_id
+        in: path
+        required: true
+        description: 房間 ID
+        schema:
+          type: integer
+    post:
+      operationId: useTripleGuess
+      tags: [B1 連猜三次與猜測 API]
+      summary: 使用「連猜三次」，取代本回合的一般猜測
+      security:
+        - bearerAuth: []
+      description: |
+        依 FR-013，前端在玩家按「確認使用」後才呼叫本操作；玩家取消時不呼叫，後端沒有任何紀錄，技能也不算用過。
+        依 FR-010 與 FR-009，依序檢查：1) 輪到這位玩家，否則回 409「還沒輪到你」；2) 這一回合還沒用過任何技能，否則回 409「一回合只能用一個技能」；3) 這位玩家在本局還沒用過連猜三次，否則回 409「這個技能已用過」。
+        三項都通過才新增一筆 skill_uses，skill 為 triple_guess，guess_count 為目前已送出的猜測數，stun_pending 為 false；turn_player_id 不變，之後以 createGuess 送出連猜的猜測。
+        同一請求重送時，第二次因本局已用過而回 409，不會重複扣除次數（FR-009）。
+        技能動畫與停牌提示由前端依 skill_uses 播放（FR-011）。
+        遊戲未在進行中或已結束時回 409。
+      responses:
+        '200':
+          description: 使用後的房間狀態，game.triple_guess_remaining 為 3
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Room'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/RoomNotFound'
+        '409':
+          $ref: '#/components/responses/NotAllowedNow'
+  /rooms/{room_id}/skills/change-secret:
+    parameters:
+      - name: room_id
+        in: path
+        required: true
+        description: 房間 ID
+        schema:
+          type: integer
+    post:
+      operationId: useChangeSecret
+      tags: [B2 更改答案 API]
+      summary: 使用「更改答案」，換成新的秘密答案
+      security:
+        - bearerAuth: []
+      description: |
+        依 FR-005，只能在輪到自己、且還沒送出本回合的猜測時使用。使用後仍是同一位玩家的回合，可以接著送出 createGuess。
+        依 FR-010 與 FR-009，依序檢查：1) 輪到這位玩家，否則回 409「還沒輪到你」；2) 這一回合還沒用過任何技能，否則回 409「一回合只能用一個技能」；3) 這位玩家在本局還沒用過更改答案，否則回 409「這個技能已用過」。
+        Edge Cases「已送出猜測後才想更改答案」：一般猜測送出後回合已交給對手，此時回 409，要等下次輪到自己才能使用。
+        依 FR-006，再依序檢查：4) 新答案是 4 個不重複的數字，否則回 422；5) 新答案和目前答案不同，否則回 422。被拒絕的新答案不算用過這個技能，答案維持不變。
+        五項都通過才會更新這位玩家的秘密答案，並新增一筆 skill_uses，skill 為 change_secret，guess_count 為目前已送出的猜測數，stun_pending 為 false。turn_player_id 不變。
+        依 FR-005，對手之後的猜測一律依新答案計算。
+        依 FR-007，既有的 guesses 與各筆結果保持不變，前端在 guess_count 的位置標示「<玩家暱稱> 更改了答案」。
+        依 FR-008，回應的 my_secret 只含呼叫者自己的新答案；對手的回應不含這個新答案，遊戲結束前 game.secrets 為 null。
+        同時送達的請求在房間鎖內依序判斷，後到的請求依 FR-009 與 FR-010 回 409。
+        遊戲未在進行中或已結束時回 409。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SecretRequest'
+      responses:
+        '200':
+          description: 更改答案後的房間狀態；回應的 my_secret 為新答案
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Room'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/RoomNotFound'
+        '409':
+          $ref: '#/components/responses/NotAllowedNow'
+        '422':
+          $ref: '#/components/responses/InvalidInput'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: 輸入暱稱進入平臺時取得的 token（POST /api/players 回傳的 token）
+  schemas:
+    Error:
+      type: object
+      description: 本合約所有錯誤回應共用的格式，沿用既有 API 的 detail 欄位
+      required: [detail]
+      properties:
+        detail:
+          type: string
+          description: 給玩家看的臺灣繁體中文提示
+    Room:
+      type: object
+      description: 房間依呼叫者的視角輸出，欄位與既有 present_room 相同，並在 game 內新增技能欄位
+      required: [id, code, status, host_id, players, my_secret, can_start, game, opponent_left, messages]
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+          pattern: '^[0-9]{4}$'
+          description: 配對碼
+        status:
+          type: string
+          enum: [waiting, preparing, playing, finished, closed]
+        host_id:
+          type: integer
+        players:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoomPlayer'
+        my_secret:
+          type: [string, 'null']
+          pattern: '^[0-9]{4}$'
+          description: 呼叫者自己的秘密答案，尚未設定時為 null；不含對手的答案（FR-008）
+        can_start:
+          type: boolean
+        game:
+          anyOf:
+            - $ref: '#/components/schemas/Game'
+            - type: 'null'
+          description: 還沒開始時為 null
+        opponent_left:
+          type: boolean
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChatMessage'
+    RoomPlayer:
+      type: object
+      required: [id, nickname, ready]
+      properties:
+        id:
+          type: integer
+        nickname:
+          type: string
+          maxLength: 12
+        ready:
+          type: boolean
+    Game:
+      type: object
+      required: [first_player_id, turn_player_id, guesses, winner_id, end_reason, secrets, skill_uses, available_skills, triple_guess_remaining]
+      properties:
+        first_player_id:
+          type: integer
+        turn_player_id:
+          type: [integer, 'null']
+          description: 目前輪到的玩家；遊戲結束後為 null
+        guesses:
+          type: array
+          description: 依發生順序排列的猜測與結果，更改答案後保持不變（FR-007）
+          items:
+            $ref: '#/components/schemas/GuessRecord'
+        winner_id:
+          type: [integer, 'null']
+        end_reason:
+          type: [string, 'null']
+          enum: [guessed, opponent_left, null]
+          description: guessed 表示有人猜中 4A；opponent_left 表示對手離開或斷線
+        secrets:
+          type: [object, 'null']
+          description: 遊戲結束後才有值，key 為玩家 id 字串，value 為該玩家最後的答案（FR-008）；遊戲進行中為 null
+          additionalProperties:
+            type: string
+            pattern: '^[0-9]{4}$'
+        skill_uses:
+          type: array
+          description: 依 id 排序的技能使用紀錄（FR-011）；不含任何答案（FR-008）
+          items:
+            $ref: '#/components/schemas/SkillUse'
+        available_skills:
+          type: object
+          description: 以玩家 id 為 key，值為該玩家在本局還沒用過的技能（FR-009）
+          additionalProperties:
+            type: array
+            items:
+              $ref: '#/components/schemas/SkillKind'
+        triple_guess_remaining:
+          type: [integer, 'null']
+          minimum: 0
+          maximum: 3
+          description: 進行中的連猜還可以猜的次數，為 3 減去使用後已送出的猜測數（FR-001）；沒有進行中的連猜時為 null
+    SkillKind:
+      type: string
+      description: 技能種類，對應 data-model.dbml 的 Enum skill_kind
+      enum: [triple_guess, change_secret]
+    SkillUse:
+      type: object
+      required: [id, player_id, nickname, skill, guess_count, stun_pending]
+      properties:
+        id:
+          type: integer
+        player_id:
+          type: integer
+        nickname:
+          type: string
+          maxLength: 12
+          description: 使用技能的玩家暱稱，供動畫標出使用者（FR-011）
+        skill:
+          $ref: '#/components/schemas/SkillKind'
+        guess_count:
+          type: integer
+          minimum: 0
+          description: 使用技能時本局已送出的猜測數，用於標示更改答案的位置（FR-007）、連猜剩餘次數（FR-001）與同一回合是否已用過技能（FR-010）
+        stun_pending:
+          type: boolean
+          description: 停牌是否待執行（FR-003）。只有 triple_guess 可能為 true；該玩家的下一個回合被跳過後改為 false
+    GuessRecord:
+      type: object
+      required: [player_id, nickname, guess, a, b]
+      properties:
+        player_id:
+          type: integer
+        nickname:
+          type: string
+          maxLength: 12
+        guess:
+          type: string
+          pattern: '^[0-9]{4}$'
+        a:
+          type: integer
+          minimum: 0
+          maximum: 4
+          description: 猜測當時算好的幾 A，之後更改答案也不重算（FR-007）
+        b:
+          type: integer
+          minimum: 0
+          maximum: 4
+          description: 猜測當時算好的幾 B，之後更改答案也不重算（FR-007）
+    ChatMessage:
+      type: object
+      required: [player_id, nickname, text]
+      properties:
+        player_id:
+          type: integer
+        nickname:
+          type: string
+        text:
+          type: string
+    SecretRequest:
+      type: object
+      required: [secret]
+      properties:
+        secret:
+          type: string
+          pattern: '^[0-9]{4}$'
+          description: 4 個不重複的數字（0 到 9，可以 0 開頭）（FR-006）
+    GuessRequest:
+      type: object
+      required: [guess]
+      properties:
+        guess:
+          type: string
+          pattern: '^[0-9]{4}$'
+          description: 4 個不重複的數字（0 到 9，可以 0 開頭）（FR-004）
+  responses:
+    Unauthorized:
+      description: 還沒有輸入暱稱進入平臺（NotSignedIn）
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    RoomNotFound:
+      description: 找不到這間房間，或玩家不在這間房間（NotFound）
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotAllowedNow:
+      description: 目前的房間狀態不允許這個操作（NotAllowedNow）；各操作的 description 列出可能的原因
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    InvalidInput:
+      description: 輸入的格式或內容不符合規定（InvalidInput）
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

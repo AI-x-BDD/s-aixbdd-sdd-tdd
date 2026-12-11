@@ -1,0 +1,100 @@
+// Data Model: 1A2B 對戰技能 (Battle Skills)
+// Spec: specs/003-battle-skills/spec.md
+// Date: 2026-12-11
+
+Project "battle-skills" {
+  database_type: 'MySQL 8.4'
+  Note: '涵蓋 D1 技能使用與停牌紀錄存取，以及 D2 秘密答案更新存取。本次只新增 skill_uses；既有資料表只列本次讀寫的欄位，不改欄位型別。'
+}
+
+// ---------- Enums ----------
+
+Enum skill_kind {
+  triple_guess [note: '連猜三次']
+  change_secret [note: '更改答案']
+}
+
+// ---------- Tables ----------
+
+// D1 技能使用與停牌紀錄存取
+Table skill_uses {
+  id int [pk, increment]
+  room_id int [not null]
+  player_id int [not null]
+  skill skill_kind [not null, note: '使用的技能種類；每位玩家每局每種技能最多 1 筆（FR-009）']
+  guess_count int [not null, default: 0, note: '使用時本局已有的猜測數；用於標示更改答案的位置（FR-007）、連猜剩餘次數（FR-001）與同一回合是否已用過技能（FR-010）']
+  stun_pending boolean [not null, default: false, note: '停牌是否待執行（FR-003）。只有連猜三次會設為 true；輪到該回合被跳過後改為 false']
+
+  indexes {
+    (room_id, player_id, skill) [unique, name: 'uq_skill_uses_room_player_skill']
+  }
+
+  Note: 'D1：Key Entities 技能、回合；FR-003 保存待執行的停牌；FR-009 每位玩家每局每個技能最多 1 次。跨欄位：stun_pending 為 true 時 skill 必須是 triple_guess（skill_uses.stun_pending、skill_uses.skill；FR-003）。'
+}
+
+Table rooms {
+  id int [pk, increment]
+  turn_player_id int [note: '目前輪到的玩家；停牌時由換人流程跳過該玩家的回合（FR-003）。既有欄位，可為 null']
+
+  Note: 'D1：Key Entities 回合；FR-003 停牌時自動跳過回合。既有資料表，本次只列 id 與 turn_player_id'
+}
+
+Table guesses {
+  id int [pk, increment]
+  room_id int [not null]
+  player_id int [not null]
+  guess varchar(4) [not null, note: '驗證：必須是 4 個數字且各位不重複（FR-004）。猜測的數字']
+  a int [not null, note: '猜測當時算好的幾 A，之後改答案也不重算（FR-007）']
+  b int [not null, note: '猜測當時算好的幾 B，之後改答案也不重算（FR-007）']
+
+  indexes {
+    room_id [name: 'idx_guesses_room']
+  }
+
+  Note: 'D1：Key Entities 猜測紀錄；FR-007 保留更改答案前的猜測與結果，更改位置以 skill_uses.guess_count 對應此表依 id 排序的順序。既有資料表，依 id 排序就是猜測順序。room_id 索引供 NFR-001 的輪詢查詢使用'
+}
+
+Table players {
+  id int [pk, increment]
+  nickname varchar(12) [not null, note: '玩家暱稱；FR-011 技能動畫標出使用者暱稱']
+
+  Note: 'D1：既有玩家表，本次只列 id 與 nickname；skill_uses、rooms、guesses、room_members 以 player_id 參照（Key Entities 技能；FR-011）'
+}
+
+// D2 秘密答案更新存取
+Table room_members {
+  id int [pk, increment]
+  room_id int [not null]
+  player_id int [not null]
+  secret varchar(4) [note: '驗證：必須是 4 個數字且各位不重複（FR-006）。尚未設定答案時為 null']
+
+  indexes {
+    room_id [name: 'idx_room_members_room']
+    player_id [name: 'idx_room_members_player']
+  }
+
+  Note: 'D2：Key Entities 秘密答案；FR-005 更改答案時直接更新此欄位，之後的猜測依新值計算；FR-008 遊戲結束後公開最後的值。新答案須與目前答案不同（FR-006），由 domain 檢查，不在此表達。既有資料表，本次只列 id、room_id、player_id 與 secret。room_id 與 player_id 索引供 NFR-001 的輪詢與玩家目前房間查詢使用'
+}
+
+// ---------- Table Groups ----------
+
+TableGroup d1_skill_and_turn_records [note: 'D1 技能使用與停牌紀錄存取'] {
+  skill_uses
+  rooms
+  guesses
+  players
+}
+
+TableGroup d2_secret_persistence [note: 'D2 秘密答案更新存取'] {
+  room_members
+}
+
+// ---------- Relationships ----------
+
+Ref: skill_uses.room_id > rooms.id
+Ref: skill_uses.player_id > players.id
+Ref: rooms.turn_player_id > players.id
+Ref: guesses.room_id > rooms.id
+Ref: guesses.player_id > players.id
+Ref: room_members.room_id > rooms.id
+Ref: room_members.player_id > players.id
