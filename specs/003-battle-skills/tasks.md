@@ -537,7 +537,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `testplan.md` → 測試組「前端畫面測試」 — Why：執行全部測試的命令
     - `ui/plan.md` → §4「輪到我方」 — Why：可用與已用的呈現
     - `contracts/openapi.yaml` → `available_skills` — Why：狀態列的資料來源
-- [ ] T083 [US1] /tdd 重構 FE-05：整理 `frontend/e2e/skills.spec.js`、`frontend/src/App.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-009）
+- [X] T083 [US1] /tdd 重構 FE-05：整理 `frontend/e2e/skills.spec.js`、`frontend/src/App.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-009）
   - **Must Read**
     - `testplan.md` → FE-05 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「前端畫面測試」 — Why：每一小步後執行全部測試的命令
