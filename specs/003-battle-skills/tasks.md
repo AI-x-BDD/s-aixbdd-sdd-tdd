@@ -684,7 +684,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `testplan.md` → 測試組「前端畫面測試」 — Why：執行全部測試的命令
     - `ui/plan.md` → §3.3 A7 — Why：「暫停動效」的操作
     - `research.md` → §5 — Why：暫停動效時猜測短動畫不顯示
-- [ ] T111 [US1] /tdd 重構 FE-14：整理 `frontend/e2e/skills.spec.js`、`frontend/src/App.jsx`、`frontend/src/SkillEffects.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-012）
+- [X] T111 [US1] /tdd 重構 FE-14：整理 `frontend/e2e/skills.spec.js`、`frontend/src/App.jsx`、`frontend/src/SkillEffects.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-012）
   - **Must Read**
     - `testplan.md` → FE-14 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「前端畫面測試」 — Why：每一小步後執行全部測試的命令
