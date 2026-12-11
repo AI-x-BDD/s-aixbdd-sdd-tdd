@@ -305,3 +305,22 @@ def test_be16_停牌只跳過一個回合(client):
     assert res.status_code == 200
     assert res.json()["game"]["turn_player_id"] == a.id
     assert res.json()["status"] == "playing"
+
+
+def test_be17_雙方都停牌時各跳過一個回合(client):
+    # Arrange
+    a, b = a_used_up_triple_guess(client)
+    b.post("skills/triple-guess")
+    b.post("guesses", {"guess": "5678"})
+    b.post("guesses", {"guess": "5687"})
+
+    # Act
+    res = b.post("guesses", {"guess": "5768"})
+
+    # Assert
+    assert res.status_code == 200
+    game = res.json()["game"]
+    assert game["turn_player_id"] == a.id
+    assert stun_pending_of(a, game) is False
+    assert stun_pending_of(b, game) is False
+    assert res.json()["status"] == "playing"

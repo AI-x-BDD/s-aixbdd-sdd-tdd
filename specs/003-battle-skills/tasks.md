@@ -351,7 +351,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
   - **Must Read**
     - `testplan.md` → BE-16 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「後端測試」 — Why：每一小步後執行全部測試的命令
-- [ ] T051 [US1] /tdd 紅燈 BE-17：在 `backend/tests/test_skills.py` 為「雙方都停牌時各跳過一個回合」寫失敗的測試（FR-003、US1-12）
+- [X] T051 [US1] /tdd 紅燈 BE-17：在 `backend/tests/test_skills.py` 為「雙方都停牌時各跳過一個回合」寫失敗的測試（FR-003、US1-12）
   - **Must Read**
     - `testplan.md` → BE-17 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
     - `testplan.md` → Fixture「A 用完連猜三次」 — Why：前置條件的建立方式
