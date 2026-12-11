@@ -547,7 +547,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `testplan.md` → Fixture「對戰中的瀏覽器玩家」 — Why：前置條件的建立方式
     - `testplan.md` → 環境「先手」、「動效」 — Why：代換 A、B 的暱稱，以及執行本案例的瀏覽器設定
     - `testplan.md` → 測試組「前端畫面測試」 — Why：執行本案例測試的命令
-- [ ] T085 [US1] /tdd 綠燈 FE-06：在 `frontend/src/App.jsx`、`frontend/src/App.css` 讓還沒輪到的玩家的技能按鈕停用，提示列顯示「還沒輪到你」；提示列不使用 `role="alert"`，避免和錯誤訊息混在一起；猜測欄留給 T087 停用，避免既有測試先失敗；並做意圖驗證（FR-010、US1-15）
+- [X] T085 [US1] /tdd 綠燈 FE-06：在 `frontend/src/App.jsx`、`frontend/src/App.css` 讓還沒輪到的玩家的技能按鈕停用，提示列顯示「還沒輪到你」；提示列不使用 `role="alert"`，避免和錯誤訊息混在一起；猜測欄留給 T087 停用，避免既有測試先失敗；並做意圖驗證（FR-010、US1-15）
   - **Must Read**
     - `testplan.md` → FE-06 — Why：要通過的預期輸出，以及意圖驗證要破壞的行為
     - `testplan.md` → 測試組「前端畫面測試」 — Why：執行全部測試的命令

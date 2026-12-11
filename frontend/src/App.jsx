@@ -163,12 +163,12 @@ function GuessLog({ room }) {
 }
 
 // 使用連猜三次前先確認（FR-013）；按「先不用」或 Esc 只關閉提示
-function TripleGuessButton({ onConfirm }) {
+function TripleGuessButton({ disabled, onConfirm }) {
   const dialogRef = useRef(null)
 
   return (
     <>
-      <button type="button" className="outline" onClick={() => dialogRef.current.showModal()}>
+      <button type="button" className="outline" disabled={disabled} onClick={() => dialogRef.current.showModal()}>
         連猜三次
       </button>
       <dialog ref={dialogRef} aria-labelledby="triple-title">
@@ -211,6 +211,7 @@ function useSkippedPlayer(game) {
 function Playing({ player, room, act, guessError }) {
   const [number, setNumber] = useState('')
   const myTurn = room.game.turn_player_id === player.id
+  const skillHint = myTurn ? '' : '還沒輪到你'
   const skippedPlayer = useSkippedPlayer(room.game)
 
   return (
@@ -232,8 +233,9 @@ function Playing({ player, room, act, guessError }) {
         ))}
       {skippedPlayer && <p className="stun">{skippedPlayer} 停牌，本回合已跳過</p>}
       <div className="actions">
-        <TripleGuessButton onConfirm={() => act('POST', 'skills/triple-guess')} />
+        <TripleGuessButton disabled={Boolean(skillHint)} onConfirm={() => act('POST', 'skills/triple-guess')} />
       </div>
+      {skillHint && <p className="hint">{skillHint}</p>}
       {room.game.triple_guess_remaining && (
         <p className="remaining">連猜三次剩餘 {room.game.triple_guess_remaining} 次</p>
       )}
