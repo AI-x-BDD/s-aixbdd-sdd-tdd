@@ -177,3 +177,19 @@ def test_be08_連猜三次都猜錯後換對手(client):
     # Assert
     assert res.json()["game"]["turn_player_id"] == b.id
     assert res.json()["status"] == "playing"
+
+
+def test_be09_連猜途中猜中立即結束(client):
+    # Arrange
+    a, b = a_has_two_guesses_left(client)
+
+    # Act
+    res = a.post("guesses", {"guess": "1234"})
+
+    # Assert
+    assert res.status_code == 200
+    assert res.json()["status"] == "finished"
+    game = res.json()["game"]
+    assert game["winner_id"] == a.id
+    assert game["end_reason"] == "guessed"
+    assert game["guesses"][0]["guess"] == "1458"
