@@ -562,7 +562,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `ui/plan.md` → §4「輪到對手」 — Why：猜測欄停用的規定
     - `ui/plan.md` → §5「不輪到我方」 — Why：改成斷言的提示文字
     - `testplan.md` → 測試組「前端畫面測試」 — Why：確認全部測試通過的命令
-- [ ] T088 [US1] /tdd 紅燈 FE-07：在 `frontend/e2e/skills.spec.js` 為「用過的連猜三次按鈕停用」寫失敗的測試（FR-009、US1-14）
+- [X] T088 [US1] /tdd 紅燈 FE-07：在 `frontend/e2e/skills.spec.js` 為「用過的連猜三次按鈕停用」寫失敗的測試（FR-009、US1-14）
   - **Must Read**
     - `testplan.md` → FE-07 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
     - `testplan.md` → Fixture「A 的停牌已跳過的瀏覽器玩家」 — Why：前置條件的建立方式

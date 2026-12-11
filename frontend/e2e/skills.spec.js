@@ -121,6 +121,19 @@ async function twoGuessesLeft(browser) {
   return players
 }
 
+// Fixture「A 的停牌已跳過的瀏覽器玩家」：A 已用過連猜三次並停牌，輪到 B
+async function stunSkipped(browser) {
+  const players = await twoGuessesLeft(browser)
+  const { a, b, aName, bName } = players
+  for (const number of ['5678', '5687']) {
+    await guess(a, number)
+    await expectGuessLogged([a, b], `${aName}：${number} → 0A0B`)
+  }
+  await guess(b, '5678')
+  await expectGuessLogged([a, b], `${bName}：5678 → 0A0B`)
+  return players
+}
+
 test('FE-01 A 連猜三次後停牌一回合', async ({ browser }) => {
   // Arrange
   const { a, b, aName } = await battle(browser)
@@ -261,4 +274,18 @@ test('FE-06 還沒輪到時不能用技能', async ({ browser }) => {
   await expect(a.getByRole('button', { name: '連猜三次' })).toBeDisabled()
   await expect(a.getByText('還沒輪到你')).toBeVisible()
   await expect(statusOf(a, aName)).toContainText('連猜三次 可用')
+})
+
+test('FE-07 用過的連猜三次按鈕停用', async ({ browser }) => {
+  // Arrange
+  const { a, b, aName } = await stunSkipped(browser)
+
+  // Act
+  await guess(b, '5687')
+
+  // Assert
+  await expect(a.getByText('輪到你了')).toBeVisible()
+  await expect(a.getByRole('button', { name: '連猜三次' })).toBeDisabled()
+  await expect(a.getByText('這個技能已用過')).toBeVisible()
+  await expect(statusOf(a, aName)).toContainText('連猜三次 已用')
 })
