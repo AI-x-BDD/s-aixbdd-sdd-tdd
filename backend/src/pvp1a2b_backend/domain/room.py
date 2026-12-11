@@ -208,6 +208,12 @@ class Room:
             SkillUse(player_id, SkillKind.TRIPLE_GUESS, len(self.guesses))
         )
 
+    def available_skills_of(self, player_id: PlayerId) -> list[SkillKind]:
+        """玩家這一局還沒用過的技能（FR-009）。"""
+        return [
+            skill for skill in SkillKind if self._skill_use_of(player_id, skill) is None
+        ]
+
     @property
     def triple_guess_remaining(self) -> int | None:
         """進行中的連猜還可以猜幾次；沒有進行中的連猜時是 None（FR-001）。"""

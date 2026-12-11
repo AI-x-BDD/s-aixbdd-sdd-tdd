@@ -53,6 +53,10 @@ def _present_game(room: Room) -> dict:
             }
             for use in room.skill_uses
         ],
+        "available_skills": {
+            str(seat.player.id): room.available_skills_of(seat.player.id)
+            for seat in room.seats
+        },
         "triple_guess_remaining": room.triple_guess_remaining,
     }
 
