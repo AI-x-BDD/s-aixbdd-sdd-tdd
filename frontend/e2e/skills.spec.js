@@ -235,3 +235,17 @@ test('FE-04 連猜中格式錯誤時提示', async ({ browser }) => {
   await expect(a.getByText('連猜三次剩餘 2 次')).toBeVisible()
   await expect(a.getByTestId('guesses').getByRole('listitem')).toHaveCount(1)
 })
+
+test('FE-05 用過連猜三次後雙方看到已用', async ({ browser }) => {
+  // Arrange
+  const { a, b, aName } = await battle(browser)
+
+  // Act
+  await confirmTripleGuess(a)
+
+  // Assert
+  for (const page of [a, b]) {
+    await expect(statusOf(page, aName)).toContainText('連猜三次 已用')
+    await expect(statusOf(page, aName)).toContainText('更改答案 可用')
+  }
+})
