@@ -456,3 +456,26 @@ def test_be25_更改答案後仍輪到自己(client):
     assert res.status_code == 200
     assert res.json()["game"]["turn_player_id"] == b.id
     assert res.json()["status"] == "playing"
+
+
+def b_changed_secret(client) -> tuple[Player, Player]:
+    """Fixture「B 已更改答案」：輪到 B，B 的答案是 5079。"""
+    a, b = b_turn(client)
+    b.post("skills/change-secret", {"secret": "5079"})
+    return a, b
+
+
+def test_be26_更改答案後完成一般猜測(client):
+    # Arrange
+    a, b = b_changed_secret(client)
+
+    # Act
+    res = b.post("guesses", {"guess": "5678"})
+
+    # Assert
+    assert res.status_code == 200
+    game = res.json()["game"]
+    assert game["guesses"][1]["player_id"] == b.id
+    assert game["guesses"][1]["guess"] == "5678"
+    assert game["turn_player_id"] == a.id
+    assert game["guesses"][0]["guess"] == "1458"
