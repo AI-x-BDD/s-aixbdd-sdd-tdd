@@ -556,3 +556,18 @@ def test_be31_被拒絕的新答案不算用過(client):
     assert res.status_code == 200
     assert res.json()["my_secret"] == "5079"
     assert res.json()["game"]["turn_player_id"] == b.id
+
+
+def test_be32_更改答案後舊紀錄不變(client):
+    # Arrange
+    a, b = b_turn(client)
+
+    # Act
+    b.post("skills/change-secret", {"secret": "5079"})
+
+    # Assert
+    for room in (a.current_room(), b.current_room()):
+        [guess] = room["game"]["guesses"]
+        assert guess["guess"] == "1458"
+        assert (guess["a"], guess["b"]) == (1, 1)
+        assert room["status"] == "playing"

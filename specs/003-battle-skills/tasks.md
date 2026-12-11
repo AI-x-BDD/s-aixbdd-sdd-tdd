@@ -907,7 +907,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
   - **Must Read**
     - `testplan.md` → BE-31 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「後端測試」 — Why：每一小步後執行全部測試的命令
-- [ ] T151 [US2] /tdd 紅燈 BE-32：在 `backend/tests/test_skills.py` 為「更改答案後舊紀錄不變」寫失敗的測試（FR-007、US2-8）
+- [X] T151 [US2] /tdd 紅燈 BE-32：在 `backend/tests/test_skills.py` 為「更改答案後舊紀錄不變」寫失敗的測試（FR-007、US2-8）
   - **Must Read**
     - `testplan.md` → BE-32 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
     - `testplan.md` → Fixture「輪到 B 的對戰」 — Why：前置條件的建立方式
