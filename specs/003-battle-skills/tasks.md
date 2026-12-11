@@ -954,7 +954,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
   - **Must Read**
     - `testplan.md` → BE-34 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「後端測試」 — Why：每一小步後執行全部測試的命令
-- [ ] T160 [US2] /tdd 紅燈 BE-35：在 `backend/tests/test_skills.py` 為「結束後公開最後的答案」寫失敗的測試（FR-008、US2-11）
+- [X] T160 [US2] /tdd 紅燈 BE-35：在 `backend/tests/test_skills.py` 為「結束後公開最後的答案」寫失敗的測試（FR-008、US2-11）
   - **Must Read**
     - `testplan.md` → BE-35 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
     - `testplan.md` → Fixture「B 已更改答案並猜完」 — Why：前置條件的建立方式

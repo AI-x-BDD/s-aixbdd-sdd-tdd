@@ -609,3 +609,17 @@ def test_be34_對手看不到新舊答案(client):
     assert "5079" not in res.text
     assert res.json()["game"]["secrets"] is None
     assert res.json()["my_secret"] == b_original_secret
+
+
+def test_be35_結束後公開最後的答案(client):
+    # Arrange
+    a, b = b_changed_secret_and_guessed(client)
+
+    # Act
+    a.post("guesses", {"guess": "5079"})
+
+    # Assert
+    a_room, b_room = a.current_room(), b.current_room()
+    for room in (a_room, b_room):
+        assert room["game"]["secrets"][str(b.id)] == "5079"
+    assert a_room["my_secret"] == "1234"
