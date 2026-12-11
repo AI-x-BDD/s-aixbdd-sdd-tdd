@@ -810,7 +810,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `testplan.md` → BE-25 — Why：要通過的預期輸出，以及意圖驗證要破壞的行為
     - `testplan.md` → 測試組「後端測試」 — Why：執行全部測試的命令
     - `contracts/openapi.yaml` → `useChangeSecret`、`SecretRequest` — Why：路徑、請求、回應，以及 `turn_player_id` 不變
-- [ ] T132 [US2] /tdd 重構 BE-25：整理 `backend/tests/test_skills.py`、`backend/src/pvp1a2b_backend/api/routes.py`、`backend/src/pvp1a2b_backend/services/room_service.py`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-005、US2-2）
+- [X] T132 [US2] /tdd 重構 BE-25：整理 `backend/tests/test_skills.py`、`backend/src/pvp1a2b_backend/api/routes.py`、`backend/src/pvp1a2b_backend/services/room_service.py`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-005、US2-2）
   - **Must Read**
     - `testplan.md` → BE-25 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「後端測試」 — Why：每一小步後執行全部測試的命令
