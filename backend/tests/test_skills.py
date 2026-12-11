@@ -516,3 +516,16 @@ def test_be28_猜舊答案依新答案計分(client):
         assert guess["guess"] == "1234"
         assert (guess["a"], guess["b"]) == (0, 0)
         assert room["status"] == "playing"
+
+
+def test_be29_新答案格式錯誤被拒絕(client):
+    # Arrange
+    a, b = b_turn(client)
+
+    # Act
+    res = b.post("skills/change-secret", {"secret": "1123"})
+
+    # Assert
+    assert res.status_code == 422
+    assert res.json()["detail"] == "請輸入 4 個不重複的數字"
+    assert b.current_room()["my_secret"] == "1234"
