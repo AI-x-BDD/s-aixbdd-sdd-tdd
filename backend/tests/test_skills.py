@@ -637,3 +637,16 @@ def test_be36_用過更改答案後不再列為可用(client):
         available = room["game"]["available_skills"]
         assert available[str(b.id)] == ["triple_guess"]
         assert available[str(a.id)] == ["triple_guess", "change_secret"]
+
+
+def test_be37_更改答案後不能再用連猜三次(client):
+    # Arrange
+    a, b = b_changed_secret(client)
+
+    # Act
+    res = b.post("skills/triple-guess")
+
+    # Assert
+    assert res.status_code == 409
+    assert res.json()["detail"] == "一回合只能用一個技能"
+    assert len(a.current_room()["game"]["skill_uses"]) == 1
