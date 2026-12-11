@@ -285,3 +285,23 @@ def test_be15_停牌執行後狀態改為已執行(client):
     for room in (a.current_room(), b.current_room()):
         assert stun_pending_of(a, room["game"]) is False
         assert room["status"] == "playing"
+
+
+def a_stun_skipped(client) -> tuple[Player, Player]:
+    """Fixture「A 的停牌已跳過」：A 停牌後，再次輪到 B。"""
+    a, b = a_used_up_triple_guess(client)
+    b.post("guesses", {"guess": "5678"})
+    return a, b
+
+
+def test_be16_停牌只跳過一個回合(client):
+    # Arrange
+    a, b = a_stun_skipped(client)
+
+    # Act
+    res = b.post("guesses", {"guess": "5687"})
+
+    # Assert
+    assert res.status_code == 200
+    assert res.json()["game"]["turn_player_id"] == a.id
+    assert res.json()["status"] == "playing"
