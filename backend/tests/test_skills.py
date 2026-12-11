@@ -623,3 +623,17 @@ def test_be35_結束後公開最後的答案(client):
     for room in (a_room, b_room):
         assert room["game"]["secrets"][str(b.id)] == "5079"
     assert a_room["my_secret"] == "1234"
+
+
+def test_be36_用過更改答案後不再列為可用(client):
+    # Arrange
+    a, b = b_turn(client)
+
+    # Act
+    b.post("skills/change-secret", {"secret": "5079"})
+
+    # Assert
+    for room in (a.current_room(), b.current_room()):
+        available = room["game"]["available_skills"]
+        assert available[str(b.id)] == ["triple_guess"]
+        assert available[str(a.id)] == ["triple_guess", "change_secret"]
