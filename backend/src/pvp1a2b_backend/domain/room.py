@@ -208,6 +208,9 @@ class Room:
             SkillUse(player_id, SkillKind.TRIPLE_GUESS, len(self.guesses))
         )
 
+    def change_secret(self, player_id: PlayerId, secret: str) -> None:
+        raise NotImplementedError
+
     def available_skills_of(self, player_id: PlayerId) -> list[SkillKind]:
         """玩家這一局還沒用過的技能（FR-009）。"""
         return [

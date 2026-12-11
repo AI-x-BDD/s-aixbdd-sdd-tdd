@@ -764,7 +764,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
 
 ### 資料庫（D1、D2）
 
-- [ ] T124 [US2] /tdd 紅燈 BE-23：在 `backend/tests/test_skills.py` 為「新答案存入後能讀回」寫失敗的測試（FR-005）
+- [X] T124 [US2] /tdd 紅燈 BE-23：在 `backend/tests/test_skills.py` 為「新答案存入後能讀回」寫失敗的測試（FR-005）
   - **Must Read**
     - `testplan.md` → BE-23 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
     - `testplan.md` → Fixture「Repository 中的對戰」 — Why：前置條件的建立方式

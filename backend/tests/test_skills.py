@@ -403,3 +403,18 @@ def test_be22_同時送出兩次連猜三次只算一次(client):
     # Assert
     assert statuses == [200, 409]
     assert b.current_room()["game"]["turn_player_id"] == a.id
+
+
+def test_be23_新答案存入後能讀回(room_store, player_store):
+    # Arrange
+    room_id, ming_id, hua_id = room_in_battle(room_store, player_store)
+
+    # Act
+    with room_store.transaction() as rooms:
+        rooms.get(room_id).change_secret(ming_id, "5079")
+    with room_store.transaction() as rooms:
+        room = rooms.get(room_id)
+
+    # Assert
+    assert room.seat_of(ming_id).secret == "5079"
+    assert room.seat_of(hua_id).secret == "1234"
