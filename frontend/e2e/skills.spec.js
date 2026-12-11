@@ -289,3 +289,15 @@ test('FE-07 用過的連猜三次按鈕停用', async ({ browser }) => {
   await expect(a.getByText('這個技能已用過')).toBeVisible()
   await expect(statusOf(a, aName)).toContainText('連猜三次 已用')
 })
+
+test('FE-08 連猜途中猜中後顯示結果', async ({ browser }) => {
+  // Arrange
+  const { a, b, aName } = await twoGuessesLeft(browser)
+
+  // Act
+  await guess(a, '1234')
+
+  // Assert
+  await expectBothSee([a, b], `${aName} 獲勝`)
+  await expectGuessLogged([a, b], `${aName}：1458 → 1A1B`)
+})
