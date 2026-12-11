@@ -776,7 +776,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `testplan.md` → 測試組「後端測試」 — Why：執行全部測試的命令
     - `data/data-model.dbml` → `room_members.secret` — Why：新答案存入的欄位與「驗證」
     - `research.md` → §3 — Why：新答案直接更新 `room_members.secret`，`skill_uses` 不存答案
-- [ ] T126 [US2] /tdd 重構 BE-23：整理 `backend/tests/test_skills.py`、`backend/src/pvp1a2b_backend/domain/room.py`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-005）
+- [X] T126 [US2] /tdd 重構 BE-23：整理 `backend/tests/test_skills.py`、`backend/src/pvp1a2b_backend/domain/room.py`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-005）
   - **Must Read**
     - `testplan.md` → BE-23 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「後端測試」 — Why：每一小步後執行全部測試的命令
