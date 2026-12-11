@@ -324,3 +324,18 @@ def test_be17_雙方都停牌時各跳過一個回合(client):
     assert stun_pending_of(a, game) is False
     assert stun_pending_of(b, game) is False
     assert res.json()["status"] == "playing"
+
+
+def test_be18_連猜途中離開由對手獲勝(client):
+    # Arrange
+    a, b = a_has_two_guesses_left(client)
+
+    # Act
+    a.post("leave")
+
+    # Assert
+    room = b.current_room()
+    assert room["status"] == "finished"
+    assert room["game"]["winner_id"] == b.id
+    assert room["game"]["end_reason"] == "opponent_left"
+    assert len(room["game"]["guesses"]) == 1
