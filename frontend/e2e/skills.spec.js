@@ -429,3 +429,25 @@ test('FE-16 猜測短動畫 2 秒內結束', async ({ browser }) => {
   await expectGoneWithinTwoSeconds([a, b], 'guess-effect')
   await expectStillPlaying([a, b])
 })
+
+test('FE-17 動畫播放時仍可猜測', async ({ browser }) => {
+  // Arrange
+  const { a, aName } = await battle(browser)
+  await a.evaluate(() =>
+    document.addEventListener(
+      'submit',
+      () => (window.effectOnSubmit = document.querySelector('[data-testid="skill-effect"]') !== null),
+      { capture: true, once: true },
+    ),
+  )
+
+  // Act
+  await confirmTripleGuess(a)
+  await expect(a.getByTestId('skill-effect')).toBeVisible()
+  await guess(a, '1458')
+
+  // Assert
+  await expectGuessLogged([a], `${aName}：1458 → 1A1B`)
+  expect(await a.evaluate(() => window.effectOnSubmit)).toBe(true)
+  await expect(a.getByText('輪到你了')).toBeVisible()
+})
