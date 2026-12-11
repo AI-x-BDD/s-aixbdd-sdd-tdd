@@ -332,7 +332,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `testplan.md` → 測試組「後端測試」 — Why：執行全部測試的命令
     - `contracts/openapi.yaml` → `SkillUse` — Why：停牌被跳過後的值
     - `data/data-model.dbml` → `skill_uses.stun_pending` — Why：跳過後要存入的值
-- [ ] T047 [US1] /tdd 重構 BE-15：整理 `backend/tests/test_skills.py`、`backend/src/pvp1a2b_backend/domain/room.py`、`backend/src/pvp1a2b_backend/api/presenters.py`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-003）
+- [X] T047 [US1] /tdd 重構 BE-15：整理 `backend/tests/test_skills.py`、`backend/src/pvp1a2b_backend/domain/room.py`、`backend/src/pvp1a2b_backend/api/presenters.py`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-003）
   - **Must Read**
     - `testplan.md` → BE-15 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「後端測試」 — Why：每一小步後執行全部測試的命令
