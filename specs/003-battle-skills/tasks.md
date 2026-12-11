@@ -704,7 +704,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
   - **Must Read**
     - `testplan.md` → FE-15 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「前端畫面測試」 — Why：每一小步後執行全部測試的命令
-- [ ] T115 [US1] /tdd 紅燈 FE-16：在 `frontend/e2e/skills.spec.js` 為「猜測短動畫 2 秒內結束」寫失敗的測試（NFR-002）
+- [X] T115 [US1] /tdd 紅燈 FE-16：在 `frontend/e2e/skills.spec.js` 為「猜測短動畫 2 秒內結束」寫失敗的測試（NFR-002）
   - **Must Read**
     - `testplan.md` → FE-16 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
     - `testplan.md` → Fixture「A 已用連猜三次的瀏覽器玩家」 — Why：前置條件的建立方式

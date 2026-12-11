@@ -415,3 +415,17 @@ test('FE-15 連猜三次動畫 2 秒內結束', async ({ browser }) => {
   await expectGoneWithinTwoSeconds([a, b], 'skill-effect')
   await expectStillPlaying([a, b])
 })
+
+test('FE-16 猜測短動畫 2 秒內結束', async ({ browser }) => {
+  // Arrange
+  const { a, b } = await usedTripleGuess(browser)
+  await watchEffects(a, b)
+
+  // Act
+  await guess(a, '1458')
+
+  // Assert
+  await expectEffects([a, b], 'guess-effect', [''])
+  await expectGoneWithinTwoSeconds([a, b], 'guess-effect')
+  await expectStillPlaying([a, b])
+})
