@@ -108,3 +108,23 @@ def test_be04_使用連猜三次後對手讀得到技能紀錄(client):
     assert use["nickname"] == a.nickname
     assert use["skill"] == "triple_guess"
     assert game["turn_player_id"] == a.id
+
+
+def a_used_triple_guess(client) -> tuple[Player, Player]:
+    """Fixture「A 已用連猜三次」：輪到 A，還可以猜 3 次。"""
+    a, b = battle(client)
+    a.post("skills/triple-guess")
+    return a, b
+
+
+def test_be05_連猜中猜錯仍輪到同一位玩家(client):
+    # Arrange
+    a, b = a_used_triple_guess(client)
+
+    # Act
+    res = a.post("guesses", {"guess": "5678"})
+
+    # Assert
+    assert res.status_code == 200
+    assert res.json()["game"]["turn_player_id"] == a.id
+    assert res.json()["status"] == "playing"
