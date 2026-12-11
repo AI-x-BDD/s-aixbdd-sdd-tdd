@@ -83,14 +83,14 @@ def test_be03_已執行的停牌存入後不再執行(room_store, player_store):
     assert room.status == RoomStatus.PLAYING
 
 
-def battle(client) -> tuple[Player, Player]:
+def battle(client, hua_secret: str = "1234") -> tuple[Player, Player]:
     """Fixture「對戰中房間」：回傳 (A, B)，A 是先手，雙方答案都是 1234。"""
     ming = Player(client, "小明")
     hua = Player(client, "小華")
     for player in (ming, hua):
         player.match("2468")
-    for player in (ming, hua):
-        player.put("secret", {"secret": "1234"})
+    for player, secret in ((ming, "1234"), (hua, hua_secret)):
+        player.put("secret", {"secret": secret})
         player.post("ready")
     game = ming.post("start").json()["game"]
     return (ming, hua) if game["first_player_id"] == ming.id else (hua, ming)
@@ -591,16 +591,7 @@ def test_be33_更改答案的位置可以讀到(client):
 
 def battle_with_different_secrets(client) -> tuple[Player, Player]:
     """Fixture「答案不同的對戰」：回傳 (A, B)，輪到 A，小明的答案是 1234，小華的答案是 0567。"""
-    ming = Player(client, "小明")
-    hua = Player(client, "小華")
-    for player in (ming, hua):
-        player.match("2468")
-    ming.put("secret", {"secret": "1234"})
-    hua.put("secret", {"secret": "0567"})
-    for player in (ming, hua):
-        player.post("ready")
-    game = ming.post("start").json()["game"]
-    return (ming, hua) if game["first_player_id"] == ming.id else (hua, ming)
+    return battle(client, hua_secret="0567")
 
 
 def test_be34_對手看不到新舊答案(client):
