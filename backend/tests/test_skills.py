@@ -219,3 +219,16 @@ def test_be11_連猜中格式錯誤被拒絕(client):
     assert res.status_code == 422
     assert res.json()["detail"] == "請輸入 4 個不重複的數字"
     assert len(b.current_room()["game"]["guesses"]) == 1
+
+
+def test_be12_連猜中格式錯誤不扣次數(client):
+    # Arrange
+    a, b = a_has_two_guesses_left(client)
+
+    # Act
+    a.post("guesses", {"guess": "1123"})
+
+    # Assert
+    for room in (a.current_room(), b.current_room()):
+        assert room["game"]["triple_guess_remaining"] == 2
+        assert len(room["game"]["guesses"]) == 1
