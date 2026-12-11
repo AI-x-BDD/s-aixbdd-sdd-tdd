@@ -529,3 +529,16 @@ def test_be29_新答案格式錯誤被拒絕(client):
     assert res.status_code == 422
     assert res.json()["detail"] == "請輸入 4 個不重複的數字"
     assert b.current_room()["my_secret"] == "1234"
+
+
+def test_be30_新答案和目前答案相同被拒絕(client):
+    # Arrange
+    a, b = b_turn(client)
+
+    # Act
+    res = b.post("skills/change-secret", {"secret": "1234"})
+
+    # Assert
+    assert res.status_code == 422
+    assert res.json()["detail"] == "新答案要和目前的答案不同"
+    assert b.current_room()["my_secret"] == "1234"
