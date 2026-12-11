@@ -747,7 +747,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `testplan.md` → FE-18 — Why：要通過的預期輸出，以及意圖驗證要破壞的行為
     - `testplan.md` → 測試組「前端畫面測試」 — Why：執行全部測試的命令
     - `research.md` → §5 — Why：同時出現的事件同時播放
-- [ ] T123 [US1] /tdd 重構 FE-18：整理 `frontend/e2e/skills.spec.js`、`frontend/src/SkillEffects.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-014、NFR-001）
+- [X] T123 [US1] /tdd 重構 FE-18：整理 `frontend/e2e/skills.spec.js`、`frontend/src/SkillEffects.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-014、NFR-001）
   - **Must Read**
     - `testplan.md` → FE-18 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「前端畫面測試」 — Why：每一小步後執行全部測試的命令
