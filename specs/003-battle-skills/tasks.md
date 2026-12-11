@@ -102,7 +102,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `data/data-model.dbml` → `skill_uses.skill` — Why：寫入的技能種類，以及「跨欄位」中只有 `triple_guess` 能待執行停牌
     - `research.md` → §2 — Why：連猜剩餘次數、`_pass_turn()` 換人與停牌的規則
     - `research.md` → §3 — Why：以 `create_all()` 建新表，不改既有資料表
-- [ ] T005 [US1] /tdd 重構 BE-01：整理 `backend/tests/test_skills.py`、`backend/src/pvp1a2b_backend/domain/room.py`、`backend/src/pvp1a2b_backend/persistence/tables.py`、`backend/src/pvp1a2b_backend/persistence/room_store.py`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-001）
+- [X] T005 [US1] /tdd 重構 BE-01：整理 `backend/tests/test_skills.py`、`backend/src/pvp1a2b_backend/domain/room.py`、`backend/src/pvp1a2b_backend/persistence/tables.py`、`backend/src/pvp1a2b_backend/persistence/room_store.py`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-001）
   - **Must Read**
     - `testplan.md` → BE-01 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「後端測試」 — Why：每一小步後執行全部測試的命令
