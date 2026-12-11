@@ -935,7 +935,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `testplan.md` → 測試組「後端測試」 — Why：執行全部測試的命令
     - `contracts/openapi.yaml` → `SkillUse`、`getCurrentRoom` — Why：`guess_count` 與標示位置的關係
     - `data/data-model.dbml` → `skill_uses.guess_count` — Why：要寫入的欄位
-- [ ] T156 [US2] /tdd 重構 BE-33：整理 `backend/tests/test_skills.py`、`backend/src/pvp1a2b_backend/domain/room.py`、`backend/src/pvp1a2b_backend/api/presenters.py`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-007、US2-9）
+- [X] T156 [US2] /tdd 重構 BE-33：整理 `backend/tests/test_skills.py`、`backend/src/pvp1a2b_backend/domain/room.py`、`backend/src/pvp1a2b_backend/api/presenters.py`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-007、US2-9）
   - **Must Read**
     - `testplan.md` → BE-33 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「後端測試」 — Why：每一小步後執行全部測試的命令
