@@ -279,7 +279,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `testplan.md` → Fixture「A 連猜剩 2 次」 — Why：前置條件的建立方式
     - `testplan.md` → 環境「先手」、「操作簡稱」 — Why：代換 A、B，以及各簡稱對應的 API
     - `testplan.md` → 測試組「後端測試」 — Why：執行本案例測試的命令
-- [ ] T037 [US1] /tdd 綠燈 BE-12：讓 `backend/src/pvp1a2b_backend/domain/room.py` 的 `guess` 在格式檢查失敗時不改變連猜剩餘次數；前面案例的實作已涵蓋的部分不重寫；並做意圖驗證（FR-004、US1-8）
+- [X] T037 [US1] /tdd 綠燈 BE-12：讓 `backend/src/pvp1a2b_backend/domain/room.py` 的 `guess` 在格式檢查失敗時不改變連猜剩餘次數；前面案例的實作已涵蓋的部分不重寫；並做意圖驗證（FR-004、US1-8）
   - **Must Read**
     - `testplan.md` → BE-12 — Why：要通過的預期輸出，以及意圖驗證要破壞的行為
     - `testplan.md` → 測試組「後端測試」 — Why：執行全部測試的命令
