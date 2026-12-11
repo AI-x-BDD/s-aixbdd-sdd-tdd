@@ -208,10 +208,17 @@ function useSkippedPlayer(game) {
   return seen.skipped?.guessCount === game.guesses.length ? seen.skipped.nickname : null
 }
 
+// 不能用連猜三次的原因；可以用時是空字串
+function whyTripleGuessDisabled(game, playerId) {
+  if (game.turn_player_id !== playerId) return '還沒輪到你'
+  if (!game.available_skills[playerId].includes('triple_guess')) return '這個技能已用過'
+  return ''
+}
+
 function Playing({ player, room, act, guessError }) {
   const [number, setNumber] = useState('')
   const myTurn = room.game.turn_player_id === player.id
-  const skillHint = myTurn ? '' : '還沒輪到你'
+  const skillHint = whyTripleGuessDisabled(room.game, player.id)
   const skippedPlayer = useSkippedPlayer(room.game)
 
   return (

@@ -568,7 +568,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `testplan.md` → Fixture「A 的停牌已跳過的瀏覽器玩家」 — Why：前置條件的建立方式
     - `testplan.md` → 環境「先手」、「動效」 — Why：代換 A、B 的暱稱，以及執行本案例的瀏覽器設定
     - `testplan.md` → 測試組「前端畫面測試」 — Why：執行本案例測試的命令
-- [ ] T089 [US1] /tdd 綠燈 FE-07：讓 `frontend/src/App.jsx` 的「連猜三次」按鈕在用過後停用，提示列顯示「這個技能已用過」；並做意圖驗證（FR-009、US1-14）
+- [X] T089 [US1] /tdd 綠燈 FE-07：讓 `frontend/src/App.jsx` 的「連猜三次」按鈕在用過後停用，提示列顯示「這個技能已用過」；並做意圖驗證（FR-009、US1-14）
   - **Must Read**
     - `testplan.md` → FE-07 — Why：要通過的預期輸出，以及意圖驗證要破壞的行為
     - `testplan.md` → 測試組「前端畫面測試」 — Why：執行全部測試的命令
