@@ -257,7 +257,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
   - **Must Read**
     - `testplan.md` → BE-10 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「後端測試」 — Why：每一小步後執行全部測試的命令
-- [ ] T033 [US1] /tdd 紅燈 BE-11：在 `backend/tests/test_skills.py` 為「連猜中格式錯誤被拒絕」寫失敗的測試（FR-004、US1-7）
+- [X] T033 [US1] /tdd 紅燈 BE-11：在 `backend/tests/test_skills.py` 為「連猜中格式錯誤被拒絕」寫失敗的測試（FR-004、US1-7）
   - **Must Read**
     - `testplan.md` → BE-11 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
     - `testplan.md` → Fixture「A 連猜剩 2 次」 — Why：前置條件的建立方式

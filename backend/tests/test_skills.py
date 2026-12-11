@@ -206,3 +206,16 @@ def test_be10_猜中後剩餘次數作廢(client):
     for room in (a.current_room(), b.current_room()):
         assert room["game"]["triple_guess_remaining"] is None
         assert room["game"]["guesses"][0]["guess"] == "1458"
+
+
+def test_be11_連猜中格式錯誤被拒絕(client):
+    # Arrange
+    a, b = a_has_two_guesses_left(client)
+
+    # Act
+    res = a.post("guesses", {"guess": "1123"})
+
+    # Assert
+    assert res.status_code == 422
+    assert res.json()["detail"] == "請輸入 4 個不重複的數字"
+    assert len(b.current_room()["game"]["guesses"]) == 1
