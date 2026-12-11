@@ -397,6 +397,42 @@ ol {
   background: rgb(255 107 139 / 0.1);
 }
 
+/* ---------- 技能 ---------- */
+dialog {
+  width: min(92vw, 26rem);
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--text);
+  background: #0a1226;
+  box-shadow: 0 0 24px rgb(0 240 255 / 0.18);
+}
+
+dialog::backdrop {
+  background: rgb(3 5 12 / 0.7);
+}
+
+dialog p {
+  margin: 14px 0;
+}
+
+.remaining {
+  margin: 0;
+  font-family: var(--font-mono);
+  text-align: center;
+  color: var(--acid);
+}
+
+.stun {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--acid);
+  font-family: var(--font-mono);
+  text-align: center;
+  color: var(--acid);
+  background: rgb(248 255 60 / 0.08);
+}
+
 /* ---------- 等待雷達 ---------- */
 .waiting {
   align-items: center;

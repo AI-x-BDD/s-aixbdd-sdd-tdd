@@ -65,8 +65,9 @@ async function expectBothSee(pages, text) {
   for (const page of pages) await expect(page.getByText(text)).toBeVisible()
 }
 
+// 確認提示打開時，背後的標題不在無障礙樹裡，所以用文字找
 async function expectStillPlaying(pages) {
-  for (const page of pages) await expect(page.getByRole('heading', { name: '對戰中' })).toBeVisible()
+  for (const page of pages) await expect(page.getByText('對戰中', { exact: true })).toBeVisible()
 }
 
 async function expectGuessLogged(pages, text) {
@@ -84,7 +85,7 @@ test('FE-01 A 連猜三次後停牌一回合', async ({ browser }) => {
 
   // Assert 1
   await expect(a.getByText('下一回合你會停牌。確認後才會使用。')).toBeVisible()
-  await expectStillPlaying([b])
+  await expectStillPlaying(both)
 
   // Act 2
   await a.getByRole('button', { name: '確認使用' }).click()

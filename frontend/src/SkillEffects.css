@@ -1,0 +1,99 @@
+/* 技能動畫：全螢幕固定層，不接收點擊；只改 transform 與 opacity */
+.effects,
+.effect {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.streak {
+  position: absolute;
+  top: 38%;
+  left: -70%;
+  width: 70%;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--cyan), var(--text));
+  box-shadow: 0 0 14px var(--cyan);
+  opacity: 0;
+}
+
+.streak:nth-of-type(2) {
+  top: 50%;
+}
+
+.streak:nth-of-type(3) {
+  top: 62%;
+}
+
+.effect-label {
+  position: absolute;
+  top: 44%;
+  width: 100%;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-align: center;
+  text-shadow:
+    0 0 16px var(--cyan),
+    0 0 4px var(--void);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .effect.triple .streak {
+    animation: streak-run 0.45s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  }
+
+  .effect.triple .streak:nth-of-type(2) {
+    animation-delay: 0.12s;
+  }
+
+  .effect.triple .streak:nth-of-type(3) {
+    animation-delay: 0.24s;
+  }
+
+  .effect.guess .streak {
+    animation: streak-run 0.6s ease-out both;
+  }
+
+  .effect-label {
+    animation: label-pop 1.5s ease both;
+  }
+}
+
+@keyframes streak-run {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateX(180vw);
+    opacity: 0;
+  }
+}
+
+@keyframes label-pop {
+  0% {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+
+  20%,
+  80% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}

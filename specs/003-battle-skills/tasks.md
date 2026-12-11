@@ -458,7 +458,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `testplan.md` → Fixture「對戰中的瀏覽器玩家」 — Why：前置條件的建立方式
     - `testplan.md` → 環境「先手」、「動效」 — Why：代換 A、B 的暱稱，以及執行本案例的瀏覽器設定
     - `testplan.md` → 測試組「前端畫面測試」 — Why：執行本案例測試的命令
-- [ ] T070 [US1] /tdd 綠燈 FE-01：依 Journey 步驟逐步推進，每一步只寫讓該步驟通過的最少實作：在 `frontend/src/App.jsx`、`frontend/src/App.css` 加入「連猜三次」按鈕、原生 `<dialog>` 確認提示（文字見 Notes 待確認 1）、剩餘次數與停牌提示（「本回合已跳過」的判斷見 Notes 待確認 4）；新增 `frontend/src/SkillEffects.jsx`、`frontend/src/SkillEffects.css`，顯示 `skill-effect` 的「<暱稱> · 連猜三次」與 `guess-effect`（US1-1～US1-5、US1-9～US1-11、US1-17、US1-19、FR-001、FR-003、FR-011、FR-013、FR-014、NFR-001、SC-001、SC-003）
+- [X] T070 [US1] /tdd 綠燈 FE-01：依 Journey 步驟逐步推進，每一步只寫讓該步驟通過的最少實作：在 `frontend/src/App.jsx`、`frontend/src/App.css` 加入「連猜三次」按鈕、原生 `<dialog>` 確認提示（文字見 Notes 待確認 1）、剩餘次數與停牌提示（「本回合已跳過」的判斷見 Notes 待確認 4）；新增 `frontend/src/SkillEffects.jsx`、`frontend/src/SkillEffects.css`，顯示 `skill-effect` 的「<暱稱> · 連猜三次」與 `guess-effect`（US1-1～US1-5、US1-9～US1-11、US1-17、US1-19、FR-001、FR-003、FR-011、FR-013、FR-014、NFR-001、SC-001、SC-003）
   - **Must Read**
     - `testplan.md` → FE-01 — Why：每個步驟的預期輸出
     - `testplan.md` → 測試組「前端畫面測試」 — Why：執行全部測試的命令

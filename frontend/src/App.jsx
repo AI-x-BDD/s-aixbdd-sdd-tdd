@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { request } from './api.js'
 import Backdrop from './Backdrop.jsx'
 import ChatDrawer from './ChatDrawer.jsx'
+import SkillEffects from './SkillEffects.jsx'
 import './App.css'
 
 const POLL_MS = 500
@@ -139,9 +140,56 @@ function GuessLog({ room }) {
   )
 }
 
+// 使用連猜三次前先確認（FR-013）；按「先不用」或 Esc 只關閉提示
+function TripleGuessButton({ onConfirm }) {
+  const dialogRef = useRef(null)
+
+  return (
+    <>
+      <button type="button" className="outline" onClick={() => dialogRef.current.showModal()}>
+        連猜三次
+      </button>
+      <dialog ref={dialogRef} aria-labelledby="triple-title">
+        <h2 id="triple-title">使用「連猜三次」？</h2>
+        <p>下一回合你會停牌。確認後才會使用。</p>
+        <div className="actions">
+          <button type="button" className="outline" onClick={() => dialogRef.current.close()}>
+            先不用
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              dialogRef.current.close()
+              onConfirm()
+            }}
+          >
+            確認使用
+          </button>
+        </div>
+      </dialog>
+    </>
+  )
+}
+
+// 剛被跳過回合的玩家暱稱：看到停牌從待執行變成已執行時出現，下一次猜測後消失
+function useSkippedPlayer(game) {
+  const pendingIds = game.skill_uses.filter((use) => use.stun_pending).map((use) => use.id)
+  const [seen, setSeen] = useState({ pendingIds, skipped: null })
+
+  if (seen.pendingIds.join() !== pendingIds.join()) {
+    const done = game.skill_uses.find((use) => !use.stun_pending && seen.pendingIds.includes(use.id))
+    setSeen({
+      pendingIds,
+      skipped: done ? { nickname: done.nickname, guessCount: game.guesses.length } : seen.skipped,
+    })
+  }
+  return seen.skipped?.guessCount === game.guesses.length ? seen.skipped.nickname : null
+}
+
 function Playing({ player, room, act }) {
   const [number, setNumber] = useState('')
   const myTurn = room.game.turn_player_id === player.id
+  const skippedPlayer = useSkippedPlayer(room.game)
 
   return (
     <div className="screen">
@@ -153,6 +201,20 @@ function Playing({ player, room, act }) {
       <p className={myTurn ? 'turn mine' : 'turn'}>
         {myTurn ? '輪到你了' : `輪到 ${nicknameOf(room, room.game.turn_player_id)}`}
       </p>
+      {room.game.skill_uses
+        .filter((use) => use.stun_pending)
+        .map((use) => (
+          <p key={use.id} className="stun">
+            {use.nickname} 下一回合停牌
+          </p>
+        ))}
+      {skippedPlayer && <p className="stun">{skippedPlayer} 停牌，本回合已跳過</p>}
+      <div className="actions">
+        <TripleGuessButton onConfirm={() => act('POST', 'skills/triple-guess')} />
+      </div>
+      {room.game.triple_guess_remaining && (
+        <p className="remaining">連猜三次剩餘 {room.game.triple_guess_remaining} 次</p>
+      )}
       <form
         onSubmit={async (e) => {
           e.preventDefault()
@@ -243,6 +305,7 @@ function Room({ player, room, setRoom, onBack }) {
           </button>
         )}
       </section>
+      <SkillEffects game={room.game} />
       {chatting && <ChatDrawer room={room} act={act} error={chatError ? error.message : ''} />}
     </>
   )
