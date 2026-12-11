@@ -328,3 +328,21 @@ test('FE-10 連猜途中對手離開', async ({ browser }) => {
   await expectBothSee([b], '對手已離開')
   await expectGuessLogged([b], `${aName}：1458 → 1A1B`)
 })
+
+test('FE-11 斷線重連後補播技能動畫', async ({ browser }) => {
+  // Arrange
+  const { a, b, aName } = await battle(browser)
+  await watchEffects(b)
+  await b.context().setOffline(true)
+
+  // Act
+  await confirmTripleGuess(a)
+  await a.waitForTimeout(3_000)
+  await b.context().setOffline(false)
+
+  // Assert
+  await expect(b.getByTestId('skill-effect')).toHaveText(`${aName} · 連猜三次`, { timeout: 3_000 })
+  await settle(b)
+  await expectEffects([b], 'skill-effect', [`${aName} · 連猜三次`])
+  await expectStillPlaying([b])
+})
