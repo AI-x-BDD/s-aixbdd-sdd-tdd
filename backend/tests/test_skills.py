@@ -157,3 +157,23 @@ def test_be07_連猜的結果立即寫入猜測紀錄(client):
     assert guess["guess"] == "1458"
     assert (guess["a"], guess["b"]) == (1, 1)
     assert room["status"] == "playing"
+
+
+def a_has_two_guesses_left(client) -> tuple[Player, Player]:
+    """Fixture「A 連猜剩 2 次」：輪到 A，猜測紀錄有 1458（1A1B）。"""
+    a, b = a_used_triple_guess(client)
+    a.post("guesses", {"guess": "1458"})
+    return a, b
+
+
+def test_be08_連猜三次都猜錯後換對手(client):
+    # Arrange
+    a, b = a_has_two_guesses_left(client)
+
+    # Act
+    a.post("guesses", {"guess": "5678"})
+    res = a.post("guesses", {"guess": "5687"})
+
+    # Assert
+    assert res.json()["game"]["turn_player_id"] == b.id
+    assert res.json()["status"] == "playing"
