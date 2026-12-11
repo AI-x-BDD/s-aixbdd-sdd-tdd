@@ -557,7 +557,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
   - **Must Read**
     - `testplan.md` → FE-06 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「前端畫面測試」 — Why：每一小步後執行全部測試的命令
-- [ ] T087 [US1] [非 TDD] 在 `frontend/src/App.jsx` 讓還沒輪到的玩家的猜測欄停用，同時更新 `frontend/e2e/input-rules.spec.js` 的「還沒輪到時不能猜，格式錯誤的猜測不算一次」測試：T085 已停用技能按鈕，本任務停用猜測欄後，`guess(second, '1234')` 無法再輸入；改成確認 `second` 的猜測欄停用並看到「還沒輪到你」，`first` 的格式錯誤斷言保持不變（FR-010、US1-15）。原因：既有測試依賴被改變的行為
+- [X] T087 [US1] [非 TDD] 在 `frontend/src/App.jsx` 讓還沒輪到的玩家的猜測欄停用，同時更新 `frontend/e2e/input-rules.spec.js` 的「還沒輪到時不能猜，格式錯誤的猜測不算一次」測試：T085 已停用技能按鈕，本任務停用猜測欄後，`guess(second, '1234')` 無法再輸入；改成確認 `second` 的猜測欄停用並看到「還沒輪到你」，`first` 的格式錯誤斷言保持不變（FR-010、US1-15）。原因：既有測試依賴被改變的行為
   - **Must Read**
     - `ui/plan.md` → §4「輪到對手」 — Why：猜測欄停用的規定
     - `ui/plan.md` → §5「不輪到我方」 — Why：改成斷言的提示文字

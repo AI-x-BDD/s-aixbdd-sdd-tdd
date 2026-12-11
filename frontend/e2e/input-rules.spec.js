@@ -71,8 +71,8 @@ test('準備後修改答案，雙方都看到尚未準備', async ({ browser }) 
 test('還沒輪到時不能猜，格式錯誤的猜測不算一次', async ({ browser }) => {
   const { first, second } = await playing(browser)
 
-  await guess(second, '1234')
-  await expect(second.getByRole('alert')).toHaveText('還沒輪到你')
+  await expect(second.getByLabel('猜測')).toBeDisabled()
+  await expect(second.getByText('還沒輪到你')).toBeVisible()
 
   await guess(first, '1123')
   await expect(first.getByRole('alert')).toHaveText('請輸入 4 個不重複的數字')

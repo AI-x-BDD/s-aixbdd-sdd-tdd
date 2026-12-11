@@ -253,9 +253,12 @@ function Playing({ player, room, act, guessError }) {
             onChange={(e) => setNumber(e.target.value)}
             inputMode="numeric"
             aria-invalid={Boolean(guessError)}
+            disabled={!myTurn}
           />
         </label>
-        <button type="submit">送出猜測</button>
+        <button type="submit" disabled={!myTurn}>
+          送出猜測
+        </button>
       </form>
       {guessError && <p role="alert">{guessError}</p>}
       <p className="my-secret">你的答案：{room.my_secret}</p>
