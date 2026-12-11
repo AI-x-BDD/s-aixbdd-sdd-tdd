@@ -590,7 +590,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `testplan.md` → 測試組「前端畫面測試」 — Why：執行全部測試的命令
     - `ui/plan.md` → §5「連猜途中猜中」 — Why：立即進入戰果結算
     - `ui/plan.md` → §4「戰果結算」 — Why：結算畫面的內容
-- [ ] T093 [US1] /tdd 重構 FE-08：整理 `frontend/e2e/skills.spec.js`、`frontend/src/App.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-002、US1-6）
+- [X] T093 [US1] /tdd 重構 FE-08：整理 `frontend/e2e/skills.spec.js`、`frontend/src/App.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-002、US1-6）
   - **Must Read**
     - `testplan.md` → FE-08 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「前端畫面測試」 — Why：每一小步後執行全部測試的命令
