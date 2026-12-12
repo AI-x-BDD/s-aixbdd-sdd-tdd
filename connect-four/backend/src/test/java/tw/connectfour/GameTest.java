@@ -118,6 +118,25 @@ class GameTest {
         assertBoard(game, ".......", ".......", "...A...", "..AB...", ".ABB..A", "ABBB.AA");
     }
 
+    @Test
+    @DisplayName("BE-08 左上到右下斜連四")
+    void winsFromTopLeftToBottomRight() {
+        // Arrange 準備
+        var game = new Game();
+        for (int column : new int[] {7, 6, 6, 5, 1, 5, 5, 4, 1, 4, 2, 4}) {
+            game.play(column);
+        }
+
+        // Act 執行
+        var move = game.play(4);
+
+        // Assert 驗證
+        assertThat(move).isEqualTo(new Game.Move(FIRST, 4, 3, 13));
+        assertThat(game.snapshot().result()).isEqualTo(WIN);
+        assertThat(game.snapshot().winner()).isEqualTo(FIRST);
+        assertBoard(game, ".......", ".......", "...A...", "...BA..", "A..BBA.", "AA.BBBA");
+    }
+
     private void assertBoard(Game game, String... expectedRows) {
         for (int row = 1; row <= 6; row++) {
             for (int column = 1; column <= 7; column++) {
