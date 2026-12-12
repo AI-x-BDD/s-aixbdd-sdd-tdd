@@ -14,6 +14,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.ResponseEntity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
@@ -28,7 +29,7 @@ class GameHttpTest {
     @DisplayName("BE-11 以 HTTP 建立雙人空局")
     void createsEmptyLocalGame() {
         // Act 執行
-        var response = client.postForEntity("/api/games", Map.of("mode", "LOCAL"), JsonNode.class);
+        var response = createGame("LOCAL");
 
         // Assert 驗證
         assertThat(response.getStatusCode().value()).isEqualTo(201);
@@ -52,8 +53,8 @@ class GameHttpTest {
     @DisplayName("BE-12 依 ID 讀回相同快照")
     void readsTheRequestedGameSnapshot() {
         // Arrange 準備
-        var local = client.postForEntity("/api/games", Map.of("mode", "LOCAL"), JsonNode.class);
-        var robot = client.postForEntity("/api/games", Map.of("mode", "ROBOT"), JsonNode.class);
+        var local = createGame("LOCAL");
+        var robot = createGame("ROBOT");
         assertThat(local.getStatusCode().value()).isEqualTo(201);
         assertThat(robot.getStatusCode().value()).isEqualTo(201);
         assertThat(robot.getBody().required("gameId")).isNotEqualTo(local.getBody().required("gameId"));
@@ -65,6 +66,10 @@ class GameHttpTest {
         // Assert 驗證
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).isEqualTo(local.getBody());
+    }
+
+    private ResponseEntity<JsonNode> createGame(String mode) {
+        return client.postForEntity("/api/games", Map.of("mode", mode), JsonNode.class);
     }
 
     @TestConfiguration(proxyBeanMethods = false)
