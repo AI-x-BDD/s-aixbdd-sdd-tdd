@@ -663,3 +663,16 @@ def test_be38_連猜中不能更改答案(client):
     assert res.status_code == 409
     assert res.json()["detail"] == "一回合只能用一個技能"
     assert a.current_room()["my_secret"] == "1234"
+
+
+def test_be39_不使用技能時照常換人(client):
+    # Arrange
+    a, b = b_turn(client)
+
+    # Act
+    res = b.post("guesses", {"guess": "5678"})
+
+    # Assert
+    assert res.status_code == 200
+    assert res.json()["game"]["turn_player_id"] == a.id
+    assert res.json()["game"]["guesses"][0]["guess"] == "1458"
