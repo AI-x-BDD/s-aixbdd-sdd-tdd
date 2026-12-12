@@ -133,7 +133,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
     - `testplan.md` → FE-04 — Why：要讓它通過的預期輸出與意圖
     - `ui/plan.md` → §3.3 O3 — Why：位數格依序填入每一位
     - `research.md` → §3 — Why：CSS 動畫、位數格與閃光、大門的呈現方式
-- [ ] T014 [US1] /tdd 重構 FE-04 整理 `frontend/e2e/entrance.spec.js`、`frontend/src/App.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-004）
+- [X] T014 [US1] /tdd 重構 FE-04 整理 `frontend/e2e/entrance.spec.js`、`frontend/src/App.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-004）
   - **Must Read**
     - `testplan.md` → FE-04 — Why：重構後仍要成立的預期輸出
 - [ ] T015 [US1] /tdd 紅燈 FE-05 在 `frontend/e2e/entrance.spec.js` 為「重新整理網頁再播一次開場動畫」寫失敗的測試（FR-001）

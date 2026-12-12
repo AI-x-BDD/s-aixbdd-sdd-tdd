@@ -54,6 +54,25 @@ function title(page) {
   return page.getByRole('heading', { level: 1 })
 }
 
+// 開啟網頁後，這種特效第一次出現的那一個消失時經過幾毫秒；還沒消失時是 null
+async function goneAfterOpen(page, kind) {
+  return page.evaluate((kind) => {
+    const effect = window.effects.find((e) => e.kind === kind)
+    return effect?.goneAt ? effect.goneAt - performance.timeOrigin : null
+  }, kind)
+}
+
+// Fixture「已輸入暱稱的瀏覽器玩家」：開啟網頁，等開場動畫結束，輸入暱稱並進入平臺，停在配對碼畫面
+async function enteredPlayer(browser, nickname) {
+  const page = await openBrowser(browser)
+  await page.goto('/')
+  await expect(page.getByTestId('intro-effect')).toHaveCount(0)
+  await page.getByLabel('暱稱').fill(nickname)
+  await page.getByRole('button', { name: '進入平臺' }).click()
+  await expect(page.getByLabel('配對碼')).toBeVisible()
+  return page
+}
+
 test('FE-01 開場動畫、新標題與大字配對碼', async ({ browser }) => {
   // Arrange
   const page = await openBrowser(browser)
@@ -104,14 +123,6 @@ test('FE-01 開場動畫、新標題與大字配對碼', async ({ browser }) => 
   expect(await countOf(page, 'intro-effect')).toBe(0)
 })
 
-// 開啟網頁後，這種特效第一次出現的那一個消失時經過幾毫秒；還沒消失時是 null
-async function goneAfterOpen(page, kind) {
-  return page.evaluate((kind) => {
-    const effect = window.effects.find((e) => e.kind === kind)
-    return effect?.goneAt ? effect.goneAt - performance.timeOrigin : null
-  }, kind)
-}
-
 test('FE-02 開場動畫 2 秒內結束', async ({ browser }) => {
   // Arrange
   const page = await openBrowser(browser)
@@ -142,17 +153,6 @@ test('FE-03 開場動畫期間可以輸入暱稱', async ({ browser }) => {
   await expect(page.getByLabel('配對碼')).toBeVisible()
   await expect(title(page)).toHaveText(TITLE)
 })
-
-// Fixture「已輸入暱稱的瀏覽器玩家」：開啟網頁，等開場動畫結束，輸入暱稱並進入平臺，停在配對碼畫面
-async function enteredPlayer(browser, nickname) {
-  const page = await openBrowser(browser)
-  await page.goto('/')
-  await expect(page.getByTestId('intro-effect')).toHaveCount(0)
-  await page.getByLabel('暱稱').fill(nickname)
-  await page.getByRole('button', { name: '進入平臺' }).click()
-  await expect(page.getByLabel('配對碼')).toBeVisible()
-  return page
-}
 
 test('FE-04 只輸入 2 位時只填前 2 格', async ({ browser }) => {
   // Arrange
