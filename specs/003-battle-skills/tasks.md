@@ -1210,7 +1210,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `testplan.md` → 測試組「前端畫面測試」 — Why：執行全部測試的命令
     - `ui/plan.md` → §4「靜態技能提示」 — Why：提示的位置與時間
     - `ui/plan.md` → §5「玩家已暫停動效」 — Why：提示的文字
-- [ ] T207 [US2] /tdd 重構 FE-25：整理 `frontend/e2e/skills.spec.js`、`frontend/src/SkillEffects.jsx`、`frontend/src/App.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-012、SC-003、US2-14）
+- [X] T207 [US2] /tdd 重構 FE-25：整理 `frontend/e2e/skills.spec.js`、`frontend/src/SkillEffects.jsx`、`frontend/src/App.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-012、SC-003、US2-14）
   - **Must Read**
     - `testplan.md` → FE-25 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「前端畫面測試」 — Why：每一小步後執行全部測試的命令
