@@ -219,11 +219,12 @@ class Room:
 
     def _require_no_skill_this_turn(self, player_id: PlayerId) -> None:
         """一回合只能用一個技能：用過後還沒換人就是同一回合（FR-010）。"""
-        if self._triple_guesses_left(player_id) > 0:
+        used_since_last_guess = any(
+            use.player_id == player_id and use.guess_count == len(self.guesses)
+            for use in self.skill_uses
+        )
+        if used_since_last_guess or self._triple_guesses_left(player_id) > 0:
             raise NotAllowedNow("一回合只能用一個技能")
-        for use in self.skill_uses:
-            if use.player_id == player_id and use.guess_count == len(self.guesses):
-                raise NotAllowedNow("一回合只能用一個技能")
 
     def _require_skill_unused(self, player_id: PlayerId, skill: SkillKind) -> None:
         """每個技能每局只能用一次（FR-009）。"""

@@ -1012,7 +1012,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `testplan.md` → 測試組「後端測試」 — Why：執行全部測試的命令
     - `contracts/openapi.yaml` → `useChangeSecret`、`NotAllowedNow` — Why：第 2 項檢查與提示文字
     - `research.md` → §2 — Why：連猜三次且猜測數差小於 3 時，視為同一回合
-- [ ] T171 [US2] /tdd 重構 BE-38：整理 `backend/tests/test_skills.py`、`backend/src/pvp1a2b_backend/domain/room.py`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-010）
+- [X] T171 [US2] /tdd 重構 BE-38：整理 `backend/tests/test_skills.py`、`backend/src/pvp1a2b_backend/domain/room.py`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-010）
   - **Must Read**
     - `testplan.md` → BE-38 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「後端測試」 — Why：每一小步後執行全部測試的命令
