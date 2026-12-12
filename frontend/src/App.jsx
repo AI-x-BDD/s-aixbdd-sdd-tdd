@@ -236,7 +236,13 @@ function useSkippedPlayers(game) {
 function whyTripleGuessDisabled(game, playerId) {
   if (game.turn_player_id !== playerId) return '還沒輪到你'
   if (!game.available_skills[playerId].includes('triple_guess')) return '這個技能已用過'
+  if (usedSkillThisTurn(game, playerId)) return '一回合只能用一個技能'
   return ''
+}
+
+// 上次猜測之後用過技能，就是這一回合已用過（FR-010）
+function usedSkillThisTurn(game, playerId) {
+  return game.skill_uses.some((use) => use.player_id === playerId && use.guess_count === game.guesses.length)
 }
 
 // 更改答案的新答案欄；確認成功後由呼叫者收起，取消時技能不算用過（FR-005、FR-006）

@@ -618,7 +618,9 @@ test('FE-24 更改答案後連猜三次按鈕停用', async ({ browser }) => {
   const { b } = await bTurn(browser)
 
   // Act
+  const changed = b.waitForResponse((res) => res.url().endsWith('/skills/change-secret'))
   await changeSecret(b, '5079')
+  await changed
 
   // Assert
   await expect(b.getByRole('button', { name: '連猜三次' })).toBeDisabled()
