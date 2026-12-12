@@ -275,7 +275,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
     - `testplan.md` → FE-12 — Why：要讓它通過的預期輸出與意圖
     - `ui/plan.md` → §4「過場後顯示最新畫面」 — Why：過場結束後顯示的畫面
     - `research.md` → §2 — Why：過場的觸發時機、計時器移除、特效層不接收點擊與動效狀態判斷
-- [ ] T039 [US3] /tdd 重構 FE-12 整理 `frontend/e2e/entrance.spec.js`、`frontend/src/App.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-008、US3-3）
+- [X] T039 [US3] /tdd 重構 FE-12 整理 `frontend/e2e/entrance.spec.js`、`frontend/src/App.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-008、US3-3）
   - **Must Read**
     - `testplan.md` → FE-12 — Why：重構後仍要成立的預期輸出
 - [ ] T040 [US3] /tdd 紅燈 FE-13 在 `frontend/e2e/entrance.spec.js` 為「開始過場播放中按暫停動效立即消失」寫失敗的測試（FR-010、US3-4）
