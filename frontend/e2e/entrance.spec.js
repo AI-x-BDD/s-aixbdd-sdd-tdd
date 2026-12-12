@@ -124,3 +124,21 @@ test('FE-02 開場動畫 2 秒內結束', async ({ browser }) => {
   expect(await goneAfterOpen(page, 'intro-effect')).toBeLessThanOrEqual(2_000)
   await expect(title(page)).toHaveText(TITLE)
 })
+
+test('FE-03 開場動畫期間可以輸入暱稱', async ({ browser }) => {
+  // Arrange
+  const page = await openBrowser(browser)
+  await page.goto('/')
+  await expect.poll(() => countOf(page, 'intro-effect'), { intervals: [50] }).toBe(1)
+
+  // Act
+  await page.getByLabel('暱稱').fill('小明')
+  await page.getByRole('button', { name: '進入平臺' }).click()
+  const clickedAt = await page.evaluate(() => Date.now())
+
+  // Assert
+  const goneAt = await page.evaluate(() => window.effects.find((e) => e.kind === 'intro-effect').goneAt)
+  expect(goneAt === undefined || goneAt > clickedAt).toBe(true)
+  await expect(page.getByLabel('配對碼')).toBeVisible()
+  await expect(title(page)).toHaveText(TITLE)
+})

@@ -113,7 +113,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
 - [X] T008 [US1] /tdd 重構 FE-02 整理 `frontend/e2e/entrance.spec.js`、`frontend/src/App.jsx`、`frontend/src/App.css`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（NFR-001、SC-004）
   - **Must Read**
     - `testplan.md` → FE-02 — Why：重構後仍要成立的預期輸出
-- [ ] T009 [US1] /tdd 紅燈 FE-03 在 `frontend/e2e/entrance.spec.js` 為「開場動畫期間可以輸入暱稱」寫失敗的測試（NFR-001）
+- [X] T009 [US1] /tdd 紅燈 FE-03 在 `frontend/e2e/entrance.spec.js` 為「開場動畫期間可以輸入暱稱」寫失敗的測試（NFR-001）
   - **Must Read**
     - `testplan.md` → FE-03 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
 - [ ] T010 [US1] /tdd 綠燈 FE-03 讓 `frontend/src/App.css` 的開場動畫只作用在標題本身，不蓋住「暱稱」輸入欄；前面案例的實作已涵蓋的部分不重寫；並做意圖驗證（NFR-001）
