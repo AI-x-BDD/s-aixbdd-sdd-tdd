@@ -433,7 +433,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
     - `convergence.md` → G18 — Why：剩餘工作是由 `Room` 以 `useRef` 比對狀態，證據指出 `StartGate` 目前以 `useState` 在 render 中比對
     - `research.md` → §2 — Why：開始過場的觸發時機與由 `Room` 記住上一次狀態的做法
     - `testplan.md` → FE-11 — Why：調整後雙方仍要播放開始過場的預期輸出
-- [ ] T056 [非 TDD] 在 `frontend/src/App.jsx` 的 `Room`，開房玩家從輪詢看到同一間房的玩家由 1 位變成 2 位時，在玩家清單下方顯示「<對手暱稱> 已加入」，3 秒後移除；不觸發配對閃光；加入的玩家與被系統移到另一間房的玩家不顯示；`Preparing` 原本的提示「請等對手準備好再開始」「等待房主開始」照常顯示（FR-005、G19）。原因：convergence 缺口
+- [X] T056 [非 TDD] 在 `frontend/src/App.jsx` 的 `Room`，開房玩家從輪詢看到同一間房的玩家由 1 位變成 2 位時，在玩家清單下方顯示「<對手暱稱> 已加入」，3 秒後移除；不觸發配對閃光；加入的玩家與被系統移到另一間房的玩家不顯示；`Preparing` 原本的提示「請等對手準備好再開始」「等待房主開始」照常顯示（FR-005、G19）。原因：convergence 缺口
   - **Must Read**
     - `convergence.md` → G19 — Why：剩餘工作是對手加入提示，證據指出房間畫面只更新玩家清單
     - `ui/plan.md` → §4「對手已加入」 — Why：提示文字、位置與 3 秒後消失

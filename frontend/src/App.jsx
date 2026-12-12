@@ -8,6 +8,8 @@ import { TRIPLE_GUESSES } from './skills.js'
 import './App.css'
 
 const POLL_MS = 500
+// 對手加入提示顯示的時間（ui/plan §4「對手已加入」）
+const JOIN_NOTICE_MS = 3000
 const INTRO_MS = 1200
 
 // 開場動畫：App 第一次掛載時播放一次，時間到就移除（FR-001、FR-003）；
@@ -461,6 +463,24 @@ function Room({ player, room, setRoom, onBack, motion }) {
     lastStatus.current = room.status
   }, [room.status, room.players])
 
+  // 開房後對手才加入：同一間房的玩家由 1 位變成 2 位時，顯示「<對手暱稱> 已加入」3 秒，不播放配對閃光（FR-005）。
+  // 加入的玩家一進房就有 2 位玩家，被系統移到另一間房時房號會變，兩者都不顯示
+  const lastPlayers = useRef({ roomId: room.id, count: room.players.length })
+  const [joinNotice, setJoinNotice] = useState(null)
+  useLayoutEffect(() => {
+    const last = lastPlayers.current
+    if (last.roomId === room.id && last.count === 1 && room.players.length === 2) {
+      const rival = room.players.find((p) => p.id !== player.id)
+      setJoinNotice({ nickname: rival?.nickname ?? '' })
+    }
+    lastPlayers.current = { roomId: room.id, count: room.players.length }
+  }, [room.id, room.players, player.id])
+  useEffect(() => {
+    if (!joinNotice) return
+    const timer = setTimeout(() => setJoinNotice(null), JOIN_NOTICE_MS)
+    return () => clearTimeout(timer)
+  }, [joinNotice])
+
   async function act(method, action, body) {
     try {
       setRoom(await request(`/rooms/${room.id}/${action}`, { method, body, token: player.token }))
@@ -496,6 +516,7 @@ function Room({ player, room, setRoom, onBack, motion }) {
             房間 <span className="code">{room.code}</span>
           </h2>}
         <PlayerList room={room} />
+        {joinNotice && <p className="hint">{joinNotice.nickname} 已加入</p>}
         {room.status === 'waiting' && (
           <div className="screen waiting">
             <div className="radar" aria-hidden="true" />
