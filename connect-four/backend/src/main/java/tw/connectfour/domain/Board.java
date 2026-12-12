@@ -17,6 +17,19 @@ public final class Board {
         return new Position(row, column);
     }
 
+    boolean isHorizontalWin(Position position, Participant participant) {
+        int count = 1;
+        for (int column = position.column() - 1;
+                column >= 1 && cellAt(position.row(), column) == participant; column--) {
+            count++;
+        }
+        for (int column = position.column() + 1;
+                column <= COLUMNS && cellAt(position.row(), column) == participant; column++) {
+            count++;
+        }
+        return count >= 4;
+    }
+
     public boolean isColumnFull(int column) {
         return cellAt(1, column) != null;
     }

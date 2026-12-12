@@ -5,9 +5,9 @@ public final class Game {
 
     public record Move(Participant participant, int column, int row, int turnNumber) {}
 
-    public record Snapshot(Participant nextParticipant, Integer turnNumber, Result result) {
-        public Participant winner() {
-            throw new UnsupportedOperationException("尚未實作勝方");
+    public record Snapshot(Participant nextParticipant, Integer turnNumber, Result result, Participant winner) {
+        public Snapshot(Participant nextParticipant, Integer turnNumber, Result result) {
+            this(nextParticipant, turnNumber, result, null);
         }
     }
 
@@ -20,6 +20,7 @@ public final class Game {
     private final Board board = new Board();
     private Participant nextParticipant = Participant.FIRST;
     private int turnNumber = 1;
+    private Participant winner;
 
     public Move play(int column) {
         if (board.isColumnFull(column)) {
@@ -27,12 +28,19 @@ public final class Game {
         }
         var position = board.drop(column, nextParticipant);
         var move = new Move(nextParticipant, position.column(), position.row(), turnNumber);
+        if (board.isHorizontalWin(position, nextParticipant)) {
+            winner = nextParticipant;
+            return move;
+        }
         nextParticipant = nextParticipant == Participant.FIRST ? Participant.SECOND : Participant.FIRST;
         turnNumber++;
         return move;
     }
 
     public Snapshot snapshot() {
+        if (winner != null) {
+            return new Snapshot(null, null, Result.WIN, winner);
+        }
         return new Snapshot(nextParticipant, turnNumber, Result.IN_PROGRESS);
     }
 }
