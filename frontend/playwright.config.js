@@ -19,16 +19,17 @@ export default defineConfig({
   // 無限循環的背景動畫在無頭瀏覽器（軟體繪圖）下，8 個以上的分頁會讓整輪慢 2～3 倍。
   // 所以一般測試用「減少動態」；另開 motion 專案在動畫全開時檢查主要路徑仍能操作。
   // 技能測試要觀察動畫，所以只在 motion 專案執行；只有 FE-13（減少動態時的靜態提示）在 chromium 專案執行。
+  // 過場測試同理：只有 entrance.spec.js 的 FE-14（減少動態時三段動畫都不播放）在 chromium 專案執行。
   projects: [
     {
       name: 'chromium',
-      grepInvert: /skills\.spec\.js (?!.*FE-13\b)/,
+      grepInvert: [/skills\.spec\.js (?!.*FE-13\b)/, /entrance\.spec\.js (?!.*FE-14\b)/],
       use: { ...devices['Desktop Chrome'], reducedMotion: 'reduce' },
     },
     {
       name: 'motion',
-      testMatch: /(full-game|chat-drawer|skills)\.spec\.js/,
-      grepInvert: /skills\.spec\.js .*FE-13\b/,
+      testMatch: /(full-game|chat-drawer|skills|entrance)\.spec\.js/,
+      grepInvert: [/skills\.spec\.js .*FE-13\b/, /entrance\.spec\.js .*FE-14\b/],
       workers: 2, // 同時最多 4 個動畫全開的分頁；再多會過載，量不準 1 秒內出現的動畫
       use: { ...devices['Desktop Chrome'], reducedMotion: 'no-preference' },
     },

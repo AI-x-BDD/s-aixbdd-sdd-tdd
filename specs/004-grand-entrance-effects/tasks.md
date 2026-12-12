@@ -68,7 +68,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T002 [非 TDD] 在 `frontend/playwright.config.js` 設定過場測試 `entrance.spec.js` 的執行專案：`motion` 專案（動畫全開）的 `testMatch` 加入 `entrance.spec.js`，只排除它的 FE-14；`chromium` 專案（減少動態）只執行 `entrance.spec.js` 的 FE-14。篩選時要帶檔名，不能影響 `skills.spec.js` 與 `chat.spec.js` 中同樣以 `FE-` 開頭的測試（research §4）。原因：測試環境設定，本身不是被測行為
+- [X] T002 [非 TDD] 在 `frontend/playwright.config.js` 設定過場測試 `entrance.spec.js` 的執行專案：`motion` 專案（動畫全開）的 `testMatch` 加入 `entrance.spec.js`，只排除它的 FE-14；`chromium` 專案（減少動態）只執行 `entrance.spec.js` 的 FE-14。篩選時要帶檔名，不能影響 `skills.spec.js` 與 `chat.spec.js` 中同樣以 `FE-` 開頭的測試（research §4）。原因：測試環境設定，本身不是被測行為
   - **Must Read**
     - `testplan.md` → 環境「動效」 — Why：哪個案例要減少動態
     - `research.md` → §4 — Why：兩個 Playwright 專案的分工
