@@ -208,6 +208,7 @@ class Room:
 
     def change_secret(self, player_id: PlayerId, secret: str) -> None:
         """對戰中換成新答案；檢查都通過才算用過（FR-005、FR-006）。"""
+        self._require_no_skill_this_turn(player_id)
         self._require_skill_unused(player_id, SkillKind.CHANGE_SECRET)
         seat = self.seat_of(player_id)
         secret = parse_number(secret)
@@ -218,6 +219,8 @@ class Room:
 
     def _require_no_skill_this_turn(self, player_id: PlayerId) -> None:
         """一回合只能用一個技能：用過後還沒換人就是同一回合（FR-010）。"""
+        if self._triple_guesses_left(player_id) > 0:
+            raise NotAllowedNow("一回合只能用一個技能")
         for use in self.skill_uses:
             if use.player_id == player_id and use.guess_count == len(self.guesses):
                 raise NotAllowedNow("一回合只能用一個技能")
