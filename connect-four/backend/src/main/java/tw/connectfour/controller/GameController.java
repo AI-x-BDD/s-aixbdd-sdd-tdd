@@ -68,6 +68,11 @@ class GameController {
         return ResponseEntity.badRequest().body(new ApiError("INVALID_REQUEST", "請檢查輸入資料。"));
     }
 
+    @ExceptionHandler(GameService.GameFinishedException.class)
+    ResponseEntity<ApiError> gameFinished() {
+        return conflict("GAME_FINISHED", "這場對局已結束。");
+    }
+
     @ExceptionHandler(GameService.StaleTurnException.class)
     ResponseEntity<ApiError> staleTurn() {
         return conflict("STALE_TURN", "回合已更新，請查看最新棋盤。");

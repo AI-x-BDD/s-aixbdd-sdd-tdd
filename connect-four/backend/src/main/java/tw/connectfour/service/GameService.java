@@ -24,6 +24,8 @@ public class GameService {
 
     public static final class GameNotFoundException extends RuntimeException {}
 
+    public static final class GameFinishedException extends RuntimeException {}
+
     public static final class StaleTurnException extends RuntimeException {}
 
     private record Session(Mode mode, Game game, Instant lastActivity) {}
@@ -51,7 +53,11 @@ public class GameService {
 
     public synchronized MoveResponse play(UUID id, int column, int expectedTurn) {
         var session = find(id);
-        if (!Objects.equals(session.game().snapshot().turnNumber(), expectedTurn)) {
+        var state = session.game().snapshot();
+        if (state.result() != Game.Result.IN_PROGRESS) {
+            throw new GameFinishedException();
+        }
+        if (!Objects.equals(state.turnNumber(), expectedTurn)) {
             throw new StaleTurnException();
         }
         var move = session.game().play(column);
