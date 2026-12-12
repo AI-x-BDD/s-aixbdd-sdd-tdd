@@ -161,7 +161,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
 
 ### Acceptance Journey（F2、F4）
 
-- [ ] T018 [US2] /tdd 紅燈 FE-06 在 `frontend/e2e/entrance.spec.js` 為「開新房與加入房間都以閃光進入」寫失敗的測試（US2-1、US2-2、US2-3、FR-005、NFR-002、SC-001）
+- [X] T018 [US2] /tdd 紅燈 FE-06 在 `frontend/e2e/entrance.spec.js` 為「開新房與加入房間都以閃光進入」寫失敗的測試（US2-1、US2-2、US2-3、FR-005、NFR-002、SC-001）
   - **Must Read**
     - `testplan.md` → FE-06 — Why：Journey 的步驟、觀測通道與每一步的預期輸出
     - `testplan.md` → Fixture「兩位已輸入暱稱的瀏覽器玩家」 — Why：前置條件的建立步驟

@@ -1,6 +1,6 @@
 // 004 封面與進場過場：依 specs/004-grand-entrance-effects/testplan.md 的案例
 import { expect, test } from '@playwright/test'
-import { closePlayers } from './players.js'
+import { closePlayers, uniqueCode } from './players.js'
 
 // 本檔自己開的瀏覽器 context，測試結束後關閉
 const contexts = []
@@ -71,6 +71,30 @@ async function enteredPlayer(browser, nickname) {
   await page.getByRole('button', { name: '進入平臺' }).click()
   await expect(page.getByLabel('配對碼')).toBeVisible()
   return page
+}
+
+// 記錄開始後，這種特效第一次出現的那一個，從 since（頁面時間，毫秒）到消失經過幾毫秒；還沒消失時是 null
+async function goneAfter(page, kind, since) {
+  return page.evaluate(
+    ({ kind, since }) => {
+      const effect = window.effects.find((e) => e.kind === kind)
+      return effect?.goneAt ? effect.goneAt - since : null
+    },
+    { kind, since },
+  )
+}
+
+// 頁面目前的時間（毫秒），和特效記錄用同一個時鐘
+function now(page) {
+  return page.evaluate(() => Date.now())
+}
+
+// 在「配對碼」輸入配對碼並按「配對」，回傳按下前的頁面時間
+async function submitCode(page, code) {
+  await page.getByLabel('配對碼').fill(code)
+  const pressedAt = await now(page)
+  await page.getByRole('button', { name: '配對' }).click()
+  return pressedAt
 }
 
 test('FE-01 開場動畫、新標題與大字配對碼', async ({ browser }) => {
@@ -177,4 +201,38 @@ test('FE-05 重新整理網頁再播一次開場動畫', async ({ browser }) => 
   await expect.poll(() => countOf(page, 'intro-effect'), { intervals: [50] }).toBe(1)
   await expect(page.getByLabel('暱稱')).toBeVisible()
   await expect(title(page)).toHaveText(TITLE)
+})
+
+test('FE-06 開新房與加入房間都以閃光進入', async ({ browser }) => {
+  // Arrange
+  const ming = await enteredPlayer(browser, '小明')
+  const hua = await enteredPlayer(browser, '小華')
+  const code = uniqueCode()
+  await watchEffects(ming)
+
+  // Act 1
+  const mingPressedAt = await submitCode(ming, code)
+
+  // Assert 1
+  await expect(ming.getByTestId('match-splash')).toContainText('配對，已進入對戰房間')
+  await expect.poll(() => goneAfter(ming, 'match-splash', mingPressedAt), { intervals: [50] }).not.toBeNull()
+  expect(await goneAfter(ming, 'match-splash', mingPressedAt)).toBeLessThanOrEqual(2_000)
+  expect(await countOf(ming, 'screen-flash')).toBe(1)
+  await expect(ming.getByText('等待對手加入')).toBeVisible()
+
+  // Act 2
+  await watchEffects(ming)
+  await watchEffects(hua)
+  const huaPressedAt = await submitCode(hua, code)
+
+  // Assert 2
+  await expect(hua.getByTestId('match-splash')).toContainText('配對，已進入對戰房間')
+  await expect.poll(() => goneAfter(hua, 'match-splash', huaPressedAt), { intervals: [50] }).not.toBeNull()
+  expect(await goneAfter(hua, 'match-splash', huaPressedAt)).toBeLessThanOrEqual(2_000)
+  expect(await countOf(hua, 'screen-flash')).toBe(1)
+  await expect(hua.getByTestId('players')).toContainText('小明')
+  await expect(hua.getByTestId('players')).toContainText('小華')
+  await expect(ming.getByTestId('players')).toContainText('小華')
+  expect(await countOf(ming, 'match-splash')).toBe(0)
+  for (const page of [ming, hua]) await expect(title(page)).toHaveText(TITLE)
 })
