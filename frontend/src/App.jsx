@@ -73,14 +73,19 @@ function CodeForm({ player, onMatched }) {
   const [error, setError] = useState('')
   // 送出失敗時 4 個位數格與輸入欄顯示紅框，輸入改變後移除（ui/plan §4「欄位驗證錯誤」）
   const [invalid, setInvalid] = useState(false)
+  // 送出後到回應前為配對中：按鈕顯示「配對中…」，按鈕與欄位停用（ui/plan §4「配對中」）
+  const [pairing, setPairing] = useState(false)
 
   async function submit(e) {
     e.preventDefault()
+    setPairing(true)
     try {
       onMatched(await request('/matches', { method: 'POST', body: { code }, token: player.token }))
     } catch (err) {
       setError(err.message)
       setInvalid(true)
+    } finally {
+      setPairing(false)
     }
   }
 
@@ -102,6 +107,7 @@ function CodeForm({ player, onMatched }) {
           maxLength={4}
           autoComplete="off"
           aria-invalid={invalid}
+          disabled={pairing}
         />
         {/* 4 個大字位數格，逐位顯示輸入的配對碼（FR-004） */}
         <span className={invalid ? 'code-slots invalid' : 'code-slots'} aria-hidden="true">
@@ -112,7 +118,9 @@ function CodeForm({ player, onMatched }) {
           ))}
         </span>
       </label>
-      <button type="submit">配對</button>
+      <button type="submit" disabled={pairing}>
+        {pairing ? '配對中…' : '配對'}
+      </button>
       {error && <p role="alert">{error}</p>}
     </form>
   )

@@ -424,7 +424,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
     - `convergence.md` → G16 — Why：剩餘工作是錯誤時的紅框，證據指出 `App.jsx` 的暱稱欄、配對碼欄與位數格沒有錯誤狀態
     - `ui/plan.md` → §4「欄位驗證錯誤」 — Why：4 個位數格與輸入欄紅框的呈現
     - `ui/plan.md` → §5「暱稱空白」「配對碼格式錯誤」 — Why：兩個欄位的紅框與錯誤提示的位置
-- [ ] T054 [非 TDD] 在 `frontend/src/App.jsx` 的 `CodeForm`，送出配對碼後到回應前，把「配對」按鈕改為「配對中…」並停用按鈕與配對碼欄位，回應成功或失敗後恢復（FR-005、G17）。原因：convergence 缺口
+- [X] T054 [非 TDD] 在 `frontend/src/App.jsx` 的 `CodeForm`，送出配對碼後到回應前，把「配對」按鈕改為「配對中…」並停用按鈕與配對碼欄位，回應成功或失敗後恢復（FR-005、G17）。原因：convergence 缺口
   - **Must Read**
     - `convergence.md` → G17 — Why：剩餘工作是配對中狀態，證據指出 `CodeForm` 的 `submit` 與固定的「配對」按鈕
     - `ui/plan.md` → §4「配對中」 — Why：按鈕文字、停用的按鈕與欄位
