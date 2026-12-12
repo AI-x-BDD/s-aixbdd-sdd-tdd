@@ -612,3 +612,16 @@ test('FE-23 用過更改答案後雙方看到已用', async ({ browser }) => {
     await expect(statusOf(page, bName)).toContainText('連猜三次 可用')
   }
 })
+
+test('FE-24 更改答案後連猜三次按鈕停用', async ({ browser }) => {
+  // Arrange
+  const { b } = await bTurn(browser)
+
+  // Act
+  await changeSecret(b, '5079')
+
+  // Assert
+  await expect(b.getByRole('button', { name: '連猜三次' })).toBeDisabled()
+  await expect(b.getByText('一回合只能用一個技能')).toBeVisible()
+  await expect(b.getByText('輪到你了')).toBeVisible()
+})
