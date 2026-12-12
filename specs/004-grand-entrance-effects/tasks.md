@@ -301,7 +301,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
     - `testplan.md` → FE-14 — Why：要讓它通過的預期輸出與意圖
     - `ui/plan.md` → §5「系統設定減少動態」 — Why：三段動畫都不播放
     - `research.md` → §2 — Why：過場的觸發時機、計時器移除、特效層不接收點擊與動效狀態判斷
-- [ ] T045 [US3] /tdd 重構 FE-14 整理 `frontend/e2e/entrance.spec.js`、`frontend/src/App.jsx`、`frontend/src/EntranceEffects.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-009、SC-003）
+- [X] T045 [US3] /tdd 重構 FE-14 整理 `frontend/e2e/entrance.spec.js`、`frontend/src/App.jsx`、`frontend/src/EntranceEffects.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-009、SC-003）
   - **Must Read**
     - `testplan.md` → FE-14 — Why：重構後仍要成立的預期輸出
 
