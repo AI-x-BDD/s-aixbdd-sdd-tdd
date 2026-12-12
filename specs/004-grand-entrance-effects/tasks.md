@@ -257,7 +257,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
 - [X] T035 [US3] /tdd 重構 FE-11 整理 `frontend/e2e/entrance.spec.js`、`frontend/src/EntranceEffects.jsx`、`frontend/src/EntranceEffects.css`、`frontend/src/App.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（US3-1、US3-2、FR-007、NFR-003、NFR-004、SC-002）
   - **Must Read**
     - `testplan.md` → FE-11 — Why：重構後仍要成立的預期輸出
-- [ ] T036 [US3] [非 TDD] 更新 `frontend/e2e/skills.spec.js` 的 `battle`（Fixture「對戰中的瀏覽器玩家」）：T034 讓開局後在 `motion` 專案播放約 2 秒的開始過場，`battle` 看到雙方的「對戰中」後，再等雙方的 `data-testid="start-gate"` 消失才回傳；測試名稱與斷言不變，`chromium` 專案的 FE-13 不受影響（research §4）。原因：既有測試依賴被改變的行為
+- [X] T036 [US3] [非 TDD] 更新 `frontend/e2e/skills.spec.js` 的 `battle`（Fixture「對戰中的瀏覽器玩家」）：T034 讓開局後在 `motion` 專案播放約 2 秒的開始過場，`battle` 看到雙方的「對戰中」後，再等雙方的 `data-testid="start-gate"` 消失才回傳；測試名稱與斷言不變，`chromium` 專案的 FE-13 不受影響（research §4）。原因：既有測試依賴被改變的行為
   - **Must Read**
     - `testplan.md` → 測試組「前端畫面測試」 — Why：調整後要執行的完整測試命令
     - `research.md` → §2 — Why：開始過場的長度與觸發時機

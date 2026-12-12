@@ -14,6 +14,8 @@ async function battle(browser) {
   for (const page of [ming, hua]) await setSecretAndReady(page, '1234')
   await ming.getByRole('button', { name: '開始遊戲' }).click()
   for (const page of [ming, hua]) await expect(page.getByRole('heading', { name: '對戰中' })).toBeVisible()
+  // 動畫全開時，開局後有約 2 秒的開始過場（004 FR-007）；等它結束再開始量測技能動畫
+  for (const page of [ming, hua]) await expect(page.getByTestId('start-gate')).toHaveCount(0)
   const firstName = await ming.getByTestId('first-player').textContent()
   return firstName === '小明'
     ? { a: ming, b: hua, aName: '小明', bName: '小華' }
