@@ -29,7 +29,8 @@ public final class Game {
         var position = board.drop(column, nextParticipant);
         var move = new Move(nextParticipant, position.column(), position.row(), turnNumber);
         if (board.isHorizontalWin(position, nextParticipant)
-                || board.isVerticalWin(position, nextParticipant)) {
+                || board.isVerticalWin(position, nextParticipant)
+                || board.isAscendingWin(position, nextParticipant)) {
             winner = nextParticipant;
             return move;
         }

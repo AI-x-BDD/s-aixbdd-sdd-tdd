@@ -25,6 +25,10 @@ public final class Board {
         return isLineWin(position, participant, 1, 0);
     }
 
+    boolean isAscendingWin(Position position, Participant participant) {
+        return isLineWin(position, participant, -1, 1);
+    }
+
     private boolean isLineWin(Position position, Participant participant, int rowStep, int columnStep) {
         int forward = countInDirection(position, participant, rowStep, columnStep);
         int backward = countInDirection(position, participant, -rowStep, -columnStep);
