@@ -165,3 +165,16 @@ test('FE-04 只輸入 2 位時只填前 2 格', async ({ browser }) => {
   await expect(page.getByTestId('code-digit')).toHaveText(['0', '8', '', ''])
   await expect(page.getByLabel('配對碼')).toBeVisible()
 })
+
+test('FE-05 重新整理網頁再播一次開場動畫', async ({ browser }) => {
+  // Arrange
+  const page = await enteredPlayer(browser, '小明')
+
+  // Act
+  await page.reload()
+
+  // Assert
+  await expect.poll(() => countOf(page, 'intro-effect'), { intervals: [50] }).toBe(1)
+  await expect(page.getByLabel('暱稱')).toBeVisible()
+  await expect(title(page)).toHaveText(TITLE)
+})
