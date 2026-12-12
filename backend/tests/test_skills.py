@@ -676,3 +676,16 @@ def test_be39_不使用技能時照常換人(client):
     assert res.status_code == 200
     assert res.json()["game"]["turn_player_id"] == a.id
     assert res.json()["game"]["guesses"][0]["guess"] == "1458"
+
+
+def test_be40_送出猜測後不能更改答案(client):
+    # Arrange
+    a, b = b_turn(client)
+
+    # Act
+    res = a.post("skills/change-secret", {"secret": "5079"})
+
+    # Assert
+    assert res.status_code == 409
+    assert res.json()["detail"] == "還沒輪到你"
+    assert a.current_room()["my_secret"] == "1234"
