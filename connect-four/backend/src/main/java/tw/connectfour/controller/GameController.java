@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import tw.connectfour.domain.Game;
 import tw.connectfour.service.GameService;
 
 @RestController
@@ -65,6 +66,12 @@ class GameController {
     @ExceptionHandler({IllegalArgumentException.class, HttpMessageNotReadableException.class})
     ResponseEntity<ApiError> invalidRequest() {
         return ResponseEntity.badRequest().body(new ApiError("INVALID_REQUEST", "請檢查輸入資料。"));
+    }
+
+    @ExceptionHandler(Game.ColumnFullException.class)
+    ResponseEntity<ApiError> columnFull() {
+        return ResponseEntity.status(409)
+                .body(new ApiError("COLUMN_FULL", "這一欄已滿，請選擇其他欄。"));
     }
 
     @ExceptionHandler(GameService.GameNotFoundException.class)
