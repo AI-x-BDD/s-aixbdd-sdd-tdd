@@ -288,7 +288,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
     - `testplan.md` → FE-13 — Why：要讓它通過的預期輸出與意圖
     - `ui/plan.md` → §5「動畫中按下暫停動效」 — Why：大門立即消失並顯示目的畫面
     - `research.md` → §2 — Why：過場的觸發時機、計時器移除、特效層不接收點擊與動效狀態判斷
-- [ ] T042 [US3] /tdd 重構 FE-13 整理 `frontend/e2e/entrance.spec.js`、`frontend/src/EntranceEffects.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-010、US3-4）
+- [X] T042 [US3] /tdd 重構 FE-13 整理 `frontend/e2e/entrance.spec.js`、`frontend/src/EntranceEffects.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-010、US3-4）
   - **Must Read**
     - `testplan.md` → FE-13 — Why：重構後仍要成立的預期輸出
 - [ ] T043 [US3] /tdd 紅燈 FE-14 在 `frontend/e2e/entrance.spec.js` 為「減少動態時三段動畫都不播放」寫失敗的測試（FR-009、SC-003）
