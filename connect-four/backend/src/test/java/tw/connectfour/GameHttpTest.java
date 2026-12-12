@@ -138,6 +138,24 @@ class GameHttpTest {
         return response.getBody();
     }
 
+    @Test
+    @DisplayName("BE-15 HTTP 拒絕已送過的手數")
+    void rejectsRepeatedTurnOverHttp() {
+        // Arrange 準備
+        var path = createLocalGamePath();
+        var first = playMove(path, 4, 1);
+        assertThat(first.getStatusCode().value()).isEqualTo(200);
+        var before = first.getBody().required("game");
+
+        // Act 執行
+        var rejected = playMove(path, 4, 1);
+
+        // Assert 驗證
+        assertThat(rejected.getStatusCode().value()).isEqualTo(409);
+        assertThat(rejected.getBody().required("code").asText()).isEqualTo("STALE_TURN");
+        assertThat(readGame(path)).isEqualTo(before);
+    }
+
     private ResponseEntity<JsonNode> createGame(String mode) {
         return client.postForEntity("/api/games", Map.of("mode", mode), JsonNode.class);
     }
