@@ -550,3 +550,22 @@ test('FE-19 B 更改答案後繼續對戰', async ({ browser }) => {
   await expectBothSee(both, `${aName} 獲勝`)
   await expectBothSee(both, `${bName}的答案：5079`)
 })
+
+async function changeSecret(page, secret) {
+  await page.getByRole('button', { name: '更改答案' }).click()
+  await page.getByLabel('新答案（4 位數字）').fill(secret)
+  await page.getByRole('button', { name: '確認更改' }).click()
+}
+
+test('FE-20 新答案格式錯誤時提示', async ({ browser }) => {
+  // Arrange
+  const { a, b, bName } = await bTurn(browser)
+
+  // Act
+  await changeSecret(b, '1123')
+
+  // Assert
+  await expect(b.getByText('請輸入 4 個不重複的數字')).toBeVisible()
+  await settle(a, b)
+  for (const page of [a, b]) await expect(statusOf(page, bName)).toContainText('更改答案 可用')
+})

@@ -1121,7 +1121,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
 
 ### 前端（F1–F4）
 
-- [ ] T190 [US2] /tdd 紅燈 FE-20：在 `frontend/e2e/skills.spec.js` 為「新答案格式錯誤時提示」寫失敗的測試（FR-006、US2-5）
+- [X] T190 [US2] /tdd 紅燈 FE-20：在 `frontend/e2e/skills.spec.js` 為「新答案格式錯誤時提示」寫失敗的測試（FR-006、US2-5）
   - **Must Read**
     - `testplan.md` → FE-20 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
     - `testplan.md` → Fixture「輪到 B 的瀏覽器玩家」 — Why：前置條件的建立方式
