@@ -188,7 +188,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
     - `testplan.md` → FE-07 — Why：要讓它通過的預期輸出與意圖
     - `ui/plan.md` → §5「配對碼格式錯誤」 — Why：不閃光並停在配對碼畫面
     - `research.md` → §2 — Why：過場的觸發時機、計時器移除、特效層不接收點擊與動效狀態判斷
-- [ ] T023 [US2] /tdd 重構 FE-07 整理 `frontend/e2e/entrance.spec.js`、`frontend/src/App.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-006、US2-4）
+- [X] T023 [US2] /tdd 重構 FE-07 整理 `frontend/e2e/entrance.spec.js`、`frontend/src/App.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-006、US2-4）
   - **Must Read**
     - `testplan.md` → FE-07 — Why：重構後仍要成立的預期輸出
 - [ ] T024 [US2] /tdd 紅燈 FE-08 在 `frontend/e2e/entrance.spec.js` 為「暫停動效時直接進入房間」寫失敗的測試（FR-009、US2-5、SC-003）
