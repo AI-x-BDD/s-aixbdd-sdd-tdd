@@ -272,3 +272,17 @@ test('FE-08 暫停動效時直接進入房間', async ({ browser }) => {
   await expect(page.getByText('等待對手加入')).toBeVisible()
   await expect(page.getByRole('button', { name: '播放動效' })).toBeVisible()
 })
+
+test('FE-09 配對過場只閃光一次', async ({ browser }) => {
+  // Arrange
+  const page = await enteredPlayer(browser, '小明')
+  await watchEffects(page)
+
+  // Act
+  const pressedAt = await submitCode(page, uniqueCode())
+  await expect.poll(() => goneAfter(page, 'match-splash', pressedAt), { intervals: [50] }).not.toBeNull()
+  await page.waitForTimeout(1_000)
+
+  // Assert
+  expect(await countOf(page, 'screen-flash')).toBe(1)
+})
