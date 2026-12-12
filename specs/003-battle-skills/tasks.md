@@ -1239,7 +1239,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
 
 **Purpose**: Improvements that affect multiple user stories
 
-- [ ] T211 [P] [非 TDD] 請使用者看畫面，確認「連猜三次」與「更改答案」的動畫外觀可以分辨，並符合「咻咻咻」的效果（FR-011、US2-1）。原因：動畫外觀要由人判斷，testplan.md 不納入自動測試
+- [X] T211 [P] [非 TDD] 請使用者看畫面，確認「連猜三次」與「更改答案」的動畫外觀可以分辨，並符合「咻咻咻」的效果（FR-011、US2-1）。原因：動畫外觀要由人判斷，testplan.md 不納入自動測試
   - **Must Read**
     - `spec.md` → FR-011 — Why：動畫必須可以分辨
     - `ui/plan.md` → §4「連猜三次動畫播放中」「更改答案動畫播放中」 — Why：兩種動畫應有的外觀
