@@ -208,6 +208,7 @@ class Room:
 
     def change_secret(self, player_id: PlayerId, secret: str) -> None:
         """對戰中換成新答案；檢查都通過才算用過（FR-005、FR-006）。"""
+        self._require_turn_of(player_id)
         self._require_no_skill_this_turn(player_id)
         self._require_skill_unused(player_id, SkillKind.CHANGE_SECRET)
         seat = self.seat_of(player_id)
