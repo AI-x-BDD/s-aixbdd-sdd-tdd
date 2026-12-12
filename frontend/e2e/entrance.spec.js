@@ -238,3 +238,19 @@ test('FE-06 開新房與加入房間都以閃光進入', async ({ browser }) => 
   expect(await countOf(ming, 'match-splash')).toBe(0)
   for (const page of [ming, hua]) await expect(title(page)).toHaveText(TITLE)
 })
+
+test('FE-07 配對碼格式錯誤時不閃光', async ({ browser }) => {
+  // Arrange
+  const page = await enteredPlayer(browser, '小明')
+  await watchEffects(page)
+
+  // Act
+  await submitCode(page, '04a7')
+
+  // Assert
+  await expect(page.getByRole('alert')).toHaveText('請輸入 4 位數字的配對碼')
+  await page.waitForTimeout(300)
+  expect(await countOf(page, 'match-splash')).toBe(0)
+  expect(await countOf(page, 'screen-flash')).toBe(0)
+  await expect(page.getByLabel('配對碼')).toBeVisible()
+})

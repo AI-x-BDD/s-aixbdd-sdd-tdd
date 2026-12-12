@@ -179,7 +179,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
 
 ### 前端（F2、F4）
 
-- [ ] T021 [US2] /tdd 紅燈 FE-07 在 `frontend/e2e/entrance.spec.js` 為「配對碼格式錯誤時不閃光」寫失敗的測試（FR-006、US2-4）
+- [X] T021 [US2] /tdd 紅燈 FE-07 在 `frontend/e2e/entrance.spec.js` 為「配對碼格式錯誤時不閃光」寫失敗的測試（FR-006、US2-4）
   - **Must Read**
     - `testplan.md` → FE-07 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
     - `testplan.md` → Fixture「已輸入暱稱的瀏覽器玩家」 — Why：前置條件的建立步驟
