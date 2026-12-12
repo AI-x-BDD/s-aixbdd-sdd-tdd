@@ -98,4 +98,39 @@ class GameTest {
             }
         }
     }
+
+    @Test
+    @DisplayName("BE-07 左下到右上斜連四")
+    void winsFromBottomLeftToTopRight() {
+        // Arrange 準備
+        var game = new Game();
+        for (int column : new int[] {1, 2, 2, 3, 7, 3, 3, 4, 7, 4, 6, 4}) {
+            game.play(column);
+        }
+
+        // Act 執行
+        var move = game.play(4);
+
+        // Assert 驗證
+        assertThat(move).isEqualTo(new Game.Move(FIRST, 4, 3, 13));
+        assertThat(game.snapshot().result()).isEqualTo(WIN);
+        assertThat(game.snapshot().winner()).isEqualTo(FIRST);
+        assertBoard(game, ".......", ".......", "...A...", "..AB...", ".ABB..A", "ABBB.AA");
+    }
+
+    private void assertBoard(Game game, String... expectedRows) {
+        for (int row = 1; row <= 6; row++) {
+            for (int column = 1; column <= 7; column++) {
+                var expected = switch (expectedRows[row - 1].charAt(column - 1)) {
+                    case 'A' -> FIRST;
+                    case 'B' -> SECOND;
+                    case '.' -> null;
+                    default -> throw new IllegalArgumentException("未知的棋格");
+                };
+                assertThat(game.cellAt(row, column))
+                        .as("第 %d 列、第 %d 欄", row, column)
+                        .isEqualTo(expected);
+            }
+        }
+    }
 }
