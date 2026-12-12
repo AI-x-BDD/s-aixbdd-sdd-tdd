@@ -142,3 +142,26 @@ test('FE-03 開場動畫期間可以輸入暱稱', async ({ browser }) => {
   await expect(page.getByLabel('配對碼')).toBeVisible()
   await expect(title(page)).toHaveText(TITLE)
 })
+
+// Fixture「已輸入暱稱的瀏覽器玩家」：開啟網頁，等開場動畫結束，輸入暱稱並進入平臺，停在配對碼畫面
+async function enteredPlayer(browser, nickname) {
+  const page = await openBrowser(browser)
+  await page.goto('/')
+  await expect(page.getByTestId('intro-effect')).toHaveCount(0)
+  await page.getByLabel('暱稱').fill(nickname)
+  await page.getByRole('button', { name: '進入平臺' }).click()
+  await expect(page.getByLabel('配對碼')).toBeVisible()
+  return page
+}
+
+test('FE-04 只輸入 2 位時只填前 2 格', async ({ browser }) => {
+  // Arrange
+  const page = await enteredPlayer(browser, '小明')
+
+  // Act
+  await page.getByLabel('配對碼').fill('08')
+
+  // Assert
+  await expect(page.getByTestId('code-digit')).toHaveText(['0', '8', '', ''])
+  await expect(page.getByLabel('配對碼')).toBeVisible()
+})
