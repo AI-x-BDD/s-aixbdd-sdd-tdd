@@ -1098,7 +1098,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
 
 ### Acceptance Journey（F2–F4）
 
-- [ ] T187 [US2] /tdd 紅燈 FE-19：在 `frontend/e2e/skills.spec.js` 為「B 更改答案後繼續對戰」寫失敗的測試；動畫文字用「<暱稱> · 更改答案」（US2-1～US2-3、US2-8～US2-11、FR-005、FR-007、FR-008、FR-011、NFR-001、SC-002、SC-003、SC-004）
+- [X] T187 [US2] /tdd 紅燈 FE-19：在 `frontend/e2e/skills.spec.js` 為「B 更改答案後繼續對戰」寫失敗的測試；動畫文字用「<暱稱> · 更改答案」（US2-1～US2-3、US2-8～US2-11、FR-005、FR-007、FR-008、FR-011、NFR-001、SC-002、SC-003、SC-004）
   - **Must Read**
     - `testplan.md` → FE-19 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
     - `testplan.md` → Fixture「輪到 B 的瀏覽器玩家」 — Why：前置條件的建立方式

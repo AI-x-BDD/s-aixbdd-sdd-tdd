@@ -492,3 +492,61 @@ test('雙方接連用連猜三次，兩人的停牌都提示（FR-003）', async
   for (const name of [aName, bName]) await expectBothSee([a, b], `${name} 停牌，本回合已跳過`)
   await expect(a.getByText('輪到你了')).toBeVisible()
 })
+
+// Fixture「輪到 B 的瀏覽器玩家」：輪到 B，猜測紀錄有「A：1458 → 1A1B」
+async function bTurn(browser) {
+  const players = await battle(browser)
+  const { a, b, aName } = players
+  await guess(a, '1458')
+  await expectGuessLogged([a, b], `${aName}：1458 → 1A1B`)
+  return players
+}
+
+async function expectNoSecretOn(page, secret) {
+  await expect(page.locator('body')).not.toContainText(secret)
+}
+
+test('FE-19 B 更改答案後繼續對戰', async ({ browser }) => {
+  // Arrange
+  const { a, b, aName, bName } = await bTurn(browser)
+  const both = [a, b]
+  await watchEffects(a, b)
+
+  // Act 1
+  await b.getByRole('button', { name: '更改答案' }).click()
+
+  // Assert 1
+  await expect(b.getByLabel('新答案（4 位數字）')).toBeVisible()
+  await expectNoSecretOn(a, '5079')
+
+  // Act 2
+  await b.getByLabel('新答案（4 位數字）').fill('5079')
+  await b.getByRole('button', { name: '確認更改' }).click()
+  const pressedAt = Date.now()
+
+  // Assert 2
+  await expectEffects(both, 'skill-effect', [`${bName} · 更改答案`])
+  await expectShownWithinOneSecond(both, 'skill-effect', pressedAt)
+  for (const page of both)
+    await expect(page.getByTestId('guesses').getByRole('listitem')).toHaveText([
+      `${aName}：1458 → 1A1B`,
+      `${bName} 更改了答案`,
+    ])
+  await expect(b.getByText('輪到你了')).toBeVisible()
+  await expectNoSecretOn(a, '5079')
+
+  // Act 3
+  await guess(b, '5678')
+
+  // Assert 3
+  await expectGuessLogged(both, `${bName}：5678 → 0A0B`)
+  await expect(a.getByText('輪到你了')).toBeVisible()
+  await expectNoSecretOn(a, '5079')
+
+  // Act 4
+  await guess(a, '5079')
+
+  // Assert 4
+  await expectBothSee(both, `${aName} 獲勝`)
+  await expectBothSee(both, `${bName}的答案：5079`)
+})
