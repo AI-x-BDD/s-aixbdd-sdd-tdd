@@ -1246,7 +1246,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
 - [ ] T212 [P] [非 TDD] 上線前找 10 位首次使用技能的玩家試玩，不給說明，記錄成功使用兩種技能的人數，至少 9 位成功才通過（SC-005）。原因：testplan.md 不納入，需要真人量測
   - **Must Read**
     - `spec.md` → SC-005 — Why：量測對象與通過標準
-- [ ] T213 [非 TDD] 執行 `cd backend && uv run pytest`、`cd frontend && npm run test:e2e`、`npm run lint` 與 `npm run build`，確認全部通過，並記錄既有測試的通過率（NFR-001、NFR-002、SC-001～SC-004）。原因：回歸驗證
+- [X] T213 [非 TDD] 執行 `cd backend && uv run pytest`、`cd frontend && npm run test:e2e`、`npm run lint` 與 `npm run build`，確認全部通過，並記錄既有測試的通過率（NFR-001、NFR-002、SC-001～SC-004）。原因：回歸驗證
   - **Must Read**
     - `testplan.md` → 測試組「後端測試」、「前端畫面測試」 — Why：兩個完整的測試命令
     - `spec.md` → SC-001、SC-002、SC-003、SC-004 — Why：自動測試要支持的成功標準
