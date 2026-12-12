@@ -38,6 +38,26 @@
   top: 62%;
 }
 
+/* 更改答案：一道洋紅光刃斜向劃過 */
+.blade {
+  position: absolute;
+  top: 50%;
+  left: -60%;
+  width: 60%;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--magenta), var(--text));
+  box-shadow: 0 0 18px var(--magenta);
+  opacity: 0;
+  transform: rotate(-24deg);
+}
+
+.effect.change .effect-label {
+  text-shadow:
+    0 0 16px var(--magenta),
+    0 0 4px var(--void);
+}
+
 .effect-label {
   position: absolute;
   top: 44%;
@@ -66,6 +86,10 @@
     animation-delay: 0.24s;
   }
 
+  .effect.change .blade {
+    animation: blade-slash 0.6s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  }
+
   .effect.guess .streak {
     animation: streak-run 0.6s ease-out both;
   }
@@ -87,6 +111,22 @@
 
   100% {
     transform: translateX(180vw);
+    opacity: 0;
+  }
+}
+
+@keyframes blade-slash {
+  0% {
+    transform: rotate(-24deg) translateX(0);
+    opacity: 0;
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: rotate(-24deg) translateX(200vw);
     opacity: 0;
   }
 }

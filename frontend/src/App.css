@@ -372,6 +372,13 @@ ol {
   background: rgb(255 43 214 / 0.07);
 }
 
+/* 更改答案的標示：洋紅，和猜測紀錄區分（FR-007） */
+.guesses .changed {
+  border-color: var(--magenta);
+  color: var(--magenta);
+  background: rgb(255 43 214 / 0.07);
+}
+
 .guesses strong {
   float: right;
   font-family: var(--font-display);

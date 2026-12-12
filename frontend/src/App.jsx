@@ -151,14 +151,32 @@ function nicknameOf(room, id) {
   return room.players.find((p) => p.id === id)?.nickname ?? ''
 }
 
+// 猜測紀錄；更改答案的標示插在使用時已有的猜測之後（FR-007）
 function GuessLog({ room }) {
+  const { guesses, skill_uses } = room.game
+  const changesAt = (position) =>
+    skill_uses.filter((use) => use.skill === 'change_secret' && use.guess_count === position)
+  const rows = []
+  for (let position = 0; position <= guesses.length; position += 1) {
+    for (const use of changesAt(position)) {
+      rows.push(
+        <li key={`change-${use.id}`} className="changed">
+          {use.nickname} 更改了答案
+        </li>,
+      )
+    }
+    const g = guesses[position]
+    if (g) {
+      rows.push(
+        <li key={`guess-${position}`}>
+          {g.nickname}：{g.guess} → <strong>{g.a}A{g.b}B</strong>
+        </li>,
+      )
+    }
+  }
   return (
     <ol className="guesses" data-testid="guesses">
-      {room.game.guesses.map((g, i) => (
-        <li key={i}>
-          {g.nickname}：{g.guess} → <strong>{g.a}A{g.b}B</strong>
-        </li>
-      ))}
+      {rows}
     </ol>
   )
 }
@@ -221,11 +239,22 @@ function whyTripleGuessDisabled(game, playerId) {
   return ''
 }
 
+// 輪到自己、本局還沒用過、也不在連猜中，才可以更改答案（FR-005、FR-009、FR-010）
+function canChangeSecret(game, playerId) {
+  return (
+    game.turn_player_id === playerId &&
+    game.available_skills[playerId].includes('change_secret') &&
+    !game.triple_guess_remaining
+  )
+}
+
 function Playing({ player, room, act, guessError }) {
   const [number, setNumber] = useState('')
   const myTurn = room.game.turn_player_id === player.id
   const skillHint = whyTripleGuessDisabled(room.game, player.id)
   const skippedPlayers = useSkippedPlayers(room.game)
+  const [changingSecret, setChangingSecret] = useState(false)
+  const [newSecret, setNewSecret] = useState('')
 
   return (
     <div className="screen">
@@ -250,9 +279,45 @@ function Playing({ player, room, act, guessError }) {
         </p>
       ))}
       <div className="actions">
-        <TripleGuessButton disabled={Boolean(skillHint)} onConfirm={() => act('POST', 'skills/triple-guess')} />
+        <TripleGuessButton
+          disabled={Boolean(skillHint) || changingSecret}
+          onConfirm={() => act('POST', 'skills/triple-guess')}
+        />
+        <button
+          type="button"
+          className="outline"
+          disabled={!canChangeSecret(room.game, player.id) || changingSecret}
+          onClick={() => setChangingSecret(true)}
+        >
+          更改答案
+        </button>
       </div>
+      {changingSecret && (
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault()
+            if (await act('POST', 'skills/change-secret', { secret: newSecret })) setChangingSecret(false)
+          }}
+        >
+          <label>
+            新答案（4 位數字）
+            <input
+              className="digits"
+              value={newSecret}
+              onChange={(e) => setNewSecret(e.target.value)}
+              inputMode="numeric"
+            />
+          </label>
+          <div className="actions">
+            <button type="button" className="outline" onClick={() => setChangingSecret(false)}>
+              取消
+            </button>
+            <button type="submit">確認更改</button>
+          </div>
+        </form>
+      )}
       {skillHint && <p className="hint">{skillHint}</p>}
+      {myTurn && room.game.triple_guess_remaining && <p className="hint">連猜中，先完成三次猜測</p>}
       {room.game.triple_guess_remaining && (
         <p className="remaining">連猜三次剩餘 {room.game.triple_guess_remaining} 次</p>
       )}

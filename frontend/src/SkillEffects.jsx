@@ -5,7 +5,7 @@ import { TRIPLE_GUESSES } from './skills.js'
 const SKILL_MS = 1500
 const GUESS_MS = 600
 
-const SKILL_NAMES = { triple_guess: '連猜三次' }
+const SKILL_NAMES = { triple_guess: '連猜三次', change_secret: '更改答案' }
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 
@@ -41,7 +41,7 @@ export default function SkillEffects({ game, motion }) {
       play(
         still
           ? { key: `skill-${use.id}`, kind: 'still', text: `${use.nickname} 使用了${skill}` }
-          : { key: `skill-${use.id}`, kind: 'skill', text: `${use.nickname} · ${skill}` },
+          : { key: `skill-${use.id}`, kind: 'skill', skill: use.skill, text: `${use.nickname} · ${skill}` },
         SKILL_MS,
       )
     }
@@ -74,10 +74,21 @@ export default function SkillEffects({ game, motion }) {
       {effects
         .filter((effect) => effect.kind === 'skill')
         .map((effect) => (
-          <div key={effect.key} className="effect triple" data-testid="skill-effect">
-            <span className="streak" />
-            <span className="streak" />
-            <span className="streak" />
+          // 兩個技能外觀不同：連猜三次是三道青色速度線，更改答案是一道洋紅光刃（ui/plan.md §4）
+          <div
+            key={effect.key}
+            className={effect.skill === 'change_secret' ? 'effect change' : 'effect triple'}
+            data-testid="skill-effect"
+          >
+            {effect.skill === 'change_secret' ? (
+              <span className="blade" />
+            ) : (
+              <>
+                <span className="streak" />
+                <span className="streak" />
+                <span className="streak" />
+              </>
+            )}
             <p className="effect-label">{effect.text}</p>
           </div>
         ))}

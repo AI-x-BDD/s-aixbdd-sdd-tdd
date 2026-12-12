@@ -1104,7 +1104,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `testplan.md` → Fixture「輪到 B 的瀏覽器玩家」 — Why：前置條件的建立方式
     - `testplan.md` → 環境「先手」、「動效」 — Why：代換 A、B 的暱稱，以及執行本案例的瀏覽器設定
     - `testplan.md` → 測試組「前端畫面測試」 — Why：執行本案例測試的命令
-- [ ] T188 [US2] /tdd 綠燈 FE-19：依 Journey 步驟逐步推進，每一步只寫讓該步驟通過的最少實作：在 `frontend/src/App.jsx`、`frontend/src/App.css` 加入「更改答案」按鈕與新答案欄（「確認更改」「取消」），在猜測紀錄標示「<暱稱> 更改了答案」；新答案欄展開時停用「連猜三次」，連猜中停用「更改答案」並提示「連猜中，先完成三次猜測」；在 `frontend/src/SkillEffects.jsx`、`frontend/src/SkillEffects.css` 加入外觀不同的「<暱稱> · 更改答案」動畫（US2-1～US2-3、US2-8～US2-11、FR-005、FR-007、FR-008、FR-011、NFR-001、SC-002、SC-003、SC-004）
+- [X] T188 [US2] /tdd 綠燈 FE-19：依 Journey 步驟逐步推進，每一步只寫讓該步驟通過的最少實作：在 `frontend/src/App.jsx`、`frontend/src/App.css` 加入「更改答案」按鈕與新答案欄（「確認更改」「取消」），在猜測紀錄標示「<暱稱> 更改了答案」；新答案欄展開時停用「連猜三次」，連猜中停用「更改答案」並提示「連猜中，先完成三次猜測」；在 `frontend/src/SkillEffects.jsx`、`frontend/src/SkillEffects.css` 加入外觀不同的「<暱稱> · 更改答案」動畫（US2-1～US2-3、US2-8～US2-11、FR-005、FR-007、FR-008、FR-011、NFR-001、SC-002、SC-003、SC-004）
   - **Must Read**
     - `testplan.md` → FE-19 — Why：每個步驟的預期輸出
     - `testplan.md` → 測試組「前端畫面測試」 — Why：執行全部測試的命令
