@@ -57,7 +57,7 @@ description: "Task list for 四子棋 MVP implementation"
 
 **Purpose**: Project initialization and basic structure
 
-- [ ] T001 [非 TDD] 在 `connect-four/backend/pom.xml` 設定 Java 25、Spring Boot 3.5.16、JUnit 5 及 JaCoCo 0.8.14，建立 `connect-four/backend/src/main/java/tw/connectfour/ConnectFourApplication.java` 與 `connect-four/backend/src/main/resources/application.properties`，設定本機 8191。確認 Maven 可解析依賴並編譯（research §1、§4、§5）。原因：後端專案初始化。
+- [X] T001 [非 TDD] 在 `connect-four/backend/pom.xml` 設定 Java 25、Spring Boot 3.5.16、JUnit 5 及 JaCoCo 0.8.14，建立 `connect-four/backend/src/main/java/tw/connectfour/ConnectFourApplication.java` 與 `connect-four/backend/src/main/resources/application.properties`，設定本機 8191。確認 Maven 可解析依賴並編譯（research §1、§4、§5）。原因：後端專案初始化。
   - **Must Read**
     - `research.md` → §1 — Why：後端版本與分層
     - `research.md` → §4 — Why：開發後端綁定位置
