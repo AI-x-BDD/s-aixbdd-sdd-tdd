@@ -1,0 +1,74 @@
+/* 過場特效層：蓋在畫面最上層，不接收點擊 */
+.entrance {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.match-splash {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.screen-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+}
+
+.splash-text {
+  position: relative;
+  margin: 0;
+  padding: 14px 28px;
+  border-block: 1px solid var(--cyan);
+  font-size: clamp(1.4rem, 6vw, 2.2rem);
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  color: var(--text);
+  text-shadow:
+    0 0 14px var(--cyan),
+    0 0 32px var(--magenta);
+  background: rgb(3 5 12 / 0.82);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 閃光：全畫面一閃，0.25 秒內結束，每段過場只有一次（NFR-004） */
+  .screen-flash {
+    animation: screen-flash 0.25s ease-out both;
+  }
+
+  /* 文字：閃光後放大出現，最後「咻」地往右掃出畫面 */
+  .splash-text {
+    animation:
+      splash-in 0.35s cubic-bezier(0.2, 0.9, 0.2, 1) 0.1s both,
+      splash-out 0.35s cubic-bezier(0.6, 0, 0.8, 0.4) 1.2s forwards;
+  }
+}
+
+@keyframes screen-flash {
+  30% {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes splash-in {
+  from {
+    opacity: 0;
+    transform: scale(1.6);
+    filter: blur(6px);
+  }
+}
+
+@keyframes splash-out {
+  to {
+    opacity: 0;
+    transform: translateX(80vw) skewX(-20deg);
+  }
+}

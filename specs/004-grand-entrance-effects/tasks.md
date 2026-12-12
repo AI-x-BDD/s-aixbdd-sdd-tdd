@@ -166,7 +166,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
     - `testplan.md` → FE-06 — Why：Journey 的步驟、觀測通道與每一步的預期輸出
     - `testplan.md` → Fixture「兩位已輸入暱稱的瀏覽器玩家」 — Why：前置條件的建立步驟
     - `testplan.md` → 環境「配對碼」 — Why：每個案例使用專用的配對碼
-- [ ] T019 [US2] /tdd 綠燈 FE-06 依 Journey 步驟逐步推進，每一步只寫讓該步驟通過的最少實作：新增 `frontend/src/EntranceEffects.jsx`、`frontend/src/EntranceEffects.css`，顯示 `data-testid="match-splash"`（文字「配對，已進入對戰房間」）與 `data-testid="screen-flash"`；`frontend/src/App.jsx` 只在 `POST /api/matches` 成功時觸發，並先存入房間；特效層不接收點擊，計時器在 2 秒內移除；「配對中…」與「已加入」提示見 Notes 待確認 3（US2-1、US2-2、US2-3、FR-005、NFR-002、SC-001）
+- [X] T019 [US2] /tdd 綠燈 FE-06 依 Journey 步驟逐步推進，每一步只寫讓該步驟通過的最少實作：新增 `frontend/src/EntranceEffects.jsx`、`frontend/src/EntranceEffects.css`，顯示 `data-testid="match-splash"`（文字「配對，已進入對戰房間」）與 `data-testid="screen-flash"`；`frontend/src/App.jsx` 只在 `POST /api/matches` 成功時觸發，並先存入房間；特效層不接收點擊，計時器在 2 秒內移除；「配對中…」與「已加入」提示見 Notes 待確認 3（US2-1、US2-2、US2-3、FR-005、NFR-002、SC-001）
   - **Must Read**
     - `testplan.md` → FE-06 — Why：每一步要通過的預期輸出
     - `ui/plan.md` → §4「配對閃光過場播放中」 — Why：閃光、文字與退場的順序與長度

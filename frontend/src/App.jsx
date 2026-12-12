@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { request } from './api.js'
 import Backdrop from './Backdrop.jsx'
 import ChatDrawer from './ChatDrawer.jsx'
+import EntranceEffects from './EntranceEffects.jsx'
 import SkillEffects from './SkillEffects.jsx'
 import { TRIPLE_GUESSES } from './skills.js'
 import './App.css'
@@ -492,6 +493,8 @@ export default function App() {
   const [room, setRoom] = useState(null)
   const [motion, setMotion] = useState(true)
   const intro = useIntro()
+  // 配對成功的次數；每加一就播放一次配對閃光
+  const [matchCount, setMatchCount] = useState(0)
 
   const roomId = room?.id
   // 離開房間時加一：離開前已送出、離開後才到的輪詢回應就會被丟掉，不會把玩家拉回房間
@@ -536,11 +539,20 @@ export default function App() {
           {player && <p className="me">玩家：{player.nickname}</p>}
         </header>
         {!player && <NicknameForm onEnter={setPlayer} />}
-        {player && !room && <CodeForm player={player} onMatched={setRoom} />}
+        {player && !room && (
+          <CodeForm
+            player={player}
+            onMatched={(matched) => {
+              setRoom(matched)
+              setMatchCount((count) => count + 1)
+            }}
+          />
+        )}
         {player && room && (
           <Room player={player} room={room} setRoom={setRoom} onBack={leaveRoom} motion={motion} />
         )}
       </main>
+      <EntranceEffects matchCount={matchCount} />
     </div>
   )
 }
