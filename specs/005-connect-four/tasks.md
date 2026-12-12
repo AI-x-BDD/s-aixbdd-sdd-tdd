@@ -164,7 +164,7 @@ description: "Task list for 四子棋 MVP implementation"
     - `testplan.md` → BE-03 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `testplan.md` → 測試組「後端測試」 — Why：執行本案例與同端點回歸的命令
 
-- [ ] T016 [US2] /tdd 紅燈 BE-04 在 `connect-four/backend/src/test/java/tw/connectfour/GameTest.java` 加入「滿欄拒絕落子」的失敗測試，依案例觀測通道確認失敗原因（FR-004、US2-3）。
+- [X] T016 [US2] /tdd 紅燈 BE-04 在 `connect-four/backend/src/test/java/tw/connectfour/GameTest.java` 加入「滿欄拒絕落子」的失敗測試，依案例觀測通道確認失敗原因（FR-004、US2-3）。
   - **Must Read**
     - `testplan.md` → BE-04 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `testplan.md` → 測試組「後端測試」 — Why：執行本案例與同端點回歸的命令

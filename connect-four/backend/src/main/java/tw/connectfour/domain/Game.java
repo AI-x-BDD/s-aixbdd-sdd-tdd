@@ -7,6 +7,12 @@ public final class Game {
 
     public record Snapshot(Participant nextParticipant, Integer turnNumber, Result result) {}
 
+    public static final class ColumnFullException extends RuntimeException {}
+
+    public Participant cellAt(int row, int column) {
+        throw new UnsupportedOperationException("尚未實作對局格位查詢");
+    }
+
     private final Board board = new Board();
     private Participant nextParticipant = Participant.FIRST;
     private int turnNumber = 1;
