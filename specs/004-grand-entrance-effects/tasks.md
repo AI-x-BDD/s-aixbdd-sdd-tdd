@@ -419,7 +419,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
   - **Must Read**
     - `convergence.md` → G15 — Why：剩餘工作要求改完後請使用者再看一次畫面（同 T046）
     - `spec.md` → FR-001、FR-007 — Why：開場與開始過場要呈現的效果
-- [ ] T053 [非 TDD] 在 `frontend/src/App.jsx` 的 `NicknameForm` 與 `CodeForm`，送出失敗時為暱稱欄與配對碼欄設 `aria-invalid="true"`，並為 `code-slots` 加上錯誤狀態；在 `frontend/src/App.css` 讓錯誤狀態的 `.code-digit` 與暱稱欄顯示紅框；輸入改變後移除錯誤狀態（FR-006、FR-004、G16）。原因：convergence 缺口
+- [X] T053 [非 TDD] 在 `frontend/src/App.jsx` 的 `NicknameForm` 與 `CodeForm`，送出失敗時為暱稱欄與配對碼欄設 `aria-invalid="true"`，並為 `code-slots` 加上錯誤狀態；在 `frontend/src/App.css` 讓錯誤狀態的 `.code-digit` 與暱稱欄顯示紅框；輸入改變後移除錯誤狀態（FR-006、FR-004、G16）。原因：convergence 缺口
   - **Must Read**
     - `convergence.md` → G16 — Why：剩餘工作是錯誤時的紅框，證據指出 `App.jsx` 的暱稱欄、配對碼欄與位數格沒有錯誤狀態
     - `ui/plan.md` → §4「欄位驗證錯誤」 — Why：4 個位數格與輸入欄紅框的呈現

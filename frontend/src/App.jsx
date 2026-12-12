@@ -34,6 +34,8 @@ function Kicker({ children }) {
 function NicknameForm({ onEnter }) {
   const [nickname, setNickname] = useState('')
   const [error, setError] = useState('')
+  // 送出失敗時暱稱欄顯示紅框，輸入改變後移除（ui/plan §5「暱稱空白」）
+  const [invalid, setInvalid] = useState(false)
 
   async function submit(e) {
     e.preventDefault()
@@ -41,6 +43,7 @@ function NicknameForm({ onEnter }) {
       onEnter(await request('/players', { method: 'POST', body: { nickname } }))
     } catch (err) {
       setError(err.message)
+      setInvalid(true)
     }
   }
 
@@ -50,7 +53,14 @@ function NicknameForm({ onEnter }) {
       <h2>輸入暱稱</h2>
       <label>
         暱稱
-        <input value={nickname} onChange={(e) => setNickname(e.target.value)} />
+        <input
+          value={nickname}
+          onChange={(e) => {
+            setNickname(e.target.value)
+            setInvalid(false)
+          }}
+          aria-invalid={invalid}
+        />
       </label>
       <button type="submit">進入平臺</button>
       {error && <p role="alert">{error}</p>}
@@ -61,6 +71,8 @@ function NicknameForm({ onEnter }) {
 function CodeForm({ player, onMatched }) {
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
+  // 送出失敗時 4 個位數格與輸入欄顯示紅框，輸入改變後移除（ui/plan §4「欄位驗證錯誤」）
+  const [invalid, setInvalid] = useState(false)
 
   async function submit(e) {
     e.preventDefault()
@@ -68,6 +80,7 @@ function CodeForm({ player, onMatched }) {
       onMatched(await request('/matches', { method: 'POST', body: { code }, token: player.token }))
     } catch (err) {
       setError(err.message)
+      setInvalid(true)
     }
   }
 
@@ -81,13 +94,17 @@ function CodeForm({ player, onMatched }) {
         <input
           className="code-input"
           value={code}
-          onChange={(e) => setCode(e.target.value)}
+          onChange={(e) => {
+            setCode(e.target.value)
+            setInvalid(false)
+          }}
           inputMode="numeric"
           maxLength={4}
           autoComplete="off"
+          aria-invalid={invalid}
         />
         {/* 4 個大字位數格，逐位顯示輸入的配對碼（FR-004） */}
-        <span className="code-slots" aria-hidden="true">
+        <span className={invalid ? 'code-slots invalid' : 'code-slots'} aria-hidden="true">
           {[0, 1, 2, 3].map((i) => (
             <span key={i} className="code-digit" data-testid="code-digit">
               {code[i] ?? ''}
