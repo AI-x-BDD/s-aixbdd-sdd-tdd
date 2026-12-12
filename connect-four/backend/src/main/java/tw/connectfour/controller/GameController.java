@@ -37,6 +37,23 @@ class GameController {
         return games.get(parseId(gameId));
     }
 
+    @PostMapping("/{gameId}/moves")
+    GameService.MoveResponse playMove(@PathVariable String gameId, @RequestBody JsonNode request) {
+        UUID id = parseId(gameId);
+        int column = requiredInt(request, "column", 7);
+        requiredInt(request, "expectedTurnNumber", 42);
+        return games.play(id, column);
+    }
+
+    private int requiredInt(JsonNode request, String field, int maximum) {
+        JsonNode value = request.path(field);
+        if (!value.isIntegralNumber() || !value.canConvertToInt()
+                || value.intValue() < 1 || value.intValue() > maximum) {
+            throw new IllegalArgumentException("落子資料格式錯誤");
+        }
+        return value.intValue();
+    }
+
     private UUID parseId(String gameId) {
         UUID id = UUID.fromString(gameId);
         if (!id.toString().equalsIgnoreCase(gameId)) {

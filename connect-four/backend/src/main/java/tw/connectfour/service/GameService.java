@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
@@ -17,6 +18,8 @@ public class GameService {
 
     public record GameSnapshot(UUID gameId, Mode mode, Participant[][] board,
             Participant nextParticipant, Integer turnNumber, Game.Result result, Participant winner) {}
+
+    public record MoveResponse(GameSnapshot game, List<Game.Move> moves) {}
 
     public static final class GameNotFoundException extends RuntimeException {}
 
@@ -41,6 +44,13 @@ public class GameService {
 
     public synchronized GameSnapshot get(UUID id) {
         return snapshot(id, find(id));
+    }
+
+    public synchronized MoveResponse play(UUID id, int column) {
+        var session = find(id);
+        var move = session.game().play(column);
+        games.put(id, new Session(session.mode(), session.game(), clock.instant()));
+        return new MoveResponse(snapshot(id, session), List.of(move));
     }
 
     private Session find(UUID id) {

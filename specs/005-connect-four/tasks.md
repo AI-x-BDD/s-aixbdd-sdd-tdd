@@ -328,7 +328,7 @@ description: "Task list for 四子棋 MVP implementation"
     - `testplan.md` → Fixture「雙人 HTTP 空局」 — Why：依公開邊界建立本案例的獨立資料
     - `testplan.md` → 測試組「後端測試」 — Why：執行本案例與同端點回歸的命令
 
-- [ ] T044 [US2] /tdd 綠燈 BE-13 在 `connect-four/backend/src/main/java/tw/connectfour/controller/GameController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/GameService.java` 使「雙人落子回傳落點與快照」通過。playMove（POST /api/games/{gameId}/moves） → 200，moves 恰有一手，為 FIRST 第 1 手、列 6、欄 4。game.board 該格為 FIRST，game.nextParticipant = SECOND，game.turnNumber = 2。執行案例與回歸（FR-003、FR-004、US2-1、US2-2）。
+- [X] T044 [US2] /tdd 綠燈 BE-13 在 `connect-four/backend/src/main/java/tw/connectfour/controller/GameController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/GameService.java` 使「雙人落子回傳落點與快照」通過。playMove（POST /api/games/{gameId}/moves） → 200，moves 恰有一手，為 FIRST 第 1 手、列 6、欄 4。game.board 該格為 FIRST，game.nextParticipant = SECOND，game.turnNumber = 2。執行案例與回歸（FR-003、FR-004、US2-1、US2-2）。
   - **Must Read**
     - `testplan.md` → BE-13 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `testplan.md` → Fixture「雙人 HTTP 空局」 — Why：依公開邊界建立本案例的獨立資料
