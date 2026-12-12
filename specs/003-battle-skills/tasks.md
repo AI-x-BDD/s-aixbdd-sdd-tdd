@@ -1314,3 +1314,17 @@ description: "Task list for 1A2B 對戰技能 implementation"
 - 待確認 3：合約沒有寫 `setSecret` 被拒絕時的 `detail`。影響 T181、T182、T184、T185；暫行做法：拋出 `NotAllowedNow`，測試只斷言 409，提示文字等 api-plan 補上
 - 待確認 4：畫面要顯示「本回合已跳過」，但合約只有 `stun_pending`，沒有「剛跳過」的欄位。影響 T070；暫行做法：前端看到 `stun_pending` 由 true 變成 false 時顯示，斷線期間錯過的不補
 - 待確認 5：動效暫停時的猜測短動畫，`ui/plan.md` §3.3 A7 寫改為靜態提示，`research.md` §5 寫不顯示。影響 T110；暫行做法：依 `research.md` §5 不顯示
+
+---
+
+## Phase 6: Convergence
+
+**Purpose**: 處理 `convergence.md` 第 1 輪的附加任務（G4）
+
+- [X] T214 [非 TDD] 在 `frontend/src/App.jsx` 讓新答案欄展開時「更改答案」按鈕保持可按：按鈕停用條件不再包含新答案欄展開，新答案被拒絕（例如顯示「請輸入 4 個不重複的數字」）後仍可按；「連猜三次」按鈕在新答案欄展開時照常停用（FR-006、G4）。原因：convergence 缺口
+  - **Must Read**
+    - `convergence.md` → G4 — Why：剩餘工作是新答案欄展開時讓「更改答案」按鈕保持可按，證據指出程式位置在 `frontend/src/App.jsx:326` 的停用條件
+    - `ui/plan.md` → §5「更改答案重複數字」 — Why：新答案被拒絕後的畫面回饋，含「『更改答案』按鈕仍可按」與不記為已用
+    - `ui/plan.md` → §4「更改答案中」 — Why：新答案欄展開時只停用「連猜三次」
+
+**Checkpoint**: convergence.md 第 1 輪的附加任務完成，可以再執行 converge

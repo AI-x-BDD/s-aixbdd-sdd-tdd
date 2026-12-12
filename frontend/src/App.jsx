@@ -323,7 +323,7 @@ function Playing({ player, room, act, guessError, secretError }) {
         <button
           type="button"
           className="outline"
-          disabled={!canChangeSecret(room.game, player.id) || changingSecret}
+          disabled={!canChangeSecret(room.game, player.id)}
           onClick={() => setChangingSecret(true)}
         >
           更改答案
