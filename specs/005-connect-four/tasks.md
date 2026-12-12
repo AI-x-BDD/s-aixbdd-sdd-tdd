@@ -130,7 +130,7 @@ description: "Task list for 四子棋 MVP implementation"
     - `testplan.md` → BE-01 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `testplan.md` → 測試組「後端測試」 — Why：執行本案例與同端點回歸的命令
 
-- [ ] T010 [US2] /tdd 紅燈 BE-02 在 `connect-four/backend/src/test/java/tw/connectfour/BoardTest.java` 加入「同欄第二顆疊在上方」的失敗測試，依案例觀測通道確認失敗原因（FR-004、US2-2）。
+- [X] T010 [US2] /tdd 紅燈 BE-02 在 `connect-four/backend/src/test/java/tw/connectfour/BoardTest.java` 加入「同欄第二顆疊在上方」的失敗測試，依案例觀測通道確認失敗原因（FR-004、US2-2）。
   - **Must Read**
     - `testplan.md` → BE-02 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `testplan.md` → 測試組「後端測試」 — Why：執行本案例與同端點回歸的命令
