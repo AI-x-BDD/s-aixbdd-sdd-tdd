@@ -6,6 +6,7 @@ import tw.connectfour.domain.Game;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
+import static tw.connectfour.domain.Game.Result.DRAW;
 import static tw.connectfour.domain.Game.Result.IN_PROGRESS;
 import static tw.connectfour.domain.Game.Result.WIN;
 import static tw.connectfour.domain.Participant.FIRST;
@@ -135,6 +136,26 @@ class GameTest {
         assertThat(game.snapshot().result()).isEqualTo(WIN);
         assertThat(game.snapshot().winner()).isEqualTo(FIRST);
         assertBoard(game, ".......", ".......", "...A...", "...BA..", "A..BBA.", "AA.BBBA");
+    }
+
+    @Test
+    @DisplayName("BE-09 滿盤無連四判和局")
+    void drawsOnFullBoardWithoutFour() {
+        // Arrange 準備
+        var game = new Game();
+        for (int column : new int[] {
+                6, 3, 3, 4, 5, 7, 1, 7, 7, 2, 2, 6, 5, 3, 5, 7, 7, 1, 7, 5, 2,
+                1, 5, 3, 6, 5, 1, 3, 2, 1, 1, 4, 6, 6, 6, 4, 3, 2, 4, 2, 4}) {
+            game.play(column);
+        }
+
+        // Act 執行
+        var move = game.play(4);
+
+        // Assert 驗證
+        assertThat(move).isEqualTo(new Game.Move(SECOND, 4, 1, 42));
+        assertThat(game.snapshot()).isEqualTo(new Game.Snapshot(null, null, DRAW, null));
+        assertBoard(game, "ABABBAA", "BBBAABA", "AABABAB", "BABBAAA", "BAABABB", "ABBBAAB");
     }
 
     private void assertBoard(Game game, String... expectedRows) {

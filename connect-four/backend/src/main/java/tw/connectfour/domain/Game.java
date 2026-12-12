@@ -1,7 +1,7 @@
 package tw.connectfour.domain;
 
 public final class Game {
-    public enum Result { IN_PROGRESS, WIN }
+    public enum Result { IN_PROGRESS, WIN, DRAW }
 
     public record Move(Participant participant, int column, int row, int turnNumber) {}
 
