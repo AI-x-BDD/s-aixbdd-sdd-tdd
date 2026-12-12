@@ -158,6 +158,26 @@ class GameTest {
         assertBoard(game, "ABABBAA", "BBBAABA", "AABABAB", "BABBAAA", "BAABABB", "ABBBAAB");
     }
 
+    @Test
+    @DisplayName("BE-10 滿盤連四先判勝")
+    void awardsWinOnLastOpenCell() {
+        // Arrange 準備
+        var game = new Game();
+        for (int column : new int[] {
+                7, 3, 3, 3, 5, 5, 2, 2, 6, 2, 5, 1, 5, 4, 1, 2, 2, 6, 4, 4, 4,
+                7, 7, 6, 1, 4, 2, 4, 3, 3, 3, 5, 1, 5, 7, 1, 1, 6, 7, 7, 6}) {
+            game.play(column);
+        }
+
+        // Act 執行
+        var move = game.play(6);
+
+        // Assert 驗證
+        assertThat(move).isEqualTo(new Game.Move(SECOND, 6, 1, 42));
+        assertThat(game.snapshot()).isEqualTo(new Game.Snapshot(null, null, WIN, SECOND));
+        assertBoard(game, "AAABBBB", "BABBBAA", "ABAAABA", "ABBBABA", "ABAABBB", "BABBAAA");
+    }
+
     private void assertBoard(Game game, String... expectedRows) {
         for (int row = 1; row <= 6; row++) {
             for (int column = 1; column <= 7; column++) {
