@@ -1079,7 +1079,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
   - **Must Read**
     - `testplan.md` → BE-42 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「後端測試」 — Why：每一小步後執行全部測試的命令
-- [ ] T184 [US2] /tdd 紅燈 BE-43：在 `backend/tests/test_skills.py` 為「結束後不能用設定答案改答案」寫失敗的測試；只斷言 409，不斷言 `detail`，見 Notes 待確認 3（FR-005）
+- [X] T184 [US2] /tdd 紅燈 BE-43：在 `backend/tests/test_skills.py` 為「結束後不能用設定答案改答案」寫失敗的測試；只斷言 409，不斷言 `detail`，見 Notes 待確認 3（FR-005）
   - **Must Read**
     - `testplan.md` → BE-43 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
     - `testplan.md` → Fixture「對戰中房間」 — Why：前置條件的建立方式

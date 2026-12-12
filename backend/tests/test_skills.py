@@ -715,3 +715,16 @@ def test_be42_對戰中不能用設定答案改答案(client):
     # Assert
     assert res.status_code == 409
     assert b.current_room()["my_secret"] == "1234"
+
+
+def test_be43_結束後不能用設定答案改答案(client):
+    # Arrange
+    a, b = battle(client)
+    a.post("guesses", {"guess": "1234"})
+
+    # Act
+    res = b.put("secret", {"secret": "5079"})
+
+    # Assert
+    assert res.status_code == 409
+    assert b.current_room()["my_secret"] == "1234"
