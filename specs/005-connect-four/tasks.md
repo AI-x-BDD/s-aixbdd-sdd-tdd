@@ -78,7 +78,7 @@ description: "Task list for 四子棋 MVP implementation"
     - `research.md` → §5 — Why：健康探針與真實 HTTP 測試命令
     - `testplan.md` → 環境「SETUP-01」 — Why：煙霧案例編號、呼叫與預期回應
 
-- [ ] T005 [非 TDD] 在 `connect-four/frontend/playwright.config.js` 綁定 5192、8192，並設定 Chromium 與兩個啟動程序。新增 `connect-four/frontend/e2e/smoke.spec.js` 測試名以 SETUP-02 開頭，經前端 /api/health 查證真的後端。執行 npx playwright install chromium 與 npx playwright test，確認煙霧案例至少 1 個通過（research §4、§5）。原因：首次安裝瀏覽器與端對端環境驗證。
+- [X] T005 [非 TDD] 在 `connect-four/frontend/playwright.config.js` 綁定 5192、8192，並設定 Chromium 與兩個啟動程序。新增 `connect-four/frontend/e2e/smoke.spec.js` 測試名以 SETUP-02 開頭，經前端 /api/health 查證真的後端。執行 npx playwright install chromium 與 npx playwright test，確認煙霧案例至少 1 個通過（research §4、§5）。原因：首次安裝瀏覽器與端對端環境驗證。
   - **Must Read**
     - `research.md` → §4 — Why：隔離連接埠與 Vite proxy
     - `research.md` → §5 — Why：Playwright 啟動設定及健康回應
