@@ -70,14 +70,16 @@ class GameController {
 
     @ExceptionHandler(GameService.StaleTurnException.class)
     ResponseEntity<ApiError> staleTurn() {
-        return ResponseEntity.status(409)
-                .body(new ApiError("STALE_TURN", "回合已更新，請查看最新棋盤。"));
+        return conflict("STALE_TURN", "回合已更新，請查看最新棋盤。");
     }
 
     @ExceptionHandler(Game.ColumnFullException.class)
     ResponseEntity<ApiError> columnFull() {
-        return ResponseEntity.status(409)
-                .body(new ApiError("COLUMN_FULL", "這一欄已滿，請選擇其他欄。"));
+        return conflict("COLUMN_FULL", "這一欄已滿，請選擇其他欄。");
+    }
+
+    private ResponseEntity<ApiError> conflict(String code, String message) {
+        return ResponseEntity.status(409).body(new ApiError(code, message));
     }
 
     @ExceptionHandler(GameService.GameNotFoundException.class)
