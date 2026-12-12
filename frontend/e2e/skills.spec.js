@@ -582,3 +582,19 @@ test('FE-21 新答案和目前答案相同時提示', async ({ browser }) => {
   await settle(a, b)
   for (const page of [a, b]) await expect(statusOf(page, bName)).toContainText('更改答案 可用')
 })
+
+test('FE-22 取消更改答案不算用過', async ({ browser }) => {
+  // Arrange
+  const { a, b, bName } = await bTurn(browser)
+
+  // Act
+  await b.getByRole('button', { name: '更改答案' }).click()
+  await b.getByLabel('新答案（4 位數字）').fill('5079')
+  await b.getByRole('button', { name: '取消' }).click()
+  await settle(a, b)
+
+  // Assert
+  await expect(b.getByLabel('新答案（4 位數字）')).toHaveCount(0)
+  await expect(statusOf(b, bName)).toContainText('更改答案 可用')
+  await expect(b.getByText('你的答案：1234')).toBeVisible()
+})
