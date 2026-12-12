@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1A2B 猜數字對戰｜封面與進場過場</title>
+<style>
+  /* 視覺風格（ui/plan.md 第 2 節） */
+  :root {
+    --bg: #03050c;
+    --surface: #0a1226;
+    --ink: #e6f6ff;
+    --muted: #8fa8c4;
+    --line: rgb(0 240 255 / 0.32);
+    --primary: #00f0ff;
+    --primary-soft: rgb(0 240 255 / 0.14);
+    --magenta: #ff2bd6;
+    --magenta-soft: rgb(255 43 214 / 0.16);
+    --danger: #ff6b8b;
+    --danger-soft: rgb(255 107 139 / 0.14);
+    --pending: #f8ff3c;
+    --pending-soft: rgb(248 255 60 / 0.12);
+    --success: #00f0ff;
+    --success-soft: rgb(0 240 255 / 0.12);
+    --radius: 4px;
+    --shadow: 0 0 24px rgb(0 240 255 / 0.18), 0 0 60px rgb(255 43 214 / 0.12);
+    --font: "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+    --font-display: "Orbitron", "Noto Sans TC", "PingFang TC", sans-serif;
+    --font-mono: "Share Tech Mono", "Noto Sans TC", "PingFang TC", monospace;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--font); overflow-x: hidden; }
+  button, input { font: inherit; }
+  .num { font-family: var(--font-mono); letter-spacing: 0.12em; }
+  .muted { color: var(--muted); }
+
+  /* 舞台背景：全部不接收點擊 */
+  .backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: radial-gradient(closest-side circle at 0 0, rgb(0 240 255 / 0.3), transparent) 0 0 / 70vmax 70vmax no-repeat, radial-gradient(closest-side circle at 100% 100%, rgb(255 43 214 / 0.32), transparent) 100% 100% / 70vmax 70vmax no-repeat, var(--bg); }
+  .grid { position: absolute; inset: 0; opacity: 0.18; background-image: linear-gradient(rgb(0 240 255 / 0.45) 1px, transparent 1px), linear-gradient(90deg, rgb(255 43 214 / 0.38) 1px, transparent 1px); background-size: 64px 64px; }
+  .scanlines { position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0 3px, rgb(0 0 0 / 0.26) 3px 4px); }
+
+  /* 頁首 */
+  .site-header { position: sticky; top: 0; z-index: 10; background: rgb(3 5 12 / 0.86); border-bottom: 1px solid var(--line); backdrop-filter: blur(8px); }
+  .site-header .inner { max-width: 34rem; margin: 0 auto; padding: 0 16px; height: 56px; display: flex; align-items: center; gap: 12px; }
+  .brand { font-family: var(--font-display); font-size: 1rem; font-weight: 900; letter-spacing: 0.08em; color: var(--primary); text-decoration: none; text-shadow: 0 0 12px var(--primary); white-space: nowrap; }
+  .me { margin-left: auto; font-family: var(--font-mono); font-size: 0.85rem; color: var(--pending); white-space: nowrap; }
+  .motion-toggle { margin-left: auto; padding: 6px 10px; border: 1px solid var(--line); border-radius: 2px; background: transparent; color: var(--primary); font-size: 0.8rem; cursor: pointer; white-space: nowrap; }
+  .me + .motion-toggle { margin-left: 0; }
+
+  /* 版面 */
+  main { width: min(100%, 34rem); margin: 0 auto; padding: 28px 16px 96px; display: flex; flex-direction: column; gap: 18px; }
+  .kicker { margin: 0; font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.3em; text-align: center; color: var(--magenta); }
+  .panel { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 22px 20px; border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(160deg, rgb(10 18 38 / 0.8), rgb(3 5 12 / 0.86) 50%, rgb(36 12 52 / 0.66)); backdrop-filter: blur(14px); box-shadow: var(--shadow), inset 0 0 32px rgb(0 240 255 / 0.06); }
+  .panel::before, .panel::after { content: ""; position: absolute; width: 26px; height: 26px; pointer-events: none; }
+  .panel::before { top: -1px; left: -1px; border-top: 2px solid var(--primary); border-left: 2px solid var(--primary); }
+  .panel::after { bottom: -1px; right: -1px; border-bottom: 2px solid var(--magenta); border-right: 2px solid var(--magenta); }
+  label { font-family: var(--font-display); font-size: 0.85rem; letter-spacing: 0.14em; color: var(--primary); }
+  input { width: 100%; height: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: 2px; background: rgb(3 5 12 / 0.7); color: var(--ink); }
+  input:focus { outline: 2px solid var(--primary); outline-offset: 2px; }
+  input:disabled { opacity: 0.5; }
+  .err { color: var(--danger); font-size: 0.9rem; }
+  .btn { height: 46px; padding: 0 18px; border: 1px solid var(--line); border-radius: 2px; background: transparent; color: var(--primary); cursor: pointer; font-weight: 600; letter-spacing: 0.06em; }
+  .btn-primary { background: var(--primary); color: var(--bg); border-color: var(--primary); box-shadow: 0 0 18px rgb(0 240 255 / 0.45); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+  .btn-block { width: 100%; }
+
+  /* 封面：大標題與開場 */
+  .hero { margin: 24px 0 8px; font-family: var(--font-display); font-size: clamp(2.1rem, 9vw, 3.2rem); font-weight: 900; line-height: 1.15; letter-spacing: 0.1em; text-align: center; color: var(--primary); text-shadow: 0 0 18px var(--primary), 0 0 44px rgb(255 43 214 / 0.5); }
+  .hero.hero-in { animation: hero-open 1.2s cubic-bezier(.2, .9, .2, 1) both; }
+  @keyframes hero-open {
+    0% { clip-path: inset(0 50% 0 50%); opacity: 0; filter: blur(6px); letter-spacing: 0.4em; }
+    45% { clip-path: inset(0 0 0 0); opacity: 1; filter: blur(0); }
+    100% { clip-path: inset(0 0 0 0); opacity: 1; letter-spacing: 0.1em; }
+  }
+
+  /* 4 個大字位數格 */
+  .code-wrap { position: relative; }
+  .code-slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .slot { height: 88px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 4px; background: rgb(10 18 38 / 0.8); font-family: var(--font-mono); font-size: 2.8rem; color: var(--primary); box-shadow: inset 0 0 18px rgb(0 240 255 / 0.08); }
+  .slot.filled { color: var(--ink); border-color: var(--primary); text-shadow: 0 0 14px var(--primary); }
+  .slot.cursor { border-color: var(--magenta); box-shadow: 0 0 16px rgb(255 43 214 / 0.4); }
+  .code-wrap.has-error .slot { border-color: var(--danger); color: var(--danger); box-shadow: 0 0 16px rgb(255 107 139 / 0.4); }
+  .code-input { position: absolute; inset: 0; height: 100%; opacity: 0; cursor: text; }
+
+  /* 房間與對戰 */
+  .code-line { margin: 0; text-align: center; color: var(--muted); }
+  .code-line .num { color: var(--primary); font-size: 1.2rem; }
+  .players { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .player { display: flex; flex-direction: column; gap: 4px; padding: 16px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: rgb(10 18 38 / 0.7); }
+  .player .name { font-weight: 700; font-size: 1.05rem; }
+  .player .tag { font-family: var(--font-mono); font-size: 0.75rem; color: var(--magenta); letter-spacing: 0.12em; }
+  .player .status { font-size: 0.85rem; color: var(--muted); }
+  .player.glow { animation: player-glow 0.6s ease-in-out both; }
+  @keyframes player-glow {
+    0%, 100% { box-shadow: none; border-color: var(--line); }
+    50% { box-shadow: 0 0 28px var(--primary), inset 0 0 22px rgb(0 240 255 / 0.4); border-color: var(--primary); color: #fff; }
+  }
+  .hint { margin: 0; text-align: center; color: var(--pending); }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .actions .btn { flex: 1 1 0; min-width: 0; }
+  .vs { font-family: var(--font-mono); color: var(--magenta); align-self: center; }
+  .versus { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; }
+  .turn { margin: 0; text-align: center; font-family: var(--font-display); letter-spacing: 0.12em; color: var(--pending); text-shadow: 0 0 12px rgb(248 255 60 / 0.6); }
+  .banner-danger { padding: 12px 14px; border: 1px solid var(--danger); border-radius: var(--radius); background: var(--danger-soft); color: var(--danger); }
+  .banner-danger p { margin: 0; }
+
+  /* 過場：閃光、配對文字與大門 */
+  .fx-flash { position: fixed; inset: 0; z-index: 30; pointer-events: none; background: radial-gradient(circle at 50% 50%, #ffffff 0%, var(--primary) 40%, transparent 78%); animation: fx-flash 0.25s ease-out both; }
+  @keyframes fx-flash { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+  .fx-pair { position: fixed; inset: 0; z-index: 31; pointer-events: none; display: grid; place-items: center; background: rgb(3 5 12 / 0.72); animation: fx-pair 1.6s ease both; }
+  .fx-pair span { padding: 0 16px; font-family: var(--font-display); font-size: clamp(1.3rem, 6vw, 2rem); font-weight: 900; letter-spacing: 0.08em; text-align: center; color: var(--primary); text-shadow: 0 0 18px var(--primary), 0 0 40px var(--magenta); }
+  @keyframes fx-pair {
+    0% { opacity: 0; transform: scale(0.9); }
+    15% { opacity: 1; transform: scale(1); }
+    80% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: translateX(40px) skewX(-8deg); }
+  }
+  .door { position: fixed; top: 0; bottom: 0; width: 50%; z-index: 35; pointer-events: none; background: linear-gradient(90deg, #03050c 0%, #0a1226 70%, rgb(0 240 255 / 0.5) 100%); border: 1px solid var(--line); }
+  .door-left { left: 0; border-right: 2px solid var(--primary); animation: door-left 0.9s ease-in 0.0s both; }
+  .door-right { right: 0; border-left: 2px solid var(--magenta); background: linear-gradient(270deg, #03050c 0%, #0a1226 70%, rgb(255 43 214 / 0.5) 100%); animation: door-right 0.9s ease-in 0.0s both; }
+  @keyframes door-left { to { transform: translateX(-100%); } }
+  @keyframes door-right { to { transform: translateX(100%); } }
+
+  /* 減少動態：三段動畫不播放（JS 同時判斷 prefers-reduced-motion） */
+  @media (prefers-reduced-motion: reduce) {
+    .hero.hero-in, .fx-flash, .fx-pair, .door, .player.glow { animation: none !important; }
+  }
+
+  /* 雛形狀態面板 */
+  .proto-panel { position: fixed; right: 16px; bottom: 16px; z-index: 40; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; font-size: 13px; }
+  .proto-toggle { padding: 8px 14px; border: 0; border-radius: 999px; background: var(--ink); color: var(--bg); font: inherit; cursor: pointer; box-shadow: var(--shadow); }
+  .proto-body { width: 240px; max-height: 60vh; overflow: auto; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .proto-body p { margin: 0 0 6px; color: var(--muted); }
+  .proto-body label { display: flex; gap: 8px; padding: 3px 0; cursor: pointer; font-family: var(--font); font-size: 13px; letter-spacing: 0; color: var(--ink); }
+  @media (max-width: 640px) { .proto-panel { top: 68px; bottom: auto; flex-direction: column-reverse; } }
+</style>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"><div class="grid"></div><div class="scanlines"></div></div>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html">1A2B 猜數字對戰</a>
+    <span class="me" id="me" hidden></span>
+    <button class="motion-toggle" id="motion-toggle" type="button" aria-pressed="false">暫停動效</button>
+  </div>
+</header>
+
+<main>
+  <!-- 封面：開場標題、暱稱、配對碼 -->
+  <section id="view-cover">
+    <p class="kicker">雙人對戰</p>
+    <h1 class="hero" id="hero">1A2B 猜數字對戰</h1>
+
+    <form id="nick-form" class="panel" novalidate>
+      <label for="nick">暱稱</label>
+      <input id="nick" maxlength="12" autocomplete="off">
+      <div class="err" id="nick-err" hidden>請輸入暱稱</div>
+      <button class="btn btn-primary btn-block" type="submit">進入平臺</button>
+    </form>
+
+    <form id="code-form" class="panel" novalidate hidden>
+      <label for="code">配對碼</label>
+      <div class="code-wrap" id="code-wrap">
+        <div class="code-slots" aria-hidden="true">
+          <span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span>
+        </div>
+        <input id="code" class="code-input" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="code-err">
+      </div>
+      <div class="err" id="code-err" hidden>請輸入 4 位數字的配對碼</div>
+      <button id="pair-btn" class="btn btn-primary btn-block" type="submit">配對</button>
+    </form>
+  </section>
+
+  <!-- 房間 -->
+  <section id="view-room" class="panel" hidden>
+    <p class="code-line">配對碼 <span class="num" id="room-code"></span></p>
+    <div class="players">
+      <div class="player" id="p-me">
+        <span class="name"></span>
+        <span class="tag">房主 · 我</span>
+        <span class="status"></span>
+      </div>
+      <div class="player" id="p-rival">
+        <span class="name"></span>
+        <span class="status"></span>
+      </div>
+    </div>
+    <p class="hint" id="room-hint"></p>
+    <div class="actions">
+      <button class="btn" id="ready-btn" type="button" aria-pressed="false">準備</button>
+      <button class="btn btn-primary" id="start-btn" type="button" disabled>開始遊戲</button>
+      <button class="btn" id="leave-btn" type="button">離開房間</button>
+    </div>
+  </section>
+
+  <!-- 對戰畫面（版面沿用 003，這裡只示意過場後的結果） -->
+  <section id="view-battle" class="panel" hidden>
+    <div class="versus">
+      <div class="player"><span class="name" id="b-me">阿哲</span><span class="tag">我方</span></div>
+      <span class="vs">VS</span>
+      <div class="player"><span class="name" id="b-rival">小晴</span><span class="tag">對手</span></div>
+    </div>
+    <p class="turn">輪到你了</p>
+    <div class="banner-danger" id="battle-banner" role="status" hidden>
+      <p>對手已離開</p>
+      <p>戰果：阿哲 獲勝</p>
+    </div>
+    <div class="actions">
+      <button class="btn" id="battle-leave" type="button">離開房間</button>
+    </div>
+  </section>
+</main>
+
+<div id="fx-flash" class="fx-flash" hidden></div>
+<div id="fx-pair" class="fx-pair" hidden><span>配對，已進入對戰房間</span></div>
+<div id="door-left" class="door door-left" hidden></div>
+<div id="door-right" class="door door-right" hidden></div>
+
+<aside class="proto-panel" aria-label="雛形狀態">
+  <div class="proto-body" hidden></div>
+  <button class="proto-toggle" type="button" aria-expanded="false"></button>
+</aside>
+
+<script>
+  // 假資料：阿哲為房主，小晴為對手，配對碼 0427（與 spec 範例一致）
+  const MOCK = { me: '阿哲', rival: '小晴', code: '0427', codeInProgress: '042', codeInvalid: '04a7' };
+
+  const $ = sel => document.querySelector(sel);
+  const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let timers = [];
+  let motionPaused = false;
+  let nickname = '';
+  let room = { rival: null, rivalReady: false, myReady: false, rivalLeft: false };
+  let pendingEnd = null;   // 特效播完或被跳過時要執行的畫面切換
+  let fxAfter = null;      // 特效結束後要顯示的狀態 key
+
+  function later(ms, fn) { timers.push(setTimeout(fn, ms)); }
+  function effectsOn() { return !motionPaused && !reducedQuery.matches; }
+
+  function clearFx() {
+    timers.forEach(clearTimeout);
+    timers = [];
+    pendingEnd = null;
+    fxAfter = null;
+    ['#fx-flash', '#fx-pair', '#door-left', '#door-right'].forEach(sel => { $(sel).hidden = true; });
+    document.querySelectorAll('.player.glow').forEach(el => el.classList.remove('glow'));
+  }
+
+  // 立即結束目前的特效，直接顯示目的畫面
+  function finishEffects() {
+    const end = pendingEnd;
+    const after = fxAfter;
+    clearFx();
+    if (end) end();
+    if (after) markState(after);
+  }
+
+  function showView(name) {
+    $('#view-cover').hidden = name !== 'cover';
+    $('#view-room').hidden = name !== 'room';
+    $('#view-battle').hidden = name !== 'battle';
+    $('#me').hidden = name === 'cover';
+    $('#me').textContent = nickname || MOCK.me;
+  }
+
+  function setHero(animate) {
+    const hero = $('#hero');
+    hero.classList.remove('hero-in');
+    void hero.offsetWidth; // 重新啟動動畫
+    if (animate) hero.classList.add('hero-in');
+  }
+
+  function showCoverStep(step) {
+    $('#nick-form').hidden = step !== 'nick';
+    $('#code-form').hidden = step !== 'code';
+  }
+
+  function setCode(value) {
+    $('#code').value = value;
+    renderSlots();
+  }
+
+  function renderSlots() {
+    const value = $('#code').value;
+    document.querySelectorAll('.slot').forEach((el, i) => {
+      el.textContent = value[i] ?? '';
+      el.classList.toggle('filled', i < value.length);
+      el.classList.toggle('cursor', i === value.length && i < 4);
+    });
+  }
+
+  function setCodeError(on) {
+    $('#code-wrap').classList.toggle('has-error', on);
+    $('#code').setAttribute('aria-invalid', String(on));
+    $('#code-err').hidden = !on;
+  }
+
+  function setPairBusy(on) {
+    $('#pair-btn').disabled = on;
+    $('#pair-btn').textContent = on ? '配對中…' : '配對';
+    $('#code').disabled = on;
+  }
+
+  function renderRoom() {
+    $('#room-code').textContent = MOCK.code;
+    $('#p-me .name').textContent = nickname || MOCK.me;
+    $('#p-me .status').textContent = room.myReady ? '已準備' : '未準備';
+    $('#p-rival .name').textContent = room.rival ?? '等待對手加入';
+    $('#p-rival .status').textContent = room.rival ? (room.rivalReady ? '已準備' : '未準備') : '';
+    $('#ready-btn').setAttribute('aria-pressed', String(room.myReady));
+    const bothReady = Boolean(room.rival && room.myReady && room.rivalReady);
+    $('#start-btn').disabled = !bothReady;
+    $('#room-hint').textContent = !room.rival ? '等待對手加入' : bothReady ? '雙方已準備，房主可以開始遊戲' : '等待雙方準備';
+  }
+
+  function enterRoom(withRival, ready) {
+    room = { rival: withRival ? MOCK.rival : null, rivalReady: Boolean(ready), myReady: Boolean(ready), rivalLeft: false };
+    showView('room');
+    renderRoom();
+  }
+
+  function showBattle() {
+    showView('battle');
+    $('#b-me').textContent = nickname || MOCK.me;
+    $('#b-rival').textContent = room.rivalLeft ? '對手已離開' : (room.rival ?? MOCK.rival);
+    $('#battle-banner').hidden = !room.rivalLeft;
+  }
+
+  // 配對閃光：房間先就緒，閃光與文字蓋在上方
+  function runPairFlash(after = 'waiting') {
+    setPairBusy(false);
+    enterRoom(false, false);
+    markState('pair-flash');
+    fxAfter = after;
+    if (!effectsOn()) { finishEffects(); return; }
+    $('#fx-flash').hidden = false;
+    $('#fx-pair').hidden = false;
+    later(250, () => { $('#fx-flash').hidden = true; });
+    later(1600, () => finishEffects());
+  }
+
+  // 開始過場：兩位玩家發亮、閃光、大門打開，2 秒後進入對戰畫面
+  function runStartFlash(rivalLeaves = false) {
+    markState('start-flash');
+    fxAfter = 'battle';
+    pendingEnd = () => showBattle();
+    if (!effectsOn()) { if (rivalLeaves) room.rivalLeft = true; finishEffects(); return; }
+    document.querySelectorAll('#p-me, #p-rival').forEach(el => el.classList.add('glow'));
+    later(600, () => { $('#fx-flash').hidden = false; });
+    later(800, () => { $('#fx-flash').hidden = true; $('#door-left').hidden = false; $('#door-right').hidden = false; });
+    if (rivalLeaves) later(1000, () => { room.rivalLeft = true; });
+    later(2000, () => finishEffects());
+  }
+
+  function submitNickname(event) {
+    event.preventDefault();
+    const value = $('#nick').value.trim();
+    $('#nick-err').hidden = Boolean(value);
+    if (!value) return;
+    nickname = value;
+    showCoverStep('code');
+    setCode('');
+    setCodeError(false);
+    markState('code');
+  }
+
+  function submitPair(event) {
+    event.preventDefault();
+    const value = $('#code').value;
+    if (!/^\d{4}$/.test(value)) {
+      setCodeError(true);
+      markState('code-error');
+      return;
+    }
+    setCodeError(false);
+    setPairBusy(true);
+    markState('pairing');
+    later(600, () => {
+      if (effectsOn()) runPairFlash();
+      else { setPairBusy(false); enterRoom(false, false); markState('waiting'); }
+    });
+  }
+
+  function toggleReady() {
+    room.myReady = !room.myReady;
+    renderRoom();
+  }
+
+  function leaveRoom() {
+    clearFx();
+    nickname = '';
+    $('#nick').value = '';
+    $('#nick-err').hidden = true;
+    setHero(false);
+    showCoverStep('nick');
+    showView('cover');
+    markState('left-cover');
+  }
+
+  function setPaused(on) {
+    motionPaused = on;
+    const btn = $('#motion-toggle');
+    btn.textContent = on ? '播放動效' : '暫停動效';
+    btn.setAttribute('aria-pressed', String(on));
+    if (on) finishEffects();
+  }
+
+  $('#nick-form').addEventListener('submit', submitNickname);
+  $('#code-form').addEventListener('submit', submitPair);
+  $('#code').addEventListener('input', () => { renderSlots(); setCodeError(false); });
+  $('#code-wrap').addEventListener('click', () => $('#code').focus());
+  $('#ready-btn').addEventListener('click', toggleReady);
+  $('#start-btn').addEventListener('click', () => { if (!$('#start-btn').disabled) runStartFlash(false); });
+  $('#leave-btn').addEventListener('click', leaveRoom);
+  $('#battle-leave').addEventListener('click', leaveRoom);
+  $('#motion-toggle').addEventListener('click', () => setPaused(!motionPaused));
+
+  const STATES = [
+    { key: 'intro', label: '開場標題展開', apply: () => {
+      clearFx(); motionPaused = false; nickname = ''; $('#nick').value = '';
+      showView('cover'); showCoverStep('nick'); setHero(true); markState('intro');
+    } },
+    { key: 'nick', label: '輸入暱稱', apply: () => {
+      clearFx(); motionPaused = false; nickname = ''; $('#nick').value = '';
+      showView('cover'); showCoverStep('nick'); setHero(false); markState('nick');
+    } },
+    { key: 'code', label: '輸入配對碼', apply: () => {
+      clearFx(); motionPaused = false; nickname = nickname || MOCK.me;
+      showView('cover'); showCoverStep('code'); setHero(false); setCode(MOCK.codeInProgress); setCodeError(false); setPairBusy(false); markState('code');
+    } },
+    { key: 'code-error', label: '欄位驗證錯誤', apply: () => {
+      clearFx(); motionPaused = false; nickname = nickname || MOCK.me;
+      showView('cover'); showCoverStep('code'); setHero(false); setCode(MOCK.codeInvalid); setCodeError(true); setPairBusy(false); markState('code-error');
+    } },
+    { key: 'pairing', label: '配對中', apply: () => {
+      clearFx(); motionPaused = false; nickname = nickname || MOCK.me;
+      showView('cover'); showCoverStep('code'); setHero(false); setCode(MOCK.code); setCodeError(false); setPairBusy(true); markState('pairing');
+    } },
+    { key: 'pair-flash', label: '配對閃光過場播放中', apply: () => {
+      clearFx(); motionPaused = false; nickname = nickname || MOCK.me;
+      setCode(MOCK.code); runPairFlash('waiting');
+    } },
+    { key: 'waiting', label: '等待對手加入', apply: () => {
+      clearFx(); motionPaused = false; nickname = nickname || MOCK.me;
+      enterRoom(false, false); markState('waiting');
+    } },
+    { key: 'ready', label: '雙方已準備', apply: () => {
+      clearFx(); motionPaused = false; nickname = nickname || MOCK.me;
+      enterRoom(true, true); markState('ready');
+    } },
+    { key: 'start-flash', label: '開始過場播放中', apply: () => {
+      clearFx(); motionPaused = false; nickname = nickname || MOCK.me;
+      enterRoom(true, true); runStartFlash(false);
+    } },
+    { key: 'start-late', label: '過場後顯示最新畫面', apply: () => {
+      clearFx(); motionPaused = false; nickname = nickname || MOCK.me;
+      enterRoom(true, true); runStartFlash(true); fxAfter = 'start-late';
+    } },
+    { key: 'battle', label: '對戰畫面', apply: () => {
+      clearFx(); motionPaused = false; nickname = nickname || MOCK.me;
+      enterRoom(true, true); showBattle(); markState('battle');
+    } },
+    { key: 'left-cover', label: '離開房間回到封面', apply: () => {
+      clearFx(); motionPaused = false; nickname = '';
+      $('#nick').value = ''; setHero(false); showCoverStep('nick'); showView('cover'); markState('left-cover');
+    } },
+    { key: 'paused', label: '動效已暫停', apply: () => {
+      clearFx(); motionPaused = true; nickname = nickname || MOCK.me;
+      setPaused(true); setCode(MOCK.code); enterRoom(false, false); markState('paused');
+    } },
+    { key: 'cut', label: '動畫中按下暫停動效', apply: () => {
+      clearFx(); motionPaused = false; nickname = nickname || MOCK.me;
+      setCode(MOCK.code); runPairFlash('cut');
+      later(900, () => setPaused(true));
+    } },
+  ];
+
+  const protoBody = $('.proto-body');
+  const protoToggle = $('.proto-toggle');
+  protoBody.innerHTML = '<p>切換畫面狀態</p>' + STATES.map(s =>
+    `<label><input type="radio" name="proto-state" value="${s.key}">${s.label}</label>`).join('');
+  protoToggle.addEventListener('click', () => {
+    protoBody.hidden = !protoBody.hidden;
+    protoToggle.setAttribute('aria-expanded', String(!protoBody.hidden));
+  });
+  protoBody.addEventListener('change', event => applyState(event.target.value));
+
+  function markState(key) {
+    protoBody.querySelector(`input[value="${key}"]`).checked = true;
+    protoToggle.textContent = '雛形狀態：' + STATES.find(s => s.key === key).label;
+  }
+
+  function applyState(key) {
+    timers.forEach(clearTimeout);
+    timers = [];
+    STATES.find(s => s.key === key).apply();
+    markState(key);
+  }
+
+  applyState('intro');
+</script>
+</body>
+</html>
