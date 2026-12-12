@@ -1,6 +1,6 @@
 // 004 封面與進場過場：依 specs/004-grand-entrance-effects/testplan.md 的案例
 import { expect, test } from '@playwright/test'
-import { closePlayers, uniqueCode } from './players.js'
+import { closePlayers, setSecretAndReady, uniqueCode } from './players.js'
 
 // 本檔自己開的瀏覽器 context，測試結束後關閉
 const contexts = []
@@ -103,6 +103,29 @@ async function expectMatchSplash(page, pressedAt) {
   await expect.poll(() => goneAfter(page, 'match-splash', pressedAt), { intervals: [50] }).not.toBeNull()
   expect(await goneAfter(page, 'match-splash', pressedAt)).toBeLessThanOrEqual(2_000)
   expect(await countOf(page, 'screen-flash')).toBe(1)
+}
+
+// 記錄開始後，這種特效第一次出現的那一個，從出現到消失經過幾毫秒；還沒消失時是 null
+async function durationOf(page, kind) {
+  return page.evaluate((kind) => {
+    const effect = window.effects.find((e) => e.kind === kind)
+    return effect?.goneAt ? effect.goneAt - effect.shownAt : null
+  }, kind)
+}
+
+// Fixture「雙方已準備的瀏覽器玩家」：小明（房主）與小華同一間房，都已設定答案並準備
+async function readyPlayers(browser) {
+  const ming = await enteredPlayer(browser, '小明')
+  const hua = await enteredPlayer(browser, '小華')
+  const code = uniqueCode()
+  for (const page of [ming, hua]) {
+    await page.getByLabel('配對碼').fill(code)
+    await page.getByRole('button', { name: '配對' }).click()
+    await expect(page.getByTestId('match-splash')).toHaveCount(0)
+  }
+  for (const page of [ming, hua]) await setSecretAndReady(page, '1234')
+  await expect(ming.getByRole('button', { name: '開始遊戲' })).toBeEnabled()
+  return { ming, hua }
 }
 
 test('FE-01 開場動畫、新標題與大字配對碼', async ({ browser }) => {
@@ -304,4 +327,29 @@ test('FE-10 配對過場播放中按暫停動效立即消失', async ({ browser 
   expect(await goneAfter(page, 'match-splash', pausedAt)).toBeLessThanOrEqual(300)
   await expect(page.getByText('等待對手加入')).toBeVisible()
   await expect(page.getByRole('heading', { name: `房間 ${code}` })).toBeVisible()
+})
+
+test('FE-11 雙方以大門過場進入對戰', async ({ browser }) => {
+  // Arrange
+  const { ming, hua } = await readyPlayers(browser)
+  const both = [ming, hua]
+  for (const page of both) await watchEffects(page)
+
+  // Act 1
+  const pressedAt = await now(ming)
+  await ming.getByRole('button', { name: '開始遊戲' }).click()
+
+  // Assert 1
+  for (const page of both) {
+    await expect(page.getByTestId('start-gate')).toContainText('小明')
+    await expect(page.getByTestId('start-gate')).toContainText('小華')
+  }
+  for (const page of both) {
+    await expect.poll(() => durationOf(page, 'start-gate'), { intervals: [50] }).not.toBeNull()
+    expect(await durationOf(page, 'start-gate')).toBeLessThanOrEqual(3_000)
+    expect(await goneAfter(page, 'start-gate', pressedAt)).toBeLessThanOrEqual(4_000)
+    expect(await countOf(page, 'screen-flash')).toBe(1)
+    await expect(page.getByRole('heading', { name: '對戰中' })).toBeVisible()
+    await expect(title(page)).toHaveText(TITLE)
+  }
 })

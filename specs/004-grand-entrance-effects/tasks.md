@@ -243,7 +243,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
 
 ### Acceptance Journey（F3、F4）
 
-- [ ] T033 [US3] /tdd 紅燈 FE-11 在 `frontend/e2e/entrance.spec.js` 為「雙方以大門過場進入對戰」寫失敗的測試（US3-1、US3-2、FR-007、NFR-003、NFR-004、SC-002）
+- [X] T033 [US3] /tdd 紅燈 FE-11 在 `frontend/e2e/entrance.spec.js` 為「雙方以大門過場進入對戰」寫失敗的測試（US3-1、US3-2、FR-007、NFR-003、NFR-004、SC-002）
   - **Must Read**
     - `testplan.md` → FE-11 — Why：Journey 的步驟、觀測通道與每一步的預期輸出
     - `testplan.md` → Fixture「雙方已準備的瀏覽器玩家」 — Why：前置條件的建立步驟
