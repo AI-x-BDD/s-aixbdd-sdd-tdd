@@ -569,3 +569,16 @@ test('FE-20 新答案格式錯誤時提示', async ({ browser }) => {
   await settle(a, b)
   for (const page of [a, b]) await expect(statusOf(page, bName)).toContainText('更改答案 可用')
 })
+
+test('FE-21 新答案和目前答案相同時提示', async ({ browser }) => {
+  // Arrange
+  const { a, b, bName } = await bTurn(browser)
+
+  // Act
+  await changeSecret(b, '1234')
+
+  // Assert
+  await expect(b.getByText('新答案要和目前的答案不同')).toBeVisible()
+  await settle(a, b)
+  for (const page of [a, b]) await expect(statusOf(page, bName)).toContainText('更改答案 可用')
+})
