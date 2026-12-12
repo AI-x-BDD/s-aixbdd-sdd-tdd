@@ -73,14 +73,16 @@ description: "Task list for 四子棋 MVP implementation"
   - **Must Read**
     - `research.md` → §5 — Why：建置、測試及覆蓋率產物位置
 
-- [ ] T004 [非 TDD] 在 `connect-four/backend/src/main/java/tw/connectfour/controller/HealthController.java` 增加 Setup 用的 GET /api/health。新增 `connect-four/backend/src/test/java/tw/connectfour/ApplicationSmokeTest.java`，以真實 HTTP 驗證 200 及 status UP。跑 mvn test 並確認至少有 1 個測試通過（research §5）。原因：驗證環境能執行 Maven 測試與啟動 Spring Boot。
+- [ ] T004 [非 TDD] 在 `connect-four/backend/src/main/java/tw/connectfour/controller/HealthController.java` 增加 Setup 用的 GET /api/health。新增 `connect-four/backend/src/test/java/tw/connectfour/ApplicationSmokeTest.java`，測試名以 SETUP-01 開頭，透過真實 HTTP 驗證 200 及 status UP。跑 mvn test 並確認至少有 1 個測試通過（research §5）。原因：驗證環境能執行 Maven 測試與啟動 Spring Boot。
   - **Must Read**
     - `research.md` → §5 — Why：健康探針與真實 HTTP 測試命令
+    - `testplan.md` → 環境「SETUP-01」 — Why：煙霧案例編號、呼叫與預期回應
 
-- [ ] T005 [非 TDD] 在 `connect-four/frontend/playwright.config.js` 綁定 5192、8192，並設定 Chromium 與兩個啟動程序。新增 `connect-four/frontend/e2e/smoke.spec.js` 經前端 /api/health 查證真的後端。執行 npx playwright install chromium 與 npx playwright test，確認煙霧案例至少 1 個通過（research §4、§5）。原因：首次安裝瀏覽器與端對端環境驗證。
+- [ ] T005 [非 TDD] 在 `connect-four/frontend/playwright.config.js` 綁定 5192、8192，並設定 Chromium 與兩個啟動程序。新增 `connect-four/frontend/e2e/smoke.spec.js` 測試名以 SETUP-02 開頭，經前端 /api/health 查證真的後端。執行 npx playwright install chromium 與 npx playwright test，確認煙霧案例至少 1 個通過（research §4、§5）。原因：首次安裝瀏覽器與端對端環境驗證。
   - **Must Read**
     - `research.md` → §4 — Why：隔離連接埠與 Vite proxy
     - `research.md` → §5 — Why：Playwright 啟動設定及健康回應
+    - `testplan.md` → 環境「SETUP-02」 — Why：煙霧案例編號與真實代理檢查
 
 **Checkpoint**: Maven 實測、npm 建置、Chromium 和經 Vite 到真實後端的煙霧測試皆通過。
 

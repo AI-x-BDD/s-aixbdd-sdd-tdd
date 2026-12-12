@@ -78,7 +78,7 @@ paths:
       summary: 查詢目前對局
       description: |
         依 FR-004、FR-005、FR-007 與 FR-008 回傳指定對局的棋盤、回合與結果。
-        查詢不會推進手數，也不會觸發機器人落子。
+        查詢不會推進手數、延長期限或觸發機器人落子。
       responses:
         '200':
           description: 目前的完整棋盤、回合與結果。
@@ -308,7 +308,7 @@ components:
             code: INVALID_REQUEST
             message: 請檢查輸入資料。
     GameNotFound:
-      description: 查無此對局（GAME_NOT_FOUND），包含已清除的對局。
+      description: 查無此對局（GAME_NOT_FOUND），包含自開局或最後一次合法落子起閒置滿 30 分鐘的對局。
       content:
         application/json:
           schema:
