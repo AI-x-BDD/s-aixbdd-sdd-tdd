@@ -17,6 +17,10 @@ public final class Board {
         return new Position(row, column);
     }
 
+    public boolean isColumnFull(int column) {
+        return cellAt(1, column) != null;
+    }
+
     public Participant cellAt(int row, int column) {
         return cells[row - 1][column - 1];
     }

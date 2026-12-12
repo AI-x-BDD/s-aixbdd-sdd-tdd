@@ -10,7 +10,7 @@ public final class Game {
     public static final class ColumnFullException extends RuntimeException {}
 
     public Participant cellAt(int row, int column) {
-        throw new UnsupportedOperationException("尚未實作對局格位查詢");
+        return board.cellAt(row, column);
     }
 
     private final Board board = new Board();
@@ -18,6 +18,9 @@ public final class Game {
     private int turnNumber = 1;
 
     public Move play(int column) {
+        if (board.isColumnFull(column)) {
+            throw new ColumnFullException();
+        }
         var position = board.drop(column, nextParticipant);
         var move = new Move(nextParticipant, position.column(), position.row(), turnNumber);
         nextParticipant = nextParticipant == Participant.FIRST ? Participant.SECOND : Participant.FIRST;
