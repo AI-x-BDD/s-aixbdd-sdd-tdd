@@ -1,0 +1,58 @@
+package tw.connectfour;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.Map;
+import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
+
+@SpringBootTest(webEnvironment = RANDOM_PORT)
+@Import(GameHttpTest.FixedClock.class)
+class GameHttpTest {
+    @Autowired
+    private TestRestTemplate client;
+
+    @Test
+    @DisplayName("BE-11 以 HTTP 建立雙人空局")
+    void createsEmptyLocalGame() {
+        // Act 執行
+        var response = client.postForEntity("/api/games", Map.of("mode", "LOCAL"), JsonNode.class);
+
+        // Assert 驗證
+        assertThat(response.getStatusCode().value()).isEqualTo(201);
+        var game = response.getBody();
+        assertThat(game).isNotNull();
+        var id = UUID.fromString(game.required("gameId").asText());
+        assertThat(response.getHeaders().getLocation()).hasToString("/api/games/" + id);
+        assertThat(game.required("mode").asText()).isEqualTo("LOCAL");
+        assertThat(game.required("turnNumber").asInt()).isEqualTo(1);
+        assertThat(game.required("nextParticipant").asText()).isEqualTo("FIRST");
+        assertThat(game.required("result").asText()).isEqualTo("IN_PROGRESS");
+        assertThat(game.required("winner").isNull()).isTrue();
+        var board = game.required("board");
+        assertThat(board).hasSize(6);
+        for (var row : board) {
+            assertThat(row).hasSize(7).allMatch(JsonNode::isNull);
+        }
+    }
+
+    @TestConfiguration(proxyBeanMethods = false)
+    static class FixedClock {
+        @Bean
+        Clock clock() {
+            return Clock.fixed(Instant.parse("2026-12-13T00:00:00Z"), ZoneOffset.UTC);
+        }
+    }
+}
