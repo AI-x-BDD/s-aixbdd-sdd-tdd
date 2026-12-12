@@ -627,3 +627,18 @@ test('FE-24 更改答案後連猜三次按鈕停用', async ({ browser }) => {
   await expect(b.getByText('一回合只能用一個技能')).toBeVisible()
   await expect(b.getByText('輪到你了')).toBeVisible()
 })
+
+test('FE-25 暫停動效時改用靜態提示', async ({ browser }) => {
+  // Arrange
+  const { a, b, bName } = await bTurn(browser)
+  await a.getByRole('button', { name: '暫停動效' }).click()
+  await watchEffects(a)
+
+  // Act
+  await changeSecret(b, '5079')
+
+  // Assert
+  await expect(a.getByRole('status')).toHaveText(`${bName} 使用了更改答案`)
+  expect(await effects(a, 'skill-effect')).toEqual([])
+  await expect(a.getByRole('button', { name: '播放動效' })).toBeVisible()
+})
