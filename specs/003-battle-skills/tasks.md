@@ -990,7 +990,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `testplan.md` → Fixture「B 已更改答案」 — Why：前置條件的建立方式
     - `testplan.md` → 環境「先手」、「操作簡稱」 — Why：代換 A、B，以及各簡稱對應的 API
     - `testplan.md` → 測試組「後端測試」 — Why：執行本案例測試的命令
-- [ ] T167 [US2] /tdd 綠燈 BE-37：讓 `backend/src/pvp1a2b_backend/domain/room.py` 的 `use_triple_guess` 在本回合已用過技能時回 409「一回合只能用一個技能」；並做意圖驗證（FR-010、US2-13）
+- [X] T167 [US2] /tdd 綠燈 BE-37：讓 `backend/src/pvp1a2b_backend/domain/room.py` 的 `use_triple_guess` 在本回合已用過技能時回 409「一回合只能用一個技能」；並做意圖驗證（FR-010、US2-13）
   - **Must Read**
     - `testplan.md` → BE-37 — Why：要通過的預期輸出，以及意圖驗證要破壞的行為
     - `testplan.md` → 測試組「後端測試」 — Why：執行全部測試的命令

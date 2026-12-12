@@ -202,6 +202,7 @@ class Room:
     def use_triple_guess(self, player_id: PlayerId) -> None:
         """使用後這一回合可以猜三次（FR-001）。"""
         self._require_turn_of(player_id)
+        self._require_no_skill_this_turn(player_id)
         self._require_skill_unused(player_id, SkillKind.TRIPLE_GUESS)
         self._record_skill_use(player_id, SkillKind.TRIPLE_GUESS)
 
@@ -214,6 +215,12 @@ class Room:
             raise InvalidInput("新答案要和目前的答案不同")
         self._record_skill_use(player_id, SkillKind.CHANGE_SECRET)
         seat.secret = secret
+
+    def _require_no_skill_this_turn(self, player_id: PlayerId) -> None:
+        """一回合只能用一個技能：用過後還沒換人就是同一回合（FR-010）。"""
+        for use in self.skill_uses:
+            if use.player_id == player_id and use.guess_count == len(self.guesses):
+                raise NotAllowedNow("一回合只能用一個技能")
 
     def _require_skill_unused(self, player_id: PlayerId, skill: SkillKind) -> None:
         """每個技能每局只能用一次（FR-009）。"""
