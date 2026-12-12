@@ -2,7 +2,7 @@
 
 - **spec 目錄**：`specs/003-battle-skills/`
 - **程式目錄**：`backend/`、`frontend/`
-- **輪次**：1
+- **輪次**：2
 
 ## 第 1 輪
 
@@ -50,3 +50,46 @@
 2. 執行 `tasks` 附加模式，把 G4 附加為新的 Convergence Phase。
 3. 執行 `implement`，只跑新的 Phase。
 4. 上游處理與新的 Phase 都完成後，再執行一次 `converge`。
+
+## 第 2 輪
+
+- **日期**：2026-12-12
+- **評估狀態**：程式與文件都是 commit `18cc295`，工作目錄沒有未 commit 的變更
+- **結果**：已收斂（附加任務 0、上游缺口 0、不處理 0）
+
+### 檢查範圍
+
+| 項目 | 數量 | 說明 |
+|---|---|---|
+| 功能需求 | 14 | FR-001～FR-014 |
+| 非功能需求 | 2 | NFR-001～NFR-002 |
+| 成功標準 | 4 | SC-001～SC-004；排除 SC-005（首次使用者的試玩成效，需要真人量測，程式無法對照；由 T212 追蹤，T212 尚未執行） |
+| User Story 情境 | 34 | US1 19、US2 15 |
+| Edge Case | 10 | `spec.md` Edge Cases 的 10 項 |
+| 系統介面 | 10 | 和第 1 輪相同 |
+| 技術決定 | 6 | `research.md` §1～§6，第 1 輪後沒有變更 |
+| 憲法規則 | 0 | `.agents/constitution/shared.md` 與 `.agents/constitution/skills/implement/code.md` 都不存在 |
+| 任務 | 214 | T001～T214，T212 以外都已勾選；新增 Phase 6 的 T214；勾選不算證據，每個任務都對照程式重新確認；T212 是真人試玩量測，沒有對應的程式 |
+| 待確認 | 5 | `tasks.md` Notes 待確認 1～5 的上游決定都已寫入 `contracts/openapi.yaml`、`ui/plan.md` 與 `ui/index.html`，內容和暫行做法一致 |
+| 前一輪缺口 | 6 | G1～G6 重新確認後都已沒有缺口 |
+
+程式範圍：和第 1 輪相同。第 1 輪後只有 `frontend/src/App.jsx` 改了 1 行（T214）。
+
+前一輪缺口的重新確認：
+
+- G1：`contracts/openapi.yaml:161` 已改為同一回合重送時「在第 2 項檢查回 409『一回合只能用一個技能』」，和 `:159` 的檢查順序及 `backend/src/pvp1a2b_backend/domain/room.py:208-210`、`:225-232` 一致。
+- G2：`ui/plan.md:84` 的 A7 已改為暫停動效時技能改顯示靜態提示、猜測短動畫不顯示，和 `research.md:75` 及 `frontend/src/SkillEffects.jsx:35`、`:50` 一致。
+- G3：`contracts/openapi.yaml:355` 寫明合約不另提供「剛跳過」的欄位，並定義停牌已執行的判斷與顯示期間；`ui/plan.md:102` 寫明提示顯示到下一筆猜測、斷線期間錯過的不補顯示；`frontend/src/App.jsx:216-233` 依同一個判斷顯示，三者一致。
+- G4：`frontend/src/App.jsx:326` 的「更改答案」停用條件已不含新答案欄展開，符合 `ui/plan.md:113` 的「『更改答案』按鈕仍可按」；`App.jsx:320` 的「連猜三次」照常停用，符合 `ui/plan.md:96`。
+- G5：`ui/index.html:240` 的確認提示文字已改為「下一回合你會停牌。確認後才會使用。」，和 `ui/plan.md:94` 及 `frontend/src/App.jsx:195` 一致。
+- G6：`contracts/openapi.yaml:71` 已寫出 `setSecret` 被拒絕時的 `detail`，和 `backend/src/pvp1a2b_backend/domain/room.py:173`、`:175` 逐字相同。
+
+### 缺口
+
+| ID | 缺口類型 | 嚴重度 | 來源 | 證據 | 剩餘工作 | 處理 |
+|---|---|---|---|---|---|---|
+
+### 下一步
+
+1. 本輪已收斂，不需要再執行 `converge`。
+2. 本輪沒有「附加任務」，不執行 `tasks` 附加模式。
