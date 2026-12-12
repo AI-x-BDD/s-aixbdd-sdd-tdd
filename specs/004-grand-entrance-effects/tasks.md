@@ -196,7 +196,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
     - `testplan.md` → FE-08 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
     - `testplan.md` → Fixture「已輸入暱稱的瀏覽器玩家」 — Why：前置條件的建立步驟
     - `testplan.md` → 環境「配對碼」 — Why：每個案例使用專用的配對碼
-- [ ] T025 [US2] /tdd 綠燈 FE-08 讓 `frontend/src/App.jsx` 把「暫停動效」的狀態傳給 `frontend/src/EntranceEffects.jsx`，暫停時不渲染配對過場與閃光；前面案例的實作已涵蓋的部分不重寫；並做意圖驗證（FR-009、US2-5、SC-003）
+- [X] T025 [US2] /tdd 綠燈 FE-08 讓 `frontend/src/App.jsx` 把「暫停動效」的狀態傳給 `frontend/src/EntranceEffects.jsx`，暫停時不渲染配對過場與閃光；前面案例的實作已涵蓋的部分不重寫；並做意圖驗證（FR-009、US2-5、SC-003）
   - **Must Read**
     - `testplan.md` → FE-08 — Why：要讓它通過的預期輸出與意圖
     - `ui/plan.md` → §5「玩家已暫停動效」 — Why：暫停時直接顯示房間

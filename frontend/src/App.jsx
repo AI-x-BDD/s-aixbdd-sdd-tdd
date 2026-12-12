@@ -552,7 +552,7 @@ export default function App() {
           <Room player={player} room={room} setRoom={setRoom} onBack={leaveRoom} motion={motion} />
         )}
       </main>
-      <EntranceEffects matchCount={matchCount} />
+      <EntranceEffects matchCount={matchCount} motion={motion} />
     </div>
   )
 }
