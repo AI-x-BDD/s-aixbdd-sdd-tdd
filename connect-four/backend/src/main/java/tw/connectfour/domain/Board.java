@@ -18,16 +18,19 @@ public final class Board {
     }
 
     boolean isHorizontalWin(Position position, Participant participant) {
-        int count = 1;
-        for (int column = position.column() - 1;
-                column >= 1 && cellAt(position.row(), column) == participant; column--) {
+        int left = countHorizontal(position, participant, -1);
+        int right = countHorizontal(position, participant, 1);
+        return 1 + left + right >= 4;
+    }
+
+    private int countHorizontal(Position position, Participant participant, int step) {
+        int count = 0;
+        for (int column = position.column() + step;
+                column >= 1 && column <= COLUMNS && cellAt(position.row(), column) == participant;
+                column += step) {
             count++;
         }
-        for (int column = position.column() + 1;
-                column <= COLUMNS && cellAt(position.row(), column) == participant; column++) {
-            count++;
-        }
-        return count >= 4;
+        return count;
     }
 
     public boolean isColumnFull(int column) {
