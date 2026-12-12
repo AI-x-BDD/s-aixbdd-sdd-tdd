@@ -1,13 +1,20 @@
 package tw.connectfour.domain;
 
 public final class Board {
+    private static final int ROWS = 6;
+    private static final int COLUMNS = 7;
+
+    private final Participant[][] cells = new Participant[ROWS][COLUMNS];
+
     public record Position(int row, int column) {}
 
     public Position drop(int column, Participant participant) {
-        throw new UnsupportedOperationException("尚未實作落子");
+        int row = ROWS;
+        cells[row - 1][column - 1] = participant;
+        return new Position(row, column);
     }
 
     public Participant cellAt(int row, int column) {
-        throw new UnsupportedOperationException("尚未實作格位查詢");
+        return cells[row - 1][column - 1];
     }
 }
