@@ -1,11 +1,15 @@
 package tw.connectfour.domain;
 
 public final class Game {
-    public enum Result { IN_PROGRESS }
+    public enum Result { IN_PROGRESS, WIN }
 
     public record Move(Participant participant, int column, int row, int turnNumber) {}
 
-    public record Snapshot(Participant nextParticipant, Integer turnNumber, Result result) {}
+    public record Snapshot(Participant nextParticipant, Integer turnNumber, Result result) {
+        public Participant winner() {
+            throw new UnsupportedOperationException("尚未實作勝方");
+        }
+    }
 
     public static final class ColumnFullException extends RuntimeException {}
 

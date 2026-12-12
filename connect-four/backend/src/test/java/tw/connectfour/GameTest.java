@@ -7,6 +7,7 @@ import tw.connectfour.domain.Game;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static tw.connectfour.domain.Game.Result.IN_PROGRESS;
+import static tw.connectfour.domain.Game.Result.WIN;
 import static tw.connectfour.domain.Participant.FIRST;
 import static tw.connectfour.domain.Participant.SECOND;
 
@@ -44,6 +45,31 @@ class GameTest {
             assertThat(game.cellAt(row, 1)).isEqualTo(row % 2 == 0 ? FIRST : SECOND);
             for (int column = 2; column <= 7; column++) {
                 assertThat(game.cellAt(row, column)).isNull();
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("BE-05 橫連四")
+    void winsWithHorizontalFour() {
+        // Arrange 準備
+        var game = new Game();
+        for (int column : new int[] {1, 1, 2, 2, 3, 3}) {
+            game.play(column);
+        }
+
+        // Act 執行
+        var move = game.play(4);
+
+        // Assert 驗證
+        assertThat(move).isEqualTo(new Game.Move(FIRST, 4, 6, 7));
+        assertThat(game.snapshot().result()).isEqualTo(WIN);
+        assertThat(game.snapshot().winner()).isEqualTo(FIRST);
+        for (int row = 1; row <= 6; row++) {
+            for (int column = 1; column <= 7; column++) {
+                var expected = row == 6 && column <= 4 ? FIRST
+                        : row == 5 && column <= 3 ? SECOND : null;
+                assertThat(game.cellAt(row, column)).isEqualTo(expected);
             }
         }
     }
