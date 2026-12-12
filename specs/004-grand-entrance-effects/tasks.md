@@ -227,7 +227,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
     - `testplan.md` → FE-10 — Why：要讓它通過的預期輸出與意圖
     - `ui/plan.md` → §4「動畫中按下暫停動效」 — Why：閃光與文字立即消失
     - `research.md` → §2 — Why：過場的觸發時機、計時器移除、特效層不接收點擊與動效狀態判斷
-- [ ] T032 [US2] /tdd 重構 FE-10 整理 `frontend/e2e/entrance.spec.js`、`frontend/src/EntranceEffects.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-010）
+- [X] T032 [US2] /tdd 重構 FE-10 整理 `frontend/e2e/entrance.spec.js`、`frontend/src/EntranceEffects.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-010）
   - **Must Read**
     - `testplan.md` → FE-10 — Why：重構後仍要成立的預期輸出
 
