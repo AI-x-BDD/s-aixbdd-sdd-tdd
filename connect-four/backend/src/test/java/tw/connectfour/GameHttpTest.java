@@ -104,6 +104,42 @@ class GameHttpTest {
         }
     }
 
+    @Test
+    @DisplayName("BE-14 HTTP 拒絕滿欄並保留狀態")
+    void rejectsFullColumnOverHttp() {
+        // Arrange 準備
+        var path = createLocalGamePath();
+        for (int turn = 1; turn <= 6; turn++) {
+            assertThat(playMove(path, 1, turn).getStatusCode().value()).isEqualTo(200);
+        }
+        var before = readGame(path);
+
+        // Act 執行
+        var rejected = playMove(path, 1, 7);
+
+        // Assert 驗證
+        assertThat(rejected.getStatusCode().value()).isEqualTo(409);
+        assertThat(rejected.getBody().required("code").asText()).isEqualTo("COLUMN_FULL");
+        assertThat(readGame(path)).isEqualTo(before);
+    }
+
+    private String createLocalGamePath() {
+        var response = createGame("LOCAL");
+        assertThat(response.getStatusCode().value()).isEqualTo(201);
+        return "/api/games/" + response.getBody().required("gameId").asText();
+    }
+
+    private ResponseEntity<JsonNode> playMove(String path, int column, int turn) {
+        return client.postForEntity(path + "/moves",
+                Map.of("column", column, "expectedTurnNumber", turn), JsonNode.class);
+    }
+
+    private JsonNode readGame(String path) {
+        var response = client.getForEntity(path, JsonNode.class);
+        assertThat(response.getStatusCode().value()).isEqualTo(200);
+        return response.getBody();
+    }
+
     private ResponseEntity<JsonNode> createGame(String mode) {
         return client.postForEntity("/api/games", Map.of("mode", mode), JsonNode.class);
     }
