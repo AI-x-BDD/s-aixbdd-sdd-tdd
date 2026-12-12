@@ -477,7 +477,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
     - `research.md` → §2 — Why：房間在特效層下方先就緒、特效層不接收點擊、計時器 1.6 秒移除
   - **Optional**
     - `ui/index.html` → `.fx-pair` — Why：需要對照深色底的顏色與淡出方式時
-- [ ] T062 [非 TDD] 請使用者看畫面，確認 T061 之後送出配對碼時，閃光與「配對，已進入對戰房間」期間看不到房間，「咻」地退場後才進入房間，仍有大氣的效果（FR-005、G22）。原因：convergence 缺口
+- [X] T062 [非 TDD] 請使用者看畫面，確認 T061 之後送出配對碼時，閃光與「配對，已進入對戰房間」期間看不到房間，「咻」地退場後才進入房間，仍有大氣的效果（FR-005、G22）。原因：convergence 缺口
   - **Must Read**
     - `convergence.md` → G22 — Why：剩餘工作要求改完後請使用者再看一次畫面
     - `spec.md` → FR-005 — Why：配對成功後的閃光與進房順序
