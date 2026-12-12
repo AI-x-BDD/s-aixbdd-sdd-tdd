@@ -353,3 +353,20 @@ test('FE-11 雙方以大門過場進入對戰', async ({ browser }) => {
     await expect(title(page)).toHaveText(TITLE)
   }
 })
+
+test('FE-12 過場中對手離開，過場後顯示最新畫面', async ({ browser }) => {
+  // Arrange
+  const { ming, hua } = await readyPlayers(browser)
+  await watchEffects(ming)
+  await ming.getByRole('button', { name: '開始遊戲' }).click()
+  await expect(hua.getByTestId('start-gate')).toBeVisible()
+
+  // Act
+  await hua.getByRole('button', { name: '離開房間' }).click()
+
+  // Assert
+  await expect.poll(() => durationOf(ming, 'start-gate'), { intervals: [50] }).not.toBeNull()
+  await expect(ming.getByText('對手已離開')).toBeVisible({ timeout: 2_000 })
+  await expect(ming.getByRole('heading', { name: '小明 獲勝' })).toBeVisible()
+  await expect(title(ming)).toHaveText(TITLE)
+})

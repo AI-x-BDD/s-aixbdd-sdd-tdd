@@ -265,7 +265,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
 
 ### 前端（F3、F4）
 
-- [ ] T037 [US3] /tdd 紅燈 FE-12 在 `frontend/e2e/entrance.spec.js` 為「過場中對手離開，過場後顯示最新畫面」寫失敗的測試（FR-008、US3-3）
+- [X] T037 [US3] /tdd 紅燈 FE-12 在 `frontend/e2e/entrance.spec.js` 為「過場中對手離開，過場後顯示最新畫面」寫失敗的測試（FR-008、US3-3）
   - **Must Read**
     - `testplan.md` → FE-12 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
     - `testplan.md` → Fixture「雙方已準備的瀏覽器玩家」 — Why：前置條件的建立步驟
