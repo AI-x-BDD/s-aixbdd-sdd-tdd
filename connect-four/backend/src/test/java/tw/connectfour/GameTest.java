@@ -73,4 +73,29 @@ class GameTest {
             }
         }
     }
+
+    @Test
+    @DisplayName("BE-06 直連四")
+    void winsWithVerticalFour() {
+        // Arrange 準備
+        var game = new Game();
+        for (int column : new int[] {1, 2, 1, 2, 1, 2}) {
+            game.play(column);
+        }
+
+        // Act 執行
+        var move = game.play(1);
+
+        // Assert 驗證
+        assertThat(move).isEqualTo(new Game.Move(FIRST, 1, 3, 7));
+        assertThat(game.snapshot().result()).isEqualTo(WIN);
+        assertThat(game.snapshot().winner()).isEqualTo(FIRST);
+        for (int row = 1; row <= 6; row++) {
+            for (int column = 1; column <= 7; column++) {
+                var expected = column == 1 && row >= 3 ? FIRST
+                        : column == 2 && row >= 4 ? SECOND : null;
+                assertThat(game.cellAt(row, column)).isEqualTo(expected);
+            }
+        }
+    }
 }
