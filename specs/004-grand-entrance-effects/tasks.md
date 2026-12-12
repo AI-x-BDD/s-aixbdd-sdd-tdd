@@ -183,7 +183,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
   - **Must Read**
     - `testplan.md` → FE-07 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
     - `testplan.md` → Fixture「已輸入暱稱的瀏覽器玩家」 — Why：前置條件的建立步驟
-- [ ] T022 [US2] /tdd 綠燈 FE-07 確認 `frontend/src/App.jsx` 在配對碼被拒絕時不觸發配對過場，沿用既有的「請輸入 4 位數字的配對碼」提示；前面案例的實作已涵蓋的部分不重寫；並做意圖驗證（FR-006、US2-4）
+- [X] T022 [US2] /tdd 綠燈 FE-07 確認 `frontend/src/App.jsx` 在配對碼被拒絕時不觸發配對過場，沿用既有的「請輸入 4 位數字的配對碼」提示；前面案例的實作已涵蓋的部分不重寫；並做意圖驗證（FR-006、US2-4）
   - **Must Read**
     - `testplan.md` → FE-07 — Why：要讓它通過的預期輸出與意圖
     - `ui/plan.md` → §5「配對碼格式錯誤」 — Why：不閃光並停在配對碼畫面
