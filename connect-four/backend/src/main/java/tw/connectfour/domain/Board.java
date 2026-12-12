@@ -10,6 +10,9 @@ public final class Board {
 
     public Position drop(int column, Participant participant) {
         int row = ROWS;
+        while (cellAt(row, column) != null) {
+            row--;
+        }
         cells[row - 1][column - 1] = participant;
         return new Position(row, column);
     }

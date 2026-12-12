@@ -135,7 +135,7 @@ description: "Task list for 四子棋 MVP implementation"
     - `testplan.md` → BE-02 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `testplan.md` → 測試組「後端測試」 — Why：執行本案例與同端點回歸的命令
 
-- [ ] T011 [US2] /tdd 綠燈 BE-02 在 `connect-four/backend/src/main/java/tw/connectfour/domain/Board.java` 使「同欄第二顆疊在上方」通過。落點等於列 5、欄 4，棋子為 B。執行案例與回歸（FR-004、US2-2）。
+- [X] T011 [US2] /tdd 綠燈 BE-02 在 `connect-four/backend/src/main/java/tw/connectfour/domain/Board.java` 使「同欄第二顆疊在上方」通過。落點等於列 5、欄 4，棋子為 B。執行案例與回歸（FR-004、US2-2）。
   - **Must Read**
     - `testplan.md` → BE-02 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `research.md` → §1 — Why：Spring 無關的棋盤領域
