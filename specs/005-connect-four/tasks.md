@@ -94,7 +94,7 @@ description: "Task list for 四子棋 MVP implementation"
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T006 [非 TDD] 核對 `connect-four/backend/pom.xml` 與 `connect-four/frontend/playwright.config.js` 的測試分組。重跑 mvn clean verify 與 npx playwright test，確認 JaCoCo 產生 target/site/jacoco/index.html、測試伺服器沒有重用其他服務。用 lsof 檢查服務退出後釋放本次的埠（research §4、§5）。原因：TDD 前確認隔離時的測試與覆蓋率環境。
+- [X] T006 [非 TDD] 核對 `connect-four/backend/pom.xml` 與 `connect-four/frontend/playwright.config.js` 的測試分組。重跑 mvn clean verify 與 npx playwright test，確認 JaCoCo 產生 target/site/jacoco/index.html、測試伺服器沒有重用其他服務。用 lsof 檢查服務退出後釋放本次的埠（research §4、§5）。原因：TDD 前確認隔離時的測試與覆蓋率環境。
   - **Must Read**
     - `research.md` → §4 — Why：指定連接埠、綁定位址與 Vite 代理目標
     - `research.md` → §5 — Why：覆蓋率命令與 Playwright 伺服器隔離
