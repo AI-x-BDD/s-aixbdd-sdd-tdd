@@ -385,3 +385,80 @@ description: "Task list for 大氣的封面與進場過場 implementation"
 - 待確認 1：`ui/plan.md` §5「暱稱空白」的提示寫「請輸入暱稱」，既有畫面是「請輸入 1 到 12 個字的暱稱」；spec Out of Scope 規定沿用現有規則。影響 T004；暫行做法：沿用既有提示
 - 待確認 2：`ui/plan.md` §5「系統設定減少動態」寫「『暫停動效』按鈕仍可按」，既有畫面在減少動態時隱藏這個按鈕。影響 T044；暫行做法：維持既有的隱藏做法
 - 待確認 3：`ui/plan.md` §4「配對中」的「配對中…」按鈕，以及 §5「開新房後對手才加入」的「小華 已加入」提示，spec.md 沒有對應的需求，testplan.md 也沒有案例。影響 T019；暫行做法：不實作這兩項
+
+---
+
+## Phase 7: Convergence
+
+**Purpose**: 處理 `convergence.md` 第 2 輪的附加任務（G13、G14、G15、G16、G17、G18、G19、G20、G21）
+
+- [X] T048 [非 TDD] 讓「暫停動效」真正結束正在播放的特效：在 `frontend/src/EntranceEffects.jsx` 的 `usePlaying`，以及 `frontend/src/App.jsx` 的 `useIntro`，於 `motion` 變成 false 時把目前這一次的開場、配對閃光或開始過場記為已結束；暫停狀態下發生的配對或開局也直接記為已結束；之後按「播放動效」時，`intro-effect`、`match-splash`、`start-gate` 都不再出現，閃光不重播（FR-010、FR-009、NFR-004、G13）。原因：convergence 缺口
+  - **Must Read**
+    - `convergence.md` → G13 — Why：剩餘工作是暫停後再播放不重播特效，證據指出程式位置在 `EntranceEffects.jsx` 的 `usePlaying`、`:28`、`:60` 與 `App.jsx` 的 `useIntro`
+    - `spec.md` → FR-010、FR-009、NFR-004 — Why：播放中暫停要立即結束、暫停時不播放、閃光次數上限
+    - `research.md` → §2 — Why：特效依目前的動效狀態決定是否渲染，計時器移除特效
+  - **Optional**
+    - `ui/plan.md` → §4「動畫中按下暫停動效」 — Why：確認暫停後要直接顯示的目的畫面時
+- [ ] T049 [非 TDD] 在 `frontend/e2e/entrance.spec.js` 新增測試「播放中暫停再恢復，過場不重播」：配對閃光播放中按「暫停動效」、300 毫秒內再按「播放動效」，之後 2 秒內 `match-splash` 與 `screen-flash` 的數量都維持 0；開始過場同樣驗證 `start-gate`；沿用檔內的 `watchEffects`、`goneAfter` 與 `motion` 專案（FR-010、NFR-004、G13）。原因：convergence 缺口
+  - **Must Read**
+    - `convergence.md` → G13 — Why：剩餘工作要求加測試：播放中暫停再立即恢復，特效數維持 0
+    - `testplan.md` → FE-10 — Why：配對過場中按暫停動效的前置條件、觀測通道與量測方式
+    - `testplan.md` → FE-13 — Why：開始過場中按暫停動效的前置條件與 Fixture
+- [ ] T050 [非 TDD] 調整 `frontend/src/App.css` 的開場動畫，讓 `intro-streak`、`intro-expand` 與 `intro-spread`（含延遲）都在 1.2 秒內結束，例如縮短 `intro-spread` 的長度或延遲；`frontend/src/App.jsx` 的 `INTRO_MS` 維持 1200（FR-001、G14）。原因：convergence 缺口
+  - **Must Read**
+    - `convergence.md` → G14 — Why：剩餘工作是開場動畫在 1.2 秒內結束，證據指出 `App.css` 的 `intro-spread` 到 1.3 秒才結束
+    - `research.md` → §2 — Why：標題動畫預定 1.2 秒，由計時器移除
+    - `ui/plan.md` → §4「開場標題展開」 — Why：開場約 1.2 秒，結束後標題保持顯示
+- [ ] T051 [非 TDD] 把 `frontend/src/App.css` 的 `intro-spread`（`letter-spacing`）改成以 `transform` 表現展開，`intro-expand` 的 `filter: blur` 與 `frontend/src/EntranceEffects.css` 的 `splash-in`（`filter: blur`）、`gate-bling`（`filter: brightness`）改用 `opacity` 與 `transform` 表現；保留「咻」與「Bling」的效果，動畫長度不變（NFR-001、G15）。原因：convergence 缺口
+  - **Must Read**
+    - `convergence.md` → G15 — Why：剩餘工作是動畫只改變 `transform`、`opacity` 與 `clip-path`，證據指出 `App.css` 與 `EntranceEffects.css` 中改變 `letter-spacing`、`filter` 的關鍵影格
+    - `research.md` → §3 — Why：只改變 `transform`、`opacity` 與 `clip-path` 的決定與不重新排版的理由
+  - **Optional**
+    - `ui/plan.md` → §2 — Why：調整後要確認的視覺風格與光暈時
+- [ ] T052 [非 TDD] 請使用者看畫面，確認 T051 調整後的開場標題、配對文字與玩家發亮仍有「咻」「Bling」的效果（FR-001、FR-007、G15）。原因：convergence 缺口
+  - **Must Read**
+    - `convergence.md` → G15 — Why：剩餘工作要求改完後請使用者再看一次畫面（同 T046）
+    - `spec.md` → FR-001、FR-007 — Why：開場與開始過場要呈現的效果
+- [ ] T053 [非 TDD] 在 `frontend/src/App.jsx` 的 `NicknameForm` 與 `CodeForm`，送出失敗時為暱稱欄與配對碼欄設 `aria-invalid="true"`，並為 `code-slots` 加上錯誤狀態；在 `frontend/src/App.css` 讓錯誤狀態的 `.code-digit` 與暱稱欄顯示紅框；輸入改變後移除錯誤狀態（FR-006、FR-004、G16）。原因：convergence 缺口
+  - **Must Read**
+    - `convergence.md` → G16 — Why：剩餘工作是錯誤時的紅框，證據指出 `App.jsx` 的暱稱欄、配對碼欄與位數格沒有錯誤狀態
+    - `ui/plan.md` → §4「欄位驗證錯誤」 — Why：4 個位數格與輸入欄紅框的呈現
+    - `ui/plan.md` → §5「暱稱空白」「配對碼格式錯誤」 — Why：兩個欄位的紅框與錯誤提示的位置
+- [ ] T054 [非 TDD] 在 `frontend/src/App.jsx` 的 `CodeForm`，送出配對碼後到回應前，把「配對」按鈕改為「配對中…」並停用按鈕與配對碼欄位，回應成功或失敗後恢復（FR-005、G17）。原因：convergence 缺口
+  - **Must Read**
+    - `convergence.md` → G17 — Why：剩餘工作是配對中狀態，證據指出 `CodeForm` 的 `submit` 與固定的「配對」按鈕
+    - `ui/plan.md` → §4「配對中」 — Why：按鈕文字、停用的按鈕與欄位
+- [ ] T055 [非 TDD] 依 research §2 把開始過場的狀態比對移到 `frontend/src/App.jsx` 的 `Room`：以 `useRef` 記住上一次的 `room.status`，看到從 `preparing` 變成 `playing` 時觸發 `frontend/src/EntranceEffects.jsx` 的 `StartGate`；行為不變，`entrance.spec.js` 的 FE-11～FE-13 保持通過（FR-007、G18）。原因：convergence 缺口
+  - **Must Read**
+    - `convergence.md` → G18 — Why：剩餘工作是由 `Room` 以 `useRef` 比對狀態，證據指出 `StartGate` 目前以 `useState` 在 render 中比對
+    - `research.md` → §2 — Why：開始過場的觸發時機與由 `Room` 記住上一次狀態的做法
+    - `testplan.md` → FE-11 — Why：調整後雙方仍要播放開始過場的預期輸出
+- [ ] T056 [非 TDD] 在 `frontend/src/App.jsx` 的 `Room`，開房玩家從輪詢看到同一間房的玩家由 1 位變成 2 位時，在玩家清單下方顯示「<對手暱稱> 已加入」，3 秒後移除；不觸發配對閃光；加入的玩家與被系統移到另一間房的玩家不顯示；`Preparing` 原本的提示「請等對手準備好再開始」「等待房主開始」照常顯示（FR-005、G19）。原因：convergence 缺口
+  - **Must Read**
+    - `convergence.md` → G19 — Why：剩餘工作是對手加入提示，證據指出房間畫面只更新玩家清單
+    - `ui/plan.md` → §4「對手已加入」 — Why：提示文字、位置與 3 秒後消失
+    - `ui/plan.md` → §5「開新房後對手才加入」 — Why：開房玩家不閃光、不播放過場
+    - `spec.md` → FR-005 — Why：配對閃光只在送出配對碼成功時播放
+  - **Optional**
+    - `research.md` → §2 — Why：確認輪詢造成的變化不觸發配對閃光時
+- [ ] T057 [非 TDD] 在 `frontend/src/App.jsx` 的 `NicknameForm` 與 `frontend/src/App.css`，把暱稱欄改成大字暱稱欄：高 72px、字級約 1.8rem、文字置中、青色光暈與 HUD 角框，聚焦時邊框轉洋紅，「進入平臺」按鈕與欄位同寬；保留「暱稱」標籤，現有測試的 `getByLabel('暱稱')` 不受影響（FR-004、G20）。原因：convergence 缺口
+  - **Must Read**
+    - `convergence.md` → G20 — Why：剩餘工作是大字暱稱欄，證據指出 `NicknameForm` 仍是一般欄位
+    - `ui/plan.md` → §2 — Why：大字暱稱欄的尺寸、字級、光暈、角框與聚焦樣式
+    - `ui/plan.md` → §4「輸入暱稱」 — Why：暱稱畫面的呈現
+  - **Optional**
+    - `ui/index.html` → `.nick-field` — Why：需要對照大字暱稱欄的樣式時
+- [ ] T058 [非 TDD] 請使用者看畫面，確認 T057 的大字暱稱欄和配對碼畫面一樣有大氣的封面風格（FR-004、G20）。原因：convergence 缺口
+  - **Must Read**
+    - `convergence.md` → G20 — Why：剩餘工作要求改完後請使用者再看一次畫面
+    - `spec.md` → FR-004 — Why：封面依序提供暱稱與配對碼兩個步驟
+- [ ] T059 [非 TDD] 在 `frontend/src/App.jsx` 的 `NicknameForm`，暱稱欄沒有輸入任何文字就按「進入平臺」時，不送出請求，顯示「請輸入暱稱」；其他暱稱錯誤沿用後端的提示，暱稱 1～12 字的規則不變（FR-004、G21）。原因：convergence 缺口
+  - **Must Read**
+    - `convergence.md` → G21 — Why：剩餘工作是暱稱空白的提示文字，證據指出 `NicknameForm` 顯示後端的「請輸入 1 到 12 個字的暱稱」
+    - `ui/plan.md` → §5「暱稱空白」 — Why：提示文字與停留的畫面
+- [ ] T060 [非 TDD] 更新 `frontend/e2e/input-rules.spec.js` 的「沒有輸入暱稱時提示暱稱長度」測試：T059 讓暱稱空白時顯示「請輸入暱稱」，把 `getByRole('alert')` 的預期文字由「請輸入 1 到 12 個字的暱稱」改為「請輸入暱稱」，其餘斷言不變（FR-004、G21）。原因：convergence 缺口
+  - **Must Read**
+    - `convergence.md` → G21 — Why：暱稱空白的提示文字改變，既有測試依賴舊文字
+    - `ui/plan.md` → §5「暱稱空白」 — Why：新的提示文字
+
+**Checkpoint**: convergence.md 第 2 輪的附加任務完成，可以再執行 converge

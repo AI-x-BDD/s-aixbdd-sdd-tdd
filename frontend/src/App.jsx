@@ -10,9 +10,11 @@ import './App.css'
 const POLL_MS = 500
 const INTRO_MS = 1200
 
-// 開場動畫：App 第一次掛載時播放一次，時間到就移除（FR-001、FR-003）
-function useIntro() {
+// 開場動畫：App 第一次掛載時播放一次，時間到就移除（FR-001、FR-003）；
+// 播放中按「暫停動效」時直接結束，恢復播放後也不重播（FR-010）
+function useIntro(motion) {
   const [playing, setPlaying] = useState(true)
+  if (playing && !motion) setPlaying(false)
   useEffect(() => {
     const timer = setTimeout(() => setPlaying(false), INTRO_MS)
     return () => clearTimeout(timer)
@@ -493,7 +495,7 @@ export default function App() {
   const [player, setPlayer] = useState(null)
   const [room, setRoom] = useState(null)
   const [motion, setMotion] = useState(true)
-  const intro = useIntro()
+  const intro = useIntro(motion)
   // 配對成功的次數；每加一就播放一次配對閃光
   const [matchCount, setMatchCount] = useState(0)
 

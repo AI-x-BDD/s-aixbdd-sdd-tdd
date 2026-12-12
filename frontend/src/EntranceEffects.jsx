@@ -8,9 +8,11 @@ function canAnimate(motion) {
   return motion && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
-// 第 count 次的特效還沒播完就回傳 true；播放 ms 毫秒後由計時器結束
-function usePlaying(count, ms) {
+// 第 count 次的特效還沒播完就回傳 true；播放 ms 毫秒後由計時器結束。
+// 不能播放動畫時（暫停動效或減少動態），這一次直接記為已結束，恢復播放後也不重播（FR-009、FR-010）
+function usePlaying(count, ms, animate) {
   const [finished, setFinished] = useState(0)
+  if (!animate && count > finished) setFinished(count)
   useEffect(() => {
     if (!count) return
     const timer = setTimeout(() => setFinished(count), ms)
@@ -21,11 +23,12 @@ function usePlaying(count, ms) {
 
 // 配對閃光：每次配對成功（matchCount 加一）播放一次，時間到就移除（FR-005）；暫停動效時不播放（FR-009）
 export default function EntranceEffects({ matchCount, motion }) {
-  const splashing = usePlaying(matchCount, SPLASH_MS)
+  const animate = canAnimate(motion)
+  const splashing = usePlaying(matchCount, SPLASH_MS, animate)
 
   return (
     <div className="entrance">
-      {canAnimate(motion) && splashing && (
+      {animate && splashing && (
         <div key={matchCount} className="match-splash" data-testid="match-splash">
           <div className="screen-flash" data-testid="screen-flash" />
           <p className="splash-text">配對，已進入對戰房間</p>
@@ -55,9 +58,10 @@ export function StartGate({ room, motion }) {
       names: started ? room.players.map((p) => p.nickname) : seen.names,
     })
   }
-  const opening = usePlaying(seen.starts, GATE_MS)
+  const animate = canAnimate(motion)
+  const opening = usePlaying(seen.starts, GATE_MS, animate)
 
-  if (!canAnimate(motion) || !opening) return null
+  if (!animate || !opening) return null
   return (
     <div className="entrance">
       <div key={seen.starts} className="start-gate" data-testid="start-gate">
