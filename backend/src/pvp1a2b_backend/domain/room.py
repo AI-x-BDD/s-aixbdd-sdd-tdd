@@ -171,6 +171,8 @@ class Room:
         """設定秘密答案；改答案會取消準備（FR-011、FR-012）。"""
         if self.status == RoomStatus.PLAYING:
             raise NotAllowedNow("遊戲已經開始，不能再設定答案")
+        if self.status == RoomStatus.FINISHED:
+            raise NotAllowedNow("遊戲已經結束")
         seat = self.seat_of(player_id)
         seat.secret = parse_number(secret)
         seat.ready = False
