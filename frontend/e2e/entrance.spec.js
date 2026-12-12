@@ -419,3 +419,38 @@ test('FE-14 減少動態時三段動畫都不播放', async ({ browser }) => {
     await expect(title(page)).toHaveText(TITLE)
   }
 })
+
+// convergence.md G13：播放中按「暫停動效」後立即恢復，已結束的過場不再出現，閃光不重播（FR-010、NFR-004）
+test('G13 播放中暫停再恢復，過場不重播', async ({ browser }) => {
+  // Arrange：配對過場播放中
+  const page = await enteredPlayer(browser, '小明')
+  await submitCode(page, uniqueCode())
+  await expect(page.getByTestId('match-splash')).toBeVisible()
+  await watchEffects(page)
+
+  // Act
+  await page.getByRole('button', { name: '暫停動效' }).click()
+  await page.getByRole('button', { name: '播放動效' }).click()
+  await page.waitForTimeout(2_000)
+
+  // Assert
+  expect(await countOf(page, 'match-splash')).toBe(0)
+  expect(await countOf(page, 'screen-flash')).toBe(0)
+  await expect(page.getByText('等待對手加入')).toBeVisible()
+
+  // Arrange：開始過場播放中
+  const { ming } = await readyPlayers(browser)
+  await ming.getByRole('button', { name: '開始遊戲' }).click()
+  await expect(ming.getByTestId('start-gate')).toBeVisible()
+  await watchEffects(ming)
+
+  // Act
+  await ming.getByRole('button', { name: '暫停動效' }).click()
+  await ming.getByRole('button', { name: '播放動效' }).click()
+  await ming.waitForTimeout(2_500)
+
+  // Assert
+  expect(await countOf(ming, 'start-gate')).toBe(0)
+  expect(await countOf(ming, 'screen-flash')).toBe(0)
+  await expect(ming.getByRole('heading', { name: '對戰中' })).toBeVisible()
+})

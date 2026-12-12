@@ -399,7 +399,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
     - `research.md` → §2 — Why：特效依目前的動效狀態決定是否渲染，計時器移除特效
   - **Optional**
     - `ui/plan.md` → §4「動畫中按下暫停動效」 — Why：確認暫停後要直接顯示的目的畫面時
-- [ ] T049 [非 TDD] 在 `frontend/e2e/entrance.spec.js` 新增測試「播放中暫停再恢復，過場不重播」：配對閃光播放中按「暫停動效」、300 毫秒內再按「播放動效」，之後 2 秒內 `match-splash` 與 `screen-flash` 的數量都維持 0；開始過場同樣驗證 `start-gate`；沿用檔內的 `watchEffects`、`goneAfter` 與 `motion` 專案（FR-010、NFR-004、G13）。原因：convergence 缺口
+- [X] T049 [非 TDD] 在 `frontend/e2e/entrance.spec.js` 新增測試「播放中暫停再恢復，過場不重播」：配對閃光播放中按「暫停動效」、300 毫秒內再按「播放動效」，之後 2 秒內 `match-splash` 與 `screen-flash` 的數量都維持 0；開始過場同樣驗證 `start-gate`；沿用檔內的 `watchEffects`、`goneAfter` 與 `motion` 專案（FR-010、NFR-004、G13）。原因：convergence 缺口
   - **Must Read**
     - `convergence.md` → G13 — Why：剩餘工作要求加測試：播放中暫停再立即恢復，特效數維持 0
     - `testplan.md` → FE-10 — Why：配對過場中按暫停動效的前置條件、觀測通道與量測方式
