@@ -1,0 +1,42 @@
+package tw.connectfour.controller;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import java.net.URI;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import tw.connectfour.service.GameService;
+
+@RestController
+@RequestMapping("/api/games")
+class GameController {
+    private record ApiError(String code, String message) {}
+
+    private final GameService games;
+
+    GameController(GameService games) {
+        this.games = games;
+    }
+
+    @PostMapping
+    ResponseEntity<GameService.GameSnapshot> createGame(@RequestBody JsonNode request) {
+        var mode = GameService.Mode.valueOf(request.path("mode").asText());
+        var game = games.create(mode);
+        return ResponseEntity.created(URI.create("/api/games/" + game.gameId())).body(game);
+    }
+
+    @ExceptionHandler({IllegalArgumentException.class, HttpMessageNotReadableException.class})
+    ResponseEntity<ApiError> invalidRequest() {
+        return ResponseEntity.badRequest().body(new ApiError("INVALID_REQUEST", "請檢查輸入資料。"));
+    }
+
+    @ExceptionHandler(GameService.GameNotFoundException.class)
+    ResponseEntity<ApiError> gameNotFound() {
+        return ResponseEntity.status(404)
+                .body(new ApiError("GAME_NOT_FOUND", "找不到這場對局，請選擇模式重新開始。"));
+    }
+}

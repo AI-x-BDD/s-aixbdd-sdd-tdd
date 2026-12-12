@@ -288,7 +288,7 @@ description: "Task list for 四子棋 MVP implementation"
     - `testplan.md` → BE-11 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `testplan.md` → 測試組「後端測試」 — Why：執行本案例與同端點回歸的命令
 
-- [ ] T038 [US2] /tdd 綠燈 BE-11 在 `connect-four/backend/src/main/java/tw/connectfour/controller/GameController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/GameService.java` 使「以 HTTP 建立雙人空局」通過。createGame（POST /api/games） → 201。Location 尾段等於回應的 gameId。mode = LOCAL，turnNumber = 1，nextParticipant = FIRST，board 為 6 列 × 7 欄且全為 null。建立共用的錯誤回應與程序記憶體查找，遵循合約的 INVALID_REQUEST 與 GAME_NOT_FOUND。執行案例與回歸（FR-003、FR-004、US2-1）。
+- [X] T038 [US2] /tdd 綠燈 BE-11 在 `connect-four/backend/src/main/java/tw/connectfour/controller/GameController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/GameService.java` 使「以 HTTP 建立雙人空局」通過。createGame（POST /api/games） → 201。Location 尾段等於回應的 gameId。mode = LOCAL，turnNumber = 1，nextParticipant = FIRST，board 為 6 列 × 7 欄且全為 null。建立共用的錯誤回應與程序記憶體查找，遵循合約的 INVALID_REQUEST 與 GAME_NOT_FOUND。執行案例與回歸（FR-003、FR-004、US2-1）。
   - **Must Read**
     - `testplan.md` → BE-11 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `contracts/openapi.yaml` → `createGame` — Why：請求結構、快照與可觀察的成功和拒絕回應
