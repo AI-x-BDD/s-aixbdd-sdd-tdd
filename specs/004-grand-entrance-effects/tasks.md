@@ -296,7 +296,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
     - `testplan.md` → FE-14 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
     - `testplan.md` → 環境「配對碼」 — Why：每個案例使用專用的配對碼
     - `testplan.md` → 環境「動效」 — Why：本案例使用減少動態的瀏覽器
-- [ ] T044 [US3] /tdd 綠燈 FE-14 讓 `frontend/src/App.jsx` 與 `frontend/src/EntranceEffects.jsx` 在作業系統設定減少動態時，不渲染開場動畫、配對過場、開始過場與閃光；「暫停動效」按鈕維持既有的隱藏做法，見 Notes 待確認 2；前面案例的實作已涵蓋的部分不重寫；並做意圖驗證（FR-009、SC-003）
+- [X] T044 [US3] /tdd 綠燈 FE-14 讓 `frontend/src/App.jsx` 與 `frontend/src/EntranceEffects.jsx` 在作業系統設定減少動態時，不渲染開場動畫、配對過場、開始過場與閃光；「暫停動效」按鈕維持既有的隱藏做法，見 Notes 待確認 2；前面案例的實作已涵蓋的部分不重寫；並做意圖驗證（FR-009、SC-003）
   - **Must Read**
     - `testplan.md` → FE-14 — Why：要讓它通過的預期輸出與意圖
     - `ui/plan.md` → §5「系統設定減少動態」 — Why：三段動畫都不播放

@@ -3,6 +3,11 @@ import './EntranceEffects.css'
 
 const SPLASH_MS = 1600
 
+// 玩家沒有暫停動效，作業系統也沒有設定減少動態時，才播放過場（FR-009）
+function canAnimate(motion) {
+  return motion && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
 // 第 count 次的特效還沒播完就回傳 true；播放 ms 毫秒後由計時器結束
 function usePlaying(count, ms) {
   const [finished, setFinished] = useState(0)
@@ -20,7 +25,7 @@ export default function EntranceEffects({ matchCount, motion }) {
 
   return (
     <div className="entrance">
-      {motion && splashing && (
+      {canAnimate(motion) && splashing && (
         <div key={matchCount} className="match-splash" data-testid="match-splash">
           <div className="screen-flash" data-testid="screen-flash" />
           <p className="splash-text">配對，已進入對戰房間</p>
@@ -31,6 +36,12 @@ export default function EntranceEffects({ matchCount, motion }) {
 }
 
 const GATE_MS = 2000
+
+// 開場動畫的速度線層；playing 由 App 第一次掛載時的計時器決定（FR-001）
+export function IntroEffect({ playing, motion }) {
+  if (!playing || !canAnimate(motion)) return null
+  return <span className="intro-effect" data-testid="intro-effect" aria-hidden="true" />
+}
 
 // 開始過場：房間狀態從準備中變成對戰中時播放一次，雙方畫面都走這裡（FR-007）
 export function StartGate({ room, motion }) {
@@ -46,7 +57,7 @@ export function StartGate({ room, motion }) {
   }
   const opening = usePlaying(seen.starts, GATE_MS)
 
-  if (!motion || !opening) return null
+  if (!canAnimate(motion) || !opening) return null
   return (
     <div className="entrance">
       <div key={seen.starts} className="start-gate" data-testid="start-gate">

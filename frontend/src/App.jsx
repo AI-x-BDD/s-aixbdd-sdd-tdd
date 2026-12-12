@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { request } from './api.js'
 import Backdrop from './Backdrop.jsx'
 import ChatDrawer from './ChatDrawer.jsx'
-import EntranceEffects, { StartGate } from './EntranceEffects.jsx'
+import EntranceEffects, { IntroEffect, StartGate } from './EntranceEffects.jsx'
 import SkillEffects from './SkillEffects.jsx'
 import { TRIPLE_GUESSES } from './skills.js'
 import './App.css'
@@ -535,7 +535,7 @@ export default function App() {
         <header className={room ? 'hero compact' : 'hero'}>
           <h1>
             <span className="brand">1A2B</span> <span className="brand-sub">猜數字對戰</span>
-            {intro && <span className="intro-effect" data-testid="intro-effect" aria-hidden="true" />}
+            <IntroEffect playing={intro} motion={motion} />
           </h1>
           {player && <p className="me">玩家：{player.nickname}</p>}
         </header>
