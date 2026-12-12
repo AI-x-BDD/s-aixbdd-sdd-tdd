@@ -650,3 +650,16 @@ def test_be37_更改答案後不能再用連猜三次(client):
     assert res.status_code == 409
     assert res.json()["detail"] == "一回合只能用一個技能"
     assert len(a.current_room()["game"]["skill_uses"]) == 1
+
+
+def test_be38_連猜中不能更改答案(client):
+    # Arrange
+    a, b = a_has_two_guesses_left(client)
+
+    # Act
+    res = a.post("skills/change-secret", {"secret": "5079"})
+
+    # Assert
+    assert res.status_code == 409
+    assert res.json()["detail"] == "一回合只能用一個技能"
+    assert a.current_room()["my_secret"] == "1234"

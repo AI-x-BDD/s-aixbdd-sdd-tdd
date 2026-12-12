@@ -1000,7 +1000,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
   - **Must Read**
     - `testplan.md` → BE-37 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「後端測試」 — Why：每一小步後執行全部測試的命令
-- [ ] T169 [US2] /tdd 紅燈 BE-38：在 `backend/tests/test_skills.py` 為「連猜中不能更改答案」寫失敗的測試（FR-010）
+- [X] T169 [US2] /tdd 紅燈 BE-38：在 `backend/tests/test_skills.py` 為「連猜中不能更改答案」寫失敗的測試（FR-010）
   - **Must Read**
     - `testplan.md` → BE-38 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
     - `testplan.md` → Fixture「A 連猜剩 2 次」 — Why：前置條件的建立方式
