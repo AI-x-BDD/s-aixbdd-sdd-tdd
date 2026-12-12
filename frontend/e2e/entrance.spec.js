@@ -28,7 +28,7 @@ function recordEffects(testids) {
         for (const el of found(node)) for (const effect of window.effects) if (effect.el === el) effect.goneAt = Date.now()
     }
   })
-  window.effectObserver.observe(document.documentElement, { childList: true, subtree: true })
+  window.effectObserver.observe(document, { childList: true, subtree: true })
 }
 
 // 開新瀏覽器，開啟網頁前就開始記錄特效

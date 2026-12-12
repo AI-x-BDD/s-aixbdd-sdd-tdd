@@ -7,6 +7,17 @@ import { TRIPLE_GUESSES } from './skills.js'
 import './App.css'
 
 const POLL_MS = 500
+const INTRO_MS = 1200
+
+// 開場動畫：App 第一次掛載時播放一次，時間到就移除（FR-001、FR-003）
+function useIntro() {
+  const [playing, setPlaying] = useState(true)
+  useEffect(() => {
+    const timer = setTimeout(() => setPlaying(false), INTRO_MS)
+    return () => clearTimeout(timer)
+  }, [])
+  return playing
+}
 
 // 面板上方的 HUD 小標
 function Kicker({ children }) {
@@ -62,9 +73,24 @@ function CodeForm({ player, onMatched }) {
       <Kicker>配對大廳</Kicker>
       <h2>輸入配對碼</h2>
       <p className="hint">和朋友約好同一組 4 位數字，就能進入同一間房間。</p>
-      <label>
+      <label className="code-field">
         配對碼
-        <input className="digits" value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" />
+        <input
+          className="code-input"
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          inputMode="numeric"
+          maxLength={4}
+          autoComplete="off"
+        />
+        {/* 4 個大字位數格，逐位顯示輸入的配對碼（FR-004） */}
+        <span className="code-slots" aria-hidden="true">
+          {[0, 1, 2, 3].map((i) => (
+            <span key={i} className="code-digit" data-testid="code-digit">
+              {code[i] ?? ''}
+            </span>
+          ))}
+        </span>
       </label>
       <button type="submit">配對</button>
       {error && <p role="alert">{error}</p>}
@@ -465,6 +491,7 @@ export default function App() {
   const [player, setPlayer] = useState(null)
   const [room, setRoom] = useState(null)
   const [motion, setMotion] = useState(true)
+  const intro = useIntro()
 
   const roomId = room?.id
   // 離開房間時加一：離開前已送出、離開後才到的輪詢回應就會被丟掉，不會把玩家拉回房間
@@ -503,7 +530,8 @@ export default function App() {
       <main>
         <header className={room ? 'hero compact' : 'hero'}>
           <h1>
-            <span className="brand">1A2B</span> <span className="brand-sub">線上對戰</span>
+            <span className="brand">1A2B</span> <span className="brand-sub">猜數字對戰</span>
+            {intro && <span className="intro-effect" data-testid="intro-effect" aria-hidden="true" />}
           </h1>
           {player && <p className="me">玩家：{player.nickname}</p>}
         </header>

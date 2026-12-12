@@ -38,11 +38,25 @@ h1 {
 }
 
 .brand-sub {
-  font-size: 1.15rem;
-  font-weight: 700;
-  letter-spacing: 0.7em;
-  text-indent: 0.7em;
-  text-shadow: 0 0 12px var(--cyan);
+  font-size: clamp(1.3rem, 6vw, 1.9rem);
+  font-weight: 900;
+  letter-spacing: 0.45em;
+  text-indent: 0.45em;
+  text-shadow:
+    0 0 12px var(--cyan),
+    0 0 28px rgb(255 43 214 / 0.55);
+}
+
+h1 {
+  position: relative;
+}
+
+/* 開場動畫的速度線層：只在播放期間存在，不接收點擊 */
+.intro-effect {
+  position: absolute;
+  inset: -12px -40vw;
+  pointer-events: none;
+  overflow: hidden;
 }
 
 .hero.compact .brand {
@@ -170,6 +184,44 @@ input.digits {
   font-family: var(--font-mono);
   font-size: 1.5rem;
   letter-spacing: 0.5em;
+}
+
+/* 大字配對碼：透明的輸入欄疊在 4 個位數格上，點位數格就是點輸入欄 */
+.code-field {
+  position: relative;
+}
+
+.code-slots {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.code-digit {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 84px;
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 3rem;
+  color: var(--text);
+  text-shadow: 0 0 14px var(--cyan);
+  background: rgb(3 5 12 / 0.8);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+}
+
+.code-field:focus-within .code-digit {
+  border-color: var(--cyan);
+  box-shadow: inset 0 0 18px rgb(0 240 255 / 0.35);
+}
+
+input.code-input {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 84px;
+  opacity: 0;
 }
 
 input[aria-invalid='true'] {
@@ -608,6 +660,69 @@ dialog p {
 @media (prefers-reduced-motion: reduce) {
   .motion-toggle {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 開場：速度線「咻」地掃過，標題由窄而寬展開 */
+  .intro-effect::before,
+  .intro-effect::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    width: 45%;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--cyan), #fff);
+    box-shadow: 0 0 16px var(--cyan);
+    animation: intro-streak 0.55s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  }
+
+  .intro-effect::before {
+    top: 38%;
+  }
+
+  .intro-effect::after {
+    top: 70%;
+    background: linear-gradient(90deg, transparent, var(--magenta), #fff);
+    box-shadow: 0 0 16px var(--magenta);
+    animation-delay: 0.12s;
+  }
+
+  h1:has(.intro-effect) .brand {
+    animation: intro-expand 0.9s cubic-bezier(0.2, 0.9, 0.2, 1) 0.15s both;
+  }
+
+  h1:has(.intro-effect) .brand-sub {
+    animation: intro-spread 1s cubic-bezier(0.2, 0.9, 0.2, 1) 0.3s both;
+  }
+}
+
+@keyframes intro-streak {
+  from {
+    transform: translateX(-120%);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: translateX(260%);
+    opacity: 0;
+  }
+}
+
+@keyframes intro-expand {
+  from {
+    transform: scaleX(0.2);
+    opacity: 0;
+    filter: blur(8px);
+  }
+}
+
+@keyframes intro-spread {
+  from {
+    opacity: 0;
+    letter-spacing: 1.6em;
   }
 }
 

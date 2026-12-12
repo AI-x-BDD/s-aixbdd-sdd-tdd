@@ -89,7 +89,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
 - [X] T003 [US1] /tdd 紅燈 FE-01 在 `frontend/e2e/entrance.spec.js` 為「開場動畫、新標題與大字配對碼」寫失敗的測試（US1-1、US1-2、US1-3、US1-4、FR-001、FR-002、FR-003、FR-004）
   - **Must Read**
     - `testplan.md` → FE-01 — Why：Journey 的步驟、觀測通道與每一步的預期輸出
-- [ ] T004 [US1] /tdd 綠燈 FE-01 依 Journey 步驟逐步推進，每一步只寫讓該步驟通過的最少實作：在 `frontend/src/App.jsx`、`frontend/src/App.css` 把頁首標題換成「1A2B 猜數字對戰」，`App` 第一次掛載時播放一次 `data-testid="intro-effect"` 的開場動畫；配對碼畫面保留帶「配對碼」標籤的輸入欄，加上 4 個 `data-testid="code-digit"` 的大字位數格；暱稱的錯誤提示沿用既有文字，見 Notes 待確認 1（US1-1、US1-2、US1-3、US1-4、FR-001、FR-002、FR-003、FR-004）
+- [X] T004 [US1] /tdd 綠燈 FE-01 依 Journey 步驟逐步推進，每一步只寫讓該步驟通過的最少實作：在 `frontend/src/App.jsx`、`frontend/src/App.css` 把頁首標題換成「1A2B 猜數字對戰」，`App` 第一次掛載時播放一次 `data-testid="intro-effect"` 的開場動畫；配對碼畫面保留帶「配對碼」標籤的輸入欄，加上 4 個 `data-testid="code-digit"` 的大字位數格；暱稱的錯誤提示沿用既有文字，見 Notes 待確認 1（US1-1、US1-2、US1-3、US1-4、FR-001、FR-002、FR-003、FR-004）
   - **Must Read**
     - `testplan.md` → FE-01 — Why：每一步要通過的預期輸出
     - `ui/plan.md` → §4「開場標題展開」「輸入配對碼」「離開房間回到封面」 — Why：開場動畫、位數格與回到封面的呈現
