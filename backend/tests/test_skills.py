@@ -703,3 +703,15 @@ def test_be41_用過的更改答案不能再用(client):
     assert res.status_code == 409
     assert res.json()["detail"] == "這個技能已用過"
     assert b.current_room()["my_secret"] == "5079"
+
+
+def test_be42_對戰中不能用設定答案改答案(client):
+    # Arrange
+    a, b = b_turn(client)
+
+    # Act
+    res = b.put("secret", {"secret": "5079"})
+
+    # Assert
+    assert res.status_code == 409
+    assert b.current_room()["my_secret"] == "1234"
