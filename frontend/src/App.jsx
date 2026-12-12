@@ -240,7 +240,7 @@ function whyTripleGuessDisabled(game, playerId) {
 }
 
 // 更改答案的新答案欄；確認成功後由呼叫者收起，取消時技能不算用過（FR-005、FR-006）
-function ChangeSecretForm({ onConfirm, onCancel }) {
+function ChangeSecretForm({ onConfirm, onCancel, error }) {
   const [secret, setSecret] = useState('')
 
   return (
@@ -252,8 +252,15 @@ function ChangeSecretForm({ onConfirm, onCancel }) {
     >
       <label>
         新答案（4 位數字）
-        <input className="digits" value={secret} onChange={(e) => setSecret(e.target.value)} inputMode="numeric" />
+        <input
+          className="digits"
+          value={secret}
+          onChange={(e) => setSecret(e.target.value)}
+          inputMode="numeric"
+          aria-invalid={Boolean(error)}
+        />
       </label>
+      {error && <p role="alert">{error}</p>}
       <div className="actions">
         <button type="button" className="outline" onClick={onCancel}>
           取消
@@ -273,7 +280,7 @@ function canChangeSecret(game, playerId) {
   )
 }
 
-function Playing({ player, room, act, guessError }) {
+function Playing({ player, room, act, guessError, secretError }) {
   const [number, setNumber] = useState('')
   const myTurn = room.game.turn_player_id === player.id
   const skillHint = whyTripleGuessDisabled(room.game, player.id)
@@ -322,6 +329,7 @@ function Playing({ player, room, act, guessError }) {
             if (await act('POST', 'skills/change-secret', { secret })) setChangingSecret(false)
           }}
           onCancel={() => setChangingSecret(false)}
+          error={secretError}
         />
       )}
       {skillHint && <p className="hint">{skillHint}</p>}
@@ -407,6 +415,8 @@ function Room({ player, room, setRoom, onBack, motion }) {
   const chatError = chatting && error?.action === 'messages'
   // 猜測的錯誤顯示在猜測欄下
   const guessError = room.status === 'playing' && error?.action === 'guesses'
+  // 新答案的錯誤顯示在新答案欄下
+  const secretError = room.status === 'playing' && error?.action === 'skills/change-secret'
 
   return (
     <>
@@ -423,10 +433,16 @@ function Room({ player, room, setRoom, onBack, motion }) {
         )}
         {room.status === 'preparing' && <Preparing player={player} room={room} act={act} />}
         {room.status === 'playing' && (
-          <Playing player={player} room={room} act={act} guessError={guessError ? error.message : ''} />
+          <Playing
+            player={player}
+            room={room}
+            act={act}
+            guessError={guessError ? error.message : ''}
+            secretError={secretError ? error.message : ''}
+          />
         )}
         {room.status === 'finished' && <Finished room={room} onBack={leave} />}
-        {error && !chatError && !guessError && <p role="alert">{error.message}</p>}
+        {error && !chatError && !guessError && !secretError && <p role="alert">{error.message}</p>}
         {room.status !== 'finished' && (
           <button type="button" className="ghost" onClick={leave}>
             離開房間
