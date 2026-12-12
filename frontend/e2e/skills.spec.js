@@ -642,3 +642,17 @@ test('FE-25 暫停動效時改用靜態提示', async ({ browser }) => {
   expect(await effects(a, 'skill-effect')).toEqual([])
   await expect(a.getByRole('button', { name: '播放動效' })).toBeVisible()
 })
+
+test('FE-26 更改答案動畫 2 秒內結束', async ({ browser }) => {
+  // Arrange
+  const { a, b, bName } = await bTurn(browser)
+  await watchEffects(a, b)
+
+  // Act
+  await changeSecret(b, '5079')
+
+  // Assert
+  await expectEffects([a, b], 'skill-effect', [`${bName} · 更改答案`])
+  await expectGoneWithinTwoSeconds([a, b], 'skill-effect')
+  await expectStillPlaying([a, b])
+})
