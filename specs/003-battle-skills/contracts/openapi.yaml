@@ -68,6 +68,7 @@ paths:
         - bearerAuth: []
       description: |
         依 FR-005 與 FR-009，對戰中（playing）與結束後（finished）一律回 409，不得用本操作更改答案；更改答案只能使用 B2 的技能端點。
+        409 的 detail：對戰中為「遊戲已經開始，不能再設定答案」，結束後為「遊戲已經結束」。
         本操作只在等待對手（waiting）與準備中（preparing）可用。
         依 FR-006，新答案必須是 4 個不重複的數字（0 到 9，可以 0 開頭），不符合時回 422 並提示原因，答案維持不變。
         設定成功會取消這位玩家的準備狀態（既有規則）。
@@ -157,7 +158,7 @@ paths:
         依 FR-013，前端在玩家按「確認使用」後才呼叫本操作；玩家取消時不呼叫，後端沒有任何紀錄，技能也不算用過。
         依 FR-010 與 FR-009，依序檢查：1) 輪到這位玩家，否則回 409「還沒輪到你」；2) 這一回合還沒用過任何技能，否則回 409「一回合只能用一個技能」；3) 這位玩家在本局還沒用過連猜三次，否則回 409「這個技能已用過」。
         三項都通過才新增一筆 skill_uses，skill 為 triple_guess，guess_count 為目前已送出的猜測數，stun_pending 為 false；turn_player_id 不變，之後以 createGuess 送出連猜的猜測。
-        同一請求重送時，第二次因本局已用過而回 409，不會重複扣除次數（FR-009）。
+        同一請求在同一回合重送時，第二次在第 2 項檢查回 409「一回合只能用一個技能」，不新增 skill_uses，也不會重複扣除次數（FR-009、FR-010）。
         技能動畫與停牌提示由前端依 skill_uses 播放（FR-011）。
         遊戲未在進行中或已結束時回 409。
       responses:
@@ -349,7 +350,11 @@ components:
           description: 使用技能時本局已送出的猜測數，用於標示更改答案的位置（FR-007）、連猜剩餘次數（FR-001）與同一回合是否已用過技能（FR-010）
         stun_pending:
           type: boolean
-          description: 停牌是否待執行（FR-003）。只有 triple_guess 可能為 true；該玩家的下一個回合被跳過後改為 false
+          description: |
+            停牌是否待執行（FR-003）。只有 triple_guess 可能為 true；該玩家的下一個回合被跳過後改為 false。
+            合約不另提供「剛跳過」的欄位。停牌已執行的判斷：遊戲進行中，skill 為 triple_guess、stun_pending 為 false，且 guesses 的筆數不少於 guess_count + 3。
+            雙方接連停牌時，後一位玩家的 stun_pending 在同一個請求內設為 true 又改回 false，呼叫端看不到 true，因此不得以 true 變成 false 判斷跳過。
+            前端從第一次看到新的已執行停牌的回應開始顯示「<暱稱> 停牌，本回合已跳過」，到下一筆猜測出現為止；這段期間離線的玩家看不到這個提示，重新連上後也不補顯示。
     GuessRecord:
       type: object
       required: [player_id, nickname, guess, a, b]
