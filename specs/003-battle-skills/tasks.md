@@ -1194,7 +1194,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `testplan.md` → FE-24 — Why：要通過的預期輸出，以及意圖驗證要破壞的行為
     - `testplan.md` → 測試組「前端畫面測試」 — Why：執行全部測試的命令
     - `ui/plan.md` → §5「同一回合想用第二個技能」 — Why：按鈕停用與提示列的文字
-- [ ] T204 [US2] /tdd 重構 FE-24：整理 `frontend/e2e/skills.spec.js`、`frontend/src/App.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-010、US2-13）
+- [X] T204 [US2] /tdd 重構 FE-24：整理 `frontend/e2e/skills.spec.js`、`frontend/src/App.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-010、US2-13）
   - **Must Read**
     - `testplan.md` → FE-24 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「前端畫面測試」 — Why：每一小步後執行全部測試的命令
