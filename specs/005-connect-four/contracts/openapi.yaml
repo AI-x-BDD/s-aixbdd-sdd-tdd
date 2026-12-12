@@ -1,0 +1,337 @@
+openapi: 3.1.0
+info:
+  title: 四子棋 MVP
+  version: 0.1.0
+  description: |
+    四子棋對局的 REST JSON 合約。後端保存程序內的唯一對局狀態。
+    棋盤座標從 1 起算。欄由左至右，列由上至下。
+servers:
+  - url: http://127.0.0.1:8191
+    description: 本機開發後端
+  - url: http://127.0.0.1:5191
+    description: 瀏覽器使用的開發前端與 Vite 代理
+  - url: http://127.0.0.1:5192
+    description: 瀏覽器使用的 E2E 前端與 Vite 代理
+tags:
+  - name: B1 建立同模式或不同模式的空局
+    description: 選擇模式、重新開始與再玩一局
+  - name: B2 查詢目前對局快照
+    description: 查詢棋盤、回合與結果
+  - name: B3 落子、機器人回手與結算
+    description: 處理合法與被拒絕的落子
+paths:
+  /api/games:
+    post:
+      operationId: createGame
+      tags: [B1 建立同模式或不同模式的空局]
+      summary: 建立指定模式的對局
+      description: |
+        依 FR-001、FR-003、FR-004 與 FR-006 為指定模式建立新 ID、
+        7 欄 × 6 列空盤。回傳 FIRST 先手、第 1 手、對局進行中。
+        依 FR-009，「重新開始」與「再玩一局」都以原模式呼叫此操作並切換至新 ID。
+        前端依 FR-010 重新開頁時回到模式選單，再以此操作開局。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateGameRequest'
+            example:
+              mode: ROBOT
+      responses:
+        '201':
+          description: 對局已建立，回傳空盤與固定先手。
+          headers:
+            Location:
+              required: true
+              description: 查詢新對局的相對路徑
+              schema:
+                type: string
+                format: uri-reference
+              example: /api/games/550e8400-e29b-41d4-a716-446655440000
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameSnapshot'
+              example:
+                gameId: 550e8400-e29b-41d4-a716-446655440000
+                mode: ROBOT
+                board:
+                  - [null, null, null, null, null, null, null]
+                  - [null, null, null, null, null, null, null]
+                  - [null, null, null, null, null, null, null]
+                  - [null, null, null, null, null, null, null]
+                  - [null, null, null, null, null, null, null]
+                  - [null, null, null, null, null, null, null]
+                nextParticipant: FIRST
+                turnNumber: 1
+                result: IN_PROGRESS
+                winner: null
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+  /api/games/{gameId}:
+    parameters:
+      - $ref: '#/components/parameters/GameId'
+    get:
+      operationId: getGame
+      tags: [B2 查詢目前對局快照]
+      summary: 查詢目前對局
+      description: |
+        依 FR-004、FR-005、FR-007 與 FR-008 回傳指定對局的棋盤、回合與結果。
+        查詢不會推進手數，也不會觸發機器人落子。
+      responses:
+        '200':
+          description: 目前的完整棋盤、回合與結果。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameSnapshot'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '404':
+          $ref: '#/components/responses/GameNotFound'
+  /api/games/{gameId}/moves:
+    parameters:
+      - $ref: '#/components/parameters/GameId'
+    post:
+      operationId: playMove
+      tags: [B3 落子、機器人回手與結算]
+      summary: 在指定欄落子
+      description: |
+        依 FR-003、FR-004 與 FR-007，後端使用當前落子方，把棋子放到指定欄最下方空格。
+        LOCAL 模式兩方交替下，每次請求只下一手。
+        ROBOT 模式依 FR-002 先處理玩家的一手。如果對局仍在進行，
+        機器人在同一次請求內回一手，優先選自己的勝點、對方的勝點、第一個有空位的欄。
+        各優先層級內用 4、3、5、2、6、1、7 的欄序選第一個候選。
+        玩家有兩個勝點且機器人無勝點時，只堵欄序在前的勝點。
+        每落一手都依 FR-005 判斷橫、直及兩種斜向的連四。滿盤且連四判勝，
+        滿盤無連四才判和局。玩家先結束對局時，機器人不再回手（FR-002、FR-008）。
+        回應依落子先後列出本次請求的棋子位置，並附所有落子處理後的快照。
+        對局內序列化處理各落子請求。先檢查是否結束，再檢查預期手數，最後檢查欄位是否已滿。
+        已結束、預期手數過時或滿欄時拒絕，棋盤、手數、落子方及結果維持原狀（FR-004、FR-008）。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlayMoveRequest'
+            example:
+              column: 4
+              expectedTurnNumber: 1
+      responses:
+        '200':
+          description: 新的完整快照與本次新增的落子，順序為玩家在前，機器人回手在後。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MoveResponse'
+              examples:
+                openingWithRobot:
+                  summary: 玩家與機器人都選第 4 欄
+                  value:
+                    game:
+                      gameId: 550e8400-e29b-41d4-a716-446655440000
+                      mode: ROBOT
+                      board:
+                        - [null, null, null, null, null, null, null]
+                        - [null, null, null, null, null, null, null]
+                        - [null, null, null, null, null, null, null]
+                        - [null, null, null, null, null, null, null]
+                        - [null, null, null, SECOND, null, null, null]
+                        - [null, null, null, FIRST, null, null, null]
+                      nextParticipant: FIRST
+                      turnNumber: 3
+                      result: IN_PROGRESS
+                      winner: null
+                    moves:
+                      - {participant: FIRST, column: 4, row: 6, turnNumber: 1}
+                      - {participant: SECOND, column: 4, row: 5, turnNumber: 2}
+                playerWins:
+                  summary: 指定走法第 7 手結束對局，機器人不回手
+                  value:
+                    game:
+                      gameId: 550e8400-e29b-41d4-a716-446655440000
+                      mode: ROBOT
+                      board:
+                        - [null, null, null, null, null, null, null]
+                        - [null, null, null, null, null, null, null]
+                        - [null, null, null, null, null, null, null]
+                        - [null, null, null, SECOND, null, null, null]
+                        - [null, null, null, SECOND, null, null, null]
+                        - [null, null, SECOND, FIRST, FIRST, FIRST, FIRST]
+                      nextParticipant: null
+                      turnNumber: null
+                      result: WIN
+                      winner: FIRST
+                    moves:
+                      - {participant: FIRST, column: 7, row: 6, turnNumber: 7}
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '404':
+          $ref: '#/components/responses/GameNotFound'
+        '409':
+          $ref: '#/components/responses/MoveConflict'
+components:
+  parameters:
+    GameId:
+      name: gameId
+      in: path
+      required: true
+      description: 開局時由後端產生的不透明對局 ID。
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    Error:
+      type: object
+      description: 本合約所有錯誤回應共用的格式。
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          enum: [INVALID_REQUEST, GAME_NOT_FOUND, COLUMN_FULL, GAME_FINISHED, STALE_TURN]
+        message:
+          type: string
+          description: 給使用者看的繁體中文錯誤訊息。
+    GameMode:
+      type: string
+      enum: [ROBOT, LOCAL]
+      description: ROBOT 為訪客對機器人，LOCAL 為同一瀏覽器的雙人對戰。
+    Participant:
+      type: string
+      enum: [FIRST, SECOND]
+      description: FIRST 在 ROBOT 為訪客，在 LOCAL 為玩家 A。SECOND 分別為機器人或玩家 B。
+    Column:
+      type: integer
+      minimum: 1
+      maximum: 7
+      description: 欄號從左側第 1 欄向右遞增。
+    TurnNumber:
+      type: integer
+      minimum: 1
+      maximum: 42
+      description: 從 1 開始逐手計數。機器人每回一手也計數一次。
+    CreateGameRequest:
+      type: object
+      required: [mode]
+      properties:
+        mode:
+          $ref: '#/components/schemas/GameMode'
+    PlayMoveRequest:
+      type: object
+      required: [column, expectedTurnNumber]
+      properties:
+        column:
+          $ref: '#/components/schemas/Column'
+        expectedTurnNumber:
+          $ref: '#/components/schemas/TurnNumber'
+          description: 呼叫端確認落子時看到的手數。舊手數不能推進對局。
+    Board:
+      type: array
+      description: 6 列由上往下，每列 7 欄由左往右。null 是空格，其他值代表棋子所屬方。
+      minItems: 6
+      maxItems: 6
+      items:
+        type: array
+        minItems: 7
+        maxItems: 7
+        items:
+          anyOf:
+            - $ref: '#/components/schemas/Participant'
+            - type: 'null'
+    GameSnapshot:
+      type: object
+      required: [gameId, mode, board, nextParticipant, turnNumber, result, winner]
+      properties:
+        gameId:
+          type: string
+          format: uuid
+        mode:
+          $ref: '#/components/schemas/GameMode'
+        board:
+          $ref: '#/components/schemas/Board'
+        nextParticipant:
+          description: 進行中由此方下一手。在 ROBOT 模式中，成功回應繼續對局時一律為 FIRST。結束時為 null。
+          anyOf:
+            - $ref: '#/components/schemas/Participant'
+            - type: 'null'
+        turnNumber:
+          description: 下一手的手數。結束時為 null。
+          anyOf:
+            - $ref: '#/components/schemas/TurnNumber'
+            - type: 'null'
+        result:
+          type: string
+          enum: [IN_PROGRESS, WIN, DRAW]
+          description: 進行中、連四獲勝或和局。
+        winner:
+          description: result 為 WIN 時是獲勝方。其他結果為 null。
+          anyOf:
+            - $ref: '#/components/schemas/Participant'
+            - type: 'null'
+    Move:
+      type: object
+      required: [participant, column, row, turnNumber]
+      properties:
+        participant:
+          $ref: '#/components/schemas/Participant'
+        column:
+          $ref: '#/components/schemas/Column'
+        row:
+          type: integer
+          minimum: 1
+          maximum: 6
+          description: 列號從頂端第 1 列向下遞增。
+        turnNumber:
+          $ref: '#/components/schemas/TurnNumber'
+    MoveResponse:
+      type: object
+      required: [game, moves]
+      properties:
+        game:
+          $ref: '#/components/schemas/GameSnapshot'
+        moves:
+          type: array
+          description: 只包含本次請求的落子。雙人模式或玩家先結束的機器人對局有一手。機器人有回手時有兩手。
+          minItems: 1
+          maxItems: 2
+          items:
+            $ref: '#/components/schemas/Move'
+  responses:
+    InvalidRequest:
+      description: 必填值缺少、格式錯誤或值超出允許範圍（INVALID_REQUEST）。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: INVALID_REQUEST
+            message: 請檢查輸入資料。
+    GameNotFound:
+      description: 查無此對局（GAME_NOT_FOUND），包含已清除的對局。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: GAME_NOT_FOUND
+            message: 找不到這場對局，請選擇模式重新開始。
+    MoveConflict:
+      description: 拒絕落子。對局已結束（GAME_FINISHED）、預期手數與當前手數不同（STALE_TURN），或選了滿欄（COLUMN_FULL）。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            columnFull:
+              value:
+                code: COLUMN_FULL
+                message: 這一欄已滿，請選擇其他欄。
+            gameFinished:
+              value:
+                code: GAME_FINISHED
+                message: 這場對局已結束。
+            staleTurn:
+              value:
+                code: STALE_TURN
+                message: 回合已更新，請查看最新棋盤。

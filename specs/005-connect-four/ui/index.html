@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>四子棋｜CONNECT FOUR</title>
+<style>
+  :root {
+    --bg: #FAF8F2;
+    --bg-end: #EEE9DD;
+    --surface: #F9F6ED;
+    --ink: #282D24;
+    --muted: #5D6456;
+    --line: #D7D0C0;
+    --primary: #F27A5B;
+    --primary-soft: #F2E7D9;
+    --danger: #88402D;
+    --danger-soft: #F2E7D9;
+    --pending: #72552B;
+    --pending-soft: #ECE6D6;
+    --success: #282D24;
+    --success-soft: #ECE6D6;
+    --board-top: #383B33;
+    --board-bottom: #22251F;
+    --hole: #171A16;
+    --second: #E6D2AA;
+    --radius: 22px;
+    --shadow: 0 6px 16px #282d241c;
+    --font: system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif;
+    --heading-font: "Songti TC", "PMingLiU", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100vh; background: linear-gradient(139deg, var(--bg), var(--bg-end)); color: var(--ink); font: 16px/1.5 var(--font); }
+  button { font: inherit; cursor: pointer; }
+  button:disabled { cursor: default; }
+  a { color: inherit; }
+  button:focus-visible, a:focus-visible { outline: 3px solid var(--danger); outline-offset: 4px; }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font: 800 clamp(3rem, 5vw, 4rem)/1.04 var(--heading-font); letter-spacing: .055em; }
+  .inner, main { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
+  .site-header .inner { display: flex; align-items: center; gap: 14px; padding: 52px 0 20px; border-bottom: 1px solid var(--line); }
+  .brand { display: inline-flex; align-items: center; gap: 13px; font-size: .94rem; font-weight: 800; letter-spacing: .18em; text-decoration: none; }
+  .brand-mark { display: grid; place-content: center; grid: repeat(2, 6px) / repeat(2, 6px); gap: 5px; width: 37px; height: 37px; border-radius: 11px; background: var(--ink); }
+  .brand-mark span { border-radius: 50%; background: var(--primary); }
+  .brand-mark span:nth-child(2), .brand-mark span:nth-child(3) { background: var(--second); }
+  .mode-tag { margin-left: auto; min-width: 120px; text-align: center; padding: 7px 14px; border: 1px solid var(--line); border-radius: 99px; background: var(--surface); color: var(--muted); font-size: .86rem; }
+
+  /* 雛形狀態面板 */
+  .proto-panel { position: fixed; right: 16px; bottom: 16px; z-index: 40; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; font-size: 13px; }
+  .proto-toggle { padding: 8px 14px; border: 0; border-radius: 999px; background: var(--ink); color: var(--bg); font: inherit; cursor: pointer; box-shadow: var(--shadow); }
+  .proto-body { width: 220px; max-height: 60vh; overflow: auto; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .proto-body p { margin: 0 0 6px; color: var(--muted); }
+  .proto-body label { display: flex; gap: 8px; padding: 3px 0; cursor: pointer; }
+  @media (max-width: 640px) { .proto-panel { top: 68px; bottom: auto; flex-direction: column-reverse; } }
+
+  main { padding: 27px 0 65px; }
+  main:has(#game:not([hidden]))::after { content: ""; display: block; border-top: 1px solid var(--line); margin-top: 24px; }
+  .overline { color: var(--muted); letter-spacing: .1em; font-size: .94rem; }
+  .title-group .overline { margin-bottom: 9px; }
+  .tagline { color: var(--muted); font-size: 1.06rem; margin: 6px 0 0 4px; }
+  .game-grid { display: grid; grid-template-columns: minmax(0, 750px) minmax(250px, 336px); gap: 38px; }
+  .board-section { min-width: 0; }
+  .board { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); aspect-ratio: 750 / 507; margin: 33px -2px 0; padding: 3px 3px 10px; border: 2px solid #4d5147; border-radius: 28px; background: linear-gradient(var(--board-top), var(--board-bottom)); box-shadow: 0 8px 0 var(--hole), 0 17px 0 #282d241a; }
+  .board::before { content: ""; position: absolute; top: 33px; right: 21px; left: 21px; border-top: 1px solid #f9f6ed20; }
+  .column { position: relative; isolation: isolate; display: grid; grid-template-rows: 25px repeat(6, minmax(0, 1fr)); justify-items: center; align-items: start; gap: 0; margin: 0 5px; padding: 5px 0 0; min-width: 0; border: 0; border-radius: 13px; background: transparent; color: var(--bg); }
+  .column-number { color: #c7c9bc; font-size: .74rem; }
+  .column.is-preview { background: #e6d2aa1b; }
+  .column.is-preview .column-number { color: var(--second); }
+  .column:focus-visible { outline-color: var(--second); outline-offset: -2px; }
+  .column[aria-disabled="true"] { cursor: default; }
+  .slot, .piece { width: min(58px, 74%); aspect-ratio: 1; border-radius: 50%; }
+  .slot { position: relative; display: block; border: 1px solid #f9f6ed37; background: radial-gradient(circle at 40% 32%, var(--hole), var(--board-bottom) 74%); box-shadow: inset 0 0 0 3px #f9f6ed08, inset 0 0 0 4px #171a169c; }
+  .slot[data-piece="first"], .slot[data-piece="second"], .piece { --disc: var(--primary); position: relative; background: linear-gradient(145deg, color-mix(in srgb, var(--disc) 86%, var(--surface)), var(--disc) 57%, color-mix(in srgb, var(--disc) 88%, var(--ink))); border: 2px solid color-mix(in srgb, var(--disc) 82%, var(--surface)); color: var(--ink); box-shadow: inset 0 0 0 3px #f9f6ed16, inset 0 0 0 4px #282d2429, 0 2px 0 #171a16b0; }
+  .slot[data-piece="second"], .piece.second { --disc: var(--second); }
+  .pending-piece.piece { position: absolute; top: -40px; left: 50%; transform: translateX(-50%); width: min(40px, 64%); pointer-events: none; z-index: 1; }
+  .column.is-preview::after { content: ""; position: absolute; inset: 0; width: 2px; height: var(--path-end, 0px); margin: 0 auto; background: repeating-linear-gradient(to bottom, #f27a5b90 0 4px, transparent 4px 9px); pointer-events: none; }
+  .column.is-preview:has(.pending-piece.second)::after { background: repeating-linear-gradient(to bottom, #e6d2aaa0 0 4px, transparent 4px 9px); }
+  .slot.is-target { z-index: 1; }
+  .slot.is-target::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; border: 2px dashed var(--primary); background: #f27a5b21; }
+  .column:has(.pending-piece.second) .slot.is-target::after { border-color: var(--second); background: #e6d2aa21; }
+  .slot.is-winning { outline: 2px solid var(--bg); outline-offset: 3px; }
+  .falling { z-index: 2; animation: fall .26s ease-in both; }
+  @keyframes fall { from { transform: translateY(calc(-1 * var(--travel))); } to { transform: translateY(0); } }
+  @media (prefers-reduced-motion: reduce) { .falling { animation: none; } }
+  .board-caption { margin-top: 32px; display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 0 8px; color: var(--muted); font-size: .88rem; }
+  .caption-hint::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 10px; background: color-mix(in srgb, var(--primary) 78%, var(--danger)); }
+  .status-panel { padding-top: 52px; }
+  .status-panel h2 { margin-top: 1px; font-size: 1.8rem; }
+  .player-cards { display: grid; gap: 13px; min-height: 224px; padding: 13px; margin-top: 38px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+  .player-card { display: flex; min-width: 0; gap: 14px; align-items: center; min-height: 92px; padding: 12px clamp(10px, 1.7vw, 22px); border: 1px solid transparent; border-radius: 15px; }
+  .player-card.active { background: var(--primary-soft); border-color: #f27a5b37; }
+  .player-card .piece { width: 40px; flex: 0 0 40px; }
+  .player-card h3 { font-size: 1.16rem; }
+  .player-card p { margin-top: 3px; color: var(--muted); font-size: .9rem; }
+  .player-card.active p { color: var(--danger); }
+  .turn-badge { padding: 7px 16px; margin-left: auto; border-radius: 99px; color: var(--bg); background: var(--ink); font-size: .75rem; font-weight: 700; white-space: nowrap; }
+  .preview-guide { margin-top: 33px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .preview-guide h3 { font-size: 1rem; }
+  .preview-guide p { margin-top: 8px; color: var(--muted); }
+  .game-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 18px; margin-top: 50px; }
+  .button { display: inline-flex; align-items: center; gap: 7px; padding: 10px 18px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 12px; font-weight: 700; }
+  .button:hover:enabled { background: var(--primary-soft); }
+  .button:disabled { opacity: .65; }
+  .replay { color: var(--bg); background: var(--ink); border-color: var(--ink); }
+  .replay:hover:enabled { background: var(--board-top); }
+  .text-button { border: 0; padding: 6px 0; background: transparent; color: var(--muted); text-underline-offset: 4px; }
+  .text-button:hover { text-decoration: underline; }
+  .result { margin-top: 28px; padding: 20px; background: var(--success-soft); border: 1px solid var(--line); border-radius: 15px; }
+  .result h3 { color: var(--success); font-size: 1.35rem; }
+  .result + .game-actions { margin-top: 20px; }
+  .result[hidden] + .game-actions { margin-top: 50px; }
+  .message { margin: 14px 0 0; padding: 9px 12px; border-radius: 8px; background: var(--danger-soft); color: var(--danger); }
+  .message.pending { background: var(--pending-soft); color: var(--pending); }
+
+  .selector { max-width: 750px; padding: 40px 0 18px; }
+  .selector-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 36px; }
+  .mode-option { display: grid; gap: 8px; justify-items: start; padding: 25px; text-align: left; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: var(--radius); }
+  .mode-option:hover:enabled { background: var(--primary-soft); }
+  .mode-option .piece { width: 31px; margin-bottom: 8px; }
+  .mode-option strong { font-size: 1.25rem; }
+  .mode-option small { color: var(--muted); font-size: .91rem; }
+
+  @media (max-width: 960px) {
+    .game-grid { gap: 22px; }
+    .status-panel { padding-top: 38px; }
+    .player-cards { margin-top: 26px; }
+    .player-card { gap: 8px; }
+    .turn-badge { padding: 6px 8px; }
+  }
+  @media (max-width: 760px) {
+    .inner, main { width: calc(100% - 32px); }
+    .site-header .inner { padding-top: 22px; }
+    .mode-tag { min-width: auto; }
+    .game-grid { grid-template-columns: minmax(0, 1fr); }
+    .status-panel { padding-top: 10px; }
+    .player-cards { margin-top: 12px; min-height: auto; gap: 5px; }
+    .player-card { min-height: 65px; }
+    .preview-guide { margin-top: 18px; padding-top: 14px; }
+    .result[hidden] + .game-actions { margin-top: 20px; }
+  }
+  @media (max-width: 450px) {
+    .brand { font-size: .76rem; gap: 8px; }
+    .board { padding: 2px 1px 8px; border-radius: 17px; margin-top: 29px; }
+    .board::before { top: 22px; right: 10px; left: 10px; }
+    .column { grid-template-rows: 17px repeat(6, minmax(0, 1fr)); margin: 0 2px; padding-top: 2px; border-radius: 7px; }
+    .column-number { font-size: .66rem; }
+    .pending-piece.piece { top: -25px; }
+    .slot.is-target::after { inset: 2px; }
+    .selector-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      CONNECT FOUR
+    </a>
+    <nav class="site-nav" aria-label="主要導覽" hidden></nav>
+    <span class="mode-tag" hidden></span>
+  </div>
+</header>
+
+<main>
+  <section class="selector" id="selector" aria-labelledby="selector-heading">
+    <h1 id="selector-heading" tabindex="-1">四子棋</h1>
+    <p class="tagline">選一欄落子，連成四顆就贏。</p>
+    <p id="selector-message" class="message" role="status" hidden></p>
+    <div class="selector-grid" aria-label="選擇模式">
+      <button class="mode-option" type="button" data-mode="robot" aria-label="與機器人對戰">
+        <span class="piece" aria-hidden="true"></span><strong>與機器人對戰</strong><small>由你先手，機器人自動回一手。</small>
+      </button>
+      <button class="mode-option" type="button" data-mode="local" aria-label="雙人對戰">
+        <span class="piece second" aria-hidden="true"></span><strong>雙人對戰</strong><small>同一部裝置，兩人輪流下。</small>
+      </button>
+    </div>
+  </section>
+
+  <section id="game" class="game-grid" aria-labelledby="game-heading" hidden>
+    <div class="board-section">
+      <div class="title-group">
+        <p id="game-mode" class="overline"></p>
+        <h1 id="game-heading" tabindex="-1">四子棋</h1>
+        <p class="tagline">選一欄落子，連成四顆就贏。</p>
+      </div>
+      <div class="board" role="group" aria-label="7 欄 × 6 列棋盤"></div>
+      <div class="board-caption"><span class="caption-hint">點選任一欄落子</span><span>7 欄 × 6 列</span></div>
+      <p id="game-message" class="message" role="status" hidden></p>
+    </div>
+
+    <aside class="status-panel" aria-labelledby="status-heading">
+      <p class="overline">對局狀態</p>
+      <h2 id="status-heading"></h2>
+      <div class="player-cards" aria-live="polite" aria-atomic="true">
+        <div class="player-card">
+          <span class="piece" aria-hidden="true"></span>
+          <div><h3></h3><p></p></div>
+          <span class="turn-badge" hidden></span>
+        </div>
+        <div class="player-card">
+          <span class="piece second" aria-hidden="true"></span>
+          <div><h3></h3><p></p></div>
+          <span class="turn-badge" hidden></span>
+        </div>
+      </div>
+      <div class="preview-guide">
+        <h3>落點預覽</h3>
+        <p>棋子會落在該欄最下方的空格。</p>
+      </div>
+      <div class="result" aria-live="polite" hidden><h3></h3></div>
+      <div class="game-actions">
+        <button class="button" id="restart" type="button"><span aria-hidden="true">↶</span> 重新開始</button>
+        <button class="button replay" id="replay" type="button" hidden>再玩一局</button>
+        <button class="text-button" id="choose-mode" type="button">選擇模式</button>
+      </div>
+    </aside>
+  </section>
+</main>
+
+<aside class="proto-panel" aria-label="雛形狀態">
+  <div class="proto-body" hidden></div>
+  <button class="proto-toggle" type="button" aria-expanded="false"></button>
+</aside>
+
+<script>
+  // 假資料：兩種模式、示意圖盤面、滿欄及可重播的結算走法。
+  const MOCK = {
+    robot: { tag: '訪客對局', overline: '單人對局', title: '與機器人對戰', names: ['你', '機器人'] },
+    local: { tag: '雙人對局', overline: '雙人對局', title: '雙人對戰', names: ['玩家 A', '玩家 B'] },
+    referenceMoves: [3, 4, 3, 2, 5, 4],
+    robotThreat: [4, 4, 6, 4, 5],
+    localWin: [1, 2, 1, 2, 1, 2, 1],
+    draw: [4, 3, 1, 3, 3, 7, 7, 7, 6, 7, 1, 7, 4, 2, 5, 4, 2, 4, 6, 6, 6, 2, 6, 2, 2, 6, 3, 4, 3, 3, 1, 2, 7, 5, 5, 1, 4, 1, 5, 1, 5, 5],
+    lastMoveWin: [6, 1, 2, 2, 7, 3, 2, 1, 2, 7, 7, 3, 3, 5, 6, 3, 1, 5, 2, 2, 4, 5, 4, 6, 3, 1, 6, 7, 6, 3, 7, 4, 6, 1, 4, 7, 4, 4, 5, 5, 5, 1]
+  };
+
+  const ROWS = 6;
+  const COLS = 7;
+  const PRIORITY = [3, 2, 4, 1, 5, 0, 6];
+  const PIECES = ['empty', 'first', 'second'];
+  const OPEN_DELAY = 220;
+  const DROP_DELAY = 260;
+  const ROBOT_DELAY = 320;
+  const EXPIRY = 30 * 60 * 1000;
+  const $ = sel => document.querySelector(sel);
+  const columns = [];
+  const modeOptions = [...document.querySelectorAll('.mode-option')];
+  const playerCards = [...document.querySelectorAll('.player-card')];
+  let timers = [];
+  let game = null;
+  let busy = false;
+  let message = '';
+  let messagePending = false;
+  let hovered = null;
+  let focused = null;
+  let fixedPreview = null;
+  let fall = null;
+  let openDestination = '';
+
+  function after(delay, action) {
+    const timer = setTimeout(() => {
+      timers = timers.filter(entry => entry !== timer);
+      action();
+    }, delay);
+    timers.push(timer);
+  }
+
+  function setMessage(value = '', pending = false) {
+    message = value;
+    messagePending = pending;
+  }
+
+  function createBoardControls() {
+    for (let col = 0; col < COLS; col += 1) {
+      const control = document.createElement('button');
+      control.type = 'button';
+      control.className = 'column';
+      control.dataset.column = String(col + 1);
+      control.setAttribute('aria-label', `第 ${col + 1} 欄`);
+
+      const number = document.createElement('span');
+      number.className = 'column-number';
+      number.textContent = String(col + 1);
+      number.setAttribute('aria-hidden', 'true');
+      control.append(number);
+
+      const slots = [];
+      for (let row = 0; row < ROWS; row += 1) {
+        const slot = document.createElement('span');
+        slot.className = 'slot';
+        slot.dataset.row = String(row + 1);
+        slot.dataset.column = String(col + 1);
+        slot.setAttribute('aria-hidden', 'true');
+        control.append(slot);
+        slots.push(slot);
+      }
+
+      const pending = document.createElement('span');
+      pending.className = 'piece pending-piece';
+      pending.setAttribute('aria-hidden', 'true');
+      pending.hidden = true;
+      control.append(pending);
+      columns.push({ control, slots, pending });
+      $('.board').append(control);
+
+      control.addEventListener('pointerenter', () => {
+        hovered = col;
+        focused = null;
+        fixedPreview = null;
+        renderPreview();
+      });
+      control.addEventListener('pointerleave', () => {
+        if (hovered === col) hovered = null;
+        if (focused === col && !control.matches(':focus-visible')) focused = null;
+        renderPreview();
+      });
+      control.addEventListener('focus', () => {
+        focused = col;
+        hovered = null;
+        fixedPreview = null;
+        renderPreview();
+      });
+      control.addEventListener('blur', () => { focused = null; renderPreview(); });
+      control.addEventListener('click', () => play(col));
+    }
+  }
+
+  function clearPosition() {
+    hovered = null;
+    focused = null;
+    fixedPreview = null;
+    fall = null;
+    openDestination = '';
+  }
+
+  function newGame(mode, sequence = []) {
+    clearPosition();
+    busy = false;
+    setMessage();
+    game = { mode, board: Array.from({ length: ROWS }, () => Array(COLS).fill(0)), turns: 0, next: 1, result: null, winning: [], lastActivity: Date.now() };
+    for (const col of sequence) {
+      drop(col - 1);
+    }
+  }
+
+  function showSelector(text = '') {
+    clearPosition();
+    game = null;
+    busy = false;
+    setMessage(text);
+    render();
+  }
+
+  function landingRow(col) {
+    for (let row = ROWS - 1; row >= 0; row -= 1) {
+      if (game.board[row][col] === 0) return row;
+    }
+    return -1;
+  }
+
+  function winningLine(col, row, player) {
+    for (const [dc, dr] of [[1, 0], [0, 1], [1, 1], [1, -1]]) {
+      const cells = [[row, col]];
+      for (const sign of [-1, 1]) {
+        let y = row + dr * sign;
+        let x = col + dc * sign;
+        while (game.board[y]?.[x] === player) {
+          cells.push([y, x]);
+          y += dr * sign;
+          x += dc * sign;
+        }
+      }
+      if (cells.length >= 4) return cells;
+    }
+    return [];
+  }
+
+  function drop(col) {
+    const row = landingRow(col);
+    const player = game.next;
+    game.board[row][col] = player;
+    game.turns += 1;
+    game.winning = winningLine(col, row, player);
+    if (game.winning.length) game.result = player;
+    else if (game.turns === ROWS * COLS) game.result = 'draw';
+    else game.next = 3 - game.next;
+    return { row, col, player };
+  }
+
+  function robotColumn() {
+    const available = PRIORITY.filter(col => landingRow(col) >= 0);
+    for (const player of [2, 1]) {
+      for (const col of available) {
+        const row = landingRow(col);
+        game.board[row][col] = player;
+        const wins = winningLine(col, row, player).length > 0;
+        game.board[row][col] = 0;
+        if (wins) return col;
+      }
+    }
+    return available[0];
+  }
+
+  function renderPreview() {
+    if (!game) return;
+    const preview = !busy && !game.result ? hovered ?? focused ?? fixedPreview : null;
+    columns.forEach(({ control, slots, pending }, col) => {
+      const row = col === preview ? landingRow(col) : -1;
+      control.classList.toggle('is-preview', row >= 0);
+      slots.forEach((slot, index) => slot.classList.toggle('is-target', index === row));
+      pending.hidden = row < 0;
+      pending.classList.toggle('second', game.next === 2);
+      if (row >= 0) control.style.setProperty('--path-end', `${slots[row].offsetTop + slots[row].offsetHeight / 2}px`);
+    });
+  }
+
+  function playerStatus(player) {
+    if (game.result === 'draw') return '對局結束';
+    if (game.result) return game.result === player ? '獲勝' : '對局結束';
+    if (openDestination) return '正在開局…';
+    if (fall) return fall.player === player ? '正在落子…' : '等待落子';
+    if (game.mode === 'robot') {
+      if (player === 1) return game.next === 1 ? '輪到你下' : '等待機器人落子';
+      return game.next === 2 ? '思考中…' : '等待你的落子';
+    }
+    return game.next === player ? '輪到你下' : '等待對手落子';
+  }
+
+  function render() {
+    const mode = game ? MOCK[game.mode] : null;
+    $('#selector').hidden = Boolean(game);
+    $('#game').hidden = !game;
+    $('.mode-tag').hidden = !game;
+    const banner = game ? $('#game-message') : $('#selector-message');
+    banner.hidden = !message;
+    if (banner.textContent !== message) banner.textContent = message;
+    banner.classList.toggle('pending', messagePending);
+    modeOptions.forEach(button => { button.disabled = Boolean(openDestination); });
+    if (!game) return;
+
+    $('.mode-tag').textContent = mode.tag;
+    $('#game-mode').textContent = mode.overline;
+    $('#status-heading').textContent = mode.title;
+    columns.forEach(({ control, slots }, col) => {
+      control.disabled = Boolean(game.result) && !fall;
+      control.setAttribute('aria-disabled', String(Boolean(busy || game.result)));
+      const accessibleCells = PIECES.slice(1).map((_, index) => {
+        const rows = slots.flatMap((slot, row) => game.board[row][col] === index + 1 ? [slot.dataset.row] : []);
+        return rows.length ? `${mode.names[index]}在第 ${rows.join('、')} 列` : '';
+      }).filter(Boolean);
+      control.setAttribute('aria-description', accessibleCells.join('。') || '空欄');
+      slots.forEach((slot, row) => {
+        slot.dataset.piece = PIECES[game.board[row][col]];
+        slot.classList.toggle('is-winning', !fall && game.winning.some(([y, x]) => y === row && x === col));
+        const isFalling = fall?.row === row && fall.col === col;
+        slot.classList.toggle('falling', isFalling);
+        if (isFalling) slot.style.setProperty('--travel', `${slot.offsetTop + slot.offsetHeight / 2}px`);
+      });
+    });
+    renderPreview();
+
+    playerCards.forEach((card, index) => {
+      const player = index + 1;
+      const active = fall ? fall.player === player : !game.result && game.next === player;
+      const name = card.querySelector('h3');
+      const status = card.querySelector('p');
+      const badge = card.querySelector('.turn-badge');
+      if (name.textContent !== mode.names[index]) name.textContent = mode.names[index];
+      const nextStatus = playerStatus(player);
+      if (status.textContent !== nextStatus) status.textContent = nextStatus;
+      card.classList.toggle('active', active);
+      badge.hidden = !active;
+      const badgeText = `第 ${game.turns + (fall ? 0 : 1)} 手`;
+      if (badge.textContent !== badgeText) badge.textContent = badgeText;
+    });
+
+    const finished = Boolean(game.result) && !fall;
+    $('.result').hidden = !finished;
+    const winner = mode.names[game.result - 1];
+    const victory = game.mode === 'robot' ? `${winner}獲勝` : `${winner} 獲勝`;
+    const resultText = game.result === 'draw' ? '和局' : victory;
+    if (finished) $('.result h3').textContent = resultText;
+    $('#restart').hidden = finished;
+    $('#replay').hidden = !finished;
+    $('#restart').disabled = Boolean(openDestination);
+    $('#replay').disabled = Boolean(openDestination);
+  }
+
+  function openGame(mode) {
+    if (openDestination) return;
+    timers.forEach(clearTimeout);
+    timers = [];
+    fall = null;
+    openDestination = mode;
+    busy = true;
+    setMessage('正在開局…', true);
+    render();
+    markState('opening');
+    after(OPEN_DELAY, () => {
+      applyState(mode === 'robot' ? 'robot-start' : 'local-start');
+      $('#game-heading').focus();
+    });
+  }
+
+  function finishDrop() {
+    fall = null;
+    if (game.result) {
+      busy = false;
+      setMessage();
+      render();
+      markState(game.result === 'draw' ? 'draw' : 'won');
+      $('#replay').focus();
+      return;
+    }
+    if (game.mode === 'robot' && game.next === 2) {
+      setMessage();
+      render();
+      markState('robot-wait');
+      after(ROBOT_DELAY, () => animateDrop(robotColumn()));
+      return;
+    }
+    busy = false;
+    setMessage();
+    render();
+    markState('playing');
+  }
+
+  function animateDrop(col) {
+    busy = true;
+    fall = drop(col);
+    game.lastActivity = Date.now();
+    setMessage('正在落子…', true);
+    render();
+    markState('dropping');
+    after(DROP_DELAY, finishDrop);
+  }
+
+  function play(col) {
+    if (!game || game.result || busy) return;
+    if (Date.now() - game.lastActivity >= EXPIRY) {
+      applyState('expired');
+      $('#selector-heading').focus();
+      return;
+    }
+    if (landingRow(col) < 0) {
+      setMessage(`第 ${col + 1} 欄已滿，請選其他欄。`);
+      render();
+      markState('full');
+      return;
+    }
+    animateDrop(col);
+  }
+
+  // 雛形狀態（ui/plan.md 第 4、5 節）
+  const STATES = [
+    { key: 'choose', label: '選擇模式', apply: () => showSelector() },
+    { key: 'opening', label: '建立對局中', apply: () => { showSelector(); openGame('robot'); } },
+    { key: 'robot-start', label: '機器人對局開局', apply: () => { newGame('robot'); render(); } },
+    { key: 'local-start', label: '雙人對局開局', apply: () => { newGame('local'); render(); } },
+    { key: 'playing', label: '對局進行中', apply: () => { newGame('local', [4]); render(); } },
+    { key: 'preview', label: '落點預覽', apply: () => { newGame('robot', MOCK.referenceMoves); fixedPreview = 3; render(); } },
+    { key: 'dropping', label: '落子處理中', apply: () => { newGame('local'); animateDrop(3); } },
+    { key: 'robot-wait', label: '等待機器人落子', apply: () => { newGame('robot', MOCK.robotThreat); busy = true; render(); after(ROBOT_DELAY, () => animateDrop(robotColumn())); } },
+    { key: 'full', label: '滿欄', apply: () => { newGame('local', [4, 4, 4, 4, 4, 4]); play(3); } },
+    { key: 'invalid', label: '欄位驗證錯誤', apply: () => { newGame('local'); setMessage('請檢查輸入資料。'); render(); } },
+    { key: 'stale', label: '回合已更新', apply: () => { newGame('local', [4]); setMessage('回合已更新，請查看最新棋盤。'); render(); } },
+    { key: 'already-finished', label: '落子時發現對局結束', apply: () => { newGame('local', MOCK.localWin); setMessage('這場對局已結束。'); render(); } },
+    { key: 'won', label: '對局獲勝', apply: () => { newGame('local', MOCK.localWin); render(); } },
+    { key: 'draw', label: '對局和局', apply: () => { newGame('local', MOCK.draw); render(); } },
+    { key: 'final-move', label: '滿盤前最後一手', apply: () => { newGame('local', MOCK.lastMoveWin.slice(0, -1)); render(); } },
+    { key: 'open-error', label: '開局失敗', apply: () => showSelector('無法開局，請再試一次。') },
+    { key: 'move-error', label: '落子未確認', apply: () => { newGame('local'); setMessage('暫時無法確認落子，請再試一次。'); render(); } },
+    { key: 'expired', label: '對局逾期', apply: () => showSelector('找不到這場對局，請選擇模式重新開始。') }
+  ];
+
+  const protoBody = $('.proto-body');
+  const protoToggle = $('.proto-toggle');
+  protoBody.innerHTML = '<p>切換畫面狀態</p>' + STATES.map(s =>
+    `<label><input type="radio" name="proto-state" value="${s.key}">${s.label}</label>`).join('');
+  protoToggle.addEventListener('click', () => {
+    protoBody.hidden = !protoBody.hidden;
+    protoToggle.setAttribute('aria-expanded', String(!protoBody.hidden));
+  });
+  protoBody.addEventListener('change', event => {
+    applyState(event.target.value);
+    protoBody.hidden = true;
+    protoToggle.setAttribute('aria-expanded', 'false');
+  });
+
+  function markState(key) {
+    protoBody.querySelector(`input[value="${key}"]`).checked = true;
+    protoToggle.textContent = '雛形狀態：' + STATES.find(s => s.key === key).label;
+  }
+
+  function applyState(key) {
+    timers.forEach(clearTimeout);
+    timers = [];
+    STATES.find(s => s.key === key).apply();
+    markState(key);
+  }
+
+  createBoardControls();
+  modeOptions.forEach(button => button.addEventListener('click', () => openGame(button.dataset.mode)));
+  $('#choose-mode').addEventListener('click', () => {
+    applyState('choose');
+    $('#selector-heading').focus();
+  });
+  for (const selector of ['#restart', '#replay']) {
+    $(selector).addEventListener('click', () => openGame(game.mode));
+  }
+  window.addEventListener('resize', renderPreview);
+  const fixture = new URLSearchParams(location.search).get('fixture');
+  applyState(fixture === 'reference' ? 'preview' : 'choose');
+  if (fixture === 'reference') $('.proto-panel').hidden = true;
+</script>
+</body>
+</html>
