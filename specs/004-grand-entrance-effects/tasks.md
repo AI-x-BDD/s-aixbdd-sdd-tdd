@@ -209,7 +209,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
     - `testplan.md` → FE-09 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
     - `testplan.md` → Fixture「已輸入暱稱的瀏覽器玩家」 — Why：前置條件的建立步驟
     - `testplan.md` → 環境「配對碼」 — Why：每個案例使用專用的配對碼
-- [ ] T028 [US2] /tdd 綠燈 FE-09 讓 `frontend/src/EntranceEffects.jsx`、`frontend/src/EntranceEffects.css` 的每段配對過場只出現一次閃光；前面案例的實作已涵蓋的部分不重寫；並做意圖驗證（NFR-004）
+- [X] T028 [US2] /tdd 綠燈 FE-09 讓 `frontend/src/EntranceEffects.jsx`、`frontend/src/EntranceEffects.css` 的每段配對過場只出現一次閃光；前面案例的實作已涵蓋的部分不重寫；並做意圖驗證（NFR-004）
   - **Must Read**
     - `testplan.md` → FE-09 — Why：要讓它通過的預期輸出與意圖
     - `spec.md` → NFR-004 — Why：閃光次數上限
