@@ -1,10 +1,10 @@
 # 四子棋 Goal 1 進度
 
 - 工作目錄：`/Volumes/data/Projects-practice/wsa-tdd`
-- 目前：完成 Step 5 任務查核，提交後進入 Step 5a。
-- 下一步：Step 5a 實作前一致性檢查。
-- 未解決問題：無。
-- `review_base`：待 Step 5a。
+- 目前：Step 0～5a 已完成。
+- 下一段：Step 6，Phase 1 Setup。
+- 未解決問題：無阻擋項目。一項低優先測試缺口見 Step 5a。
+- `review_base`：`aa93dcb25a8a3f76a813261a5111a062149cfd6e`。
 
 ## 起始狀態
 
@@ -68,3 +68,13 @@ ef04c598e924fd438ad4983f30a762be8caadce3
 - 在 `.agents/skills/implement` 執行 `uv run --script scripts/tasks_state.py status /Volumes/data/Projects-practice/wsa-tdd/specs/005-connect-four/tasks.md`。退出碼 0，`format_issues=[]`，已完成 0／97。此段在實作前，97 個任務皆待 Step 6。
 - 提交前 HEAD 為起始值。未提交檔案增加 tasks.md。規格包依手冊逐檔列名提交，提交後由下一筆紀錄保存 commit。
 - 下一步：Step 5a，檢查文件一致性。未解決問題：無。
+
+## Step 5a
+
+- Step 5 本機 commit 為 `0c1c8e606bd25968d91b7e803c6eb8fb284c692c`。20 個檔案以個別路徑暫存。commit 退出碼 0，提交後 `git status --short -uall` 無輸出。
+- 在 `.agents/skills/analyze` 執行 `uv run --script scripts/collect_coverage.py --spec-dir /Volumes/data/Projects-practice/wsa-tdd/specs/005-connect-four`。退出碼 0。13／13 項需求與成功標準有任務。6／6 介面有 Planner 產出與任務。缺失引用與佔位符皆為 0。
+- [一致性分析](../../specs/005-connect-four/analysis.md) 沒有最高級、HIGH 或 MEDIUM 問題。LOW 1 項是 30 分鐘逾期的邊界尚無獨立案例。它不影響進入 Setup。
+- 補上 Setup 煙霧案例編號，並對齊閒置期限。兩次「確認 testplan.md」均為代理決定，未經使用者驗證。重跑 `check_testplan.py`、`check_tasks.py` 及 `check_contracts.py` 均退出 0。結果為 `findings=[]`、`tasks=97`、`issues=[]`、`warnings=[]`，API 介面仍全數對應。共 337 個任務文件參考。
+- Step 5a 的規格提交後，以 `git rev-parse HEAD`（退出碼 0）取得本檔頂端的 `review_base`。取得時工作樹乾淨。下一筆提交只保存本進度紀錄。
+- 下一段：Step 6，Phase 1 Setup。這一段只驗證規劃產出與 HTML 雛形。Maven、Vue 及兩端的實際產品測試均屬後續實作。
+- 未執行任何推送。
