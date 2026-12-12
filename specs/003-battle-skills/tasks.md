@@ -1048,7 +1048,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
   - **Must Read**
     - `testplan.md` → BE-40 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「後端測試」 — Why：每一小步後執行全部測試的命令
-- [ ] T178 [US2] /tdd 紅燈 BE-41：在 `backend/tests/test_skills.py` 為「用過的更改答案不能再用」寫失敗的測試（FR-009）
+- [X] T178 [US2] /tdd 紅燈 BE-41：在 `backend/tests/test_skills.py` 為「用過的更改答案不能再用」寫失敗的測試（FR-009）
   - **Must Read**
     - `testplan.md` → BE-41 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
     - `testplan.md` → Fixture「B 已更改答案並猜完」 — Why：前置條件的建立方式

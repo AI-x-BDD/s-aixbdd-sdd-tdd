@@ -689,3 +689,17 @@ def test_be40_送出猜測後不能更改答案(client):
     assert res.status_code == 409
     assert res.json()["detail"] == "還沒輪到你"
     assert a.current_room()["my_secret"] == "1234"
+
+
+def test_be41_用過的更改答案不能再用(client):
+    # Arrange
+    a, b = b_changed_secret_and_guessed(client)
+    a.post("guesses", {"guess": "1234"})
+
+    # Act
+    res = b.post("skills/change-secret", {"secret": "0567"})
+
+    # Assert
+    assert res.status_code == 409
+    assert res.json()["detail"] == "這個技能已用過"
+    assert b.current_room()["my_secret"] == "5079"
