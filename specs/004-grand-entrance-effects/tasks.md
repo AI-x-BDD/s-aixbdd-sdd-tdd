@@ -270,7 +270,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
     - `testplan.md` → FE-12 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
     - `testplan.md` → Fixture「雙方已準備的瀏覽器玩家」 — Why：前置條件的建立步驟
     - `testplan.md` → 環境「配對碼」 — Why：每個案例使用專用的配對碼
-- [ ] T038 [US3] /tdd 綠燈 FE-12 確認 `frontend/src/App.jsx` 在開始過場期間照常更新下方畫面，過場結束後直接顯示「對手已離開」與戰果結算；前面案例的實作已涵蓋的部分不重寫；並做意圖驗證（FR-008、US3-3）
+- [X] T038 [US3] /tdd 綠燈 FE-12 確認 `frontend/src/App.jsx` 在開始過場期間照常更新下方畫面，過場結束後直接顯示「對手已離開」與戰果結算；前面案例的實作已涵蓋的部分不重寫；並做意圖驗證（FR-008、US3-3）
   - **Must Read**
     - `testplan.md` → FE-12 — Why：要讓它通過的預期輸出與意圖
     - `ui/plan.md` → §4「過場後顯示最新畫面」 — Why：過場結束後顯示的畫面
