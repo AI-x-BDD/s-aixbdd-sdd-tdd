@@ -72,12 +72,10 @@ class GameHttpTest {
     @DisplayName("BE-13 雙人落子回傳落點與快照")
     void returnsLocalMoveAndUpdatedSnapshot() {
         // Arrange 準備
-        var local = createGame("LOCAL");
-        var path = "/api/games/" + local.getBody().required("gameId").asText();
+        var path = createLocalGamePath();
 
         // Act 執行
-        var response = client.postForEntity(path + "/moves",
-                Map.of("column", 4, "expectedTurnNumber", 1), JsonNode.class);
+        var response = playMove(path, 4, 1);
 
         // Assert 驗證
         assertThat(response.getStatusCode().value()).isEqualTo(200);
