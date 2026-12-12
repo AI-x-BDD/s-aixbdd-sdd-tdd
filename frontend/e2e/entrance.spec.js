@@ -103,3 +103,24 @@ test('FE-01 開場動畫、新標題與大字配對碼', async ({ browser }) => 
   await expect(title(page)).toHaveText(TITLE)
   expect(await countOf(page, 'intro-effect')).toBe(0)
 })
+
+// 開啟網頁後，這種特效第一次出現的那一個消失時經過幾毫秒；還沒消失時是 null
+async function goneAfterOpen(page, kind) {
+  return page.evaluate((kind) => {
+    const effect = window.effects.find((e) => e.kind === kind)
+    return effect?.goneAt ? effect.goneAt - performance.timeOrigin : null
+  }, kind)
+}
+
+test('FE-02 開場動畫 2 秒內結束', async ({ browser }) => {
+  // Arrange
+  const page = await openBrowser(browser)
+
+  // Act
+  await page.goto('/')
+
+  // Assert
+  await expect.poll(() => goneAfterOpen(page, 'intro-effect'), { intervals: [50] }).not.toBeNull()
+  expect(await goneAfterOpen(page, 'intro-effect')).toBeLessThanOrEqual(2_000)
+  await expect(title(page)).toHaveText(TITLE)
+})

@@ -102,7 +102,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
 
 ### 前端（F1）
 
-- [ ] T006 [US1] /tdd 紅燈 FE-02 在 `frontend/e2e/entrance.spec.js` 為「開場動畫 2 秒內結束」寫失敗的測試（NFR-001、SC-004）
+- [X] T006 [US1] /tdd 紅燈 FE-02 在 `frontend/e2e/entrance.spec.js` 為「開場動畫 2 秒內結束」寫失敗的測試（NFR-001、SC-004）
   - **Must Read**
     - `testplan.md` → FE-02 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
 - [ ] T007 [US1] /tdd 綠燈 FE-02 讓 `frontend/src/App.jsx`、`frontend/src/App.css` 的開場動畫由計時器在 2 秒內移除；前面案例的實作已涵蓋的部分不重寫；並做意圖驗證（NFR-001、SC-004）
