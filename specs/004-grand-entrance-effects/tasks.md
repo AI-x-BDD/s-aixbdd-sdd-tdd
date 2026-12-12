@@ -96,7 +96,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
     - `research.md` → §2 — Why：過場的觸發時機、計時器移除、特效層不接收點擊與動效狀態判斷
     - `research.md` → §3 — Why：CSS 動畫、位數格與閃光、大門的呈現方式
     - `spec.md` → FR-001、FR-002、FR-003、FR-004 — Why：標題文字、只播一次與位數格的要求
-- [ ] T005 [US1] /tdd 重構 FE-01 整理 `frontend/e2e/entrance.spec.js`、`frontend/src/App.jsx`、`frontend/src/App.css`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（US1-1、US1-2、US1-3、US1-4、FR-001、FR-002、FR-003、FR-004）
+- [X] T005 [US1] /tdd 重構 FE-01 整理 `frontend/e2e/entrance.spec.js`、`frontend/src/App.jsx`、`frontend/src/App.css`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（US1-1、US1-2、US1-3、US1-4、FR-001、FR-002、FR-003、FR-004）
   - **Must Read**
     - `testplan.md` → FE-01 — Why：重構後仍要成立的預期輸出
 
