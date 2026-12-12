@@ -97,6 +97,14 @@ async function submitCode(page, code) {
   return pressedAt
 }
 
+// 配對過場出現並顯示「配對，已進入對戰房間」，按下後 2 秒內消失，期間閃光恰好 1 次
+async function expectMatchSplash(page, pressedAt) {
+  await expect(page.getByTestId('match-splash')).toContainText('配對，已進入對戰房間')
+  await expect.poll(() => goneAfter(page, 'match-splash', pressedAt), { intervals: [50] }).not.toBeNull()
+  expect(await goneAfter(page, 'match-splash', pressedAt)).toBeLessThanOrEqual(2_000)
+  expect(await countOf(page, 'screen-flash')).toBe(1)
+}
+
 test('FE-01 開場動畫、新標題與大字配對碼', async ({ browser }) => {
   // Arrange
   const page = await openBrowser(browser)
@@ -214,10 +222,7 @@ test('FE-06 開新房與加入房間都以閃光進入', async ({ browser }) => 
   const mingPressedAt = await submitCode(ming, code)
 
   // Assert 1
-  await expect(ming.getByTestId('match-splash')).toContainText('配對，已進入對戰房間')
-  await expect.poll(() => goneAfter(ming, 'match-splash', mingPressedAt), { intervals: [50] }).not.toBeNull()
-  expect(await goneAfter(ming, 'match-splash', mingPressedAt)).toBeLessThanOrEqual(2_000)
-  expect(await countOf(ming, 'screen-flash')).toBe(1)
+  await expectMatchSplash(ming, mingPressedAt)
   await expect(ming.getByText('等待對手加入')).toBeVisible()
 
   // Act 2
@@ -226,10 +231,7 @@ test('FE-06 開新房與加入房間都以閃光進入', async ({ browser }) => 
   const huaPressedAt = await submitCode(hua, code)
 
   // Assert 2
-  await expect(hua.getByTestId('match-splash')).toContainText('配對，已進入對戰房間')
-  await expect.poll(() => goneAfter(hua, 'match-splash', huaPressedAt), { intervals: [50] }).not.toBeNull()
-  expect(await goneAfter(hua, 'match-splash', huaPressedAt)).toBeLessThanOrEqual(2_000)
-  expect(await countOf(hua, 'screen-flash')).toBe(1)
+  await expectMatchSplash(hua, huaPressedAt)
   await expect(hua.getByTestId('players')).toContainText('小明')
   await expect(hua.getByTestId('players')).toContainText('小華')
   await expect(ming.getByTestId('players')).toContainText('小華')

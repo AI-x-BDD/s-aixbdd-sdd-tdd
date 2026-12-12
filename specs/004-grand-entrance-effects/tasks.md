@@ -173,7 +173,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
     - `ui/plan.md` → §5「開新房後對手才加入」 — Why：對手加入時開房玩家不播放過場
     - `research.md` → §2 — Why：過場的觸發時機、計時器移除、特效層不接收點擊與動效狀態判斷
     - `research.md` → §3 — Why：CSS 動畫、位數格與閃光、大門的呈現方式
-- [ ] T020 [US2] /tdd 重構 FE-06 整理 `frontend/e2e/entrance.spec.js`、`frontend/src/EntranceEffects.jsx`、`frontend/src/EntranceEffects.css`、`frontend/src/App.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（US2-1、US2-2、US2-3、FR-005、NFR-002、SC-001）
+- [X] T020 [US2] /tdd 重構 FE-06 整理 `frontend/e2e/entrance.spec.js`、`frontend/src/EntranceEffects.jsx`、`frontend/src/EntranceEffects.css`、`frontend/src/App.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（US2-1、US2-2、US2-3、FR-005、NFR-002、SC-001）
   - **Must Read**
     - `testplan.md` → FE-06 — Why：重構後仍要成立的預期輸出
 
