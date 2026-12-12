@@ -33,6 +33,18 @@ public final class Board {
         return count;
     }
 
+    boolean isVerticalWin(Position position, Participant participant) {
+        if (position.row() + 3 > ROWS) {
+            return false;
+        }
+        for (int row = position.row() + 1; row <= position.row() + 3; row++) {
+            if (cellAt(row, position.column()) != participant) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public boolean isColumnFull(int column) {
         return cellAt(1, column) != null;
     }

@@ -203,7 +203,7 @@ description: "Task list for 四子棋 MVP implementation"
     - `testplan.md` → BE-06 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `testplan.md` → 測試組「後端測試」 — Why：執行本案例與同端點回歸的命令
 
-- [ ] T023 [US2] /tdd 綠燈 BE-06 在 `connect-four/backend/src/main/java/tw/connectfour/domain/Board.java`、`connect-four/backend/src/main/java/tw/connectfour/domain/Game.java` 使「直連四」通過。WIN，winner = FIRST，第 1 欄列 3～6 連四。執行案例與回歸（FR-005、US2-5）。
+- [X] T023 [US2] /tdd 綠燈 BE-06 在 `connect-four/backend/src/main/java/tw/connectfour/domain/Board.java`、`connect-four/backend/src/main/java/tw/connectfour/domain/Game.java` 使「直連四」通過。WIN，winner = FIRST，第 1 欄列 3～6 連四。執行案例與回歸（FR-005、US2-5）。
   - **Must Read**
     - `testplan.md` → BE-06 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `research.md` → §1 — Why：Spring 無關的規則分層
