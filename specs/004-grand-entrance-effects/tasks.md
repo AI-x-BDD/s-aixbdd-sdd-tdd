@@ -191,7 +191,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
 - [X] T023 [US2] /tdd 重構 FE-07 整理 `frontend/e2e/entrance.spec.js`、`frontend/src/App.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-006、US2-4）
   - **Must Read**
     - `testplan.md` → FE-07 — Why：重構後仍要成立的預期輸出
-- [ ] T024 [US2] /tdd 紅燈 FE-08 在 `frontend/e2e/entrance.spec.js` 為「暫停動效時直接進入房間」寫失敗的測試（FR-009、US2-5、SC-003）
+- [X] T024 [US2] /tdd 紅燈 FE-08 在 `frontend/e2e/entrance.spec.js` 為「暫停動效時直接進入房間」寫失敗的測試（FR-009、US2-5、SC-003）
   - **Must Read**
     - `testplan.md` → FE-08 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
     - `testplan.md` → Fixture「已輸入暱稱的瀏覽器玩家」 — Why：前置條件的建立步驟

@@ -254,3 +254,21 @@ test('FE-07 配對碼格式錯誤時不閃光', async ({ browser }) => {
   expect(await countOf(page, 'screen-flash')).toBe(0)
   await expect(page.getByLabel('配對碼')).toBeVisible()
 })
+
+test('FE-08 暫停動效時直接進入房間', async ({ browser }) => {
+  // Arrange
+  const page = await enteredPlayer(browser, '小明')
+  await page.getByRole('button', { name: '暫停動效' }).click()
+  await watchEffects(page)
+
+  // Act
+  await submitCode(page, uniqueCode())
+  await expect(page.getByText('等待對手加入')).toBeVisible()
+  await page.waitForTimeout(1_000)
+
+  // Assert
+  expect(await countOf(page, 'match-splash')).toBe(0)
+  expect(await countOf(page, 'screen-flash')).toBe(0)
+  await expect(page.getByText('等待對手加入')).toBeVisible()
+  await expect(page.getByRole('button', { name: '播放動效' })).toBeVisible()
+})
