@@ -7,11 +7,19 @@ public final class Game {
 
     public record Snapshot(Participant nextParticipant, Integer turnNumber, Result result) {}
 
+    private final Board board = new Board();
+    private Participant nextParticipant = Participant.FIRST;
+    private int turnNumber = 1;
+
     public Move play(int column) {
-        throw new UnsupportedOperationException("尚未實作對局落子");
+        var position = board.drop(column, nextParticipant);
+        var move = new Move(nextParticipant, position.column(), position.row(), turnNumber);
+        nextParticipant = nextParticipant == Participant.FIRST ? Participant.SECOND : Participant.FIRST;
+        turnNumber++;
+        return move;
     }
 
     public Snapshot snapshot() {
-        throw new UnsupportedOperationException("尚未實作對局快照");
+        return new Snapshot(nextParticipant, turnNumber, Result.IN_PROGRESS);
     }
 }

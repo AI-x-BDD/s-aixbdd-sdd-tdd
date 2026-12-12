@@ -152,7 +152,7 @@ description: "Task list for 四子棋 MVP implementation"
     - `testplan.md` → BE-03 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `testplan.md` → 測試組「後端測試」 — Why：執行本案例與同端點回歸的命令
 
-- [ ] T014 [US2] /tdd 綠燈 BE-03 在 `connect-four/backend/src/main/java/tw/connectfour/domain/Board.java`、`connect-four/backend/src/main/java/tw/connectfour/domain/Game.java` 使「合法落子後換手」通過。下一位等於 B，下一手為第 2 手。執行案例與回歸（FR-003、US2-1）。
+- [X] T014 [US2] /tdd 綠燈 BE-03 在 `connect-four/backend/src/main/java/tw/connectfour/domain/Board.java`、`connect-four/backend/src/main/java/tw/connectfour/domain/Game.java` 使「合法落子後換手」通過。下一位等於 B，下一手為第 2 手。執行案例與回歸（FR-003、US2-1）。
   - **Must Read**
     - `testplan.md` → BE-03 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `research.md` → §1 — Why：Spring 無關的規則分層
