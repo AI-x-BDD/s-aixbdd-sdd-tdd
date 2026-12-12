@@ -156,6 +156,28 @@ class GameHttpTest {
         assertThat(readGame(path)).isEqualTo(before);
     }
 
+    @Test
+    @DisplayName("BE-16 HTTP 拒絕結束後落子")
+    void rejectsMovesAfterGameEnds() {
+        // Arrange 準備
+        var path = createLocalGamePath();
+        int turn = 1;
+        for (int column : new int[] {1, 2, 1, 2, 1, 2, 1}) {
+            assertThat(playMove(path, column, turn++).getStatusCode().value()).isEqualTo(200);
+        }
+        var before = readGame(path);
+
+        // Act 執行
+        var rejected = playMove(path, 3, 8);
+
+        // Assert 驗證
+        assertThat(rejected.getStatusCode().value()).isEqualTo(409);
+        assertThat(rejected.getBody().required("code").asText()).isEqualTo("GAME_FINISHED");
+        assertThat(before.required("result").asText()).isEqualTo("WIN");
+        assertThat(before.required("winner").asText()).isEqualTo("FIRST");
+        assertThat(readGame(path)).isEqualTo(before);
+    }
+
     private ResponseEntity<JsonNode> createGame(String mode) {
         return client.postForEntity("/api/games", Map.of("mode", mode), JsonNode.class);
     }
