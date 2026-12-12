@@ -41,6 +41,12 @@ function NicknameForm({ onEnter }) {
 
   async function submit(e) {
     e.preventDefault()
+    // 沒有輸入任何文字：不送出，提示「請輸入暱稱」；其他暱稱錯誤沿用後端的提示（ui/plan §5「暱稱空白」）
+    if (nickname === '') {
+      setError('請輸入暱稱')
+      setInvalid(true)
+      return
+    }
     try {
       onEnter(await request('/players', { method: 'POST', body: { nickname } }))
     } catch (err) {

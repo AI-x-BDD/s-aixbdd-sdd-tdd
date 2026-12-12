@@ -452,7 +452,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
   - **Must Read**
     - `convergence.md` → G20 — Why：剩餘工作要求改完後請使用者再看一次畫面
     - `spec.md` → FR-004 — Why：封面依序提供暱稱與配對碼兩個步驟
-- [ ] T059 [非 TDD] 在 `frontend/src/App.jsx` 的 `NicknameForm`，暱稱欄沒有輸入任何文字就按「進入平臺」時，不送出請求，顯示「請輸入暱稱」；其他暱稱錯誤沿用後端的提示，暱稱 1～12 字的規則不變（FR-004、G21）。原因：convergence 缺口
+- [X] T059 [非 TDD] 在 `frontend/src/App.jsx` 的 `NicknameForm`，暱稱欄沒有輸入任何文字就按「進入平臺」時，不送出請求，顯示「請輸入暱稱」；其他暱稱錯誤沿用後端的提示，暱稱 1～12 字的規則不變（FR-004、G21）。原因：convergence 缺口
   - **Must Read**
     - `convergence.md` → G21 — Why：剩餘工作是暱稱空白的提示文字，證據指出 `NicknameForm` 顯示後端的「請輸入 1 到 12 個字的暱稱」
     - `ui/plan.md` → §5「暱稱空白」 — Why：提示文字與停留的畫面
