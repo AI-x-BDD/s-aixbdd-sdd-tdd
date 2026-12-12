@@ -286,3 +286,22 @@ test('FE-09 配對過場只閃光一次', async ({ browser }) => {
   // Assert
   expect(await countOf(page, 'screen-flash')).toBe(1)
 })
+
+test('FE-10 配對過場播放中按暫停動效立即消失', async ({ browser }) => {
+  // Arrange
+  const page = await enteredPlayer(browser, '小明')
+  const code = uniqueCode()
+  await watchEffects(page)
+  await submitCode(page, code)
+  await expect(page.getByTestId('match-splash')).toBeVisible()
+
+  // Act
+  const pausedAt = await now(page)
+  await page.getByRole('button', { name: '暫停動效' }).click()
+
+  // Assert
+  await expect.poll(() => goneAfter(page, 'match-splash', pausedAt), { intervals: [50] }).not.toBeNull()
+  expect(await goneAfter(page, 'match-splash', pausedAt)).toBeLessThanOrEqual(300)
+  await expect(page.getByText('等待對手加入')).toBeVisible()
+  await expect(page.getByRole('heading', { name: `房間 ${code}` })).toBeVisible()
+})
