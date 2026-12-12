@@ -214,7 +214,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
     - `testplan.md` → FE-09 — Why：要讓它通過的預期輸出與意圖
     - `spec.md` → NFR-004 — Why：閃光次數上限
     - `research.md` → §3 — Why：CSS 動畫、位數格與閃光、大門的呈現方式
-- [ ] T029 [US2] /tdd 重構 FE-09 整理 `frontend/e2e/entrance.spec.js`、`frontend/src/EntranceEffects.jsx`、`frontend/src/EntranceEffects.css`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（NFR-004）
+- [X] T029 [US2] /tdd 重構 FE-09 整理 `frontend/e2e/entrance.spec.js`、`frontend/src/EntranceEffects.jsx`、`frontend/src/EntranceEffects.css`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（NFR-004）
   - **Must Read**
     - `testplan.md` → FE-09 — Why：重構後仍要成立的預期輸出
 - [ ] T030 [US2] /tdd 紅燈 FE-10 在 `frontend/e2e/entrance.spec.js` 為「配對過場播放中按暫停動效立即消失」寫失敗的測試（FR-010）
