@@ -1158,7 +1158,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `testplan.md` → Fixture「輪到 B 的瀏覽器玩家」 — Why：前置條件的建立方式
     - `testplan.md` → 環境「先手」、「動效」 — Why：代換 A、B 的暱稱，以及執行本案例的瀏覽器設定
     - `testplan.md` → 測試組「前端畫面測試」 — Why：執行本案例測試的命令
-- [ ] T197 [US2] /tdd 綠燈 FE-22：讓 `frontend/src/App.jsx` 的「取消」只收起新答案欄，不呼叫 API；前面案例的實作已涵蓋的部分不重寫；並做意圖驗證（FR-009）
+- [X] T197 [US2] /tdd 綠燈 FE-22：讓 `frontend/src/App.jsx` 的「取消」只收起新答案欄，不呼叫 API；前面案例的實作已涵蓋的部分不重寫；並做意圖驗證（FR-009）
   - **Must Read**
     - `testplan.md` → FE-22 — Why：要通過的預期輸出，以及意圖驗證要破壞的行為
     - `testplan.md` → 測試組「前端畫面測試」 — Why：執行全部測試的命令
