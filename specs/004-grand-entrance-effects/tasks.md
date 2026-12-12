@@ -121,7 +121,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
     - `testplan.md` → FE-03 — Why：要讓它通過的預期輸出與意圖
     - `research.md` → §2 — Why：過場的觸發時機、計時器移除、特效層不接收點擊與動效狀態判斷
     - `ui/plan.md` → §3.3 O1 — Why：動畫期間可輸入暱稱
-- [ ] T011 [US1] /tdd 重構 FE-03 整理 `frontend/e2e/entrance.spec.js`、`frontend/src/App.css`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（NFR-001）
+- [X] T011 [US1] /tdd 重構 FE-03 整理 `frontend/e2e/entrance.spec.js`、`frontend/src/App.css`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（NFR-001）
   - **Must Read**
     - `testplan.md` → FE-03 — Why：重構後仍要成立的預期輸出
 - [ ] T012 [US1] /tdd 紅燈 FE-04 在 `frontend/e2e/entrance.spec.js` 為「只輸入 2 位時只填前 2 格」寫失敗的測試（FR-004）
