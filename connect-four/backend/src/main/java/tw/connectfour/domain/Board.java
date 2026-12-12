@@ -17,20 +17,11 @@ public final class Board {
         return new Position(row, column);
     }
 
-    boolean isHorizontalWin(Position position, Participant participant) {
-        return isLineWin(position, participant, 0, 1);
-    }
-
-    boolean isVerticalWin(Position position, Participant participant) {
-        return isLineWin(position, participant, 1, 0);
-    }
-
-    boolean isAscendingWin(Position position, Participant participant) {
-        return isLineWin(position, participant, -1, 1);
-    }
-
-    boolean isDescendingWin(Position position, Participant participant) {
-        return isLineWin(position, participant, 1, 1);
+    boolean hasFour(Position position, Participant participant) {
+        return isLineWin(position, participant, 0, 1)
+                || isLineWin(position, participant, 1, 0)
+                || isLineWin(position, participant, -1, 1)
+                || isLineWin(position, participant, 1, 1);
     }
 
     private boolean isLineWin(Position position, Participant participant, int rowStep, int columnStep) {
