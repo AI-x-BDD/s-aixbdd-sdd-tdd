@@ -142,7 +142,7 @@ description: "Task list for 四子棋 MVP implementation"
     - `spec.md` → FR-004 — Why：棋盤尺寸與重力落點
     - `testplan.md` → 測試組「後端測試」 — Why：執行本案例與同端點回歸的命令
 
-- [ ] T012 [US2] /tdd 重構 BE-02 檢視 `connect-four/backend/src/test/java/tw/connectfour/BoardTest.java` 與 `connect-four/backend/src/main/java/tw/connectfour/domain/Board.java` 本循環改動。去除此循環確實新增的重複，維持「同欄第二顆疊在上方」可觀察行為，重跑測試（FR-004、US2-2）。
+- [X] T012 [US2] /tdd 重構 BE-02 檢視 `connect-four/backend/src/test/java/tw/connectfour/BoardTest.java` 與 `connect-four/backend/src/main/java/tw/connectfour/domain/Board.java` 本循環改動。去除此循環確實新增的重複，維持「同欄第二顆疊在上方」可觀察行為，重跑測試（FR-004、US2-2）。
   - **Must Read**
     - `testplan.md` → BE-02 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `testplan.md` → 測試組「後端測試」 — Why：執行本案例與同端點回歸的命令
