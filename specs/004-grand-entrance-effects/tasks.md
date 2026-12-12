@@ -441,7 +441,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
     - `spec.md` → FR-005 — Why：配對閃光只在送出配對碼成功時播放
   - **Optional**
     - `research.md` → §2 — Why：確認輪詢造成的變化不觸發配對閃光時
-- [ ] T057 [非 TDD] 在 `frontend/src/App.jsx` 的 `NicknameForm` 與 `frontend/src/App.css`，把暱稱欄改成大字暱稱欄：高 72px、字級約 1.8rem、文字置中、青色光暈與 HUD 角框，聚焦時邊框轉洋紅，「進入平臺」按鈕與欄位同寬；保留「暱稱」標籤，現有測試的 `getByLabel('暱稱')` 不受影響（FR-004、G20）。原因：convergence 缺口
+- [X] T057 [非 TDD] 在 `frontend/src/App.jsx` 的 `NicknameForm` 與 `frontend/src/App.css`，把暱稱欄改成大字暱稱欄：高 72px、字級約 1.8rem、文字置中、青色光暈與 HUD 角框，聚焦時邊框轉洋紅，「進入平臺」按鈕與欄位同寬；保留「暱稱」標籤，現有測試的 `getByLabel('暱稱')` 不受影響（FR-004、G20）。原因：convergence 缺口
   - **Must Read**
     - `convergence.md` → G20 — Why：剩餘工作是大字暱稱欄，證據指出 `NicknameForm` 仍是一般欄位
     - `ui/plan.md` → §2 — Why：大字暱稱欄的尺寸、字級、光暈、角框與聚焦樣式

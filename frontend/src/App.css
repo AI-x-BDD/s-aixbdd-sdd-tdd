@@ -183,6 +183,32 @@ input.digits {
   letter-spacing: 0.5em;
 }
 
+/* 大字暱稱欄：與配對碼位數格同一套大字樣式（ui/plan §2） */
+input.nick-input {
+  height: 72px;
+  padding: 0 18px;
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-align: center;
+  text-shadow: 0 0 14px var(--cyan);
+  box-shadow: inset 0 0 18px rgb(0 240 255 / 0.08);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+}
+
+input.nick-input:focus {
+  border-color: var(--magenta);
+  box-shadow:
+    0 0 16px rgb(255 43 214 / 0.4),
+    inset 0 0 18px rgb(0 240 255 / 0.12);
+}
+
+input.nick-input[aria-invalid='true'] {
+  border-color: var(--danger);
+  box-shadow: 0 0 16px rgb(255 107 139 / 0.4);
+}
+
 /* 大字配對碼：透明的輸入欄疊在 4 個位數格上，點位數格就是點輸入欄 */
 .code-field {
   position: relative;

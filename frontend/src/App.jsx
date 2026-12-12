@@ -56,6 +56,7 @@ function NicknameForm({ onEnter }) {
       <label>
         暱稱
         <input
+          className="nick-input"
           value={nickname}
           onChange={(e) => {
             setNickname(e.target.value)
