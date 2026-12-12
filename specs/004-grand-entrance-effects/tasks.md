@@ -415,7 +415,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
     - `research.md` → §3 — Why：只改變 `transform`、`opacity` 與 `clip-path` 的決定與不重新排版的理由
   - **Optional**
     - `ui/plan.md` → §2 — Why：調整後要確認的視覺風格與光暈時
-- [ ] T052 [非 TDD] 請使用者看畫面，確認 T051 調整後的開場標題、配對文字與玩家發亮仍有「咻」「Bling」的效果（FR-001、FR-007、G15）。原因：convergence 缺口
+- [X] T052 [非 TDD] 請使用者看畫面，確認 T051 調整後的開場標題、配對文字與玩家發亮仍有「咻」「Bling」的效果（FR-001、FR-007、G15）。原因：convergence 缺口
   - **Must Read**
     - `convergence.md` → G15 — Why：剩餘工作要求改完後請使用者再看一次畫面（同 T046）
     - `spec.md` → FR-001、FR-007 — Why：開場與開始過場要呈現的效果
