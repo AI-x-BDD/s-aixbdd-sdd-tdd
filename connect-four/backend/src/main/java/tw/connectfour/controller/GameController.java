@@ -42,8 +42,8 @@ class GameController {
     GameService.MoveResponse playMove(@PathVariable String gameId, @RequestBody JsonNode request) {
         UUID id = parseId(gameId);
         int column = requiredInt(request, "column", 7);
-        requiredInt(request, "expectedTurnNumber", 42);
-        return games.play(id, column);
+        int expectedTurn = requiredInt(request, "expectedTurnNumber", 42);
+        return games.play(id, column, expectedTurn);
     }
 
     private int requiredInt(JsonNode request, String field, int maximum) {
@@ -66,6 +66,12 @@ class GameController {
     @ExceptionHandler({IllegalArgumentException.class, HttpMessageNotReadableException.class})
     ResponseEntity<ApiError> invalidRequest() {
         return ResponseEntity.badRequest().body(new ApiError("INVALID_REQUEST", "請檢查輸入資料。"));
+    }
+
+    @ExceptionHandler(GameService.StaleTurnException.class)
+    ResponseEntity<ApiError> staleTurn() {
+        return ResponseEntity.status(409)
+                .body(new ApiError("STALE_TURN", "回合已更新，請查看最新棋盤。"));
     }
 
     @ExceptionHandler(Game.ColumnFullException.class)

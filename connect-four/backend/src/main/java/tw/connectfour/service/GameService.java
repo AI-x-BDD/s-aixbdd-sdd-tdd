@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
@@ -22,6 +23,8 @@ public class GameService {
     public record MoveResponse(GameSnapshot game, List<Game.Move> moves) {}
 
     public static final class GameNotFoundException extends RuntimeException {}
+
+    public static final class StaleTurnException extends RuntimeException {}
 
     private record Session(Mode mode, Game game, Instant lastActivity) {}
 
@@ -46,8 +49,11 @@ public class GameService {
         return snapshot(id, find(id));
     }
 
-    public synchronized MoveResponse play(UUID id, int column) {
+    public synchronized MoveResponse play(UUID id, int column, int expectedTurn) {
         var session = find(id);
+        if (!Objects.equals(session.game().snapshot().turnNumber(), expectedTurn)) {
+            throw new StaleTurnException();
+        }
         var move = session.game().play(column);
         games.put(id, new Session(session.mode(), session.game(), clock.instant()));
         return new MoveResponse(snapshot(id, session), List.of(move));
