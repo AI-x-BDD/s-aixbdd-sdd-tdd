@@ -74,6 +74,11 @@
     100% { clip-path: inset(0 0 0 0); opacity: 1; letter-spacing: 0.1em; }
   }
 
+  /* 大字暱稱欄：與配對碼位數格同一套大字樣式 */
+  .nick-field { height: 72px; padding: 0 18px; border-color: var(--line); border-radius: 4px; background: rgb(10 18 38 / 0.8); font-family: var(--font-display); font-size: 1.8rem; font-weight: 700; letter-spacing: 0.12em; text-align: center; color: var(--ink); text-shadow: 0 0 14px var(--primary); box-shadow: inset 0 0 18px rgb(0 240 255 / 0.08); clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
+  .nick-field:focus { outline: none; border-color: var(--magenta); box-shadow: 0 0 16px rgb(255 43 214 / 0.4), inset 0 0 18px rgb(0 240 255 / 0.12); }
+  .nick-field[aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 16px rgb(255 107 139 / 0.4); }
+
   /* 4 個大字位數格 */
   .code-wrap { position: relative; }
   .code-slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
@@ -125,6 +130,7 @@
   /* 減少動態：三段動畫不播放（JS 同時判斷 prefers-reduced-motion） */
   @media (prefers-reduced-motion: reduce) {
     .hero.hero-in, .fx-flash, .fx-pair, .door, .player.glow { animation: none !important; }
+    .motion-toggle { display: none; }
   }
 
   /* 雛形狀態面板 */
@@ -154,7 +160,7 @@
 
     <form id="nick-form" class="panel" novalidate>
       <label for="nick">暱稱</label>
-      <input id="nick" maxlength="12" autocomplete="off">
+      <input id="nick" class="nick-field" maxlength="12" autocomplete="off" aria-describedby="nick-err">
       <div class="err" id="nick-err" hidden>請輸入暱稱</div>
       <button class="btn btn-primary btn-block" type="submit">進入平臺</button>
     </form>
@@ -231,7 +237,7 @@
   let timers = [];
   let motionPaused = false;
   let nickname = '';
-  let room = { rival: null, rivalReady: false, myReady: false, rivalLeft: false };
+  let room = { rival: null, rivalReady: false, myReady: false, rivalLeft: false, justJoined: false };
   let pendingEnd = null;   // 特效播完或被跳過時要執行的畫面切換
   let fxAfter = null;      // 特效結束後要顯示的狀態 key
 
@@ -311,11 +317,21 @@
     $('#ready-btn').setAttribute('aria-pressed', String(room.myReady));
     const bothReady = Boolean(room.rival && room.myReady && room.rivalReady);
     $('#start-btn').disabled = !bothReady;
-    $('#room-hint').textContent = !room.rival ? '等待對手加入' : bothReady ? '雙方已準備，房主可以開始遊戲' : '等待雙方準備';
+    $('#room-hint').textContent = !room.rival ? '等待對手加入'
+      : room.justJoined ? `${room.rival} 已加入`
+      : bothReady ? '雙方已準備，房主可以開始遊戲' : '等待雙方準備';
+  }
+
+  // 開房後對手才加入：不閃光、不播放過場，提示列顯示「<對手暱稱> 已加入」3 秒
+  function rivalJoins() {
+    room.rival = MOCK.rival;
+    room.justJoined = true;
+    renderRoom();
+    later(3000, () => { room.justJoined = false; renderRoom(); });
   }
 
   function enterRoom(withRival, ready) {
-    room = { rival: withRival ? MOCK.rival : null, rivalReady: Boolean(ready), myReady: Boolean(ready), rivalLeft: false };
+    room = { rival: withRival ? MOCK.rival : null, rivalReady: Boolean(ready), myReady: Boolean(ready), rivalLeft: false, justJoined: false };
     showView('room');
     renderRoom();
   }
@@ -357,6 +373,7 @@
     event.preventDefault();
     const value = $('#nick').value.trim();
     $('#nick-err').hidden = Boolean(value);
+    $('#nick').setAttribute('aria-invalid', String(!value));
     if (!value) return;
     nickname = value;
     showCoverStep('code');
@@ -387,13 +404,14 @@
     renderRoom();
   }
 
+  // 離開房間：回到封面的配對碼步驟，暱稱保留，不重播開場動畫
   function leaveRoom() {
     clearFx();
-    nickname = '';
-    $('#nick').value = '';
-    $('#nick-err').hidden = true;
     setHero(false);
-    showCoverStep('nick');
+    showCoverStep('code');
+    setCode('');
+    setCodeError(false);
+    setPairBusy(false);
     showView('cover');
     markState('left-cover');
   }
@@ -409,6 +427,7 @@
   $('#nick-form').addEventListener('submit', submitNickname);
   $('#code-form').addEventListener('submit', submitPair);
   $('#code').addEventListener('input', () => { renderSlots(); setCodeError(false); });
+  $('#nick').addEventListener('input', () => { $('#nick-err').hidden = true; $('#nick').removeAttribute('aria-invalid'); });
   $('#code-wrap').addEventListener('click', () => $('#code').focus());
   $('#ready-btn').addEventListener('click', toggleReady);
   $('#start-btn').addEventListener('click', () => { if (!$('#start-btn').disabled) runStartFlash(false); });
@@ -418,11 +437,11 @@
 
   const STATES = [
     { key: 'intro', label: '開場標題展開', apply: () => {
-      clearFx(); motionPaused = false; nickname = ''; $('#nick').value = '';
+      clearFx(); motionPaused = false; nickname = ''; $('#nick').value = ''; $('#nick-err').hidden = true; $('#nick').removeAttribute('aria-invalid');
       showView('cover'); showCoverStep('nick'); setHero(true); markState('intro');
     } },
     { key: 'nick', label: '輸入暱稱', apply: () => {
-      clearFx(); motionPaused = false; nickname = ''; $('#nick').value = '';
+      clearFx(); motionPaused = false; nickname = ''; $('#nick').value = ''; $('#nick-err').hidden = true; $('#nick').removeAttribute('aria-invalid');
       showView('cover'); showCoverStep('nick'); setHero(false); markState('nick');
     } },
     { key: 'code', label: '輸入配對碼', apply: () => {
@@ -445,6 +464,10 @@
       clearFx(); motionPaused = false; nickname = nickname || MOCK.me;
       enterRoom(false, false); markState('waiting');
     } },
+    { key: 'joined', label: '對手已加入', apply: () => {
+      clearFx(); motionPaused = false; nickname = nickname || MOCK.me;
+      enterRoom(false, false); rivalJoins(); markState('joined');
+    } },
     { key: 'ready', label: '雙方已準備', apply: () => {
       clearFx(); motionPaused = false; nickname = nickname || MOCK.me;
       enterRoom(true, true); markState('ready');
@@ -462,8 +485,8 @@
       enterRoom(true, true); showBattle(); markState('battle');
     } },
     { key: 'left-cover', label: '離開房間回到封面', apply: () => {
-      clearFx(); motionPaused = false; nickname = '';
-      $('#nick').value = ''; setHero(false); showCoverStep('nick'); showView('cover'); markState('left-cover');
+      clearFx(); motionPaused = false; nickname = nickname || MOCK.me;
+      leaveRoom();
     } },
     { key: 'paused', label: '動效已暫停', apply: () => {
       clearFx(); motionPaused = true; nickname = nickname || MOCK.me;
