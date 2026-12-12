@@ -317,7 +317,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
   - **Must Read**
     - `spec.md` → FR-001、FR-005、FR-007 — Why：三段動畫要呈現的效果
     - `ui/plan.md` → §2 — Why：視覺風格與封面應有的大氣感
-- [ ] T047 [非 TDD] 執行 `cd backend && uv run pytest`、`cd frontend && npm run test:e2e`、`npm run lint` 與 `npm run build`，確認全部通過，並記錄既有測試的通過率（NFR-001～NFR-004、SC-001～SC-004）。原因：回歸驗證
+- [X] T047 [非 TDD] 執行 `cd backend && uv run pytest`、`cd frontend && npm run test:e2e`、`npm run lint` 與 `npm run build`，確認全部通過，並記錄既有測試的通過率（NFR-001～NFR-004、SC-001～SC-004）。原因：回歸驗證
   - **Must Read**
     - `testplan.md` → 測試組「前端畫面測試」 — Why：完整的前端測試命令
     - `spec.md` → SC-001、SC-002、SC-003、SC-004 — Why：自動測試要支持的成功標準
