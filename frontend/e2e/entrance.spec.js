@@ -1,0 +1,105 @@
+// 004 封面與進場過場：依 specs/004-grand-entrance-effects/testplan.md 的案例
+import { expect, test } from '@playwright/test'
+import { closePlayers } from './players.js'
+
+// 本檔自己開的瀏覽器 context，測試結束後關閉
+const contexts = []
+
+test.afterEach(async () => {
+  await closePlayers()
+  await Promise.all(contexts.splice(0).map((context) => context.close()))
+})
+
+const TITLE = '1A2B 猜數字對戰'
+const EFFECTS = ['intro-effect', 'match-splash', 'screen-flash', 'start-gate']
+
+// 在頁面中記下特效新出現與消失的時間（毫秒）；開啟網頁前呼叫，也能記到開場動畫
+function recordEffects(testids) {
+  const selector = testids.map((id) => `[data-testid="${id}"]`).join(', ')
+  window.effects = []
+  window.effectObserver?.disconnect()
+  const found = (node) =>
+    node.nodeType === 1 ? [...(node.matches(selector) ? [node] : []), ...node.querySelectorAll(selector)] : []
+  window.effectObserver = new MutationObserver((changes) => {
+    for (const change of changes) {
+      for (const node of change.addedNodes)
+        for (const el of found(node)) window.effects.push({ el, kind: el.dataset.testid, shownAt: Date.now() })
+      for (const node of change.removedNodes)
+        for (const el of found(node)) for (const effect of window.effects) if (effect.el === el) effect.goneAt = Date.now()
+    }
+  })
+  window.effectObserver.observe(document.documentElement, { childList: true, subtree: true })
+}
+
+// 開新瀏覽器，開啟網頁前就開始記錄特效
+async function openBrowser(browser, contextOptions = {}) {
+  const context = await browser.newContext(contextOptions)
+  contexts.push(context)
+  const page = await context.newPage()
+  await page.addInitScript(recordEffects, EFFECTS)
+  return page
+}
+
+// 從現在開始重新記錄特效
+async function watchEffects(page) {
+  await page.evaluate(recordEffects, EFFECTS)
+}
+
+// 記錄開始後，這種特效新出現的次數
+async function countOf(page, kind) {
+  return page.evaluate((kind) => window.effects.filter((e) => e.kind === kind).length, kind)
+}
+
+function title(page) {
+  return page.getByRole('heading', { level: 1 })
+}
+
+test('FE-01 開場動畫、新標題與大字配對碼', async ({ browser }) => {
+  // Arrange
+  const page = await openBrowser(browser)
+
+  // Act 1
+  await page.goto('/')
+
+  // Assert 1
+  await expect.poll(() => countOf(page, 'intro-effect'), { intervals: [50] }).toBe(1)
+  await expect(title(page)).not.toHaveText('1A2B 線上對戰')
+
+  // Act 2
+  await expect(page.getByTestId('intro-effect')).toHaveCount(0)
+
+  // Assert 2
+  await expect(title(page)).toHaveText(TITLE)
+
+  // Act 3
+  await page.getByLabel('暱稱').fill('小明')
+  await page.getByRole('button', { name: '進入平臺' }).click()
+
+  // Assert 3
+  await expect(page.getByLabel('配對碼')).toBeVisible()
+  await expect(title(page)).not.toHaveText('1A2B 線上對戰')
+
+  // Act 4
+  await page.getByLabel('配對碼').fill('0427')
+
+  // Assert 4
+  await expect(page.getByTestId('code-digit')).toHaveText(['0', '4', '2', '7'])
+  await expect(title(page)).not.toHaveText('1A2B 線上對戰')
+
+  // Act 5
+  await page.getByRole('button', { name: '配對' }).click()
+
+  // Assert 5
+  await expect(page.getByText('等待對手加入')).toBeVisible()
+  await expect(title(page)).toHaveText(TITLE)
+
+  // Act 6
+  await watchEffects(page)
+  await page.getByRole('button', { name: '離開房間' }).click()
+  await page.waitForTimeout(1_500)
+
+  // Assert 6
+  await expect(page.getByLabel('配對碼')).toBeVisible()
+  await expect(title(page)).toHaveText(TITLE)
+  expect(await countOf(page, 'intro-effect')).toBe(0)
+})
