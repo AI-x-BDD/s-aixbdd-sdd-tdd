@@ -48,6 +48,25 @@ class GameHttpTest {
         }
     }
 
+    @Test
+    @DisplayName("BE-12 依 ID 讀回相同快照")
+    void readsTheRequestedGameSnapshot() {
+        // Arrange 準備
+        var local = client.postForEntity("/api/games", Map.of("mode", "LOCAL"), JsonNode.class);
+        var robot = client.postForEntity("/api/games", Map.of("mode", "ROBOT"), JsonNode.class);
+        assertThat(local.getStatusCode().value()).isEqualTo(201);
+        assertThat(robot.getStatusCode().value()).isEqualTo(201);
+        assertThat(robot.getBody().required("gameId")).isNotEqualTo(local.getBody().required("gameId"));
+        var path = "/api/games/" + local.getBody().required("gameId").asText();
+
+        // Act 執行
+        var response = client.getForEntity(path, JsonNode.class);
+
+        // Assert 驗證
+        assertThat(response.getStatusCode().value()).isEqualTo(200);
+        assertThat(response.getBody()).isEqualTo(local.getBody());
+    }
+
     @TestConfiguration(proxyBeanMethods = false)
     static class FixedClock {
         @Bean
