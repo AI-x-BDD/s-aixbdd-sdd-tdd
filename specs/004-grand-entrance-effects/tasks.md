@@ -222,7 +222,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
     - `testplan.md` → FE-10 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
     - `testplan.md` → Fixture「已輸入暱稱的瀏覽器玩家」 — Why：前置條件的建立步驟
     - `testplan.md` → 環境「配對碼」 — Why：每個案例使用專用的配對碼
-- [ ] T031 [US2] /tdd 綠燈 FE-10 讓 `frontend/src/EntranceEffects.jsx` 依目前的動效狀態決定是否渲染，播放中按「暫停動效」時配對過場立即消失；前面案例的實作已涵蓋的部分不重寫；並做意圖驗證（FR-010）
+- [X] T031 [US2] /tdd 綠燈 FE-10 讓 `frontend/src/EntranceEffects.jsx` 依目前的動效狀態決定是否渲染，播放中按「暫停動效」時配對過場立即消失；前面案例的實作已涵蓋的部分不重寫；並做意圖驗證（FR-010）
   - **Must Read**
     - `testplan.md` → FE-10 — Why：要讓它通過的預期輸出與意圖
     - `ui/plan.md` → §4「動畫中按下暫停動效」 — Why：閃光與文字立即消失
