@@ -140,7 +140,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
   - **Must Read**
     - `testplan.md` → FE-05 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
     - `testplan.md` → Fixture「已輸入暱稱的瀏覽器玩家」 — Why：前置條件的建立步驟
-- [ ] T016 [US1] /tdd 綠燈 FE-05 確認 `frontend/src/App.jsx` 在重新整理網頁後重新播放開場動畫；前面案例的實作已涵蓋的部分不重寫；並做意圖驗證（FR-001）
+- [X] T016 [US1] /tdd 綠燈 FE-05 確認 `frontend/src/App.jsx` 在重新整理網頁後重新播放開場動畫；前面案例的實作已涵蓋的部分不重寫；並做意圖驗證（FR-001）
   - **Must Read**
     - `testplan.md` → FE-05 — Why：要讓它通過的預期輸出與意圖
     - `spec.md` → Edge Cases「重新整理網頁」 — Why：重新整理視為重新開啟網頁
