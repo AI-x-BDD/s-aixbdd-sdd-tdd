@@ -11,6 +11,8 @@
   inset: 0;
   display: grid;
   place-items: center;
+  /* 深色底：閃光與文字期間蓋住下方已就緒的房間，「咻」地退場時才露出房間（FR-005） */
+  background: rgb(3 5 12 / 0.72);
 }
 
 .screen-flash {
@@ -41,6 +43,11 @@
     animation: screen-flash 0.25s ease-out both;
   }
 
+  /* 深色底：和文字同時退場，1.55 秒內淡出，計時器 1.6 秒移除 */
+  .match-splash {
+    animation: splash-veil 0.35s cubic-bezier(0.6, 0, 0.8, 0.4) 1.2s forwards;
+  }
+
   /* 文字：閃光後放大出現，最後「咻」地往右掃出畫面 */
   .splash-text {
     animation:
@@ -53,6 +60,12 @@
   30% {
     opacity: 0.85;
   }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes splash-veil {
   to {
     opacity: 0;
   }

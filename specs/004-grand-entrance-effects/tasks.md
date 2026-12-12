@@ -462,3 +462,24 @@ description: "Task list for 大氣的封面與進場過場 implementation"
     - `ui/plan.md` → §5「暱稱空白」 — Why：新的提示文字
 
 **Checkpoint**: convergence.md 第 2 輪的附加任務完成，可以再執行 converge
+
+---
+
+## Phase 8: Convergence
+
+**Purpose**: 處理 `convergence.md` 第 4 輪的附加任務（G22）
+
+- [X] T061 [非 TDD] 在 `frontend/src/EntranceEffects.css` 為 `.match-splash` 加上蓋住房間的深色底 `rgb(3 5 12 / 0.72)`（同雛形的 `.fx-pair`），閃光與「配對，已進入對戰房間」期間看不到下方的房間，文字「咻」地退場時深色底一起淡出，再露出房間；特效層仍 `pointer-events: none`，房間仍在特效層下方先就緒，配對過場長度 1.6 秒不變；減少動態時不套用（FR-005、NFR-002、G22）。原因：convergence 缺口
+  - **Must Read**
+    - `convergence.md` → G22 — Why：剩餘工作是閃光期間蓋住房間、退場時才露出，證據指出 `EntranceEffects.css` 的 `.match-splash` 沒有底色
+    - `spec.md` → FR-005 — Why：閃光並顯示文字後，再以「咻」的過場進入房間畫面
+    - `ui/plan.md` → §4「配對閃光過場播放中」 — Why：閃光、文字與約 1.6 秒後退場進入房間的順序
+    - `research.md` → §2 — Why：房間在特效層下方先就緒、特效層不接收點擊、計時器 1.6 秒移除
+  - **Optional**
+    - `ui/index.html` → `.fx-pair` — Why：需要對照深色底的顏色與淡出方式時
+- [ ] T062 [非 TDD] 請使用者看畫面，確認 T061 之後送出配對碼時，閃光與「配對，已進入對戰房間」期間看不到房間，「咻」地退場後才進入房間，仍有大氣的效果（FR-005、G22）。原因：convergence 缺口
+  - **Must Read**
+    - `convergence.md` → G22 — Why：剩餘工作要求改完後請使用者再看一次畫面
+    - `spec.md` → FR-005 — Why：配對成功後的閃光與進房順序
+
+**Checkpoint**: convergence.md 第 4 輪的附加任務完成，可以再執行 converge
