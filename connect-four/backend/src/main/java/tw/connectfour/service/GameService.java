@@ -39,6 +39,10 @@ public class GameService {
         return snapshot(id, session);
     }
 
+    public synchronized GameSnapshot get(UUID id) {
+        return snapshot(id, find(id));
+    }
+
     private Session find(UUID id) {
         var session = games.get(id);
         if (session == null || expired(session, clock.instant())) {
