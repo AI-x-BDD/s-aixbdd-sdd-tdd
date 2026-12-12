@@ -3,7 +3,6 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
-import pytest
 from pvp1a2b_backend.domain.errors import NotAllowedNow
 from pvp1a2b_backend.domain.room import Room, RoomStatus
 
@@ -431,10 +430,14 @@ def test_be24_更改答案的使用紀錄存入後能讀回(room_store, player_s
         rooms.get(room_id).change_secret(ming_id, "5079")
     with room_store.transaction() as rooms:
         room = rooms.get(room_id)
-        with pytest.raises(NotAllowedNow):
+        try:
             room.change_secret(ming_id, "0567")
+            rejected = None
+        except NotAllowedNow as error:
+            rejected = error
 
     # Assert
+    assert isinstance(rejected, NotAllowedNow)
     assert room.seat_of(ming_id).secret == "5079"
 
 
@@ -597,8 +600,7 @@ def battle_with_different_secrets(client) -> tuple[Player, Player]:
 def test_be34_對手看不到新舊答案(client):
     # Arrange
     a, b = battle_with_different_secrets(client)
-    a_original_secret = a.current_room()["my_secret"]
-    b_original_secret = b.current_room()["my_secret"]
+    a_original_secret, b_original_secret = ("1234", "0567") if a.nickname == "小明" else ("0567", "1234")
 
     # Act
     a.post("skills/change-secret", {"secret": "5079"})
