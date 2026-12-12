@@ -428,7 +428,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
   - **Must Read**
     - `convergence.md` → G17 — Why：剩餘工作是配對中狀態，證據指出 `CodeForm` 的 `submit` 與固定的「配對」按鈕
     - `ui/plan.md` → §4「配對中」 — Why：按鈕文字、停用的按鈕與欄位
-- [ ] T055 [非 TDD] 依 research §2 把開始過場的狀態比對移到 `frontend/src/App.jsx` 的 `Room`：以 `useRef` 記住上一次的 `room.status`，看到從 `preparing` 變成 `playing` 時觸發 `frontend/src/EntranceEffects.jsx` 的 `StartGate`；行為不變，`entrance.spec.js` 的 FE-11～FE-13 保持通過（FR-007、G18）。原因：convergence 缺口
+- [X] T055 [非 TDD] 依 research §2 把開始過場的狀態比對移到 `frontend/src/App.jsx` 的 `Room`：以 `useRef` 記住上一次的 `room.status`，看到從 `preparing` 變成 `playing` 時觸發 `frontend/src/EntranceEffects.jsx` 的 `StartGate`；行為不變，`entrance.spec.js` 的 FE-11～FE-13 保持通過（FR-007、G18）。原因：convergence 缺口
   - **Must Read**
     - `convergence.md` → G18 — Why：剩餘工作是由 `Room` 以 `useRef` 比對狀態，證據指出 `StartGate` 目前以 `useState` 在 render 中比對
     - `research.md` → §2 — Why：開始過場的觸發時機與由 `Room` 記住上一次狀態的做法

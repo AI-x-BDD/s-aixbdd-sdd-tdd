@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { request } from './api.js'
 import Backdrop from './Backdrop.jsx'
 import ChatDrawer from './ChatDrawer.jsx'
@@ -449,6 +449,17 @@ function Finished({ room, onBack }) {
 
 function Room({ player, room, setRoom, onBack, motion }) {
   const [error, setError] = useState(null)
+  // 上一次看到的房間狀態（research §2）；看到從準備中變成對戰中時記一次開局與當時的玩家暱稱，
+  // 房主從開始遊戲的回應、對手從輪詢得知，兩邊走同一段程式（FR-007）。在畫面繪出前比對，過場不晚一格出現
+  const lastStatus = useRef(room.status)
+  const [gate, setGate] = useState({ starts: 0, names: [] })
+  useLayoutEffect(() => {
+    if (lastStatus.current === 'preparing' && room.status === 'playing') {
+      const names = room.players.map((p) => p.nickname)
+      setGate((g) => ({ starts: g.starts + 1, names }))
+    }
+    lastStatus.current = room.status
+  }, [room.status, room.players])
 
   async function act(method, action, body) {
     try {
@@ -510,7 +521,7 @@ function Room({ player, room, setRoom, onBack, motion }) {
         )}
       </section>
       <SkillEffects game={room.game} motion={motion} />
-      <StartGate room={room} motion={motion} />
+      <StartGate starts={gate.starts} names={gate.names} motion={motion} />
       {chatting && <ChatDrawer room={room} act={act} error={chatError ? error.message : ''} />}
     </>
   )

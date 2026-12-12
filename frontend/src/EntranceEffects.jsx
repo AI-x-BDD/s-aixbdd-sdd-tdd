@@ -46,29 +46,19 @@ export function IntroEffect({ playing, motion }) {
   return <span className="intro-effect" data-testid="intro-effect" aria-hidden="true" />
 }
 
-// 開始過場：房間狀態從準備中變成對戰中時播放一次，雙方畫面都走這裡（FR-007）
-export function StartGate({ room, motion }) {
-  // 上一次看到的房間狀態、開局的次數與當時的玩家暱稱；在 render 中比對狀態，不另外觸發一次 render
-  const [seen, setSeen] = useState({ status: room.status, starts: 0, names: [] })
-  if (seen.status !== room.status) {
-    const started = seen.status === 'preparing' && room.status === 'playing'
-    setSeen({
-      status: room.status,
-      starts: started ? seen.starts + 1 : seen.starts,
-      names: started ? room.players.map((p) => p.nickname) : seen.names,
-    })
-  }
+// 開始過場：第 starts 次開局時播放一次，雙方畫面都走這裡（FR-007）；開局由 Room 比對房間狀態判斷
+export function StartGate({ starts, names, motion }) {
   const animate = canAnimate(motion)
-  const opening = usePlaying(seen.starts, GATE_MS, animate)
+  const opening = usePlaying(starts, GATE_MS, animate)
 
   if (!animate || !opening) return null
   return (
     <div className="entrance">
-      <div key={seen.starts} className="start-gate" data-testid="start-gate">
+      <div key={starts} className="start-gate" data-testid="start-gate">
         <div className="gate-door left" />
         <div className="gate-door right" />
         <p className="gate-players">
-          {seen.names.map((name) => (
+          {names.map((name) => (
             <span key={name} className="gate-player">
               {name}
             </span>
