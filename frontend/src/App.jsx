@@ -239,6 +239,31 @@ function whyTripleGuessDisabled(game, playerId) {
   return ''
 }
 
+// 更改答案的新答案欄；確認成功後由呼叫者收起，取消時技能不算用過（FR-005、FR-006）
+function ChangeSecretForm({ onConfirm, onCancel }) {
+  const [secret, setSecret] = useState('')
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        onConfirm(secret)
+      }}
+    >
+      <label>
+        新答案（4 位數字）
+        <input className="digits" value={secret} onChange={(e) => setSecret(e.target.value)} inputMode="numeric" />
+      </label>
+      <div className="actions">
+        <button type="button" className="outline" onClick={onCancel}>
+          取消
+        </button>
+        <button type="submit">確認更改</button>
+      </div>
+    </form>
+  )
+}
+
 // 輪到自己、本局還沒用過、也不在連猜中，才可以更改答案（FR-005、FR-009、FR-010）
 function canChangeSecret(game, playerId) {
   return (
@@ -254,7 +279,6 @@ function Playing({ player, room, act, guessError }) {
   const skillHint = whyTripleGuessDisabled(room.game, player.id)
   const skippedPlayers = useSkippedPlayers(room.game)
   const [changingSecret, setChangingSecret] = useState(false)
-  const [newSecret, setNewSecret] = useState('')
 
   return (
     <div className="screen">
@@ -293,28 +317,12 @@ function Playing({ player, room, act, guessError }) {
         </button>
       </div>
       {changingSecret && (
-        <form
-          onSubmit={async (e) => {
-            e.preventDefault()
-            if (await act('POST', 'skills/change-secret', { secret: newSecret })) setChangingSecret(false)
+        <ChangeSecretForm
+          onConfirm={async (secret) => {
+            if (await act('POST', 'skills/change-secret', { secret })) setChangingSecret(false)
           }}
-        >
-          <label>
-            新答案（4 位數字）
-            <input
-              className="digits"
-              value={newSecret}
-              onChange={(e) => setNewSecret(e.target.value)}
-              inputMode="numeric"
-            />
-          </label>
-          <div className="actions">
-            <button type="button" className="outline" onClick={() => setChangingSecret(false)}>
-              取消
-            </button>
-            <button type="submit">確認更改</button>
-          </div>
-        </form>
+          onCancel={() => setChangingSecret(false)}
+        />
       )}
       {skillHint && <p className="hint">{skillHint}</p>}
       {myTurn && room.game.triple_guess_remaining && <p className="hint">連猜中，先完成三次猜測</p>}

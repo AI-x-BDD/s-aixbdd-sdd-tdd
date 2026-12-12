@@ -1114,7 +1114,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `ui/plan.md` → §2 — Why：動畫的配色
     - `contracts/openapi.yaml` → `useChangeSecret`、`getCurrentRoom` — Why：畫面呼叫的 API，以及 `guess_count` 的標示位置
     - `research.md` → §5 — Why：兩種動畫的差異與時間
-- [ ] T189 [US2] /tdd 重構 FE-19：整理 `frontend/e2e/skills.spec.js`、`frontend/src/App.jsx`、`frontend/src/App.css`、`frontend/src/SkillEffects.jsx`、`frontend/src/SkillEffects.css`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（US2-1～US2-3、US2-8～US2-11、FR-005、FR-007、FR-008、FR-011、NFR-001、SC-002、SC-003、SC-004）
+- [X] T189 [US2] /tdd 重構 FE-19：整理 `frontend/e2e/skills.spec.js`、`frontend/src/App.jsx`、`frontend/src/App.css`、`frontend/src/SkillEffects.jsx`、`frontend/src/SkillEffects.css`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（US2-1～US2-3、US2-8～US2-11、FR-005、FR-007、FR-008、FR-011、NFR-001、SC-002、SC-003、SC-004）
   - **Must Read**
     - `testplan.md` → FE-19 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「前端畫面測試」 — Why：每一小步後執行全部測試的命令
