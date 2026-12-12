@@ -248,7 +248,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
     - `testplan.md` → FE-11 — Why：Journey 的步驟、觀測通道與每一步的預期輸出
     - `testplan.md` → Fixture「雙方已準備的瀏覽器玩家」 — Why：前置條件的建立步驟
     - `testplan.md` → 環境「配對碼」 — Why：每個案例使用專用的配對碼
-- [ ] T034 [US3] /tdd 綠燈 FE-11 依 Journey 步驟逐步推進，每一步只寫讓該步驟通過的最少實作：在 `frontend/src/EntranceEffects.jsx`、`frontend/src/EntranceEffects.css` 加入 `data-testid="start-gate"`（兩位玩家暱稱發亮、閃光一次、兩扇門向左右滑開）；`frontend/src/App.jsx` 的 `Room` 記住上一次的房間狀態，看到從準備中變成對戰中時播放，房主與對手走同一段程式；計時器在 3 秒內移除（US3-1、US3-2、FR-007、NFR-003、NFR-004、SC-002）
+- [X] T034 [US3] /tdd 綠燈 FE-11 依 Journey 步驟逐步推進，每一步只寫讓該步驟通過的最少實作：在 `frontend/src/EntranceEffects.jsx`、`frontend/src/EntranceEffects.css` 加入 `data-testid="start-gate"`（兩位玩家暱稱發亮、閃光一次、兩扇門向左右滑開）；`frontend/src/App.jsx` 的 `Room` 記住上一次的房間狀態，看到從準備中變成對戰中時播放，房主與對手走同一段程式；計時器在 3 秒內移除（US3-1、US3-2、FR-007、NFR-003、NFR-004、SC-002）
   - **Must Read**
     - `testplan.md` → FE-11 — Why：每一步要通過的預期輸出
     - `ui/plan.md` → §4「開始過場播放中」 — Why：發亮、閃光與大門的順序與長度

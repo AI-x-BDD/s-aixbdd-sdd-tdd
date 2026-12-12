@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { request } from './api.js'
 import Backdrop from './Backdrop.jsx'
 import ChatDrawer from './ChatDrawer.jsx'
-import EntranceEffects from './EntranceEffects.jsx'
+import EntranceEffects, { StartGate } from './EntranceEffects.jsx'
 import SkillEffects from './SkillEffects.jsx'
 import { TRIPLE_GUESSES } from './skills.js'
 import './App.css'
@@ -483,6 +483,7 @@ function Room({ player, room, setRoom, onBack, motion }) {
         )}
       </section>
       <SkillEffects game={room.game} motion={motion} />
+      <StartGate room={room} motion={motion} />
       {chatting && <ChatDrawer room={room} act={act} error={chatError ? error.message : ''} />}
     </>
   )
