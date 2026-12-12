@@ -254,7 +254,7 @@ description: "Task list for 四子棋 MVP implementation"
     - `testplan.md` → BE-09 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `testplan.md` → 測試組「後端測試」 — Why：執行本案例與同端點回歸的命令
 
-- [ ] T032 [US2] /tdd 綠燈 BE-09 在 `connect-four/backend/src/main/java/tw/connectfour/domain/Board.java`、`connect-four/backend/src/main/java/tw/connectfour/domain/Game.java` 使「滿盤無連四判和局」通過。DRAW，winner 為空，42 格皆有棋子。執行案例與回歸（FR-005、US2-8）。
+- [X] T032 [US2] /tdd 綠燈 BE-09 在 `connect-four/backend/src/main/java/tw/connectfour/domain/Board.java`、`connect-four/backend/src/main/java/tw/connectfour/domain/Game.java` 使「滿盤無連四判和局」通過。DRAW，winner 為空，42 格皆有棋子。執行案例與回歸（FR-005、US2-8）。
   - **Must Read**
     - `testplan.md` → BE-09 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `research.md` → §1 — Why：Spring 無關的規則分層

@@ -43,6 +43,15 @@ public final class Board {
         return count;
     }
 
+    boolean isFull() {
+        for (int column = 1; column <= COLUMNS; column++) {
+            if (!isColumnFull(column)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public boolean isColumnFull(int column) {
         return cellAt(1, column) != null;
     }

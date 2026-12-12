@@ -41,6 +41,9 @@ public final class Game {
         if (winner != null) {
             return new Snapshot(null, null, Result.WIN, winner);
         }
+        if (board.isFull()) {
+            return new Snapshot(null, null, Result.DRAW, null);
+        }
         return new Snapshot(nextParticipant, turnNumber, Result.IN_PROGRESS);
     }
 }
