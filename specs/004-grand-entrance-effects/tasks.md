@@ -313,7 +313,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
 
 **Purpose**: Improvements that affect multiple user stories
 
-- [ ] T046 [P] [非 TDD] 請使用者看畫面，確認開場標題、配對閃光與大門過場有「大氣」「咻」「Bling」的效果（FR-001、FR-005、FR-007）。原因：動畫外觀要由人判斷，testplan.md 不納入自動測試
+- [X] T046 [P] [非 TDD] 請使用者看畫面，確認開場標題、配對閃光與大門過場有「大氣」「咻」「Bling」的效果（FR-001、FR-005、FR-007）。原因：動畫外觀要由人判斷，testplan.md 不納入自動測試
   - **Must Read**
     - `spec.md` → FR-001、FR-005、FR-007 — Why：三段動畫要呈現的效果
     - `ui/plan.md` → §2 — Why：視覺風格與封面應有的大氣感
