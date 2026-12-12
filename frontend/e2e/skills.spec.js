@@ -598,3 +598,17 @@ test('FE-22 取消更改答案不算用過', async ({ browser }) => {
   await expect(statusOf(b, bName)).toContainText('更改答案 可用')
   await expect(b.getByText('你的答案：1234')).toBeVisible()
 })
+
+test('FE-23 用過更改答案後雙方看到已用', async ({ browser }) => {
+  // Arrange
+  const { a, b, bName } = await bTurn(browser)
+
+  // Act
+  await changeSecret(b, '5079')
+
+  // Assert
+  for (const page of [a, b]) {
+    await expect(statusOf(page, bName)).toContainText('更改答案 已用')
+    await expect(statusOf(page, bName)).toContainText('連猜三次 可用')
+  }
+})

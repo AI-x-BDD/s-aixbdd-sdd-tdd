@@ -1167,7 +1167,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
   - **Must Read**
     - `testplan.md` → FE-22 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「前端畫面測試」 — Why：每一小步後執行全部測試的命令
-- [ ] T199 [US2] /tdd 紅燈 FE-23：在 `frontend/e2e/skills.spec.js` 為「用過更改答案後雙方看到已用」寫失敗的測試（FR-009、US2-12）
+- [X] T199 [US2] /tdd 紅燈 FE-23：在 `frontend/e2e/skills.spec.js` 為「用過更改答案後雙方看到已用」寫失敗的測試（FR-009、US2-12）
   - **Must Read**
     - `testplan.md` → FE-23 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
     - `testplan.md` → Fixture「輪到 B 的瀏覽器玩家」 — Why：前置條件的建立方式
