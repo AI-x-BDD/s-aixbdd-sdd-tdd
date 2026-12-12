@@ -145,7 +145,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
     - `testplan.md` → FE-05 — Why：要讓它通過的預期輸出與意圖
     - `spec.md` → Edge Cases「重新整理網頁」 — Why：重新整理視為重新開啟網頁
     - `research.md` → §2 — Why：過場的觸發時機、計時器移除、特效層不接收點擊與動效狀態判斷
-- [ ] T017 [US1] /tdd 重構 FE-05 整理 `frontend/e2e/entrance.spec.js`、`frontend/src/App.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-001）
+- [X] T017 [US1] /tdd 重構 FE-05 整理 `frontend/e2e/entrance.spec.js`、`frontend/src/App.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-001）
   - **Must Read**
     - `testplan.md` → FE-05 — Why：重構後仍要成立的預期輸出
 
