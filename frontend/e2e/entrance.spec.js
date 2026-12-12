@@ -370,3 +370,21 @@ test('FE-12 過場中對手離開，過場後顯示最新畫面', async ({ brows
   await expect(ming.getByRole('heading', { name: '小明 獲勝' })).toBeVisible()
   await expect(title(ming)).toHaveText(TITLE)
 })
+
+test('FE-13 開始過場播放中按暫停動效立即消失', async ({ browser }) => {
+  // Arrange
+  const { ming, hua } = await readyPlayers(browser)
+  await watchEffects(ming)
+  await ming.getByRole('button', { name: '開始遊戲' }).click()
+  await expect(ming.getByTestId('start-gate')).toBeVisible()
+
+  // Act
+  const pausedAt = await now(ming)
+  await ming.getByRole('button', { name: '暫停動效' }).click()
+
+  // Assert
+  await expect.poll(() => goneAfter(ming, 'start-gate', pausedAt), { intervals: [50] }).not.toBeNull()
+  expect(await goneAfter(ming, 'start-gate', pausedAt)).toBeLessThanOrEqual(300)
+  await expect(ming.getByRole('heading', { name: '對戰中' })).toBeVisible()
+  await expect(hua.getByRole('heading', { name: '對戰中' })).toBeVisible()
+})

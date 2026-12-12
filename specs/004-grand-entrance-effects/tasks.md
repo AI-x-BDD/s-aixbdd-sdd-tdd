@@ -278,7 +278,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
 - [X] T039 [US3] /tdd 重構 FE-12 整理 `frontend/e2e/entrance.spec.js`、`frontend/src/App.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-008、US3-3）
   - **Must Read**
     - `testplan.md` → FE-12 — Why：重構後仍要成立的預期輸出
-- [ ] T040 [US3] /tdd 紅燈 FE-13 在 `frontend/e2e/entrance.spec.js` 為「開始過場播放中按暫停動效立即消失」寫失敗的測試（FR-010、US3-4）
+- [X] T040 [US3] /tdd 紅燈 FE-13 在 `frontend/e2e/entrance.spec.js` 為「開始過場播放中按暫停動效立即消失」寫失敗的測試（FR-010、US3-4）
   - **Must Read**
     - `testplan.md` → FE-13 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
     - `testplan.md` → Fixture「雙方已準備的瀏覽器玩家」 — Why：前置條件的建立步驟
