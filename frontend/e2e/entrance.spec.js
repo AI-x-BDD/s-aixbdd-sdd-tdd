@@ -388,3 +388,34 @@ test('FE-13 開始過場播放中按暫停動效立即消失', async ({ browser 
   await expect(ming.getByRole('heading', { name: '對戰中' })).toBeVisible()
   await expect(hua.getByRole('heading', { name: '對戰中' })).toBeVisible()
 })
+
+test('FE-14 減少動態時三段動畫都不播放', async ({ browser }) => {
+  // Arrange
+  const ming = await openBrowser(browser, { reducedMotion: 'reduce' })
+  const hua = await openBrowser(browser, { reducedMotion: 'reduce' })
+  const both = [ming, hua]
+  const code = uniqueCode()
+
+  // Act
+  for (const [page, nickname] of [
+    [ming, '小明'],
+    [hua, '小華'],
+  ]) {
+    await page.goto('/')
+    await page.getByLabel('暱稱').fill(nickname)
+    await page.getByRole('button', { name: '進入平臺' }).click()
+  }
+  for (const page of both) await submitCode(page, code)
+  await expect(ming.getByTestId('players')).toContainText('小華')
+  for (const page of both) await setSecretAndReady(page, '1234')
+  await ming.getByRole('button', { name: '開始遊戲' }).click()
+  for (const page of both) await expect(page.getByRole('heading', { name: '對戰中' })).toBeVisible()
+  await ming.waitForTimeout(1_000)
+
+  // Assert
+  for (const page of both) {
+    for (const kind of EFFECTS) expect(await countOf(page, kind)).toBe(0)
+    await expect(page.getByRole('heading', { name: '對戰中' })).toBeVisible()
+    await expect(title(page)).toHaveText(TITLE)
+  }
+})

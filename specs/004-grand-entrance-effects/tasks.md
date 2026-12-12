@@ -291,7 +291,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
 - [X] T042 [US3] /tdd 重構 FE-13 整理 `frontend/e2e/entrance.spec.js`、`frontend/src/EntranceEffects.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-010、US3-4）
   - **Must Read**
     - `testplan.md` → FE-13 — Why：重構後仍要成立的預期輸出
-- [ ] T043 [US3] /tdd 紅燈 FE-14 在 `frontend/e2e/entrance.spec.js` 為「減少動態時三段動畫都不播放」寫失敗的測試（FR-009、SC-003）
+- [X] T043 [US3] /tdd 紅燈 FE-14 在 `frontend/e2e/entrance.spec.js` 為「減少動態時三段動畫都不播放」寫失敗的測試（FR-009、SC-003）
   - **Must Read**
     - `testplan.md` → FE-14 — Why：前置條件、輸入、觀測通道、預期輸出與預期 Red
     - `testplan.md` → 環境「配對碼」 — Why：每個案例使用專用的配對碼
