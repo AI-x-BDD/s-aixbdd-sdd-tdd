@@ -227,7 +227,7 @@ description: "Task list for 四子棋 MVP implementation"
     - `spec.md` → FR-005 — Why：重力、輪替和終局的領域規則
     - `testplan.md` → 測試組「後端測試」 — Why：執行本案例與同端點回歸的命令
 
-- [ ] T027 [US2] /tdd 重構 BE-07 檢視 `connect-four/backend/src/test/java/tw/connectfour/GameTest.java` 與 `connect-four/backend/src/main/java/tw/connectfour/domain/Board.java`、`connect-four/backend/src/main/java/tw/connectfour/domain/Game.java` 本循環改動。去除此循環確實新增的重複，維持「左下到右上斜連四」可觀察行為，重跑測試（FR-005、US2-6）。
+- [X] T027 [US2] /tdd 重構 BE-07 檢視 `connect-four/backend/src/test/java/tw/connectfour/GameTest.java` 與 `connect-four/backend/src/main/java/tw/connectfour/domain/Board.java`、`connect-four/backend/src/main/java/tw/connectfour/domain/Game.java` 本循環改動。去除此循環確實新增的重複，維持「左下到右上斜連四」可觀察行為，重跑測試（FR-005、US2-6）。
   - **Must Read**
     - `testplan.md` → BE-07 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `testplan.md` → 測試組「後端測試」 — Why：執行本案例與同端點回歸的命令
