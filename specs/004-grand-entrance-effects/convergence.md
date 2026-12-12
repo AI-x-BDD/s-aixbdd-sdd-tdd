@@ -2,7 +2,7 @@
 
 - **spec 目錄**：`specs/004-grand-entrance-effects/`
 - **程式目錄**：`frontend/`
-- **輪次**：3
+- **輪次**：5
 
 ## 第 1 輪
 
@@ -141,6 +141,91 @@
 - G19：`frontend/src/App.jsx:475-489` 在同一間房的玩家由 1 位變成 2 位時記下對手暱稱，3 秒後移除（`:12`），`:526` 在玩家清單下方顯示「<對手暱稱> 已加入」，不觸發配對閃光，符合 `ui/plan.md:95`、`:112`。雛形換回的「等待雙方準備」是雛形的房間文字；`ui/plan.md` §1 規定準備畫面沿用既有版面，程式提示列下方的「請等對手準備好再開始」照常顯示，不另列缺口。
 - G20：`frontend/src/App.jsx:65` 的暱稱欄使用 `nick-input`，`frontend/src/App.css:187-210` 定義高 72px、字級 1.8rem、置中、光暈、角框與聚焦洋紅邊框，符合 `ui/plan.md:42`、`:89`；使用者已在 T058 確認外觀。
 - G21：`frontend/src/App.jsx:44-48` 在暱稱沒有輸入任何文字時不送出並顯示「請輸入暱稱」，符合 `ui/plan.md:110`；`frontend/e2e/input-rules.spec.js:30` 已改為預期「請輸入暱稱」。
+
+### 缺口
+
+| ID | 缺口類型 | 嚴重度 | 來源 | 證據 | 剩餘工作 | 處理 |
+|---|---|---|---|---|---|---|
+
+### 下一步
+
+1. 已收斂，不需要再執行 `converge`。
+2. 本輪沒有「附加任務」，不執行 `tasks` 附加模式。
+
+## 第 4 輪
+
+- **日期**：2026-12-12
+- **評估狀態**：程式是 commit `a1161d5`，和第 3 輪相同；`ui/plan.md`、`ui/index.html` 有未 commit 的變更（code review 後以 `ui-plan` 修改）
+- **結果**：有缺口（附加任務 1、上游缺口 2、不處理 0）
+
+### 檢查範圍
+
+| 項目 | 數量 | 說明 |
+|---|---|---|
+| 功能需求 | 10 | FR-001～FR-010 |
+| 非功能需求 | 4 | NFR-001～NFR-004 |
+| 成功標準 | 4 | SC-001～SC-004，沒有排除上線後指標 |
+| User Story 情境 | 13 | US1 4、US2 5、US3 4 |
+| Edge Case | 7 | `spec.md` Edge Cases 的 7 項 |
+| 系統介面 | 4 | 和第 1 輪相同 |
+| 技術決定 | 4 | `research.md` §1～§4，和第 1 輪相同 |
+| 憲法規則 | 0 | `.agents/constitution/` 不存在，`shared.md` 與 `skills/implement/code.md` 都略過 |
+| 任務 | 60 | T001～T060 全部已勾選；程式和第 3 輪相同，依修改後的 `ui/plan.md` 重新對照 |
+| 待確認 | 3 | 待確認 1～3 都已有上游決定，程式已照做 |
+| 前一輪缺口 | 0 | 第 3 輪沒有缺口 |
+| code review 項目 | 3 | 配對閃光底下看得到房間列為 G22；只有空白的暱稱列為 G23；動畫中途切換作業系統減少動態不列為缺口：FR-009 與 Edge Cases 只規定設定已開啟時不播放，FR-010 只規定按「暫停動效」時立即結束，`spec.md` 沒有規定播放途中改變作業系統設定的行為，且 `frontend/src/EntranceEffects.css:38`、`:127` 的動畫在設定改變時即停止，特效層在下一次重繪（最多一次輪詢 500 毫秒）時移除 |
+
+程式範圍：和第 3 輪相同。搜尋關鍵字 `intro-effect`（F1）、`code-digit`（F1）、`match-splash`（F2）、`screen-flash`（F2、F3）、`start-gate`（F3）找到的檔案都已在程式範圍內，沒有新增檔案。
+
+本輪文件修改的確認：
+
+- `ui/plan.md:96`、`:113` 已改為「已加入」提示 3 秒後消失、準備畫面原本的提示照常顯示，和程式 `frontend/src/App.jsx:475-489`、`:526` 及 `:207-208` 一致。
+- `ui/plan.md:43` 已寫明頁首副標題的粗細、字距與光暈隨封面一起調整，和 `spec.md:18` 及程式 `frontend/src/App.css:41-49`、`:63-65` 一致。
+
+### 缺口
+
+| ID | 缺口類型 | 嚴重度 | 來源 | 證據 | 剩餘工作 | 處理 |
+|---|---|---|---|---|---|---|
+| G22 | 部分 | MEDIUM | FR-005；US2 情境 2；`ui/plan.md` §4「配對閃光過場播放中」；code review | `spec.md:68` 規定閃光並顯示文字後「再以『咻』的過場進入房間畫面」，`spec.md:61` 規定「過場結束」後才進入房間畫面；`ui/plan.md:94` 寫約 1.6 秒後「咻」地退場「並進入房間」；雛形 `ui/index.html:116` 的 `.fx-pair` 以 `rgb(3 5 12 / 0.72)` 蓋住下方畫面；`research.md:23` 讓房間在特效層下方先就緒，沒有規定房間要露出。程式 `frontend/src/App.jsx:613-614` 先存入房間再播放，`frontend/src/EntranceEffects.css:9-14` 的 `.match-splash` 沒有底色，閃光與文字期間已看得到房間畫面 | 為 `.match-splash` 加上蓋住房間的深色底（同雛形 `rgb(3 5 12 / 0.72)`），隨文字「咻」地退場時淡出，再露出房間；房間仍在特效層下方先就緒（`research.md` §2），FR-008 與 NFR-002 不受影響；改完後請使用者再看一次畫面 | 附加任務 |
+| G23 | 矛盾 | MEDIUM | FR-004；`ui/plan.md` §5「暱稱空白」；`spec.md` Assumptions「現有的線上配對與開局」；code review | `ui/plan.md:111` 的觸發條件是「沒有輸入任何文字」；雛形 `ui/index.html:377` 先 `.trim()` 再判斷，只有空白的暱稱也被擋下；`spec.md:146` 規定沿用現有的暱稱規則，001 的後端 `backend/src/pvp1a2b_backend/domain/rules.py:11-15` 只檢查長度，接受只有空白的暱稱。程式 `frontend/src/App.jsx:44-46` 只在完全沒有輸入時顯示「請輸入暱稱」 | 程式照 `ui/plan.md` §5 的文字與 `spec.md` 的沿用規則。由 `ui-plan` 拿掉雛形的 `.trim()`，或在 §5 寫明只有空白的暱稱如何處理；若要拒絕只有空白的暱稱，屬於改變 001 FR-014 的暱稱規則，要先以 `s-specify` 修改需求 | 上游缺口：`ui-plan` |
+| G24 | 矛盾 | LOW | FR-007；`ui/plan.md` §4「雙方已準備」；`spec.md` Out of Scope「其他畫面的改版」 | `ui/plan.md:97` 寫對手顯示「等待房主開始遊戲」；`spec.md:141` 規定準備畫面只更換頁首標題；程式 `frontend/src/App.jsx:208` 沿用既有的「等待房主開始」 | 程式照 `spec.md`。由 `ui-plan` 把 §4「雙方已準備」的文字改為「等待房主開始」 | 上游缺口：`ui-plan` |
+
+### 下一步
+
+1. 依 G23、G24 執行 `ui-plan`。
+2. 執行 `tasks` 附加模式，把 G22 附加為新的 Convergence Phase。
+3. 執行 `implement`，只跑新的 Phase。
+4. 執行第 5 輪 `converge`。
+
+## 第 5 輪
+
+- **日期**：2026-12-12
+- **評估狀態**：程式是 commit `4d632e8`（Phase 8 的 T061～T062 已 commit）；`ui/plan.md`、`ui/index.html` 有未 commit 的變更（第 4 輪 G23、G24 的處理結果），`convergence.md` 尚未 commit
+- **結果**：已收斂（附加任務 0、上游缺口 0、不處理 0）
+
+### 檢查範圍
+
+| 項目 | 數量 | 說明 |
+|---|---|---|
+| 功能需求 | 10 | FR-001～FR-010 |
+| 非功能需求 | 4 | NFR-001～NFR-004 |
+| 成功標準 | 4 | SC-001～SC-004，沒有排除上線後指標 |
+| User Story 情境 | 13 | US1 4、US2 5、US3 4 |
+| Edge Case | 7 | `spec.md` Edge Cases 的 7 項 |
+| 系統介面 | 4 | 和第 1 輪相同 |
+| 技術決定 | 4 | `research.md` §1～§4，和第 1 輪相同 |
+| 憲法規則 | 0 | `.agents/constitution/` 不存在，`shared.md` 與 `skills/implement/code.md` 都略過 |
+| 任務 | 62 | T001～T062 全部已勾選；勾選不算證據，T061、T062 對照程式，其餘任務對照 Phase 8 修改後的程式 |
+| 待確認 | 3 | 待確認 1～3 都已有上游決定，程式已照做 |
+| 前一輪缺口 | 3 | G22～G24 重新確認後都已沒有缺口 |
+
+程式範圍：和第 3 輪相同。搜尋關鍵字 `intro-effect`（F1）、`code-digit`（F1）、`match-splash`（F2）、`screen-flash`（F2、F3）、`start-gate`（F3）找到的檔案都已在程式範圍內，沒有新增檔案。
+
+前一輪缺口的重新確認：
+
+- G22：`frontend/src/EntranceEffects.css:9-16` 的 `.match-splash` 加上深色底 `rgb(3 5 12 / 0.72)`，和雛形 `ui/index.html:116` 的 `.fx-pair` 相同；`:47-48` 與 `:68-72` 的 `splash-veil` 在 1.2 秒起和文字一起淡出，只改變 `opacity`，符合 `research.md:46`；閃光與文字期間房間被蓋住，退場後才露出，符合 `spec.md:61`、`:68` 與 `ui/plan.md:94`；使用者已在 T062 確認外觀。
+- G23：雛形 `ui/index.html:378` 已拿掉 `.trim()`，只在暱稱欄完全沒有文字時擋下，和 `ui/plan.md:111` 的「沒有輸入任何文字」、`spec.md:146` 的沿用暱稱規則及程式 `frontend/src/App.jsx:44-46` 一致。
+- G24：`ui/plan.md:97` 已改為對手顯示「等待房主開始」，和 `spec.md:141` 及程式 `frontend/src/App.jsx:208` 一致。
 
 ### 缺口
 

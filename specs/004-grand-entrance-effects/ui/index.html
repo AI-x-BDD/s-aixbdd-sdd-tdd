@@ -192,6 +192,7 @@
         <span class="status"></span>
       </div>
     </div>
+    <p class="hint" id="join-notice" hidden></p>
     <p class="hint" id="room-hint"></p>
     <div class="actions">
       <button class="btn" id="ready-btn" type="button" aria-pressed="false">準備</button>
@@ -317,12 +318,14 @@
     $('#ready-btn').setAttribute('aria-pressed', String(room.myReady));
     const bothReady = Boolean(room.rival && room.myReady && room.rivalReady);
     $('#start-btn').disabled = !bothReady;
+    // 對手加入提示另起一行，準備畫面原本的提示照常顯示（ui/plan.md §4「對手已加入」）
+    $('#join-notice').hidden = !room.justJoined;
+    $('#join-notice').textContent = room.justJoined ? `${room.rival} 已加入` : '';
     $('#room-hint').textContent = !room.rival ? '等待對手加入'
-      : room.justJoined ? `${room.rival} 已加入`
-      : bothReady ? '雙方已準備，房主可以開始遊戲' : '等待雙方準備';
+      : bothReady ? '雙方已準備，房主可以開始遊戲' : '請等對手準備好再開始';
   }
 
-  // 開房後對手才加入：不閃光、不播放過場，提示列顯示「<對手暱稱> 已加入」3 秒
+  // 開房後對手才加入：不閃光、不播放過場，玩家卡下方另起一行顯示「<對手暱稱> 已加入」3 秒後消失
   function rivalJoins() {
     room.rival = MOCK.rival;
     room.justJoined = true;
@@ -371,7 +374,8 @@
 
   function submitNickname(event) {
     event.preventDefault();
-    const value = $('#nick').value.trim();
+    // 只在暱稱欄完全沒有文字時擋下；只有空白的暱稱沿用既有規則送出（ui/plan.md §5「暱稱空白」）
+    const value = $('#nick').value;
     $('#nick-err').hidden = Boolean(value);
     $('#nick').setAttribute('aria-invalid', String(!value));
     if (!value) return;
