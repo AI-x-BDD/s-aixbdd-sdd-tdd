@@ -69,7 +69,7 @@ description: "Task list for 四子棋 MVP implementation"
     - `research.md` → §4 — Why：開發與 E2E proxy 目標
     - `research.md` → §5 — Why：npm 命令
 
-- [ ] T003 [非 TDD] 建立 `connect-four/.gitignore`，排除 node_modules、target、dist、test-results、playwright-report 與產生的覆蓋率。使用 git status 核對只列可提交的專案檔（research §5）。原因：建置產物管理。
+- [X] T003 [非 TDD] 建立 `connect-four/.gitignore`，排除 node_modules、target、dist、test-results、playwright-report 與產生的覆蓋率。使用 git status 核對只列可提交的專案檔（research §5）。原因：建置產物管理。
   - **Must Read**
     - `research.md` → §5 — Why：建置、測試及覆蓋率產物位置
 
