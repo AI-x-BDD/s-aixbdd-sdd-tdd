@@ -18,31 +18,30 @@ public final class Board {
     }
 
     boolean isHorizontalWin(Position position, Participant participant) {
-        int left = countHorizontal(position, participant, -1);
-        int right = countHorizontal(position, participant, 1);
-        return 1 + left + right >= 4;
-    }
-
-    private int countHorizontal(Position position, Participant participant, int step) {
-        int count = 0;
-        for (int column = position.column() + step;
-                column >= 1 && column <= COLUMNS && cellAt(position.row(), column) == participant;
-                column += step) {
-            count++;
-        }
-        return count;
+        return isLineWin(position, participant, 0, 1);
     }
 
     boolean isVerticalWin(Position position, Participant participant) {
-        if (position.row() + 3 > ROWS) {
-            return false;
+        return isLineWin(position, participant, 1, 0);
+    }
+
+    private boolean isLineWin(Position position, Participant participant, int rowStep, int columnStep) {
+        int forward = countInDirection(position, participant, rowStep, columnStep);
+        int backward = countInDirection(position, participant, -rowStep, -columnStep);
+        return 1 + forward + backward >= 4;
+    }
+
+    private int countInDirection(Position position, Participant participant, int rowStep, int columnStep) {
+        int count = 0;
+        int row = position.row() + rowStep;
+        int column = position.column() + columnStep;
+        while (row >= 1 && row <= ROWS && column >= 1 && column <= COLUMNS
+                && cellAt(row, column) == participant) {
+            count++;
+            row += rowStep;
+            column += columnStep;
         }
-        for (int row = position.row() + 1; row <= position.row() + 3; row++) {
-            if (cellAt(row, position.column()) != participant) {
-                return false;
-            }
-        }
-        return true;
+        return count;
     }
 
     public boolean isColumnFull(int column) {
