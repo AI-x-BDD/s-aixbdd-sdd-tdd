@@ -448,7 +448,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
     - `ui/plan.md` → §4「輸入暱稱」 — Why：暱稱畫面的呈現
   - **Optional**
     - `ui/index.html` → `.nick-field` — Why：需要對照大字暱稱欄的樣式時
-- [ ] T058 [非 TDD] 請使用者看畫面，確認 T057 的大字暱稱欄和配對碼畫面一樣有大氣的封面風格（FR-004、G20）。原因：convergence 缺口
+- [X] T058 [非 TDD] 請使用者看畫面，確認 T057 的大字暱稱欄和配對碼畫面一樣有大氣的封面風格（FR-004、G20）。原因：convergence 缺口
   - **Must Read**
     - `convergence.md` → G20 — Why：剩餘工作要求改完後請使用者再看一次畫面
     - `spec.md` → FR-004 — Why：封面依序提供暱稱與配對碼兩個步驟
