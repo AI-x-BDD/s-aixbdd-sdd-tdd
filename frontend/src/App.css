@@ -712,14 +712,14 @@ dialog p {
   from {
     transform: scaleX(0.2);
     opacity: 0;
-    filter: blur(8px);
   }
 }
 
+/* 副標題由寬而窄收攏：以 transform 表現展開，不改變字距，播放期間不重新排版 */
 @keyframes intro-spread {
   from {
     opacity: 0;
-    letter-spacing: 1.6em;
+    transform: scaleX(2.2);
   }
 }
 

@@ -409,7 +409,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
     - `convergence.md` → G14 — Why：剩餘工作是開場動畫在 1.2 秒內結束，證據指出 `App.css` 的 `intro-spread` 到 1.3 秒才結束
     - `research.md` → §2 — Why：標題動畫預定 1.2 秒，由計時器移除
     - `ui/plan.md` → §4「開場標題展開」 — Why：開場約 1.2 秒，結束後標題保持顯示
-- [ ] T051 [非 TDD] 把 `frontend/src/App.css` 的 `intro-spread`（`letter-spacing`）改成以 `transform` 表現展開，`intro-expand` 的 `filter: blur` 與 `frontend/src/EntranceEffects.css` 的 `splash-in`（`filter: blur`）、`gate-bling`（`filter: brightness`）改用 `opacity` 與 `transform` 表現；保留「咻」與「Bling」的效果，動畫長度不變（NFR-001、G15）。原因：convergence 缺口
+- [X] T051 [非 TDD] 把 `frontend/src/App.css` 的 `intro-spread`（`letter-spacing`）改成以 `transform` 表現展開，`intro-expand` 的 `filter: blur` 與 `frontend/src/EntranceEffects.css` 的 `splash-in`（`filter: blur`）、`gate-bling`（`filter: brightness`）改用 `opacity` 與 `transform` 表現；保留「咻」與「Bling」的效果，動畫長度不變（NFR-001、G15）。原因：convergence 缺口
   - **Must Read**
     - `convergence.md` → G15 — Why：剩餘工作是動畫只改變 `transform`、`opacity` 與 `clip-path`，證據指出 `App.css` 與 `EntranceEffects.css` 中改變 `letter-spacing`、`filter` 的關鍵影格
     - `research.md` → §3 — Why：只改變 `transform`、`opacity` 與 `clip-path` 的決定與不重新排版的理由

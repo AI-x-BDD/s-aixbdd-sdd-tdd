@@ -62,7 +62,6 @@
   from {
     opacity: 0;
     transform: scale(1.6);
-    filter: blur(6px);
   }
 }
 
@@ -148,13 +147,14 @@
   }
 }
 
+/* Bling：由暗而亮、放大後回到原尺寸 */
 @keyframes gate-bling {
   from {
     opacity: 0.3;
-    filter: brightness(0.5);
+    transform: scale(0.9);
   }
   60% {
-    filter: brightness(2.2);
+    opacity: 1;
     transform: scale(1.12);
   }
 }
