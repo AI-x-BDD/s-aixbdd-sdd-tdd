@@ -68,6 +68,42 @@ class GameHttpTest {
         assertThat(response.getBody()).isEqualTo(local.getBody());
     }
 
+    @Test
+    @DisplayName("BE-13 雙人落子回傳落點與快照")
+    void returnsLocalMoveAndUpdatedSnapshot() {
+        // Arrange 準備
+        var local = createGame("LOCAL");
+        var path = "/api/games/" + local.getBody().required("gameId").asText();
+
+        // Act 執行
+        var response = client.postForEntity(path + "/moves",
+                Map.of("column", 4, "expectedTurnNumber", 1), JsonNode.class);
+
+        // Assert 驗證
+        assertThat(response.getStatusCode().value()).isEqualTo(200);
+        var body = response.getBody();
+        var moves = body.required("moves");
+        var game = body.required("game");
+        assertThat(moves).hasSize(1);
+        assertThat(moves.get(0).required("participant").asText()).isEqualTo("FIRST");
+        assertThat(moves.get(0).required("turnNumber").asInt()).isEqualTo(1);
+        assertThat(moves.get(0).required("row").asInt()).isEqualTo(6);
+        assertThat(moves.get(0).required("column").asInt()).isEqualTo(4);
+        assertThat(game.required("mode").asText()).isEqualTo("LOCAL");
+        assertThat(game.required("nextParticipant").asText()).isEqualTo("SECOND");
+        assertThat(game.required("turnNumber").asInt()).isEqualTo(2);
+        for (int row = 0; row < 6; row++) {
+            for (int column = 0; column < 7; column++) {
+                var cell = game.required("board").required(row).required(column);
+                if (row == 5 && column == 3) {
+                    assertThat(cell.asText()).isEqualTo("FIRST");
+                } else {
+                    assertThat(cell.isNull()).isTrue();
+                }
+            }
+        }
+    }
+
     private ResponseEntity<JsonNode> createGame(String mode) {
         return client.postForEntity("/api/games", Map.of("mode", mode), JsonNode.class);
     }
