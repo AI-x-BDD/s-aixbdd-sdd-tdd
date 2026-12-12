@@ -404,7 +404,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
     - `convergence.md` → G13 — Why：剩餘工作要求加測試：播放中暫停再立即恢復，特效數維持 0
     - `testplan.md` → FE-10 — Why：配對過場中按暫停動效的前置條件、觀測通道與量測方式
     - `testplan.md` → FE-13 — Why：開始過場中按暫停動效的前置條件與 Fixture
-- [ ] T050 [非 TDD] 調整 `frontend/src/App.css` 的開場動畫，讓 `intro-streak`、`intro-expand` 與 `intro-spread`（含延遲）都在 1.2 秒內結束，例如縮短 `intro-spread` 的長度或延遲；`frontend/src/App.jsx` 的 `INTRO_MS` 維持 1200（FR-001、G14）。原因：convergence 缺口
+- [X] T050 [非 TDD] 調整 `frontend/src/App.css` 的開場動畫，讓 `intro-streak`、`intro-expand` 與 `intro-spread`（含延遲）都在 1.2 秒內結束，例如縮短 `intro-spread` 的長度或延遲；`frontend/src/App.jsx` 的 `INTRO_MS` 維持 1200（FR-001、G14）。原因：convergence 缺口
   - **Must Read**
     - `convergence.md` → G14 — Why：剩餘工作是開場動畫在 1.2 秒內結束，證據指出 `App.css` 的 `intro-spread` 到 1.3 秒才結束
     - `research.md` → §2 — Why：標題動畫預定 1.2 秒，由計時器移除
