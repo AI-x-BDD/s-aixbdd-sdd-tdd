@@ -1163,7 +1163,7 @@ description: "Task list for 1A2B 對戰技能 implementation"
     - `testplan.md` → FE-22 — Why：要通過的預期輸出，以及意圖驗證要破壞的行為
     - `testplan.md` → 測試組「前端畫面測試」 — Why：執行全部測試的命令
     - `ui/plan.md` → §3.3 A5 — Why：取消後的畫面
-- [ ] T198 [US2] /tdd 重構 FE-22：整理 `frontend/e2e/skills.spec.js`、`frontend/src/App.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-009）
+- [X] T198 [US2] /tdd 重構 FE-22：整理 `frontend/e2e/skills.spec.js`、`frontend/src/App.jsx`，全部測試保持通過；沒有需要整理的內容時寫明「沒有修改」（FR-009）
   - **Must Read**
     - `testplan.md` → FE-22 — Why：重構後的測試仍要檢查同一個意圖
     - `testplan.md` → 測試組「前端畫面測試」 — Why：每一小步後執行全部測試的命令
