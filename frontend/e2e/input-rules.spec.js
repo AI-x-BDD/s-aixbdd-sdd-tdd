@@ -27,7 +27,7 @@ async function playing(browser) {
 test('沒有輸入暱稱時提示暱稱長度', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: '進入平臺' }).click()
-  await expect(page.getByRole('alert')).toHaveText('請輸入 1 到 12 個字的暱稱')
+  await expect(page.getByRole('alert')).toHaveText('請輸入暱稱')
   await expect(page.getByLabel('配對碼')).toHaveCount(0)
 })
 

@@ -456,7 +456,7 @@ description: "Task list for 大氣的封面與進場過場 implementation"
   - **Must Read**
     - `convergence.md` → G21 — Why：剩餘工作是暱稱空白的提示文字，證據指出 `NicknameForm` 顯示後端的「請輸入 1 到 12 個字的暱稱」
     - `ui/plan.md` → §5「暱稱空白」 — Why：提示文字與停留的畫面
-- [ ] T060 [非 TDD] 更新 `frontend/e2e/input-rules.spec.js` 的「沒有輸入暱稱時提示暱稱長度」測試：T059 讓暱稱空白時顯示「請輸入暱稱」，把 `getByRole('alert')` 的預期文字由「請輸入 1 到 12 個字的暱稱」改為「請輸入暱稱」，其餘斷言不變（FR-004、G21）。原因：convergence 缺口
+- [X] T060 [非 TDD] 更新 `frontend/e2e/input-rules.spec.js` 的「沒有輸入暱稱時提示暱稱長度」測試：T059 讓暱稱空白時顯示「請輸入暱稱」，把 `getByRole('alert')` 的預期文字由「請輸入 1 到 12 個字的暱稱」改為「請輸入暱稱」，其餘斷言不變（FR-004、G21）。原因：convergence 缺口
   - **Must Read**
     - `convergence.md` → G21 — Why：暱稱空白的提示文字改變，既有測試依賴舊文字
     - `ui/plan.md` → §5「暱稱空白」 — Why：新的提示文字
