@@ -63,7 +63,7 @@ description: "Task list for 四子棋 MVP implementation"
     - `research.md` → §4 — Why：開發後端綁定位置
     - `research.md` → §5 — Why：後端測試與覆蓋率配置
 
-- [ ] T002 [非 TDD] 在 `connect-four/frontend/package.json` 建立 Vue 3、Vite 7 與 Playwright 專案，產生 `connect-four/frontend/package-lock.json`，建立 `connect-four/frontend/index.html`、`connect-four/frontend/src/main.js`、`connect-four/frontend/src/App.vue` 與 `connect-four/frontend/vite.config.js` 的最小掛載和代理。執行 npm install 與 npm run build（research §2、§4、§5）。原因：前端專案初始化。
+- [X] T002 [非 TDD] 在 `connect-four/frontend/package.json` 建立 Vue 3、Vite 7 與 Playwright 專案，產生 `connect-four/frontend/package-lock.json`，建立 `connect-four/frontend/index.html`、`connect-four/frontend/src/main.js`、`connect-four/frontend/src/App.vue` 與 `connect-four/frontend/vite.config.js` 的最小掛載和代理。執行 npm install 與 npm run build（research §2、§4、§5）。原因：前端專案初始化。
   - **Must Read**
     - `research.md` → §2 — Why：Vue 單頁與套件範圍
     - `research.md` → §4 — Why：開發與 E2E proxy 目標
