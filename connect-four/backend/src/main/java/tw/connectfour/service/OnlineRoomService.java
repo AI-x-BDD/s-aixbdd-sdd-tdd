@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 
 import tw.connectfour.persistence.OnlineRoomStore;
 import tw.connectfour.persistence.OnlineRoomStore.RoomCodeTaken;
+import tw.connectfour.persistence.OnlineRoomStore.SeatUnavailable;
 
 @Profile("online")
 @Service
@@ -99,6 +100,8 @@ public class OnlineRoomService {
             var snapshot = new RoomSnapshot(room.id(), room.code(), room.revision(), room.status(),
                     memberId, members, null, List.of());
             return new CommandResponse(new Receipt(operationId, "join_room", room.id(), "ROOM_JOINED", memberId), snapshot);
+        } catch (SeatUnavailable error) {
+            throw new Rejected(409, "ROOM_FULL", "房間已滿");
         } catch (SQLException error) {
             if (store.isDuplicate(error)) {
                 throw new Rejected(409, "SEAT_ALREADY_BOUND", "這個訪客憑證已入座。");
