@@ -1,9 +1,18 @@
 import { expect, test } from '@playwright/test'
+import { join } from 'node:path'
 
 const board = (page) => page.getByRole('grid', { name: '四子棋棋盤' })
 const emptyCells = (page) => board(page).getByRole('gridcell', { name: /空位$/ })
 const player = (page, name) => page.getByRole('region', { name, exact: true })
 const columnButton = (page, column) => page.getByRole('button', { name: `第 ${column} 欄`, exact: true })
+const result = (page) => page.getByRole('region', { name: '對局結果' })
+
+async function captureResult(page, filename) {
+  const directory = process.env.CONNECT_FOUR_QA_SCREENSHOTS
+  if (directory) {
+    await page.screenshot({ path: join(directory, filename), fullPage: true, animations: 'disabled' })
+  }
+}
 
 async function openLocalGame(page) {
   await page.goto('/')
@@ -54,6 +63,10 @@ test('FE-01 雙人完整對局並再玩', async ({ page }) => {
   await expect(player(page, '玩家 A')).toBeVisible()
   await expect(player(page, '玩家 B')).toBeVisible()
   await expect(page.getByText('玩家 A 獲勝', { exact: true })).toBeVisible()
+  for (let column = 1; column <= 7; column++) {
+    await expect(columnButton(page, column)).toBeDisabled()
+  }
+  await captureResult(page, 'local-win.png')
 
   // Act 4 再玩一局
   await page.getByRole('button', { name: '再玩一局' }).click({ timeout: 5_000 })
@@ -63,6 +76,34 @@ test('FE-01 雙人完整對局並再玩', async ({ page }) => {
   await expect(emptyCells(page)).toHaveCount(42)
   await expect(player(page, '玩家 A').getByText('第 1 手')).toBeVisible()
   await expect(page.getByText('玩家 A 獲勝', { exact: true })).toHaveCount(0)
+})
+
+test('FE-01 雙人第 42 手填滿棋盤並連四時判勝', async ({ page }) => {
+  // Arrange 準備
+  await openLocalGame(page)
+  const columns = [
+    7, 3, 3, 3, 5, 5, 2, 2, 6, 2, 5, 1, 5, 4, 1, 2, 2, 6, 4, 4, 4,
+    7, 7, 6, 1, 4, 2, 4, 3, 3, 3, 5, 1, 5, 7, 1, 1, 6, 7, 7, 6,
+  ]
+  for (const column of columns) {
+    await columnButton(page, column).click()
+  }
+  await expect(player(page, '玩家 B').getByText('第 42 手')).toBeVisible()
+  await expect(emptyCells(page)).toHaveCount(1)
+  await expect(emptyCells(page)).toHaveAttribute('aria-label', '第 1 列第 6 欄，空位')
+  await expect(result(page)).toHaveCount(0)
+
+  // Act 執行
+  await columnButton(page, 6).click()
+
+  // Assert 驗證
+  await expect(emptyCells(page)).toHaveCount(0)
+  for (const column of [4, 5, 6, 7]) {
+    await expect(board(page).getByRole('gridcell', {
+      name: `第 1 列第 ${column} 欄，玩家 B`,
+    })).toBeVisible()
+  }
+  await expect(result(page).getByRole('status')).toHaveText('玩家 B 獲勝')
 })
 
 test('FE-02 選欄預覽並垂直落子', async ({ page }) => {
@@ -140,6 +181,53 @@ test('FE-03 進行中重新開始', async ({ page }) => {
   await expect(emptyCells(page)).toHaveCount(42)
   await expect(player(page, '玩家 A').getByText('第 1 手')).toBeVisible()
 })
+
+const fullColumnGames = [
+  { mode: '雙人對戰', title: '雙人對局', first: '玩家 A', second: '玩家 B', clicks: 6 },
+  { mode: '與機器人對戰', title: '單人對局', first: '你', second: '機器人', clicks: 3 },
+]
+
+for (const { mode, title, first, second, clicks } of fullColumnGames) {
+  test(`FE-03 ${title}拒絕滿欄，且可重新開始`, async ({ page }) => {
+    // Arrange 準備
+    await page.goto('/')
+    await page.getByRole('button', { name: mode, exact: true }).click()
+    for (let move = 0; move < clicks; move++) {
+      await columnButton(page, 4).click()
+    }
+    const firstPlayer = player(page, first)
+    const nextTurn = firstPlayer.getByText('第 7 手')
+    async function expectFullColumnAndSameTurn() {
+      await expect(firstPlayer).toHaveAttribute('aria-current', 'true')
+      await expect(nextTurn).toBeVisible()
+      await expect(emptyCells(page)).toHaveCount(36)
+      for (let row = 1; row <= 6; row++) {
+        const name = row % 2 === 0 ? first : second
+        await expect(board(page).getByRole('gridcell', {
+          name: `第 ${row} 列第 4 欄，${name}`,
+        })).toBeVisible()
+      }
+    }
+    await expectFullColumnAndSameTurn()
+
+    // Act 執行
+    await columnButton(page, 4).click()
+
+    // Assert 驗證
+    await expect(page.getByRole('alert')).toHaveText('第 4 欄已滿，請選其他欄。')
+    await expectFullColumnAndSameTurn()
+    await columnButton(page, 7).click()
+    await expect(board(page).getByRole('gridcell', { name: `第 6 列第 7 欄，${first}` })).toBeVisible()
+
+    // Act 重新開始
+    await page.getByRole('button', { name: '重新開始' }).click()
+
+    // Assert 同模式空盤
+    await expect(page.getByRole('heading', { name: title })).toBeVisible()
+    await expect(emptyCells(page)).toHaveCount(42)
+    await expect(firstPlayer.getByText('第 1 手')).toBeVisible()
+  })
+}
 
 test('FE-04 關頁後從選單重新進入', async ({ page, context }) => {
   // Arrange 準備
@@ -236,6 +324,10 @@ test('FE-06 機器人完整對局並再玩', async ({ page }) => {
   // Assert 5 玩家獲勝且沒有第 8 手
   await expectPieces([6, 7, '你'])
   await expect(page.getByText('你獲勝', { exact: true })).toBeVisible()
+  for (let column = 1; column <= 7; column++) {
+    await expect(columnButton(page, column)).toBeDisabled()
+  }
+  await captureResult(page, 'robot-win.png')
 
   // Act 6 在同模式再玩
   await page.getByRole('button', { name: '再玩一局' }).click()
