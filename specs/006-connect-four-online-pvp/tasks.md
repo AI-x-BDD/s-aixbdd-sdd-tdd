@@ -548,7 +548,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
     - `testplan.md` → BE-21 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
     - `contracts/openapi.yaml` → `leaveOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
 
-- [ ] T083 [US2] /tdd 綠燈 BE-21 在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 寫入 resignation 終局並停止接受後續落子（POST /api/online/rooms/{roomId}/leave `leaveOnlineRoom`），依案例驗證綠燈（FR-008、FR-016、US2 驗收情境 2）
+- [X] T083 [US2] /tdd 綠燈 BE-21 在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 寫入 resignation 終局並停止接受後續落子（POST /api/online/rooms/{roomId}/leave `leaveOnlineRoom`），依案例驗證綠燈（FR-008、FR-016、US2 驗收情境 2）
   - **Must Read**
     - `testplan.md` → BE-21 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
     - `contracts/openapi.yaml` → `leaveOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意

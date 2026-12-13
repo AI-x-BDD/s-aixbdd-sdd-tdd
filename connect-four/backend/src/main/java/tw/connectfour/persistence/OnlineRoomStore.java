@@ -34,15 +34,19 @@ public final class OnlineRoomStore {
     public record Member(UUID id, String nickname, Seat seat, boolean ready, Instant lastSeenAt) {}
 
     public record Room(UUID id, String code, long revision, String status, List<Member> members) {}
-    public record SavedGame(UUID id, UUID firstMemberId, List<Move> moves) {
+    public record SavedGame(UUID id, UUID firstMemberId, List<Move> moves, String result, UUID winner) {
         SavedGame(UUID id, UUID firstMemberId) {
-            this(id, firstMemberId, List.of());
+            this(id, firstMemberId, List.of(), null, null);
         }
 
         public OnlineRoom restore(List<Member> members) {
             var first = members.stream().filter(member -> member.id().equals(firstMemberId)).findFirst().orElseThrow();
             var second = members.stream().filter(member -> !member.id().equals(firstMemberId)).findFirst().orElseThrow();
-            return new OnlineRoom(id, side(first), side(second), moves.stream().map(Move::column).toList());
+            var game = new OnlineRoom(id, side(first), side(second), moves.stream().map(Move::column).toList());
+            if (result != null) {
+                game.finish(result, winner);
+            }
+            return game;
         }
 
         private static OnlineRoom.Side side(Member member) {
@@ -399,11 +403,11 @@ public final class OnlineRoomStore {
             return null;
         }
         var move = receipt.move();
-        if (move == null) {
-            return "{\"gameId\":\"" + receipt.gameId() + "\"}";
+        String json = "{\"gameId\":\"" + receipt.gameId() + "\"";
+        if (move != null) {
+            json += ",\"seat\":\"%s\",\"turn\":%d,\"column\":%d,\"row\":%d"
+                    .formatted(move.assignedSeat(), move.turnNumber(), move.columnNumber(), move.rowNumber());
         }
-        String json = "{\"gameId\":\"%s\",\"seat\":\"%s\",\"turn\":%d,\"column\":%d,\"row\":%d"
-                .formatted(receipt.gameId(), move.assignedSeat(), move.turnNumber(), move.columnNumber(), move.rowNumber());
         if (receipt.result() != null) {
             json += ",\"result\":\"" + receipt.result() + "\"";
         }
@@ -414,15 +418,16 @@ public final class OnlineRoomStore {
     }
 
     private Optional<SavedGame> savedGame(Connection connection, UUID roomId) throws SQLException {
-        try (var query = connection.prepareStatement("SELECT id, first_member_id FROM online_games WHERE room_id = ?")) {
+        try (var query = connection.prepareStatement("SELECT id, first_member_id, result, winner_member_id FROM online_games WHERE room_id = ?")) {
             query.setString(1, roomId.toString());
             try (var row = query.executeQuery()) {
                 if (!row.next()) {
                     return Optional.empty();
                 }
                 UUID id = UUID.fromString(row.getString("id"));
+                String winner = row.getString("winner_member_id");
                 return Optional.of(new SavedGame(id, UUID.fromString(row.getString("first_member_id")),
-                        moves(connection, id)));
+                        moves(connection, id), row.getString("result"), winner == null ? null : UUID.fromString(winner)));
             }
         }
     }
@@ -603,23 +608,39 @@ public final class OnlineRoomStore {
         }
     }
 
-    public Optional<ReceiptData> leave(UUID roomId, byte[] tokenHash, UUID operationId, byte[] requestHash,
+    public Optional<Membership> leave(UUID roomId, byte[] tokenHash, UUID operationId, byte[] requestHash,
             Instant now) throws SQLException {
         return write(connection -> {
             var locked = lockedRoom(connection, roomId);
             var prior = readReceipt(connection, tokenHash, operationId, requestHash);
-            if (prior.isPresent()) {
-                return prior;
-            }
             var member = activeMemberId(connection, roomId, tokenHash);
-            if (locked.isEmpty() || member.isEmpty() || !locked.get().status().equals("waiting")) {
+            if (locked.isEmpty() || (member.isEmpty() && prior.isEmpty())) {
                 return Optional.empty();
             }
-            releaseSeat(connection, roomId, member.get(), now);
-            incrementRevision(connection, roomId);
-            var receipt = new ReceiptData("ROOM_LEFT", null);
-            saveReceipt(connection, tokenHash, operationId, requestHash, roomId, "leave_room", receipt, now);
-            return Optional.of(receipt);
+            var row = locked.get();
+            ReceiptData receipt;
+            if (prior.isPresent()) {
+                receipt = prior.get();
+            } else {
+                if (row.status().equals("waiting")) {
+                    releaseSeat(connection, roomId, member.get(), now);
+                    receipt = new ReceiptData("ROOM_LEFT", null);
+                } else {
+                    var game = savedGame(connection, roomId).orElseThrow().restore(members(connection, roomId));
+                    game.resign(member.get());
+                    var end = game.snapshot();
+                    finishGame(connection, roomId, end, now);
+                    receipt = new ReceiptData("GAME_FINISHED", end.id(), null, end.result(), end.winnerMemberId());
+                }
+                incrementRevision(connection, roomId);
+                saveReceipt(connection, tokenHash, operationId, requestHash, roomId, "leave_room", receipt, now);
+            }
+            if (receipt.gameId() == null) {
+                return Optional.of(new Membership(null, null, null, receipt));
+            }
+            var room = new Room(roomId, row.code(), row.revision() + (prior.isPresent() ? 0 : 1),
+                    "finished", members(connection, roomId));
+            return Optional.of(new Membership(room, member.get(), savedGame(connection, roomId).orElseThrow(), receipt));
         });
     }
 

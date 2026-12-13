@@ -178,7 +178,10 @@ public class OnlineRoomService {
             byte[] requestHash = hash(("leave_room:" + roomId).getBytes(StandardCharsets.UTF_8));
             var left = store.leave(roomId, tokenHash, operationId, requestHash, clock.instant())
                     .orElseThrow(this::roomNotFound);
-            return new CommandResponse(new Receipt(operationId, "leave_room", roomId, left.outcomeCode(), null), null);
+            var receipt = left.receipt();
+            return new CommandResponse(new Receipt(operationId, "leave_room", roomId, receipt.outcomeCode(),
+                    null, receipt.gameId(), null, receipt.result(), receipt.winnerMemberId()),
+                    left.room() == null ? null : snapshot(left));
         } catch (OperationMismatch error) {
             throw operationMismatch();
         } catch (SQLException error) {

@@ -20,6 +20,19 @@ public final class OnlineRoom {
     private final Side first;
     private final Side second;
     private Move lastMove;
+    private GameSnapshot finished;
+
+    public void resign(UUID member) {
+        finish("resignation", first.id().equals(member) ? second.id() : first.id());
+    }
+
+    public void finish(String result, UUID winner) {
+        var current = snapshot();
+        if (current.result() == null) {
+            finished = new GameSnapshot(id, current.board(), first.id(), null, null, current.moveCount(),
+                    lastMove, result, winner);
+        }
+    }
 
     public OnlineRoom(UUID id, Side first, Side second, List<Integer> columns) {
         this.id = id;
@@ -32,7 +45,7 @@ public final class OnlineRoom {
 
     public Move play(UUID player, int expectedTurn, int column) {
         var state = game.snapshot();
-        if (state.result() != Game.Result.IN_PROGRESS) {
+        if (finished != null || state.result() != Game.Result.IN_PROGRESS) {
             throw new GameUnavailable();
         }
         if (!Objects.equals(state.turnNumber(), expectedTurn)) {
@@ -51,6 +64,9 @@ public final class OnlineRoom {
     }
 
     public GameSnapshot snapshot() {
+        if (finished != null) {
+            return finished;
+        }
         var state = game.snapshot();
         var cells = new String[Board.ROWS][Board.COLUMNS];
         for (int row = 0; row < Board.ROWS; row++) {
