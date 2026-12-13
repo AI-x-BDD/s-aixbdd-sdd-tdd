@@ -1,7 +1,7 @@
 # 技術研究與決策紀錄 (Research): 落子手感
 
-**Feature Branch**: `007-connect-four-drop-feedback`  
-**Date**: 2026-12-13  
+**Feature Branch**: `007-connect-four-drop-feedback`
+**Date**: 2026-12-13
 **Spec**: [spec.md](./spec.md)
 
 ## 1. 一手一次

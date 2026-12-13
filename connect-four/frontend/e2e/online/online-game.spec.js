@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { observeDrops } from '../observeDrops.js'
 import { listen } from '../listen.js'
 
 const columns = (page) => page.getByRole('button', { name: /^第 [1-7] 欄$/ })
@@ -500,44 +501,19 @@ test('FE-03 同步請求無回應時停用落子，恢復後重讀原回合', as
   })
 })
 
-async function observeDrops(page) {
-  await page.evaluate(() => {
-    const grid = document.querySelector('[role=grid]')
-    const frame = grid.parentElement
-    const seen = new Set()
-    window.drops = { positions: [], hits: [], falls: [], rebounds: [] }
-    function sample() {
-      if (!grid.isConnected) return
-      window.drops.positions.push(frame.getBoundingClientRect().top + scrollY)
-      for (const animation of grid.getAnimations({ subtree: true })) {
-        if (seen.has(animation)) continue
-        seen.add(animation)
-        const frames = animation.effect.getKeyframes()
-        const values = frames.map(key => new DOMMatrix(key.transform))
-        if (animation.effect.target === grid) {
-          const peak = values.reduce((a, b) => a.m42 > b.m42 ? a : b)
-          window.drops.hits.push({ depth: peak.m42, tilt: peak.m12, recovery: values.at(-1).isIdentity })
-        } else if (values[0].m42 < 0) {
-          window.drops.falls.push(animation.effect.getTiming().easing)
-        } else if (values.some(value => value.m42 < 0)) {
-          window.drops.rebounds.push(true)
-        }
-      }
-      requestAnimationFrame(sample)
-    }
-    sample()
-  })
+async function openWithSound(host, guest) {
+  for (const page of [host, guest]) {
+    await page.addInitScript(listen)
+    await page.reload()
+  }
+  await join(guest, await create(host))
 }
 
 for (const width of [1280, 390]) {
-  test(`FE-01 ${width} 雙頁確認時外框固定，只有新落子帶來撞擊`, async ({ browser, baseURL }) => {
+  test(`FE-01 雙頁確認、撞擊與復原：${width} 雙頁確認時外框固定，只有新落子帶來撞擊`, async ({ browser, baseURL }) => {
     // Arrange：雙頁空盤
     await twoPlayers(browser, baseURL, async (host, guest) => {
-      for (const page of [host, guest]) {
-        await page.addInitScript(listen)
-        await page.reload()
-      }
-      await join(guest, await create(host))
+      await openWithSound(host, guest)
       const players = await start(host, guest)
       const [first, second] = players
       for (const page of players) {
@@ -558,6 +534,7 @@ for (const width of [1280, 390]) {
       await expect(first.getByText('正在確認落子…')).toBeVisible()
       const during = await top(first)
       release()
+
       // Assert 1
       console.log({ width, before, during })
       expect(during).toBe(before)
@@ -569,10 +546,11 @@ for (const width of [1280, 390]) {
       for (const [player, number] of [[second, 4], [first, 1], [second, 7]]) {
         await column(player, number).click()
       }
+
       // Assert 2
       for (const page of players) {
         await expect.poll(() => page.evaluate(() => window.drops.hits.length)).toBe(4)
-        await expect.poll(() => page.getByRole('grid').evaluate(grid => grid.getAnimations().length)).toBe(0)
+        await expect.poll(() => page.evaluate(() => window.drops.hits.at(-1).recovery)).toBe(true)
         const { hits, falls, rebounds, positions } = await page.evaluate(() => window.drops)
         console.log(width, hits, Math.max(...positions) - Math.min(...positions))
         const audio = await page.evaluate(() => ({ count: window.notes.length, peak: window.outputPeak }))
@@ -581,7 +559,14 @@ for (const width of [1280, 390]) {
         expect(audio.peak).toBeGreaterThan(.01)
         expect(new Set(positions).size).toBe(1)
         expect(falls).toHaveLength(4)
-        expect(falls.every(easing => easing !== 'linear')).toBe(true)
+        for (const fall of falls) {
+          const start = fall[0]
+          const end = fall.at(-1)
+          const middle = fall[Math.floor(fall.length / 2)]
+          const elapsed = (middle.time - start.time) / (end.time - start.time)
+          const travel = (middle.offset - start.offset) / (end.offset - start.offset)
+          expect(travel).toBeLessThan(elapsed)
+        }
         expect(rebounds).toHaveLength(4)
         expect(hits.every(hit => hit.recovery && hit.depth > 0)).toBe(true)
         expect(hits[0].tilt).toBe(0)
@@ -599,21 +584,20 @@ for (const width of [1280, 390]) {
       await first.emulateMedia({ reducedMotion: 'reduce' })
       await observeDrops(first)
       await column(first, 2).click()
+
       // Assert 3
       await expect(empty(first)).toHaveCount(37)
+      await expect(turn(first)).toHaveText('輪到對手')
+      expect(await first.getByRole('grid').evaluate(grid => grid.getAnimations({ subtree: true }).length)).toBe(0)
       expect(await first.evaluate(() => window.drops.hits)).toEqual([])
     })
   })
 }
 
-test('FE-01 拒絕、提示換行及短暫失聯不產生位移或補播', async ({ browser, baseURL }) => {
+test('FE-01 雙頁確認、撞擊與復原：拒絕、提示換行及短暫失聯不產生位移或補播', async ({ browser, baseURL }) => {
   // Arrange
   await twoPlayers(browser, baseURL, async (host, guest) => {
-    for (const page of [host, guest]) {
-      await page.addInitScript(listen)
-      await page.reload()
-    }
-    await join(guest, await create(host))
+    await openWithSound(host, guest)
     const [actor] = await start(host, guest)
     await actor.setViewportSize({ width: 390, height: 844 })
     await observeDrops(actor)
@@ -623,6 +607,7 @@ test('FE-01 拒絕、提示換行及短暫失聯不產生位移或補播', async
       status: 409, json: { code: 'STALE_TURN', message: '棋盤已更新，請確認目前顯示的回合與棋盤是否正確，再重新選擇一個欄位。' },
     }), { times: 1 })
     await column(actor, 4).click()
+
     // Assert 1
     await expect(actor.getByRole('alert')).toBeVisible()
     await expect(empty(actor)).toHaveCount(42)
@@ -631,6 +616,7 @@ test('FE-01 拒絕、提示換行及短暫失聯不產生位移或補播', async
     await actor.route('**/sync', route => route.abort(), { times: 1 })
     await expect(actor.getByText('重新連線中…')).toBeVisible()
     await expect(column(actor, 4)).toBeEnabled()
+
     // Assert 2
     const result = await actor.evaluate(() => ({
       delta: Math.max(...window.drops.positions) - Math.min(...window.drops.positions),
@@ -645,11 +631,7 @@ test('FE-01 拒絕、提示換行及短暫失聯不產生位移或補播', async
 test('FE-01 雙頁確認、撞擊與復原：從大廳直接收到第一手', async ({ browser, baseURL }) => {
   // Arrange
   await twoPlayers(browser, baseURL, async (host, guest) => {
-    for (const page of [host, guest]) {
-      await page.addInitScript(listen)
-      await page.reload()
-    }
-    await join(guest, await create(host))
+    await openWithSound(host, guest)
     await host.getByRole('button', { name: '準備', exact: true }).click()
     await expect(host.getByText('等待對手準備')).toBeVisible()
     // 控制回應時間點，讓後手下一次看見的局面已經有一顆棋。
@@ -666,7 +648,7 @@ test('FE-01 雙頁確認、撞擊與復原：從大廳直接收到第一手', as
       })
     }
 
-    // Act
+    // Act 1
     await guest.getByRole('button', { name: '準備', exact: true }).click()
     const first = await Promise.race([host, guest].map(async page => {
       await column(page, 4).waitFor()
@@ -674,7 +656,7 @@ test('FE-01 雙頁確認、撞擊與復原：從大廳直接收到第一手', as
     }))
     await column(first, 4).click()
 
-    // Assert
+    // Assert 1
     const other = first === host ? guest : host
     await expect(empty(other)).toHaveCount(41)
     await expect(column(other, 4)).toBeEnabled()

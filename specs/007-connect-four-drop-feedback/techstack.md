@@ -1,8 +1,8 @@
 # 技術堆疊 (Tech Stack): 落子手感
 
-**Feature Branch**: `007-connect-four-drop-feedback`  
-**Date**: 2026-12-13  
-**Spec**: [spec.md](./spec.md)  
+**Feature Branch**: `007-connect-four-drop-feedback`
+**Date**: 2026-12-13
+**Spec**: [spec.md](./spec.md)
 **Research**: [research.md](./research.md)
 
 ## 技術堆疊總覽

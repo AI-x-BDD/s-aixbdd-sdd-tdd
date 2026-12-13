@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { observeDrops } from './observeDrops.js'
 import { listen } from './listen.js'
 
 const button = (page, name) => page.getByRole('button', { name, exact: true })
@@ -9,7 +10,7 @@ async function drop(page, column) {
   await expect(control).toBeEnabled()
 }
 
-test('FE-02 由撞底到疊子，靜音後重整再開啟音效', async ({ page }) => {
+test('FE-02 疊子與靜音偏好：由撞底到疊子，靜音後重整再開啟音效', async ({ page }) => {
   // Arrange
   await page.addInitScript(listen)
   await page.goto('/')
@@ -18,6 +19,7 @@ test('FE-02 由撞底到疊子，靜音後重整再開啟音效', async ({ page 
   // Act 1
   await drop(page, 4)
   await drop(page, 4)
+
   // Assert 1
   const notes = await page.evaluate(() => window.notes)
   expect(notes).toHaveLength(4)
@@ -32,6 +34,7 @@ test('FE-02 由撞底到疊子，靜音後重整再開啟音效', async ({ page 
   await page.reload()
   await button(page, '雙人對戰').click()
   await drop(page, 1)
+
   // Assert 2
   await expect(button(page, '開啟音效')).toBeVisible()
   await expect(page.getByRole('gridcell', { name: /玩家 A/ })).toHaveCount(1)
@@ -41,6 +44,7 @@ test('FE-02 由撞底到疊子，靜音後重整再開啟音效', async ({ page 
   await button(page, '開啟音效').press('Space')
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await drop(page, 7)
+
   // Assert 3
   await expect(page.getByRole('gridcell', { name: /玩家 B/ })).toHaveCount(1)
   const immediate = await page.evaluate(() => window.notes)
@@ -49,7 +53,7 @@ test('FE-02 由撞底到疊子，靜音後重整再開啟音效', async ({ page 
 })
 
 for (const stage of ['建立音訊', '播放']) {
-  test(`FE-03 裝置拒絕${stage}仍正常換手`, async ({ page }) => {
+  test(`FE-03 播放失敗仍能落子：裝置拒絕${stage}仍正常換手`, async ({ page }) => {
     // Arrange
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
@@ -72,7 +76,7 @@ for (const stage of ['建立音訊', '播放']) {
   })
 }
 
-test('NF-01 撞底與疊子的聲源啟動均在落點畫格 50 ms 內', async ({ page }) => {
+test('NF-01 撞擊同步：撞底與疊子的聲源啟動均在落點畫格 50 ms 內', async ({ page }) => {
   // Arrange
   await page.addInitScript(listen)
   await page.goto('/')
@@ -112,34 +116,20 @@ test('NF-01 撞底與疊子的聲源啟動均在落點畫格 50 ms 內', async (
 })
 
 for (const mode of ['雙人對戰', '與機器人對戰']) {
-  test(`FE-02 ${mode}左右欄及回手逐一播放，重開後不補播`, async ({ page }) => {
+  test(`FE-02 疊子與靜音偏好：${mode}左右欄及回手逐一播放，重開後不補播`, async ({ page }) => {
     // Arrange
     await page.addInitScript(listen)
     await page.goto('/')
     await button(page, mode).click()
     await expect(page.getByRole('grid')).toBeVisible()
-    await page.evaluate(() => {
-      const grid = document.querySelector('[role=grid]')
-      const seen = new Set()
-      window.shakes = []
-      function record() {
-        for (const effect of grid.getAnimations()) {
-          if (!seen.has(effect)) {
-            seen.add(effect)
-            const matrix = new DOMMatrix(effect.effect.getKeyframes()[1].transform)
-            window.shakes.push(Math.sign(matrix.m12))
-          }
-        }
-        requestAnimationFrame(record)
-      }
-      record()
-    })
+    await observeDrops(page)
 
     // Act 1
     for (const column of [1, 7, 4]) await drop(page, column)
+
     // Assert 1
     const actual = await page.evaluate(() => ({
-      hits: window.shakes, sounds: window.notes.length, peak: window.outputPeak,
+      hits: window.drops.hits.map(hit => Math.sign(hit.tilt)), sounds: window.notes.length, peak: window.outputPeak,
     }))
     console.log(mode, actual)
     const human = mode === '雙人對戰' ? actual.hits : actual.hits.filter((_, i) => i % 2 === 0)
@@ -150,6 +140,7 @@ for (const mode of ['雙人對戰', '與機器人對戰']) {
 
     // Act 2
     await button(page, '重新開始').click()
+
     // Assert 2
     await expect(page.getByRole('gridcell', { name: /空位$/ })).toHaveCount(42)
     expect(await page.evaluate(() => window.notes.length)).toBe(actual.sounds)
@@ -163,12 +154,12 @@ test('FE-02 疊子與靜音偏好：下落途中開啟音效，下一手才有�
   await button(page, '雙人對戰').click()
   await button(page, '靜音').click()
 
-  // Act
+  // Act 1
   await button(page, '第 4 欄').click()
   await expect(page.getByRole('gridcell', { name: /玩家 A/ })).toHaveCount(1)
   await button(page, '開啟音效').click()
 
-  // Assert
+  // Assert 1
   await expect(button(page, '第 4 欄')).toBeEnabled()
   expect(await page.evaluate(() => window.notes.length)).toBe(0)
 })
