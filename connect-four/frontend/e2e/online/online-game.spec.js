@@ -474,3 +474,13 @@ test('FE-04 聊天已寫入但回應為 502 時重送只保留一則', async ({ 
   await expect(draft).toHaveValue('')
   await expect(page.getByRole('listitem').filter({ hasText: '早安' })).toHaveCount(1)
 })
+
+test('FE-04 移除巢狀範本標籤時保留內文及順序', async ({ page }) => {
+  await page.goto('/')
+  await create(page)
+  await page.getByLabel('訊息', { exact: true }).fill('前<template><b>好棋</b><template>！</template></template>後')
+  await page.getByText('傳送', { exact: true }).click()
+  const body = page.getByRole('region', { name: '聊天室' }).getByRole('listitem').locator('span')
+  await expect(body).toHaveText('前好棋！後', { timeout: 2000 })
+  await expect(body.locator('*')).toHaveCount(0)
+})

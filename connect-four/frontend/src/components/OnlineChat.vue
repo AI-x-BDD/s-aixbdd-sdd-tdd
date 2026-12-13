@@ -13,7 +13,15 @@ function plainText(body) {
   // 在未掛載的範本中解析標籤，保留玩家直接輸入的實體字串。
   const template = document.createElement('template')
   template.innerHTML = body.replaceAll('&', '&amp;')
-  return template.content.textContent
+  return templateText(template.content)
+}
+
+function templateText(fragment) {
+  // 巢狀 template 的文字在獨立片段中，外層 textContent 會略過它。
+  for (const nested of fragment.querySelectorAll('template')) {
+    if (nested.content) nested.replaceWith(templateText(nested.content))
+  }
+  return fragment.textContent
 }
 
 async function submit() {
