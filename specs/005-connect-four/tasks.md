@@ -564,7 +564,7 @@ description: "Task list for 四子棋 MVP implementation"
     - `testplan.md` → BE-18 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `testplan.md` → 測試組「後端測試」 — Why：執行本案例與同端點回歸的命令
 
-- [ ] T074 [US1] /tdd 綠燈 BE-18 在 `connect-four/backend/src/main/java/tw/connectfour/domain/RobotStrategy.java` 使「唯一威脅優先堵住」通過。只回傳一個欄位。預期欄：1。執行案例與回歸（FR-002、US1-3）。
+- [X] T074 [US1] /tdd 綠燈 BE-18 在 `connect-four/backend/src/main/java/tw/connectfour/domain/RobotStrategy.java` 使「唯一威脅優先堵住」通過。只回傳一個欄位。預期欄：1。執行案例與回歸（FR-002、US1-3）。
   - **Must Read**
     - `testplan.md` → BE-18 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `research.md` → §1 — Why：機器人須為純 Java 類別

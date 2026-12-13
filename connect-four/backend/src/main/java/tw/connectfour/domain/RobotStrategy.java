@@ -6,7 +6,12 @@ public final class RobotStrategy {
     private static final int[] COLUMN_ORDER = {4, 3, 5, 2, 6, 1, 7};
 
     public int chooseColumn(Board board, Participant robot) {
-        return winningColumn(board, robot).orElseThrow();
+        var win = winningColumn(board, robot);
+        if (win.isPresent()) {
+            return win.getAsInt();
+        }
+        var opponent = robot == Participant.FIRST ? Participant.SECOND : Participant.FIRST;
+        return winningColumn(board, opponent).orElseThrow();
     }
 
     private OptionalInt winningColumn(Board board, Participant participant) {
