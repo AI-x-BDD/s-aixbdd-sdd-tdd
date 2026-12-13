@@ -330,6 +330,47 @@ class OnlineRoomHttpIT {
         assertThat(sync(pair, pair.host()).required("game")).isEqualTo(before);
     }
 
+    @Test
+    @DisplayName("BE-12 同手競爭只增加一顆")
+    void concurrentCommandsForTurnOnePersistOnlyOneMove() throws Exception {
+        // 準備
+        var started = startPair();
+        var pair = started.pair();
+        var start = new CyclicBarrier(2);
+
+        // 執行
+        List<HttpResponse<String>> results;
+        try (var workers = Executors.newFixedThreadPool(2);
+                var firstClient = HttpClient.newHttpClient();
+                var secondClient = HttpClient.newHttpClient()) {
+            var first = workers.submit(() -> {
+                start.await(5, TimeUnit.SECONDS);
+                return move(firstClient, started, pair.host(), 1, 4, UUID.randomUUID());
+            });
+            var second = workers.submit(() -> {
+                start.await(5, TimeUnit.SECONDS);
+                return move(secondClient, started, pair.host(), 1, 5, UUID.randomUUID());
+            });
+            results = List.of(first.get(15, TimeUnit.SECONDS), second.get(15, TimeUnit.SECONDS));
+        }
+
+        // 驗證
+        assertThat(results).extracting(HttpResponse::statusCode).containsExactlyInAnyOrder(200, 409);
+        var accepted = results.stream().filter(response -> response.statusCode() == 200).findFirst().orElseThrow();
+        var rejected = results.stream().filter(response -> response.statusCode() == 409).findFirst().orElseThrow();
+        int column = JSON.readTree(accepted.body()).at("/receipt/move/columnNumber").asInt();
+        assertThat(column).isIn(4, 5);
+        assertThat(JSON.readTree(rejected.body()).required("code").asText()).isEqualTo("STALE_TURN");
+        var game = sync(pair, pair.host()).required("game");
+        assertThat(game.required("id").asText()).isEqualTo(started.gameId().toString());
+        assertThat(game.required("moveCount").asInt()).isEqualTo(1);
+        assertThat(game.at("/board/5/" + (column - 1)).asText()).isEqualTo("a");
+        assertThat(game.at("/board/5/" + (column == 4 ? 4 : 3)).isNull()).isTrue();
+        assertThat(game.required("turnNumber").asInt()).isEqualTo(2);
+        assertThat(game.required("currentMemberId")).isEqualTo(pair.room().at("/members/1/id"));
+        assertThat(sync(pair, pair.guest()).required("game")).isEqualTo(game);
+    }
+
     private record StartedPair(Pair pair, UUID gameId) {}
 
     private static StartedPair startPair() throws Exception {
@@ -341,7 +382,12 @@ class OnlineRoomHttpIT {
 
     private static HttpResponse<String> move(StartedPair started, String credential, int turn, int column,
             UUID operation) throws Exception {
-        return post(started.pair().path() + "/moves", credential, Map.of("operationId", operation,
+        return move(client, started, credential, turn, column, operation);
+    }
+
+    private static HttpResponse<String> move(HttpClient http, StartedPair started, String credential, int turn,
+            int column, UUID operation) throws Exception {
+        return post(http, started.pair().path() + "/moves", credential, Map.of("operationId", operation,
                 "gameId", started.gameId(), "expectedTurnNumber", turn, "columnNumber", column));
     }
 
