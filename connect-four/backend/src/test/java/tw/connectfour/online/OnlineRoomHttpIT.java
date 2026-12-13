@@ -682,4 +682,30 @@ class OnlineRoomHttpIT {
         assertThat(remaining.at("/members/0/assignedSeat").asText()).isEqualTo("a");
         assertThat(remaining.at("/members/0/ready").booleanValue()).isFalse();
     }
+
+    @Test
+    @DisplayName("BE-21 對戰中離開判認輸")
+    void resignationEndsGame() throws Exception {
+        // Arrange
+        var started = startPair();
+        var pair = started.pair();
+        assertThat(move(started, pair.host(), 1, 4, UUID.randomUUID()).statusCode()).isEqualTo(200);
+        var board = sync(pair, pair.host()).at("/game/board");
+
+        // Act
+        var left = post(pair.path() + "/leave", pair.guest(), Map.of("operationId", UUID.randomUUID()));
+        var rejected = move(started, pair.guest(), 2, 3, UUID.randomUUID());
+
+        // Assert
+        assertThat(left.statusCode()).isEqualTo(200);
+        var reply = JSON.readTree(left.body());
+        var game = reply.at("/room/game");
+        assertThat(reply.at("/receipt/result").asText()).isEqualTo("resignation");
+        assertThat(game.required("result").asText()).isEqualTo("resignation");
+        assertThat(game.required("winnerMemberId")).isEqualTo(pair.room().at("/members/0/id"));
+        assertThat(game.required("moveCount").asInt()).isEqualTo(1);
+        assertThat(game.at("/board/5/3").asText()).isEqualTo("a");
+        assertThat(game.required("board")).isEqualTo(board);
+        assertRejectedWithUnchangedGame(rejected, 409, "GAME_UNAVAILABLE", pair, game);
+    }
 }

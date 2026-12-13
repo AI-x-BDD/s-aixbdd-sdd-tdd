@@ -543,7 +543,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
   - **Must Read**
     - `testplan.md` → BE-20 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
 
-- [ ] T082 [US2] /tdd 紅燈 BE-21 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「對戰中離開判認輸」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-008、FR-016、US2 驗收情境 2）
+- [X] T082 [US2] /tdd 紅燈 BE-21 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「對戰中離開判認輸」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-008、FR-016、US2 驗收情境 2）
   - **Must Read**
     - `testplan.md` → BE-21 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
     - `contracts/openapi.yaml` → `leaveOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
