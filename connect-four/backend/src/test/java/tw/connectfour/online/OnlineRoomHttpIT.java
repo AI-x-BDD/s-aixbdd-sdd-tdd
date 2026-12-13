@@ -289,6 +289,27 @@ class OnlineRoomHttpIT {
         assertThat(sync(pair, pair.host()).required("game")).isEqualTo(before);
     }
 
+    @Test
+    @DisplayName("BE-10 滿欄維持原回合")
+    void fullColumnDoesNotConsumeTheTurn() throws Exception {
+        // 準備
+        var started = startPair();
+        var pair = started.pair();
+        for (int turn = 1; turn <= 6; turn++) {
+            assertThat(move(started, turn % 2 == 1 ? pair.host() : pair.guest(), turn, 4,
+                    UUID.randomUUID()).statusCode()).isEqualTo(200);
+        }
+        var before = sync(pair, pair.host()).required("game");
+
+        // 執行
+        var response = move(started, pair.host(), 7, 4, UUID.randomUUID());
+
+        // 驗證
+        assertThat(response.statusCode()).isEqualTo(409);
+        assertThat(JSON.readTree(response.body()).required("code").asText()).isEqualTo("COLUMN_FULL");
+        assertThat(sync(pair, pair.host()).required("game")).isEqualTo(before);
+    }
+
     private record StartedPair(Pair pair, UUID gameId) {}
 
     private static StartedPair startPair() throws Exception {
