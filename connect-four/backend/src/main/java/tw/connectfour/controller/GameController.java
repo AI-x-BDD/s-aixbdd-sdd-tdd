@@ -49,7 +49,7 @@ class GameController {
 
     private int requiredInt(JsonNode request, String field, int maximum) {
         JsonNode value = request.path(field);
-        if (!value.isIntegralNumber() || !value.canConvertToInt()
+        if (!value.canConvertToExactIntegral() || !value.canConvertToInt()
                 || value.intValue() < 1 || value.intValue() > maximum) {
             throw new IllegalArgumentException("落子資料格式錯誤");
         }

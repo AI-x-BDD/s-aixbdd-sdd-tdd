@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -14,6 +15,9 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -97,6 +101,51 @@ class GameHttpTest {
                 }
             }
         }
+
+        // Act 改用帶小數與指數的 JSON 整數，先確認非法值不會改變盤面
+        var alternatePath = createLocalGamePath();
+        var before = readGame(alternatePath);
+        for (String invalid : List.of(
+                """
+                {"column":"4","expectedTurnNumber":1}
+                """,
+                """
+                {"column":4.0000000000000001,"expectedTurnNumber":1}
+                """,
+                """
+                {"column":4,"expectedTurnNumber":1.0000000000000001}
+                """,
+                """
+                {"column":2147483648,"expectedTurnNumber":1}
+                """,
+                """
+                {"column":0,"expectedTurnNumber":1}
+                """,
+                """
+                {"column":8,"expectedTurnNumber":1}
+                """,
+                """
+                {"column":4,"expectedTurnNumber":43}
+                """)) {
+            var rejected = playRawMove(alternatePath, invalid);
+            assertThat(rejected.getStatusCode().value()).as(invalid).isEqualTo(400);
+            assertThat(rejected.getBody().required("code").asText()).isEqualTo("INVALID_REQUEST");
+        }
+        assertThat(readGame(alternatePath)).isEqualTo(before);
+
+        var equivalent = playRawMove(alternatePath, """
+                {"column":4.0,"expectedTurnNumber":1e0}
+                """);
+
+        // Assert 合法的兩種表示得到相同落點與快照
+        assertThat(equivalent.getStatusCode().value()).isEqualTo(200);
+        var equivalentMove = equivalent.getBody();
+        assertThat(equivalentMove.required("moves")).isEqualTo(moves);
+        var equivalentGame = equivalentMove.required("game");
+        assertThat(equivalentGame.required("gameId")).isEqualTo(before.required("gameId"));
+        for (String field : List.of("board", "mode", "turnNumber", "nextParticipant", "result", "winner")) {
+            assertThat(equivalentGame.required(field)).isEqualTo(game.required(field));
+        }
     }
 
     @Test
@@ -135,6 +184,12 @@ class GameHttpTest {
     private ResponseEntity<JsonNode> playMove(String path, int column, int turn) {
         return client.postForEntity(path + "/moves",
                 Map.of("column", column, "expectedTurnNumber", turn), JsonNode.class);
+    }
+
+    private ResponseEntity<JsonNode> playRawMove(String path, String json) {
+        var headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        return client.postForEntity(path + "/moves", new HttpEntity<>(json, headers), JsonNode.class);
     }
 
     private JsonNode readGame(String path) {
