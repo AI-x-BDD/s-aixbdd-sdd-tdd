@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>對局｜四子棋</title>
+<style>
+  /* 視覺風格（ui/plan.md 第 2 節） */
+  :root {
+    --bg: #faf8f2;
+    --surface: #f9f6ed;
+    --ink: #282d24;
+    --muted: #58584f;
+    --line: #aba28e;
+    --primary: #88402d;
+    --primary-soft: #f2e7d9;
+    --danger: #872c22;
+    --danger-soft: #fbede7;
+    --pending: #804530;
+    --pending-soft: #f2e7d9;
+    --success: #3b5d47;
+    --success-soft: #eaf0e5;
+    --radius: 12px;
+    --shadow: 0 7px 24px #25291e26;
+    --font: system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font-family: var(--font); background: var(--bg); color: var(--ink); }
+  button, select { min-height: 36px; padding: 4px 8px; font: inherit; color: inherit; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); }
+  button:focus-visible, select:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  button:disabled { opacity: .5; }
+  .inner, main { max-width: 540px; margin: auto; padding: 16px; }
+  .brand { font-weight: 700; color: var(--ink); text-decoration: none; }
+  @media (max-width: 640px) { .proto-panel { inset: auto 12px 12px auto; } }
+
+  /* 雛形狀態面板 */
+  .proto-panel { position: fixed; right: 16px; bottom: 16px; z-index: 40; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; font-size: 13px; }
+  .proto-toggle { padding: 8px 14px; border: 0; border-radius: 999px; background: var(--ink); color: var(--bg); font: inherit; cursor: pointer; box-shadow: var(--shadow); }
+  .proto-body { width: 220px; max-height: 60vh; overflow: auto; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .proto-body p { margin: 0 0 6px; color: var(--muted); }
+  .proto-body label { display: flex; gap: 8px; padding: 3px 0; cursor: pointer; }
+  @media (max-width: 640px) { .proto-panel { top: 68px; bottom: auto; flex-direction: column-reverse; } }
+
+  h1 { margin: 0; font-size: 1.35rem; }
+  .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  #status { height: 3.5rem; margin: 10px 0; padding: 5px 8px; background: var(--pending-soft); border-radius: 7px; }
+  #columns, #board { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  #columns { margin-bottom: 5px; }
+  #board { background: linear-gradient(#383b33, #22251f); border-radius: 12px; box-shadow: var(--shadow); padding: 5px; }
+  .cell, .piece { display: block; border-radius: 50%; }
+  .cell { position: relative; aspect-ratio: 1; background: #171a16; }
+  .piece { position: absolute; inset: 4px; box-shadow: inset 0 0 0 2px #ffffff28; }
+  .first { background: radial-gradient(circle at 35% 26%, #ffa087, #f27a5b 52%, #c75a43); }
+  .second { background: radial-gradient(circle at 35% 26%, #fff4d6, #e6d2aa 52%, #bd9f71); }
+  .footer { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html">四子棋</a>
+    <nav class="site-nav" aria-label="主要導覽">
+
+    </nav>
+
+  </div>
+</header>
+
+<main>
+<div class="toolbar">
+  <h1>對局</h1>
+  <label>模式 <select id="mode"><option>同機雙人</option><option>人機對戰</option><option>線上雙人</option></select></label>
+  <button type="button" id="audio" aria-pressed="false">靜音</button>
+</div>
+<p id="status" role="status"></p>
+<div id="columns" aria-label="選擇欄位"></div>
+<div id="frame">
+  <div id="board" role="group" aria-label="四子棋棋盤"></div>
+</div>
+<div class="footer">
+  <button type="button" id="reset">再玩一局</button>
+  <button type="button" id="opponent" hidden>模擬對手落子</button>
+</div>
+</main>
+
+
+
+<aside class="proto-panel" aria-label="雛形狀態">
+  <div class="proto-body" hidden></div>
+  <button class="proto-toggle" type="button" aria-expanded="false"></button>
+</aside>
+
+<script>
+  // 假資料：對局資料與對手動作由此頁模擬。
+  const MOCK = ['玩家甲', '玩家乙'];
+
+
+
+  const $ = sel => document.querySelector(sel);
+
+  let timers = [];
+  const columns = $('#columns');
+  const board = $('#board');
+  const status = $('#status');
+  const audioButton = $('#audio');
+  const mode = $('#mode');
+  const opponent = $('#opponent');
+  const soundKey = 'connect-four-007-prototype-muted';
+  let muted = false;
+  try { muted = localStorage.getItem(soundKey) === 'true'; } catch {}
+  let audio;
+  let voices = new Set();
+  let cells, turn, busy, ended, reduced, failure, silent, generation = 0;
+
+  function stopVoices() {
+    for (const voice of voices) voice.stop();
+    voices.clear();
+  }
+
+  function setMute(value, persist = false) {
+    muted = value;
+    audioButton.setAttribute('aria-pressed', String(muted));
+    audioButton.textContent = muted ? '開啟音效' : '靜音';
+    if (value) stopVoices();
+    if (persist) {
+      try { localStorage.setItem(soundKey, String(value)); } catch {}
+    }
+  }
+
+  async function enableSound() {
+    if (muted || silent) return;
+    try {
+      audio ??= new AudioContext();
+      if (audio.state !== 'running') await audio.resume();
+    } catch {}
+  }
+
+  function tone(start, end, duration, volume, type = 'sine') {
+    if (muted || silent || audio?.state !== 'running') return;
+    const at = audio.currentTime;
+    const voice = audio.createOscillator();
+    const gain = audio.createGain();
+    voice.type = type;
+    voice.frequency.setValueAtTime(start, at);
+    voice.frequency.exponentialRampToValueAtTime(end, at + duration);
+    gain.gain.setValueAtTime(volume, at);
+    gain.gain.exponentialRampToValueAtTime(.001, at + duration);
+    voice.connect(gain).connect(audio.destination);
+    voices.add(voice);
+    voice.onended = () => { voices.delete(voice); voice.disconnect(); gain.disconnect(); };
+    voice.start();
+    voice.stop(at + duration);
+  }
+
+  function controlColumns() {
+    [...columns.children].forEach(button => {
+      button.disabled = busy || ended || (mode.selectedIndex === 2 && turn === 1);
+    });
+    $('#reset').hidden = mode.selectedIndex === 2 && !ended;
+    $('#reset').textContent = mode.selectedIndex === 2 ? '返回選擇模式' : '再玩一局';
+    opponent.hidden = mode.selectedIndex !== 2;
+    opponent.disabled = busy || ended || turn !== 1;
+  }
+
+  function render() {
+    board.replaceChildren();
+    cells.forEach((row, r) => row.forEach((player, c) => {
+      const cell = document.createElement('span');
+      cell.className = 'cell';
+      cell.dataset.row = r;
+      cell.dataset.column = c;
+      if (player !== null) {
+        const piece = document.createElement('span');
+        piece.className = 'piece ' + (player === 0 ? 'first' : 'second');
+        piece.setAttribute('aria-label', MOCK[player] + '的棋子');
+        cell.append(piece);
+      }
+      board.append(cell);
+    }));
+    controlColumns();
+  }
+
+  function reset() {
+    generation++;
+    timers.forEach(clearTimeout);
+    timers = [];
+    board.getAnimations({ subtree: true }).forEach(animation => animation.cancel());
+    stopVoices();
+    cells = Array.from({ length: 6 }, () => Array(7).fill(null));
+    turn = 0;
+    busy = ended = reduced = failure = silent = false;
+    status.textContent = '輪到玩家甲';
+    render();
+  }
+
+  function wins(r, c, player) {
+    return [[0,1], [1,0], [1,1], [1,-1]].some(([dy, dx]) => {
+      let count = 1;
+      for (const direction of [-1, 1]) {
+        for (let n = 1; cells[r + dy * n * direction]?.[c + dx * n * direction] === player; n++) count++;
+      }
+      return count >= 4;
+    });
+  }
+
+  function land(c, token) {
+    if (token !== generation) return;
+    const r = cells.findLastIndex(row => row[c] === null);
+    if (r < 0) return;
+    cells[r][c] = turn;
+    render();
+    const piece = board.querySelector(`[data-row="${r}"][data-column="${c}"] .piece`);
+    async function animate() {
+      const moving = !reduced && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const force = (r + 1) / 6;
+      if (moving) {
+        const fall = 90 + 150 * force;
+        const offset = piece.getBoundingClientRect().bottom - board.getBoundingClientRect().top;
+        tone(620, 170, fall / 1000, .028);
+        const flight = piece.animate([{ transform: `translateY(-${offset}px)` }, { transform: 'translateY(0)' }], { duration: fall, easing: 'cubic-bezier(.5,0,.8,.4)' });
+        try { await flight.finished; } catch { return; }
+      }
+      if (token !== generation) return;
+      const pitch = r === 5 ? 175 : 290;
+      tone(pitch, pitch * .64, .1, .1 * force, 'triangle');
+      if (moving) {
+        const tilt = .4 * (3 - c) / 3 * force;
+        const dip = 5 * force;
+        const impact = board.animate([
+          { transform: 'none' },
+          { transform: `translateY(${dip}px) rotate(${tilt}deg)`, offset: .18 },
+          { transform: `translateY(${-dip / 2}px) rotate(${-tilt / 2}deg)`, offset: .5 },
+          { transform: `translateY(${dip / 4}px)`, offset: .73 },
+          { transform: 'none' }
+        ], { duration: 160 });
+        piece.animate([{ transform: 'none' }, { transform: `translateY(-${3 * force}px)` }, { transform: 'none' }], { duration: 120 });
+        try { await impact.finished; } catch { return; }
+      }
+      if (token !== generation) return;
+      busy = false;
+      ended = wins(r, c, turn) || cells[0].every(cell => cell !== null);
+      if (ended) {
+        status.textContent = wins(r, c, turn) ? MOCK[turn] + '獲勝' : '和局';
+      } else {
+        turn = 1 - turn;
+        status.textContent = '輪到' + MOCK[turn];
+      }
+      controlColumns();
+      if (!ended && mode.selectedIndex === 1 && turn === 1) {
+        const choice = [3,2,4,1,5,0,6].find(i => cells[0][i] === null);
+        play(choice, false);
+      }
+    }
+    void animate();
+  }
+
+  function play(c, local = true) {
+    if (busy || ended) return;
+    if (cells[0][c] !== null) {
+      status.textContent = mode.selectedIndex === 2 ? '這一欄已滿' : '第 ' + (c + 1) + ' 欄已滿，請選其他欄。';
+      return;
+    }
+    if (local) void enableSound();
+    const token = generation;
+    busy = true;
+    controlColumns();
+    if (mode.selectedIndex === 2 && local) {
+      status.textContent = '正在確認落子…';
+      timers.push(setTimeout(() => {
+        if (failure) {
+          busy = failure = false;
+          status.textContent = '目前不是你的回合';
+          controlColumns();
+        } else {
+          land(c, token);
+        }
+      }, 480));
+    } else {
+      land(c, token);
+    }
+  }
+
+  for (let c = 0; c < 7; c++) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = String(c + 1);
+    button.setAttribute('aria-label', '第 ' + (c + 1) + ' 欄');
+    button.addEventListener('click', () => play(c));
+    columns.append(button);
+  }
+  audioButton.addEventListener('click', () => {
+    setMute(!muted, true);
+    void enableSound();
+  });
+  $('#reset').addEventListener('click', () => {
+    if (mode.selectedIndex === 2) mode.selectedIndex = 0;
+    applyState('ready');
+  });
+  mode.addEventListener('change', () => applyState('ready'));
+  opponent.addEventListener('click', () => {
+    const c = [3,2,4,1,5,0,6].find(i => cells[0][i] === null);
+    play(c, false);
+  });
+
+  // 雛形狀態（ui/plan.md 第 4、5 節）
+  const STATES = [
+    { key: 'ready', label: '可落子', apply: reset },
+    { key: 'waiting', label: '等待確認', apply() { reset(); mode.selectedIndex = 2; play(3); } },
+    { key: 'impact', label: '撞擊回彈', apply() { reset(); play(0, false); } },
+    { key: 'mute', label: '靜音', apply() { reset(); setMute(true); } },
+    { key: 'reduced', label: '減少動態', apply() { reset(); reduced = true; } },
+    { key: 'full', label: '滿欄', apply() { reset(); mode.selectedIndex = 2; cells.forEach((row, r) => { row[3] = r % 2; }); render(); } },
+    { key: 'failure', label: '落子失敗', apply() { reset(); mode.selectedIndex = 2; failure = true; play(3); } },
+    { key: 'reconnect', label: '重新連線', apply() {
+      reset(); mode.selectedIndex = 2; busy = true; controlColumns();
+      status.textContent = '重新連線中…';
+      timers.push(setTimeout(() => { cells[5][3] = 0; busy = false; turn = 1; status.textContent = '輪到玩家乙'; render(); }, 600));
+    } },
+    { key: 'end', label: '對局結束', apply() { reset(); mode.selectedIndex = 0; cells[5].fill(0, 0, 4); ended = true; status.textContent = '玩家甲獲勝'; render(); } },
+    { key: 'unavailable', label: '音效不可用', apply() { reset(); silent = true; } },
+  ];
+
+  const protoBody = $('.proto-body');
+  const protoToggle = $('.proto-toggle');
+  protoBody.innerHTML = '<p>切換畫面狀態</p>' + STATES.map(s =>
+    `<label><input type="radio" name="proto-state" value="${s.key}">${s.label}</label>`).join('');
+  protoToggle.addEventListener('click', () => {
+    protoBody.hidden = !protoBody.hidden;
+    protoToggle.setAttribute('aria-expanded', String(!protoBody.hidden));
+  });
+  protoBody.addEventListener('change', event => applyState(event.target.value));
+
+  function markState(key) {
+    protoBody.querySelector(`input[value="${key}"]`).checked = true;
+    protoToggle.textContent = '雛形狀態：' + STATES.find(s => s.key === key).label;
+  }
+
+  function applyState(key) {
+    timers.forEach(clearTimeout);
+    timers = [];
+    STATES.find(s => s.key === key).apply();
+    markState(key);
+  }
+
+setMute(muted); applyState('ready');
+</script>
+</body>
+</html>
