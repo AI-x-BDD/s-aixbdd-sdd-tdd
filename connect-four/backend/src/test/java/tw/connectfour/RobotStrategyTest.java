@@ -28,6 +28,21 @@ class RobotStrategyTest {
         assertThat(cells(board)).isEqualTo(before);
     }
 
+    @Test
+    @DisplayName("BE-18 唯一威脅優先堵住")
+    void blocksOnlyThreat() {
+        // Arrange 準備
+        var board = boardWithMoves(1, 4, 1, 4, 1);
+        var before = cells(board);
+
+        // Act 執行
+        int column = new RobotStrategy().chooseColumn(board, SECOND);
+
+        // Assert 驗證
+        assertThat(column).isEqualTo(1);
+        assertThat(cells(board)).isEqualTo(before);
+    }
+
     private Board boardWithMoves(int... columns) {
         var board = new Board();
         var participant = FIRST;
