@@ -38,20 +38,16 @@ curl --fail --silent --show-error http://127.0.0.1:5191/api/health
 
 ## 線上雙人模式
 
-1. 啟動 Docker。從 repo 根目錄啟動開發用 MySQL，等容器通過健康檢查。
+先確認 Docker 已執行，且終端機能使用 `docker compose`。從 repo 根目錄開兩個終端機，分別啟動後端和前端。
 
-   ```sh
-   docker compose -f connect-four/compose.online.yml --profile dev up -d --wait mysql-dev
-   ```
-
-2. 在第一個終端機從 repo 根目錄啟動 Spring Boot。Flyway 會套用線上資料表的遷移。
+1. 在第一個終端機啟動線上後端。後端會讀取專案的 [Compose 設定](compose.online.yml)，自動建立或啟動 `mysql-dev`。MySQL 通過健康檢查後，Flyway 會套用[資料表遷移](backend/src/main/resources/db/migration/)。首次啟動可能需要下載 MySQL 8.4 映像。
 
    ```sh
    cd connect-four/backend
    mvn -B spring-boot:run -Dspring-boot.run.profiles=online
    ```
 
-3. 在第二個終端機從 repo 根目錄啟動 Vite。
+2. 在第二個終端機啟動 Vite。首次使用或依賴異動時先執行 `npm ci`。
 
    ```sh
    cd connect-four/frontend
@@ -59,7 +55,7 @@ curl --fail --silent --show-error http://127.0.0.1:5191/api/health
    npm run dev -- --mode online
    ```
 
-4. 開啟兩個隔離的瀏覽器情境，例如一般視窗與無痕視窗。兩邊都開啟 [http://127.0.0.1:5193](http://127.0.0.1:5193)。一位玩家選擇「線上雙人」並開房。另一位用房碼加入。兩位都按「準備」後開始對局。
+3. 開啟兩個隔離的瀏覽器情境，例如一般視窗與無痕視窗。兩邊都開啟 [http://127.0.0.1:5193](http://127.0.0.1:5193)。一位玩家選擇「線上雙人」並開房。另一位用房碼加入。兩位都按「準備」後開始對局。
 
 開局後依棋盤上方的回合提示輪流落子。等待對手時也能傳送 1 至 100 字的房內訊息。對戰中確認離開即認輸。對局結束後，回到模式選單即可另開新房。
 
@@ -72,6 +68,12 @@ Vite 將 `/api` 轉送到後端 8193。下列指令應回傳 `{"status":"UP"}`�
 ```sh
 curl --fail --silent --show-error http://127.0.0.1:5193/api/health
 ```
+
+### 資料存放與搬移
+
+Git 保存 Compose 設定和建表腳本。在新電腦上啟動線上後端，Docker 會建立一套空白資料庫。房間、棋局和聊天紀錄保存在目前 Docker 主機的 `connect-four-online_mysql-dev` 資料卷，重啟後仍可讀取。若要搬移舊紀錄，需另外匯出及匯入 MySQL 資料。相同 Docker 主機上的多份專案副本預設共用這個資料卷。
+
+自動啟動只適用於線上開發的預設資料庫。指定其他 `CONNECT_FOUR_DB_URL` 或 `SPRING_DATASOURCE_URL` 時，後端直接使用指定的資料庫。若自行管理預設位址的 MySQL，可在啟動前設定 `CONNECT_FOUR_MYSQL_AUTO_START=false`。
 
 各環境使用獨立的 MySQL 8.4 資料庫。
 
