@@ -251,7 +251,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
     - `testplan.md` → BE-07 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
     - `contracts/openapi.yaml` → `syncOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
 
-- [ ] T031 [US1] /tdd 綠燈 BE-07 在 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomErrorHandler.java` 依 Bearer 座位查驗權限，房外回覆 ROOM_NOT_FOUND（POST /api/online/rooms/{roomId}/sync `syncOnlineRoom`），依案例驗證綠燈（FR-016、US1 驗收情境 1）
+- [X] T031 [US1] /tdd 綠燈 BE-07 在 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomErrorHandler.java` 依 Bearer 座位查驗權限，房外回覆 ROOM_NOT_FOUND（POST /api/online/rooms/{roomId}/sync `syncOnlineRoom`），依案例驗證綠燈（FR-016、US1 驗收情境 1）
   - **Must Read**
     - `testplan.md` → BE-07 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
     - `contracts/openapi.yaml` → `syncOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意

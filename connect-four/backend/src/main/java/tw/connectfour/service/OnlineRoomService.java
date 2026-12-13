@@ -130,15 +130,28 @@ public class OnlineRoomService {
             var membership = store.ready(roomId, tokenHash, operationId, requestHash, clock.instant(), firstSeat)
                     .orElseThrow(this::roomNotFound);
             var receipt = membership.receipt();
-            var start = membership.game();
-            var game = start == null ? null : OnlineRoom.emptyGame(start.id(), start.firstMemberId());
             return new CommandResponse(new Receipt(operationId, "ready", roomId, receipt.outcomeCode(), null,
-                    receipt.gameId()), snapshot(membership.room(), membership.memberId(), game));
+                    receipt.gameId()), snapshot(membership));
         } catch (OperationMismatch error) {
             throw new Rejected(409, "OPERATION_MISMATCH", "操作識別值已用於不同輸入。");
         } catch (SQLException error) {
             throw new IllegalStateException("無法記錄準備狀態", error);
         }
+    }
+
+    public RoomSnapshot sync(String authorization, UUID roomId) {
+        byte[] tokenHash = identify(authorization);
+        try {
+            return snapshot(store.sync(roomId, tokenHash, clock.instant()).orElseThrow(this::roomNotFound));
+        } catch (SQLException error) {
+            throw new IllegalStateException("無法同步線上房間", error);
+        }
+    }
+
+    private RoomSnapshot snapshot(OnlineRoomStore.Membership membership) {
+        var start = membership.game();
+        var game = start == null ? null : OnlineRoom.emptyGame(start.id(), start.firstMemberId());
+        return snapshot(membership.room(), membership.memberId(), game);
     }
 
     private RoomSnapshot snapshot(Room room, UUID memberId) {

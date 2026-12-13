@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import tw.connectfour.service.OnlineRoomService;
 import tw.connectfour.service.OnlineRoomService.CommandResponse;
+import tw.connectfour.service.OnlineRoomService.RoomSnapshot;
 
 @Profile("online")
 @RestController
@@ -52,5 +53,12 @@ class OnlineRoomController {
             @PathVariable UUID roomId, @RequestBody OperationRequest request) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
                 .body(rooms.ready(authorization, roomId, request.operationId()));
+    }
+
+    @PostMapping("/{roomId}/sync")
+    ResponseEntity<RoomSnapshot> syncOnlineRoom(
+            @RequestHeader(value = "Authorization", required = false) String authorization,
+            @PathVariable UUID roomId) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(rooms.sync(authorization, roomId));
     }
 }

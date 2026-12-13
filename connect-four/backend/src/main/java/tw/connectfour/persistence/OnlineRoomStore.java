@@ -317,6 +317,30 @@ public final class OnlineRoomStore {
         }
     }
 
+    public Optional<Membership> sync(UUID roomId, byte[] tokenHash, Instant now) throws SQLException {
+        return write(connection -> {
+            var locked = lockedRoom(connection, roomId);
+            if (locked.isEmpty()) {
+                return Optional.empty();
+            }
+            var memberId = activeMemberId(connection, roomId, tokenHash);
+            if (memberId.isEmpty()) {
+                return Optional.empty();
+            }
+            UUID member = memberId.orElseThrow();
+            try (var checkIn = connection.prepareStatement("""
+                    UPDATE online_room_presence SET last_seen_at = ? WHERE member_id = ?
+                    """)) {
+                checkIn.setObject(1, LocalDateTime.ofInstant(now, ZoneOffset.UTC));
+                checkIn.setString(2, member.toString());
+                checkIn.executeUpdate();
+            }
+            var row = locked.orElseThrow();
+            var room = new Room(roomId, row.code(), row.revision(), row.status(), members(connection, roomId));
+            return Optional.of(new Membership(room, member, gameStart(connection, roomId).orElse(null), null));
+        });
+    }
+
     private Optional<UUID> activeMemberId(Connection connection, UUID roomId, byte[] tokenHash) throws SQLException {
         try (var query = connection.prepareStatement("""
                 SELECT id FROM online_room_members
