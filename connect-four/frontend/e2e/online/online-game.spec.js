@@ -687,9 +687,15 @@ for (const ending of ['繼續', '認輸']) {
       // Assert 1
       const other = first === host ? guest : host
       await expect(empty(other)).toHaveCount(41)
-      if (resign) await expect(other.getByText('對手認輸')).toBeVisible()
+      if (resign) await expect(other.getByRole('region', { name: '對局結果' })).toContainText('對手認輸')
       else await expect(column(other, 4)).toBeEnabled()
-      await expect.poll(() => other.evaluate(() => window.notes.length), { timeout: 1500 }).toBe(2)
+      await expect.poll(() => other.evaluate(() => window.notes.filter(note => note.duration < .4).length),
+        { timeout: 1500 }).toBe(2)
+      if (resign) {
+        await expect(endingCard(other)).toContainText('對手認輸')
+        await expect(winningRings(other)).toHaveCount(0)
+        expect(await other.evaluate(() => window.notes.length)).toBe(3)
+      }
     })
   })
 }
@@ -754,4 +760,78 @@ test('FE-01 雙頁確認、撞擊與復原：重整不補播，允許播放時�
   } finally {
     await browser.close()
   }
+})
+
+const endingCard = page => page.getByRole('status', { name: '終局提示' })
+const winningRings = page => page.getByRole('gridcell').and(page.locator('[aria-description="致勝連線"]'))
+const winningSeat = page => page.getByRole('region', { name: '房間玩家' }).getByRole('listitem')
+  .filter({ hasText: '勝方' })
+
+test('FE-02 雙方確認同一勝方：關閉後及重整不重播', async ({ browser, baseURL }) => {
+  // Arrange
+  await twoPlayers(browser, baseURL, async (host, guest) => {
+    await host.setViewportSize({ width: 1280, height: 1100 })
+    await guest.setViewportSize({ width: 390, height: 844 })
+    await openWithSound(host, guest)
+    const players = await start(host, guest)
+    const [first, second] = players
+    const name = first === host ? '小林' : '小周'
+    const seat = await first.getByRole('region', { name: '房間玩家' }).getByRole('listitem')
+      .filter({ hasText: name }).locator('small').innerText()
+
+    // Act 1
+    for (const c of [1, 2, 1, 2, 1, 2, 1]) await column(c === 1 ? first : second, c).click()
+
+    // Assert 1
+    const frequencies = []
+    for (const page of players) {
+      await expect(endingCard(page)).toContainText(page === first ? '你贏了！' : '對手獲勝！', { timeout: 2500 })
+      await expect(endingCard(page)).toContainText(`${name}（${seat}）完成連四`)
+      await expect(winningSeat(page)).toHaveCount(1)
+      await expect(winningSeat(page)).toContainText(name)
+      await expect(winningSeat(page)).toContainText(seat)
+      await expect(winningSeat(page)).toHaveCSS('outline-width', '3px')
+      await expect(winningRings(page)).toHaveCount(4)
+      const notes = await page.evaluate(() => window.notes)
+      expect(notes).toHaveLength(15)
+      expect(notes.at(-1).duration).toBeGreaterThan(.4)
+      frequencies.push(notes.at(-1).crossings)
+    }
+    expect(frequencies[0]).toBeGreaterThan(frequencies[1])
+    const directory = process.env.FINALE_SCREENSHOTS
+    if (directory) {
+      for (const page of players) {
+        await endingCard(page).evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(a => a.finished)))
+        await page.screenshot({ path: `${directory}/online-${page.viewportSize().width}.png`, fullPage: true })
+      }
+    }
+
+    // Act 2
+    await Promise.all(players.map(page => page.getByRole('button', { name: '關閉終局提示' }).click()))
+    for (let i = 0; i < 2; i++) {
+      await Promise.all(players.map(page => page.waitForResponse('**/sync')))
+    }
+
+    // Assert 2
+    for (const page of players) {
+      await expect(endingCard(page)).toHaveCount(0)
+      await expect(winningSeat(page)).toContainText(name)
+      await expect(winningSeat(page)).toContainText(seat)
+      expect(await page.evaluate(() => window.notes.length)).toBe(15)
+    }
+
+    // Act 3
+    await Promise.all(players.map(page => page.reload()))
+
+    // Assert 3
+    for (const page of players) {
+      await expect(page.getByRole('region', { name: '對局結果' })).toContainText(name)
+      await expect(winningSeat(page)).toHaveCount(1)
+      await expect(winningSeat(page)).toContainText(name)
+      await expect(winningSeat(page)).toContainText(seat)
+      await expect(winningRings(page)).toHaveCount(4)
+      await expect(endingCard(page)).toHaveCount(0)
+      expect(await page.evaluate(() => window.notes.length)).toBe(0)
+    }
+  })
 })

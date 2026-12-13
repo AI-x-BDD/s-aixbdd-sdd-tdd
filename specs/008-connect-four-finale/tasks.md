@@ -108,7 +108,7 @@ description: "Task list for 終局提醒 implementation"
 
 ### 前端（F2）
 
-- [ ] T008 [US2] /tdd 紅燈 FE-02 在 `connect-four/frontend/e2e/online/online-game.spec.js` 驗證雙頁結果、身分與席位及還原不重播，核對原首手認輸的兩段落子聲與新增結局音，確認行為缺口（FR-004、FR-005、SC-001、SC-002、SC-003）
+- [X] T008 [US2] /tdd 紅燈 FE-02 在 `connect-four/frontend/e2e/online/online-game.spec.js` 驗證雙頁結果、身分與席位及還原不重播，核對原首手認輸的兩段落子聲與新增結局音，確認行為缺口（FR-004、FR-005、SC-001、SC-002、SC-003）
   - **Must Read**
     - `testplan.md` → FE-02 — Why：依具體步驟和輸出驗證
     - `ui/plan.md` → §3.3、§4、§5 — Why：沿用操作與狀態文字
