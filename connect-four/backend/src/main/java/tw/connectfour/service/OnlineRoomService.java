@@ -1,0 +1,108 @@
+package tw.connectfour.service;
+
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.sql.SQLException;
+import java.time.Clock;
+import java.util.Base64;
+import java.util.List;
+import java.util.UUID;
+
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Profile;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.stereotype.Service;
+
+import tw.connectfour.persistence.OnlineRoomStore;
+import tw.connectfour.persistence.OnlineRoomStore.RoomCodeTaken;
+
+@Profile("online")
+@Service
+public class OnlineRoomService {
+    public record CommandResponse(Receipt receipt, RoomSnapshot room) {}
+    public record Receipt(UUID operationId, String operationKind, UUID roomId, String outcomeCode, UUID memberId) {}
+    public record RoomSnapshot(UUID id, String roomCode, long revision, String status, UUID youMemberId,
+            List<RoomMember> members, Object game, List<Object> messages) {}
+    public record RoomMember(UUID id, String nickname, String assignedSeat, boolean ready, String presence) {}
+
+    public static final class Rejected extends RuntimeException {
+        private final int status;
+        private final String code;
+
+        Rejected(int status, String code, String message) {
+            super(message);
+            this.status = status;
+            this.code = code;
+        }
+
+        public int status() { return status; }
+        public String code() { return code; }
+    }
+
+    private static final String ROOM_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    private final SecureRandom random = new SecureRandom();
+    private final Clock clock;
+    private final OnlineRoomStore store;
+
+    public OnlineRoomService(@Value("${spring.datasource.url}") String url,
+            @Value("${spring.datasource.username}") String username,
+            @Value("${spring.datasource.password}") String password,
+            ObjectProvider<Clock> clock) {
+        var dataSource = new DriverManagerDataSource(url, username, password);
+        store = new OnlineRoomStore(dataSource::getConnection);
+        this.clock = clock.getIfAvailable(Clock::systemUTC);
+    }
+
+    public CommandResponse create(String authorization, UUID operationId, String nickname) {
+        byte[] tokenHash = identify(authorization);
+        if (operationId == null || nickname == null || nickname.isBlank()
+                || nickname.codePointCount(0, nickname.length()) > 255) {
+            throw new Rejected(400, "INVALID_REQUEST", "請輸入 1 至 255 字的暱稱。");
+        }
+        for (int attempt = 0; attempt < 8; attempt++) {
+            UUID roomId = UUID.randomUUID();
+            UUID memberId = UUID.randomUUID();
+            String roomCode = newRoomCode();
+            try {
+                store.createRoom(roomId, roomCode, memberId, nickname, tokenHash, clock.instant());
+                var member = new RoomMember(memberId, nickname, "a", false, "online");
+                var room = new RoomSnapshot(roomId, roomCode, 0, "waiting", memberId, List.of(member), null, List.of());
+                return new CommandResponse(new Receipt(operationId, "create_room", roomId, "ROOM_CREATED", memberId), room);
+            } catch (RoomCodeTaken ignored) {
+                // 房碼已被其他房間使用，重新產生。
+            } catch (SQLException error) {
+                if (store.isDuplicate(error)) {
+                    throw new Rejected(409, "SEAT_ALREADY_BOUND", "這個訪客憑證已入座。");
+                }
+                throw new IllegalStateException("無法建立線上房間", error);
+            }
+        }
+        throw new IllegalStateException("無法分配線上房碼");
+    }
+
+    private String newRoomCode() {
+        StringBuilder code = new StringBuilder(6);
+        for (int position = 0; position < 6; position++) {
+            code.append(ROOM_CODE_ALPHABET.charAt(random.nextInt(ROOM_CODE_ALPHABET.length())));
+        }
+        return code.toString();
+    }
+
+    private byte[] identify(String authorization) {
+        if (authorization != null && authorization.startsWith("Bearer ") && authorization.length() == 50) {
+            try {
+                byte[] decoded = Base64.getUrlDecoder().decode(authorization.substring(7));
+                if (decoded.length == 32) {
+                    return MessageDigest.getInstance("SHA-256").digest(decoded);
+                }
+            } catch (IllegalArgumentException ignored) {
+                // 回覆缺少可用憑證。
+            } catch (NoSuchAlgorithmException error) {
+                throw new IllegalStateException(error);
+            }
+        }
+        throw new Rejected(401, "MISSING_CREDENTIAL", "訪客憑證無效，請重新進入。");
+    }
+}

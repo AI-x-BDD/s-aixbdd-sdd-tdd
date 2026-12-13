@@ -1,0 +1,37 @@
+package tw.connectfour.controller;
+
+import java.util.UUID;
+
+import org.springframework.context.annotation.Profile;
+import org.springframework.http.CacheControl;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import tw.connectfour.service.OnlineRoomService;
+import tw.connectfour.service.OnlineRoomService.CommandResponse;
+
+@Profile("online")
+@RestController
+@RequestMapping("/api/online/rooms")
+class OnlineRoomController {
+    record CreateRequest(UUID operationId, String nickname) {}
+
+    private final OnlineRoomService rooms;
+
+    OnlineRoomController(OnlineRoomService rooms) {
+        this.rooms = rooms;
+    }
+
+    @PostMapping
+    ResponseEntity<CommandResponse> createOnlineRoom(
+            @RequestHeader(value = "Authorization", required = false) String authorization,
+            @RequestBody CreateRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).cacheControl(CacheControl.noStore())
+                .body(rooms.create(authorization, request.operationId(), request.nickname()));
+    }
+}

@@ -31,10 +31,20 @@ public final class OnlineRoomStore {
 
     public record Move(UUID gameId, int turn, int column) {}
 
+    public static final class RoomCodeTaken extends SQLException {
+        RoomCodeTaken(SQLException cause) {
+            super(cause);
+        }
+    }
+
     private final Connections connections;
 
     public OnlineRoomStore(Connections connections) {
         this.connections = connections;
+    }
+
+    public boolean isDuplicate(SQLException error) {
+        return error.getErrorCode() == DUPLICATE_KEY;
     }
 
     public void createRoom(UUID roomId, String roomCode, UUID hostId, String nickname,
@@ -45,7 +55,14 @@ public final class OnlineRoomStore {
                 insert.setString(1, roomId.toString());
                 insert.setString(2, roomCode);
                 insert.setObject(3, LocalDateTime.ofInstant(now, ZoneOffset.UTC));
-                insert.executeUpdate();
+                try {
+                    insert.executeUpdate();
+                } catch (SQLException error) {
+                    if (isDuplicate(error)) {
+                        throw new RoomCodeTaken(error);
+                    }
+                    throw error;
+                }
             }
             insertMember(connection, roomId, hostId, nickname, Seat.A, tokenHash, now);
             return null;

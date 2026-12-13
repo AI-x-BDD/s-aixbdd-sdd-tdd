@@ -1,0 +1,31 @@
+package tw.connectfour.controller;
+
+import org.springframework.context.annotation.Profile;
+import org.springframework.http.CacheControl;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+
+import tw.connectfour.service.OnlineRoomService.Rejected;
+
+@Profile("online")
+@RestControllerAdvice(assignableTypes = OnlineRoomController.class)
+class OnlineRoomErrorHandler {
+    private record ErrorResponse(String code, String message) {}
+
+    @ExceptionHandler(Rejected.class)
+    ResponseEntity<ErrorResponse> rejected(Rejected error) {
+        return error(error.status(), error.code(), error.getMessage());
+    }
+
+    @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
+    ResponseEntity<ErrorResponse> invalidRequest() {
+        return error(400, "INVALID_REQUEST", "請檢查輸入資料。");
+    }
+
+    private ResponseEntity<ErrorResponse> error(int status, String code, String message) {
+        return ResponseEntity.status(status).cacheControl(CacheControl.noStore()).body(new ErrorResponse(code, message));
+    }
+}
