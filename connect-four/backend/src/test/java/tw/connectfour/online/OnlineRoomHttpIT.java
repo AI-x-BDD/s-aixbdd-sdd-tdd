@@ -479,6 +479,28 @@ class OnlineRoomHttpIT {
         assertRejectedWithUnchangedGame(response, 409, "GAME_UNAVAILABLE", pair, before);
     }
 
+    @Test
+    @DisplayName("BE-18 重送建房維持原房碼")
+    void replayingCreateReturnsTheOriginalRoomAndSeat() throws Exception {
+        // 準備
+        String host = credential();
+        var command = Map.<String, Object>of("operationId", UUID.randomUUID(), "nickname", "小林");
+        var created = post(ROOMS, host, command);
+        assertThat(created.statusCode()).isEqualTo(201);
+        var original = JSON.readTree(created.body());
+
+        // 執行
+        var replayed = post(ROOMS, host, command);
+
+        // 驗證
+        assertThat(replayed.statusCode()).isEqualTo(201);
+        var response = JSON.readTree(replayed.body());
+        assertThat(response).isEqualTo(original);
+        var snapshot = sync(new Pair(original.required("room"), host, ""), host);
+        assertThat(snapshot).isEqualTo(original.required("room"));
+        assertThat(snapshot.at("/members/0/nickname").asText()).isEqualTo("小林");
+    }
+
     private static void playPrefix(StartedPair started, String[] moves) throws Exception {
         for (int i = 0; i < moves.length - 1; i++) {
             String player = i % 2 == 0 ? started.pair().host() : started.pair().guest();
