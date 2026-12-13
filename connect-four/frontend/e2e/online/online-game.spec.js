@@ -709,6 +709,8 @@ for (const ending of ['繼續', '認輸']) {
         await expect(winningRings(other)).toHaveCount(0)
         expect(await other.evaluate(() => window.notes.length)).toBe(3)
       }
+      // 同步輪詢可能剛進入 route.fetch，等兩頁的攔截工作結束再關閉。
+      await Promise.all([host, guest].map(page => page.unrouteAll({ behavior: 'wait' })))
     })
   })
 }
