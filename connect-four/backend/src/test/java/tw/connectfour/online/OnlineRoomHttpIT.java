@@ -460,6 +460,25 @@ class OnlineRoomHttpIT {
         assertOnlyLastCellChanged(before, game);
     }
 
+    @Test
+    @DisplayName("BE-17 終局後拒絕落子")
+    void aFinishedGameRejectsAnAdditionalMove() throws Exception {
+        // 準備
+        var started = startPair();
+        var pair = started.pair();
+        playPrefix(started, "1,2,1,2,1,2,1".split(","));
+        assertThat(move(started, pair.host(), 7, 1, UUID.randomUUID()).statusCode()).isEqualTo(200);
+        var before = sync(pair, pair.host()).required("game");
+
+        // 執行
+        var response = move(started, pair.guest(), 8, 3, UUID.randomUUID());
+
+        // 驗證
+        assertThat(before.required("moveCount").asInt()).isEqualTo(7);
+        assertThat(before.required("winnerMemberId")).isEqualTo(pair.room().at("/members/0/id"));
+        assertRejectedWithUnchangedGame(response, 409, "GAME_UNAVAILABLE", pair, before);
+    }
+
     private static void playPrefix(StartedPair started, String[] moves) throws Exception {
         for (int i = 0; i < moves.length - 1; i++) {
             String player = i % 2 == 0 ? started.pair().host() : started.pair().guest();
