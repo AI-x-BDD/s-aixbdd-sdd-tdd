@@ -110,3 +110,48 @@ test('NF-01 撞底與疊子的聲源啟動均在落點畫格 50 ms 內', async (
   for (const delta of result.timings) expect(Math.abs(delta)).toBeLessThanOrEqual(50)
   expect(result.peak).toBeGreaterThan(.01)
 })
+
+for (const mode of ['雙人對戰', '與機器人對戰']) {
+  test(`FE-02 ${mode}左右欄及回手逐一播放，重開後不補播`, async ({ page }) => {
+    // Arrange
+    await page.addInitScript(listen)
+    await page.goto('/')
+    await button(page, mode).click()
+    await expect(page.getByRole('grid')).toBeVisible()
+    await page.evaluate(() => {
+      const grid = document.querySelector('[role=grid]')
+      const seen = new Set()
+      window.shakes = []
+      function record() {
+        for (const effect of grid.getAnimations()) {
+          if (!seen.has(effect)) {
+            seen.add(effect)
+            const matrix = new DOMMatrix(effect.effect.getKeyframes()[1].transform)
+            window.shakes.push(Math.sign(matrix.m12))
+          }
+        }
+        requestAnimationFrame(record)
+      }
+      record()
+    })
+
+    // Act 1
+    for (const column of [1, 7, 4]) await drop(page, column)
+    // Assert 1
+    const actual = await page.evaluate(() => ({
+      hits: window.shakes, sounds: window.notes.length, peak: window.outputPeak,
+    }))
+    console.log(mode, actual)
+    const human = mode === '雙人對戰' ? actual.hits : actual.hits.filter((_, i) => i % 2 === 0)
+    expect(human).toEqual([-1, 1, 0])
+    expect(actual.hits).toHaveLength(mode === '雙人對戰' ? 3 : 6)
+    expect(actual.sounds).toBe(actual.hits.length * 2)
+    expect(actual.peak).toBeGreaterThan(.01)
+
+    // Act 2
+    await button(page, '重新開始').click()
+    // Assert 2
+    await expect(page.getByRole('gridcell', { name: /空位$/ })).toHaveCount(42)
+    expect(await page.evaluate(() => window.notes.length)).toBe(actual.sounds)
+  })
+}
