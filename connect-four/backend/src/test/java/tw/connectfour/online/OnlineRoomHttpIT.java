@@ -272,6 +272,23 @@ class OnlineRoomHttpIT {
         assertThat(sync(pair, pair.guest()).required("game")).isEqualTo(game);
     }
 
+    @Test
+    @DisplayName("BE-09 非回合玩家被拒絕")
+    void waitingPlayerCannotMoveOnTheHostsTurn() throws Exception {
+        // 準備
+        var started = startPair();
+        var pair = started.pair();
+        var before = sync(pair, pair.host()).required("game");
+
+        // 執行
+        var response = move(started, pair.guest(), 1, 4, UUID.randomUUID());
+
+        // 驗證
+        assertThat(response.statusCode()).isEqualTo(409);
+        assertThat(JSON.readTree(response.body()).required("code").asText()).isEqualTo("WRONG_TURN");
+        assertThat(sync(pair, pair.host()).required("game")).isEqualTo(before);
+    }
+
     private record StartedPair(Pair pair, UUID gameId) {}
 
     private static StartedPair startPair() throws Exception {
