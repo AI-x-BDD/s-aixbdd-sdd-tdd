@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>線上雙人｜CONNECT FOUR</title>
+<style>
+  /* 視覺風格（ui/plan.md 第 2 節） */
+  :root {
+    --bg: #FAF8F2;
+    --surface: #F9F6ED;
+    --ink: #282D24;
+    --muted: #5D6456;
+    --line: #D7D0C0;
+    --primary: #364636;
+    --primary-soft: #E8EEE2;
+    --danger: #88402D;
+    --danger-soft: #F5E1D9;
+    --pending: #72552B;
+    --pending-soft: #F2E7D9;
+    --success: #364636;
+    --success-soft: #E8EEE2;
+    --radius: 16px;
+    --shadow: 0 10px 26px #282D2414;
+    --font: system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--font); }
+  h1, h2 { font-family: "Songti TC", PMingLiU, Georgia, serif; line-height: 1.13; }
+  h1 { font-size: clamp(38px, 7vw, 68px); margin: 0 0 20px; }
+  h2 { font-size: 27px; margin: 0 0 14px; }
+  .site-header { border-bottom: 1px solid var(--line); }
+  .inner { display: flex; align-items: center; justify-content: space-between; width: min(100% - 40px, 1080px); margin: 0 auto; padding: 18px 0; }
+  .brand { color: var(--ink); font-family: Georgia, serif; font-weight: 700; letter-spacing: .11em; text-decoration: none; }
+  .site-nav a { color: var(--muted); }
+  main { width: min(100% - 40px, 1080px); margin: 54px auto; }
+  button { font: inherit; color: var(--ink); border: 1px solid var(--line); background: var(--surface); border-radius: 9px; padding: 9px 13px; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+  form { display: grid; gap: 12px; }
+  label { display: grid; gap: 4px; }
+  input[type=text] { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; color: var(--ink); font: inherit; }
+  p { margin: 0 0 10px; }
+  .primary { background: var(--primary); color: white; border-color: var(--primary); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+  .muted { color: var(--muted); }
+  .error { color: var(--danger); }
+
+
+  /* 雛形狀態面板 */
+  .proto-panel { position: fixed; right: 16px; bottom: 16px; z-index: 40; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; font-size: 13px; }
+  .proto-toggle { padding: 8px 14px; border: 0; border-radius: 999px; background: var(--ink); color: var(--bg); font: inherit; cursor: pointer; box-shadow: var(--shadow); }
+  .proto-body { width: 220px; max-height: 60vh; overflow: auto; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .proto-body p { margin: 0 0 6px; color: var(--muted); }
+  .proto-body label { display: flex; gap: 8px; padding: 3px 0; cursor: pointer; }
+  @media (max-width: 640px) { .proto-panel { top: 68px; bottom: auto; flex-direction: column-reverse; } }
+
+
+  .entry { max-width: 480px; }
+  .choices { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .mode-actions { display: grid; gap: 8px; max-width: 340px; }
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(245px, 350px); gap: 18px; align-items: start; }
+  .aside { display: grid; gap: 12px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+  .status { margin-bottom: 12px; display: inline-block; border-radius: 8px; background: var(--pending-soft); color: var(--pending); padding: 6px 10px; font-weight: 600; }
+  .status.active { background: var(--success-soft); color: var(--success); }
+  .code { font: bold 28px/1.3 ui-monospace, monospace; letter-spacing: .13em; }
+  .grid, .columns { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(3px, 1.2vw, 9px); }
+  .grid { padding: clamp(7px, 1.8vw, 16px); background: #383B33; border-radius: 14px; }
+  .cell { display: block; width: 100%; aspect-ratio: 1; border-radius: 50%; background: #171A16; box-shadow: inset 0 3px 8px #1117; }
+  .cell.first { background: #F27A5B; }
+  .cell.second { background: #E6D2AA; }
+  .columns { margin: 8px 0; padding: 0 clamp(7px, 1.8vw, 16px); }
+  .columns button { padding: 7px 0; }
+  .seats { list-style: none; padding: 0; display: grid; gap: 5px; margin: 0; }
+  .seats li { padding: 7px 9px; border-radius: 7px; background: var(--bg); }
+  .seats .turn { background: var(--primary-soft); font-weight: 650; }
+  .messages { display: grid; gap: 7px; margin: 0 0 12px; padding: 0; list-style: none; max-height: 190px; overflow: auto; overflow-wrap: anywhere; }
+  .notice { background: var(--danger-soft); padding: 7px 10px; border-radius: 7px; }
+  dialog { max-width: min(90%, 430px); border: 1px solid var(--line); color: var(--ink); }
+  dialog::backdrop { background: #171A1680; }
+  @media (max-width: 680px) { main { margin: 33px auto; } .stage { grid-template-columns: 1fr; } }
+
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html">CONNECT FOUR</a>
+    <nav class="site-nav" aria-label="主要導覽">
+      <a href="index.html" aria-current="page">四子棋</a>
+    </nav>
+
+  </div>
+</header>
+
+<main>
+
+  <section id="menu">
+    <h1>四子棋</h1>
+    <div class="mode-actions">
+      <button type="button" data-mode="robot">與機器人對戰</button>
+      <button type="button" data-mode="local">雙人對戰</button>
+      <button type="button" class="primary" data-state="create">線上雙人</button>
+    </div>
+    <p id="mode-result" class="muted" role="status" hidden></p>
+  </section>
+  <section id="entry" class="entry" hidden>
+    <h1>線上雙人</h1>
+    <div class="card">
+      <div class="choices">
+        <button type="button" data-state="create">開房</button>
+        <button type="button" data-state="join">加入</button>
+      </div>
+      <form id="entry-form" novalidate>
+        <label>暱稱 <input id="nickname" type="text" autocomplete="off" aria-describedby="name-error"></label>
+        <p id="name-error" class="error" role="alert" hidden></p>
+        <label id="room-field" hidden>房碼 <input id="room-code" type="text" autocomplete="off" aria-describedby="room-error"></label>
+        <p id="room-error" class="error" role="alert" hidden></p>
+        <p id="entry-status" role="status" hidden></p>
+        <div class="toolbar">
+          <button id="entry-submit" type="submit" class="primary">建立房間</button>
+          <button type="button" data-state="menu">返回選擇模式</button>
+        </div>
+      </form>
+    </div>
+  </section>
+  <section id="room" hidden>
+    <h1>線上雙人</h1>
+    <div class="stage">
+      <div class="card">
+        <div id="room-info">
+          <h2>房間</h2>
+          <p>房碼 <output class="code" id="invite-code"></output></p>
+        </div>
+        <p id="state-text" class="status" role="status"></p>
+        <p id="board-error" class="notice error" role="alert" hidden></p>
+        <div id="board-section" hidden>
+          <p id="result-reason" hidden></p>
+          <div id="board" class="grid" aria-label="四子棋棋盤"></div>
+          <div id="columns" class="columns" aria-label="落子欄"></div>
+        </div>
+        <div class="toolbar">
+          <button id="ready" class="primary" type="button" hidden>準備</button>
+          <button id="leave" type="button">離開房間</button>
+          <button id="back" type="button" data-state="menu" hidden>返回選擇模式</button>
+        </div>
+      </div>
+      <aside class="aside">
+        <section class="card">
+          <h2>玩家</h2>
+          <ul id="seats" class="seats"></ul>
+        </section>
+        <section class="card" id="chat" hidden>
+          <h2>聊天室</h2>
+          <ul id="messages" class="messages" aria-live="polite"></ul>
+          <form id="chat-form" novalidate>
+            <label>訊息 <input id="chat-input" type="text" autocomplete="off" aria-describedby="chat-error"></label>
+            <p id="chat-error" class="error" role="alert" hidden></p>
+            <div><button id="chat-send" type="submit">傳送</button></div>
+          </form>
+        </section>
+      </aside>
+    </div>
+  </section>
+
+</main>
+
+
+<dialog class="card" id="leave-dialog" aria-labelledby="leave-title">
+  <h2 id="leave-title">離開對局</h2>
+  <p>離開這局會視為認輸。</p>
+  <div class="toolbar">
+    <button id="cancel-leave" type="button">取消</button>
+    <button id="confirm-leave" class="primary" type="button">確認離開</button>
+  </div>
+</dialog>
+
+
+<aside class="proto-panel" aria-label="雛形狀態">
+  <div class="proto-body" hidden></div>
+  <button class="proto-toggle" type="button" aria-expanded="false"></button>
+</aside>
+
+<script>
+  // 假資料：同一房間的兩位玩家、下棋與聊天樣本。
+  const MOCK = { code: "M7Q3KD", a: "小林", b: "小周", messages: [{ by: "小周", text: "好棋" }] };
+
+
+
+  const $ = sel => document.querySelector(sel);
+
+  const emptyBoard = () => Array.from({ length: 6 }, () => Array(7).fill(0));
+  const show = (selector, visible) => { $(selector).hidden = !visible; };
+  const setText = (selector, text) => { $(selector).textContent = text; };
+  const appendText = (list, text, className = '') => {
+    const item = document.createElement('li');
+    item.textContent = text;
+    item.className = className;
+    list.append(item);
+  };
+
+  let timers = [];
+
+  let board = emptyBoard();
+  let messages = [];
+  let nickname = MOCK.a;
+  let opponent = MOCK.b;
+  let perspective = 1;
+  let turn = 1;
+  let moveNumber = 1;
+  let roomStatus = '';
+  let joining = false;
+  let ready = false;
+  let reason = '';
+
+  const later = (fn, duration = 550) => timers.push(setTimeout(fn, duration));
+
+  function view(section) {
+    ['menu', 'entry', 'room'].forEach(id => show('#' + id, id === section));
+    if ($('#leave-dialog').open) $('#leave-dialog').close();
+  }
+
+  function entry(join, status = '', error = '') {
+    joining = join;
+    view('entry');
+    show('#room-field', join);
+    show('#entry-status', Boolean(status));
+    show('#room-error', Boolean(error));
+    show('#name-error', false);
+    setText('#room-error', error);
+    setText('#entry-status', status);
+    setText('#entry-submit', join ? '加入房間' : '建立房間');
+    $('#entry-submit').disabled = Boolean(status);
+  }
+
+  function renderRoom(status, error = '') {
+    roomStatus = status;
+    const lobby = ['waiting', 'lobby', 'ready'].includes(status);
+    const done = ['result', 'voided'].includes(status);
+    const awaiting = status === 'syncing';
+    const myTurn = turn === perspective && status === 'playing';
+    const activeSeats = status !== 'waiting';
+    view('room');
+    setText('#invite-code', MOCK.code);
+    show('#room-info', lobby);
+    show('#board-section', !lobby);
+    show('#ready', lobby && activeSeats);
+    $('#ready').disabled = status === 'ready';
+    show('#leave', !done && !awaiting);
+    show('#back', done);
+    show('#chat', activeSeats);
+    $('#chat-send').disabled = awaiting;
+    $('#chat-input').disabled = awaiting;
+    setText('#leave', lobby ? '離開房間' : '離開對局');
+    setText('#state-text', ({
+      waiting: '等待對手加入', lobby: '準備開局', ready: '等待對手準備',
+      playing: (myTurn ? '輪到你' : '輪到對手') + ' · 第 ' + moveNumber + ' 手',
+      moving: '正在確認落子…', paused: '等待對手重連', syncing: '重新連線中',
+      result: reason === '和局' ? '和局' : turn === perspective ? '你贏了' : '對手獲勝',
+      voided: '對局作廢',
+    })[status]);
+    $('#state-text').classList.toggle('active', myTurn || done);
+    show('#board-error', Boolean(error));
+    setText('#board-error', error);
+    show('#result-reason', done && Boolean(reason));
+    setText('#result-reason', reason);
+    const seats = $('#seats');
+    seats.replaceChildren();
+    const ownReady = ready && lobby ? ' · 已準備' : '';
+    const rivalReady = status === 'lobby' || status === 'ready' ? ' · 準備中' : '';
+    appendText(seats, nickname + '（你）' + ownReady, myTurn ? 'turn' : '');
+    appendText(seats, activeSeats ? opponent + rivalReady : '空位', status === 'playing' && !myTurn ? 'turn' : '');
+    $('#messages').replaceChildren();
+    if (!messages.length) appendText($('#messages'), '還沒有訊息', 'muted');
+    messages.forEach(message => appendText($('#messages'), message.by + '：' + message.text));
+    $('#board').replaceChildren();
+    for (const row of board) {
+      for (const value of row) {
+        const cell = document.createElement('span');
+        cell.className = value === 1 ? 'cell first' : value === 2 ? 'cell second' : 'cell';
+        $('#board').append(cell);
+      }
+    }
+    $('#columns').replaceChildren();
+    for (let index = 0; index < 7; index++) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = index + 1;
+      button.setAttribute('aria-label', '第 ' + (index + 1) + ' 欄');
+      button.disabled = !myTurn || Boolean(board[0][index]);
+      button.addEventListener('click', () => playColumn(index));
+      $('#columns').append(button);
+    }
+  }
+
+  function place(column, player) {
+    for (let row = board.length - 1; row >= 0; row--) {
+      if (board[row][column]) continue;
+      board[row][column] = player;
+      return [row, column];
+    }
+    return null;
+  }
+
+  function hasFour(row, column, player) {
+    return [[0, 1], [1, 0], [1, 1], [1, -1]].some(([dr, dc]) => {
+      let total = 1;
+      for (const sign of [-1, 1]) {
+        let r = row + dr * sign;
+        let c = column + dc * sign;
+        while (board[r]?.[c] === player) {
+          total++;
+          r += dr * sign;
+          c += dc * sign;
+        }
+      }
+      return total >= 4;
+    });
+  }
+
+  function confirmMove(column) {
+    const point = place(column, turn);
+    if (!point) return false;
+    if (hasFour(...point, turn)) reason = '連四';
+    else if (moveNumber === 42) reason = '和局';
+    if (reason) {
+      renderRoom('result');
+      markState('result');
+      return false;
+    }
+    moveNumber++;
+    turn = 3 - turn;
+    renderRoom('playing');
+    markState(turn === perspective ? 'own' : 'other');
+    return true;
+  }
+
+  function playColumn(column) {
+    if (roomStatus !== 'playing' || turn !== perspective) return;
+    renderRoom('moving');
+    markState('moving');
+    later(() => {
+      if (!confirmMove(column)) return;
+      later(() => {
+        const next = [1, 3, 0, 2, 4, 5, 6].find(c => !board[0][c]);
+        if (next !== undefined) confirmMove(next);
+      }, 900);
+    });
+  }
+
+  function fixture(state) {
+    board = emptyBoard();
+    messages = [];
+    turn = 1;
+    moveNumber = 1;
+    ready = state === 'ready';
+    reason = '';
+    perspective = 1;
+    nickname = MOCK.a;
+    opponent = MOCK.b;
+    show('#chat-error', false);
+    if (state === 'other' || state === 'paused' || state === 'syncing') {
+      place(3, 1);
+      moveNumber = 2;
+      turn = 2;
+      messages = MOCK.messages.slice();
+    }
+    if (state === 'result') {
+      [0, 1, 0, 1, 0, 1, 0].forEach((col, index) => place(col, index % 2 + 1));
+      turn = 1;
+      moveNumber = 7;
+      reason = '連四';
+    }
+    if (state === 'stale') {
+      place(3, 1);
+      place(3, 2);
+      moveNumber = 3;
+      messages = MOCK.messages.slice();
+      renderRoom('playing');
+      return;
+    }
+    if (state === 'full-win') {
+      board = ['AAABBBB', 'BABBBAA', 'ABAAABA', 'ABBBABA', 'ABAABBB', 'BABBAAA']
+        .map(row => Array.from(row, value => value === 'A' ? 1 : 2));
+      turn = 2;
+      moveNumber = 42;
+      reason = '連四';
+      renderRoom('result');
+      return;
+    }
+    if (state === 'timed-out') {
+      place(3, 1);
+      turn = 1;
+      reason = '重連期限已過';
+      renderRoom('result');
+      return;
+    }
+    if (state === 'voided') reason = '兩位玩家皆已超過重連期限。';
+    if (state === 'confirm') {
+      renderRoom('playing');
+      $('#leave-dialog').showModal();
+      return;
+    }
+    if (state === 'field') {
+      renderRoom('playing');
+      setText('#chat-error', '請輸入 1 至 100 字的訊息');
+      show('#chat-error', true);
+      return;
+    }
+    if (state === 'bad-move') {
+      for (let r = 0; r < 6; r++) place(3, r % 2 + 1);
+      moveNumber = 7;
+      renderRoom('playing', '這一欄已滿');
+      return;
+    }
+    renderRoom(['own', 'other'].includes(state) ? 'playing' : state);
+  }
+
+  document.querySelectorAll('[data-state]').forEach(button => {
+    button.addEventListener('click', () => applyState(button.dataset.state));
+  });
+  document.querySelectorAll('[data-mode]').forEach(button => {
+    button.addEventListener('click', () => {
+      setText('#mode-result', '請從四子棋首頁開始' + button.textContent + '。');
+      show('#mode-result', true);
+    });
+  });
+
+  $('#entry-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const name = $('#nickname').value.trim();
+    const code = $('#room-code').value.trim().toUpperCase();
+    if (!name || name.length > 255 || (joining && (!code || code.length > 16))) {
+      entry(joining, '', joining && (!code || code.length > 16) ? '請輸入 1 至 16 字的房碼' : '');
+      if (!name || name.length > 255) {
+        setText('#name-error', '請輸入 1 至 255 字的暱稱');
+        show('#name-error', true);
+      }
+      markState('field');
+      return;
+    }
+    const join = joining;
+    entry(join, '連線處理中…');
+    markState('loading');
+    later(() => {
+      if (join && code !== MOCK.code) {
+        entry(true, '', code === 'M7Q3KF' ? '房間已滿' : '找不到房間或房碼已失效');
+        markState('unavailable');
+        return;
+      }
+      fixture(join ? 'lobby' : 'waiting');
+      nickname = name;
+      opponent = join ? MOCK.a : MOCK.b;
+      perspective = join ? 2 : 1;
+      renderRoom(join ? 'lobby' : 'waiting');
+      markState(join ? 'lobby' : 'waiting');
+      if (!join) later(() => {
+        renderRoom('lobby');
+        markState('lobby');
+      }, 1000);
+    });
+  });
+
+  $('#ready').addEventListener('click', () => {
+    ready = true;
+    renderRoom('ready');
+    markState('ready');
+    later(() => {
+      renderRoom('playing');
+      markState(turn === perspective ? 'own' : 'other');
+      if (turn !== perspective) later(() => confirmMove(3), 900);
+    }, 850);
+  });
+
+  $('#leave').addEventListener('click', () => {
+    if (['waiting', 'ready', 'lobby'].includes(roomStatus)) applyState('menu');
+    else {
+      $('#leave-dialog').showModal();
+      markState('confirm');
+    }
+  });
+  $('#cancel-leave').addEventListener('click', () => {
+    $('#leave-dialog').close();
+    markState(roomStatus === 'paused' ? 'paused' : turn === perspective ? 'own' : 'other');
+  });
+  $('#confirm-leave').addEventListener('click', () => {
+    reason = '你已認輸';
+    turn = 3 - perspective;
+    renderRoom('result');
+    markState('result');
+  });
+
+  $('#chat-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const text = $('#chat-input').value;
+    if (!text.trim() || text.length > 100) {
+      setText('#chat-error', '請輸入 1 至 100 字的訊息');
+      show('#chat-error', true);
+      markState('field');
+      return;
+    }
+    messages.push({ by: nickname, text });
+    $('#chat-input').value = '';
+    show('#chat-error', false);
+    renderRoom(roomStatus);
+  });
+
+
+  // 雛形狀態（ui/plan.md 第 4、5 節）
+  const STATES = [
+    { key: 'menu', label: '選擇模式', apply() { view('menu'); show('#mode-result', false); } },
+    { key: 'create', label: '建立房間', apply() { entry(false); } },
+    { key: 'join', label: '加入房間', apply() { entry(true); } },
+    { key: 'loading', label: '連線處理中', apply() { entry(true, '連線處理中…'); } },
+    { key: 'waiting', label: '等待對手加入', apply() { fixture('waiting'); } },
+    { key: 'lobby', label: '準備大廳', apply() { fixture('lobby'); } },
+    { key: 'ready', label: '等待對手準備', apply() { fixture('ready'); } },
+    { key: 'own', label: '輪到你', apply() { fixture('own'); } },
+    { key: 'other', label: '輪到對手', apply() { fixture('other'); } },
+    { key: 'stale', label: '舊畫面晚到', apply() { fixture('stale'); } },
+    { key: 'moving', label: '落子處理中', apply() { fixture('moving'); } },
+    { key: 'paused', label: '等待對手重連', apply() { fixture('paused'); } },
+    { key: 'syncing', label: '重新連線中', apply() { fixture('syncing'); later(() => { renderRoom('playing'); markState('other'); }, 1200); } },
+    { key: 'confirm', label: '確認離開', apply() { fixture('confirm'); } },
+    { key: 'result', label: '對局結束', apply() { fixture('result'); } },
+    { key: 'full-win', label: '滿盤連四', apply() { fixture('full-win'); } },
+    { key: 'timed-out', label: '重連逾時', apply() { fixture('timed-out'); } },
+    { key: 'voided', label: '對局作廢', apply() { fixture('voided'); } },
+    { key: 'field', label: '欄位驗證錯誤', apply() { fixture('field'); } },
+    { key: 'unavailable', label: '房間無法加入', apply() { entry(true, '', '找不到房間或房碼已失效'); } },
+    { key: 'bad-move', label: '落子未接受', apply() { fixture('bad-move'); } },
+  ];
+
+  const protoBody = $('.proto-body');
+  const protoToggle = $('.proto-toggle');
+  protoBody.innerHTML = '<p>切換畫面狀態</p>' + STATES.map(s =>
+    `<label><input type="radio" name="proto-state" value="${s.key}">${s.label}</label>`).join('');
+  protoToggle.addEventListener('click', () => {
+    protoBody.hidden = !protoBody.hidden;
+    protoToggle.setAttribute('aria-expanded', String(!protoBody.hidden));
+  });
+  protoBody.addEventListener('change', event => applyState(event.target.value));
+
+  function markState(key) {
+    protoBody.querySelector(`input[value="${key}"]`).checked = true;
+    protoToggle.textContent = '雛形狀態：' + STATES.find(s => s.key === key).label;
+  }
+
+  function applyState(key) {
+    timers.forEach(clearTimeout);
+    timers = [];
+    STATES.find(s => s.key === key).apply();
+    markState(key);
+  }
+
+  applyState('menu');
+</script>
+</body>
+</html>
