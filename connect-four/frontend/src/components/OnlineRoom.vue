@@ -74,7 +74,7 @@ function handleFailure(failure) {
     reconnecting.value = false
     return
   }
-  if (roomId.value && failure instanceof TypeError) reconnecting.value = true
+  if (roomId.value && !failure.code) reconnecting.value = true
   else error.value = failure.message
 }
 
@@ -175,15 +175,9 @@ async function sendChatMessage(body) {
   const receipt = await send(`/${roomId.value}/messages`, { body }, {
     operationId: pendingMessage.operationId,
     onFailure(failure) {
-      if (Object.hasOwn(notices, failure.code)) {
-        pendingMessage = undefined
-        handleFailure(failure)
-      } else if (failure instanceof TypeError) {
-        handleFailure(failure)
-      } else {
-        pendingMessage = undefined
-        chatError.value = failure.message
-      }
+      if (failure.code) pendingMessage = undefined
+      if (!failure.code || Object.hasOwn(notices, failure.code)) handleFailure(failure)
+      else chatError.value = failure.message
     },
   })
   if (receipt) pendingMessage = undefined

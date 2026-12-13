@@ -455,3 +455,22 @@ test('FE-01 窄畫面落子拒絕原因出現在棋盤上方', async ({ browser,
     await expect(alert).toHaveCount(0)
   })
 })
+
+test('FE-04 聊天已寫入但回應為 502 時重送只保留一則', async ({ page }) => {
+  await page.goto('/')
+  await create(page)
+  await page.route('**/messages', async route => {
+    const saved = await route.fetch()
+    expect(saved.ok()).toBe(true)
+    await route.fulfill({ status: 502, contentType: 'text/html', body: '<p>Bad Gateway</p>' })
+  }, { times: 1 })
+  const draft = page.getByLabel('訊息', { exact: true })
+  const send = page.getByText('傳送', { exact: true })
+  await draft.fill('早安')
+  await send.click()
+  await expect(page.getByRole('listitem').filter({ hasText: '早安' })).toHaveCount(1)
+  await expect(draft).toHaveValue('早安')
+  await send.click()
+  await expect(draft).toHaveValue('')
+  await expect(page.getByRole('listitem').filter({ hasText: '早安' })).toHaveCount(1)
+})
