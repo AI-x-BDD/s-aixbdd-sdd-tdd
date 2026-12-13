@@ -77,7 +77,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T004 [非 TDD] 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineTestEnvironment.java` 建立共用試驗環境：真 MySQL、固定測試時鐘、固定先手、個別案例可取得的空白資料及真 HTTP 啟動方式；只提供測試環境（research §5）。原因：測試環境準備
+- [X] T004 [非 TDD] 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineTestEnvironment.java` 建立共用試驗環境：真 MySQL、固定測試時鐘、固定先手、個別案例可取得的空白資料及真 HTTP 啟動方式；只提供測試環境（research §5）。原因：測試環境準備
   - **Must Read**
     - `testplan.md` → 環境「真 MySQL」、環境「真 HTTP」、環境「時間」、環境「固定先手」 — Why：隔離資料、服務與時鐘
 
