@@ -81,6 +81,21 @@ class RobotStrategyTest {
                 }));
     }
 
+    @Test
+    @DisplayName("BE-20 雙重威脅只堵優先欄")
+    void blocksHigherPriorityOfTwoThreats() {
+        // Arrange 準備
+        var board = boardWithMoves(4, 4, 6, 4, 5);
+        var before = cells(board);
+
+        // Act 執行
+        int column = new RobotStrategy().chooseColumn(board, SECOND);
+
+        // Assert 驗證
+        assertThat(column).isEqualTo(3);
+        assertThat(cells(board)).isEqualTo(before);
+    }
+
     private Board boardWithMoves(int... columns) {
         var board = new Board();
         var participant = FIRST;
