@@ -1,5 +1,6 @@
 package tw.connectfour.controller;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import java.util.UUID;
 
 import org.springframework.context.annotation.Profile;
@@ -14,6 +15,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import tw.connectfour.service.OnlineRoomService;
+import tw.connectfour.domain.Board;
+import tw.connectfour.domain.Game;
 import tw.connectfour.service.OnlineRoomService.CommandResponse;
 import tw.connectfour.service.OnlineRoomService.RoomSnapshot;
 
@@ -24,7 +27,9 @@ class OnlineRoomController {
     record CreateRequest(UUID operationId, String nickname) {}
     record JoinRequest(UUID operationId, String roomCode, String nickname) {}
     record OperationRequest(UUID operationId) {}
-    record MoveRequest(UUID operationId, UUID gameId, Integer expectedTurnNumber, Integer columnNumber) {}
+    record MoveRequest(UUID operationId, UUID gameId, JsonNode expectedTurnNumber, JsonNode columnNumber) {}
+    static final class InvalidColumn extends IllegalArgumentException {}
+    static final class InvalidTurn extends IllegalArgumentException {}
 
     private final OnlineRoomService rooms;
 
@@ -69,6 +74,25 @@ class OnlineRoomController {
             @PathVariable UUID roomId, @RequestBody MoveRequest request) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
                 .body(rooms.play(authorization, roomId, request.operationId(), request.gameId(),
-                        request.expectedTurnNumber(), request.columnNumber()));
+                        turnNumber(request.expectedTurnNumber()), columnNumber(request.columnNumber())));
+    }
+
+    private int columnNumber(JsonNode value) {
+        if (!inRange(value, Board.COLUMNS)) {
+            throw new InvalidColumn();
+        }
+        return value.intValue();
+    }
+
+    private int turnNumber(JsonNode value) {
+        if (!inRange(value, Game.MAX_TURNS)) {
+            throw new InvalidTurn();
+        }
+        return value.intValue();
+    }
+
+    private boolean inRange(JsonNode value, int maximum) {
+        return value != null && value.canConvertToExactIntegral() && value.canConvertToInt()
+                && value.intValue() >= 1 && value.intValue() <= maximum;
     }
 }

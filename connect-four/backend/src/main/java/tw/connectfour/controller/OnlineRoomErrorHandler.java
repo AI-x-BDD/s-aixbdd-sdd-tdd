@@ -22,7 +22,8 @@ class OnlineRoomErrorHandler {
         return error(error.status(), error.code(), error.getMessage());
     }
 
-    @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
+    @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class,
+            OnlineRoomController.InvalidTurn.class})
     ResponseEntity<ErrorResponse> invalidRequest() {
         return error(400, "INVALID_REQUEST", "請檢查輸入資料。");
     }
@@ -35,6 +36,11 @@ class OnlineRoomErrorHandler {
     @ExceptionHandler(Game.ColumnFullException.class)
     ResponseEntity<ErrorResponse> columnFull() {
         return error(409, "COLUMN_FULL", "這一欄已滿");
+    }
+
+    @ExceptionHandler(OnlineRoomController.InvalidColumn.class)
+    ResponseEntity<ErrorResponse> invalidColumn() {
+        return error(400, "INVALID_COLUMN", "請選擇第 1 到第 7 欄");
     }
 
     private ResponseEntity<ErrorResponse> error(int status, String code, String message) {

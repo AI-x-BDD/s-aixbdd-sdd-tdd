@@ -311,7 +311,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
     - `testplan.md` → BE-11 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
     - `contracts/openapi.yaml` → `playOnlineMove` — Why：採用該操作的請求、結果與拒絕語意
 
-- [ ] T043 [US1] /tdd 綠燈 BE-11 在 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomErrorHandler.java` 回覆 INVALID_COLUMN，不寫入落子（POST /api/online/rooms/{roomId}/moves `playOnlineMove`），依案例驗證綠燈（FR-005、US1 驗收情境 5）
+- [X] T043 [US1] /tdd 綠燈 BE-11 在 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomErrorHandler.java` 回覆 INVALID_COLUMN，不寫入落子（POST /api/online/rooms/{roomId}/moves `playOnlineMove`），依案例驗證綠燈（FR-005、US1 驗收情境 5）
   - **Must Read**
     - `testplan.md` → BE-11 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
     - `contracts/openapi.yaml` → `playOnlineMove` — Why：採用該操作的請求、結果與拒絕語意
