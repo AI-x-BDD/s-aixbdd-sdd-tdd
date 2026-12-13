@@ -240,6 +240,53 @@ class OnlineRoomHttpIT {
         assertThat(sync(pair, pair.host()).required("members")).isEqualTo(pair.room().required("members"));
     }
 
+    @Test
+    @DisplayName("BE-08 首手落到第 4 欄最低格")
+    void firstMoveFallsToTheBottomAndReachesBothPlayers() throws Exception {
+        // 準備
+        var started = startPair();
+        var pair = started.pair();
+
+        // 執行
+        var response = move(started, pair.host(), 1, 4, UUID.randomUUID());
+
+        // 驗證
+        assertThat(response.statusCode()).isEqualTo(200);
+        var reply = JSON.readTree(response.body());
+        assertThat(reply.at("/receipt/move/rowNumber").asInt()).isEqualTo(6);
+        assertThat(reply.at("/receipt/move/columnNumber").asInt()).isEqualTo(4);
+        var game = reply.at("/room/game");
+        assertThat(game.required("turnNumber").asInt()).isEqualTo(2);
+        assertThat(game.required("currentMemberId")).isEqualTo(pair.room().at("/members/1/id"));
+        for (int row = 0; row < 6; row++) {
+            for (int column = 0; column < 7; column++) {
+                JsonNode cell = game.required("board").required(row).required(column);
+                if (row == 5 && column == 3) {
+                    assertThat(cell.asText()).isEqualTo("a");
+                } else {
+                    assertThat(cell.isNull()).isTrue();
+                }
+            }
+        }
+        assertThat(sync(pair, pair.host()).required("game")).isEqualTo(game);
+        assertThat(sync(pair, pair.guest()).required("game")).isEqualTo(game);
+    }
+
+    private record StartedPair(Pair pair, UUID gameId) {}
+
+    private static StartedPair startPair() throws Exception {
+        var pair = createPair();
+        ready(pair, pair.host(), UUID.randomUUID());
+        var started = ready(pair, pair.guest(), UUID.randomUUID());
+        return new StartedPair(pair, UUID.fromString(started.at("/room/game/id").asText()));
+    }
+
+    private static HttpResponse<String> move(StartedPair started, String credential, int turn, int column,
+            UUID operation) throws Exception {
+        return post(started.pair().path() + "/moves", credential, Map.of("operationId", operation,
+                "gameId", started.gameId(), "expectedTurnNumber", turn, "columnNumber", column));
+    }
+
     private static JsonNode sync(Pair pair, String credential) throws Exception {
         var response = post(pair.path() + "/sync", credential, Map.of());
         assertThat(response.statusCode()).isEqualTo(200);
