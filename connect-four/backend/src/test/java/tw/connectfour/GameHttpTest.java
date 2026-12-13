@@ -123,7 +123,11 @@ class GameHttpTest {
     }
 
     private String createLocalGamePath() {
-        var response = createGame("LOCAL");
+        return createGamePath("LOCAL");
+    }
+
+    private String createGamePath(String mode) {
+        var response = createGame(mode);
         assertThat(response.getStatusCode().value()).isEqualTo(201);
         return "/api/games/" + response.getBody().required("gameId").asText();
     }
@@ -181,9 +185,7 @@ class GameHttpTest {
     @DisplayName("BE-21 機器人模式同一回應含兩手")
     void returnsPlayerAndRobotMovesInOneResponse() {
         // Arrange 準備
-        var created = createGame("ROBOT");
-        assertThat(created.getStatusCode().value()).isEqualTo(201);
-        var path = "/api/games/" + created.getBody().required("gameId").asText();
+        var path = createGamePath("ROBOT");
 
         // Act 執行
         var response = playMove(path, 4, 1);
@@ -227,9 +229,7 @@ class GameHttpTest {
     @DisplayName("BE-22 機器人對局玩家勝利後不加手")
     void stopsRobotReplyAfterPlayerWins() {
         // Arrange 準備
-        var created = createGame("ROBOT");
-        assertThat(created.getStatusCode().value()).isEqualTo(201);
-        var path = "/api/games/" + created.getBody().required("gameId").asText();
+        var path = createGamePath("ROBOT");
         int turn = 1;
         for (int column : new int[] {4, 6, 5}) {
             var response = playMove(path, column, turn);
