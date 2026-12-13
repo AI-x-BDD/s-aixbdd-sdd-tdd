@@ -767,7 +767,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
 
 ### 資料庫（D4）
 
-- [ ] T118 [US3] /tdd 紅燈 DB-04 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomStoreIT.java` 寫「訊息同操作重送只寫一次」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-015、FR-016、US3 驗收情境 1、3）
+- [X] T118 [US3] /tdd 紅燈 DB-04 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomStoreIT.java` 寫「訊息同操作重送只寫一次」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-015、FR-016、US3 驗收情境 1、3）
   - **Must Read**
     - `testplan.md` → DB-04 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
 

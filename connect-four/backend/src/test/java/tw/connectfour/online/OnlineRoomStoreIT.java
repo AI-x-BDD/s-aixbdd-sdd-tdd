@@ -170,4 +170,30 @@ class OnlineRoomStoreIT {
         }
         assertThat(seats).extracting(OnlineRoomStore.Member::lastSeenAt).containsExactly(NOW, NOW);
     }
+
+    @Test
+    @DisplayName("DB-04 訊息同操作重送只寫一次")
+    void replayKeepsOneMessage() throws Exception {
+        // Arrange 準備房間與發送操作
+        var store = new OnlineRoomStore(environment::connect);
+        UUID room = UUID.randomUUID();
+        UUID host = UUID.randomUUID();
+        UUID guest = UUID.randomUUID();
+        UUID operation = UUID.randomUUID();
+        byte[] guestToken = tokenHash("DB-04 小周");
+        byte[] request = tokenHash("你好");
+        store.createRoom(room, "ABCD56", host, "小林", tokenHash("DB-04 小林"), NOW);
+        store.addMember(room, guest, "小周", Seat.B, guestToken, NOW);
+
+        // Act 重送相同操作
+        var first = store.sendMessage(room, guestToken, operation, request, "你好", NOW).orElseThrow();
+        var replay = store.sendMessage(room, guestToken, operation, request, "你好", NOW).orElseThrow();
+
+        // Assert 讀回一則訊息，兩次操作引用同一結果，座位維持原成員
+        assertThat(store.messages(room)).singleElement().satisfies(message -> {
+            assertThat(message.body()).isEqualTo("你好");
+            assertThat(message).isEqualTo(first).isEqualTo(replay);
+        });
+        assertThat(store.members(room)).extracting(OnlineRoomStore.Member::id).containsExactly(host, guest);
+    }
 }

@@ -70,6 +70,17 @@ public final class OnlineRoomStore {
 
     private record LockedRoom(String code, long revision, String status) {}
 
+    public record Message(UUID id, UUID memberId, String nickname, String body, Instant sentAt) {}
+
+    public Optional<Message> sendMessage(UUID roomId, byte[] tokenHash, UUID operationId, byte[] requestHash,
+            String body, Instant now) throws SQLException {
+        throw new UnsupportedOperationException();
+    }
+
+    public List<Message> messages(UUID roomId) throws SQLException {
+        throw new UnsupportedOperationException();
+    }
+
     public record Move(UUID gameId, int turn, int column) {}
 
     public static final class RoomCodeTaken extends SQLException {
