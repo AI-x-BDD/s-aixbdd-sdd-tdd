@@ -79,7 +79,7 @@ defineExpose({ animateDrop })
         type="button"
         :aria-label="`第 ${column} 欄`"
         :disabled="disabled"
-        :class="{ preview: activeColumn === column }"
+        :class="{ preview: activeColumn === column && landingRow >= 0 }"
         @pointerenter="hoveredColumn = column"
         @pointermove="followPointer(column)"
         @pointerleave="hoveredColumn = null"
@@ -164,5 +164,5 @@ defineExpose({ animateDrop })
 .column-controls button:not(:disabled):hover { background: transparent; }
 .column-controls button span { min-width: 2rem; padding: .15rem; border-radius: .4rem; }
 .column-controls button:not(:disabled).preview { background-color: rgba(242, 231, 217, 0.14); }
-.column-controls button:not(:disabled):hover span { background: #f2e7d9; }
+.column-controls button:not(:disabled).preview:hover span { background: #f2e7d9; }
 </style>

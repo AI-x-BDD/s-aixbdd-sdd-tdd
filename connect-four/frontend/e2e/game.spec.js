@@ -211,7 +211,12 @@ for (const { mode, title, first, second, clicks } of fullColumnGames) {
     await expectFullColumnAndSameTurn()
 
     // Act 執行
-    await columnButton(page, 4).click()
+    const fullColumn = columnButton(page, 4)
+    await fullColumn.hover()
+    await expect(fullColumn).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+    await expect(fullColumn.locator('span')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+    await expect(page.getByRole('img', { name: '落點預覽' })).toHaveCount(0)
+    await fullColumn.click()
 
     // Assert 驗證
     await expect(page.getByRole('alert')).toHaveText('第 4 欄已滿，請選其他欄。')

@@ -793,3 +793,22 @@ description: "Task list for 四子棋 MVP implementation"
 - Avoid: vague tasks, same file conflicts, cross-story dependencies that break independence
 - 四子棋程式路徑獨立於 1A2B。設定與測試限定 `connect-four/`。
 - `ui/index.html` 是規劃雛形。依本檔作 TDD 時，功能使用 Vue 與後端合約。
+
+## Phase 6: Convergence
+
+**Purpose**: 處理 `convergence.md` 第 1 輪的附加任務（G1、G2）
+
+- [X] T098 [非 TDD] 在 `connect-four/frontend/src/components/GameBoard.vue` 只反白有空位的欄，維持滿欄按鈕可用與拒絕落子的原行為。在 `connect-four/frontend/e2e/game.spec.js` 驗證滑入滿欄沒有預覽、滿欄回饋仍出現，且空欄預覽保留（FR-004、FR-007、G1）。原因：convergence 缺口
+  - **Must Read**
+    - `convergence.md` → G1 — Why：`GameBoard.vue` 已計算滿欄沒有落點，反白也需依落點計算
+    - `spec.md` → FR-004 — Why：滿欄需拒絕落子，保留目前盤面和回合
+    - `spec.md` → FR-007 — Why：預覽只適用有空位的欄
+    - `ui/plan.md` → §3.3 使用者操作、§4 滿欄 — Why：預覽標示和滿欄訊息
+- [ ] T099 [非 TDD] 在 `connect-four/frontend/src/App.vue` 補玩法與落點說明，並在機器人模式的當前訪客卡顯示「輪到你下」。在 `connect-four/frontend/e2e/game.spec.js` 驗證兩種模式的玩法與落點說明，以及機器人堵第 3 欄後的訪客卡提示（FR-002、FR-007、G2）。原因：convergence 缺口
+  - **Must Read**
+    - `convergence.md` → G2 — Why：缺少的提示位於 `App.vue` 的對局區及玩家卡
+    - `spec.md` → Out of Scope — Why：首版只顯示一句玩法提示
+    - `ui/plan.md` → §2 視覺風格、§5 雙重威脅 — Why：玩法與落點說明的位置，以及回合提示文字
+    - `ui/index.html` → 「選一欄落子，連成四顆就贏。」「棋子會落在該欄最下方的空格。」 — Why：依雛形使用既有玩法及落點說明文案
+
+**Checkpoint**: convergence.md 第 1 輪的附加任務完成，可以再執行 converge
