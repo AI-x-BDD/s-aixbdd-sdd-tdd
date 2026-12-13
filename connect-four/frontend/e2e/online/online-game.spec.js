@@ -723,3 +723,26 @@ test('FE-01 雙頁確認、撞擊與復原：對手恢復後立刻下棋仍能�
     expect(await other.evaluate(() => window.drops.hits.length)).toBe(1)
   })
 })
+
+test('FE-01 雙頁確認、撞擊與復原：重整不補播，允許播放時能聽見對手下一手', async ({ browser, baseURL }) => {
+  // Arrange
+  await twoPlayers(browser, baseURL, async (host, guest) => {
+    await openWithSound(host, guest)
+    const [first, other] = await start(host, guest)
+
+    // Act 1
+    await other.reload()
+
+    // Assert 1
+    await expect(empty(other)).toHaveCount(42)
+    expect(await other.evaluate(() => window.notes)).toEqual([])
+
+    // Act 2
+    await column(first, 4).click()
+
+    // Assert 2
+    await expect(empty(other)).toHaveCount(41)
+    await expect(column(other, 4)).toBeEnabled()
+    expect(await other.evaluate(() => window.notes.length)).toBe(2)
+  })
+})
