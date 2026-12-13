@@ -847,7 +847,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
   - **Must Read**
     - `testplan.md` → 測試組「後端測試」、測試組「前端畫面測試」 — Why：對照原模式的實際回歸與執行範圍
 
-- [ ] T131 [非 TDD] 更新 `connect-four/README.md`，記錄線上模式啟動、獨立 MySQL 設定、真 HTTP 與雙頁測試命令，執行含線上模式的完整測試及 JaCoCo，記錄實際結果（research §1、§5）。原因：執行指南與整體驗收紀錄
+- [X] T131 [非 TDD] 更新 `connect-four/README.md`，記錄線上模式啟動、獨立 MySQL 設定、真 HTTP 與雙頁測試命令，執行含線上模式的完整測試及 JaCoCo，記錄實際結果（research §1、§5）。原因：執行指南與整體驗收紀錄
   - **Must Read**
     - `research.md` → §1、§5 — Why：文件命令與試驗環境
     - `testplan.md` → NF-01 — Why：對照兩頁同步驗證結果
