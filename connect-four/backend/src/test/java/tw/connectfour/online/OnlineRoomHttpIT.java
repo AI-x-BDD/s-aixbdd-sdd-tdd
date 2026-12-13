@@ -220,6 +220,28 @@ class OnlineRoomHttpIT {
         assertThat(room.at("/members/1/id")).isEqualTo(pair.room().at("/members/1/id"));
     }
 
+    @Test
+    @DisplayName("BE-07 房外身分不能取得房間")
+    void anotherRoomsMemberCannotReadThisRoom() throws Exception {
+        // 準備
+        var pair = createPair();
+        String outsider = credential();
+        createRoom(outsider, "小張");
+
+        // 執行
+        var response = post(pair.path() + "/sync", outsider, Map.of());
+
+        // 驗證
+        assertThat(response.statusCode()).isEqualTo(404);
+        var rejected = JSON.readTree(response.body());
+        assertThat(rejected.path("code").asText()).isEqualTo("ROOM_NOT_FOUND");
+        assertThat(rejected.has("members")).isFalse();
+        assertThat(response.body()).doesNotContain("小林", "小周");
+        var current = post(pair.path() + "/sync", pair.host(), Map.of());
+        assertThat(current.statusCode()).isEqualTo(200);
+        assertThat(JSON.readTree(current.body()).required("members")).isEqualTo(pair.room().required("members"));
+    }
+
     private static JsonNode ready(Pair pair, String credential, UUID operation) throws Exception {
         var response = post(pair.path() + "/ready", credential, Map.of("operationId", operation));
         assertThat(response.statusCode()).isEqualTo(200);
