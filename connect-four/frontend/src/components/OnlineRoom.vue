@@ -43,6 +43,11 @@ function scheduleSync() {
   }
 }
 
+function handleFailure(failure) {
+  if (roomId.value && failure instanceof TypeError) reconnecting.value = true
+  else error.value = failure.message
+}
+
 async function syncRoom() {
   const request = new AbortController()
   syncRequest = request
@@ -54,8 +59,7 @@ async function syncRoom() {
     }
   } catch (failure) {
     if (request.signal.aborted) return
-    if (failure instanceof TypeError) reconnecting.value = true
-    else error.value = failure.message
+    handleFailure(failure)
   } finally {
     if (syncRequest === request) syncRequest = undefined
     scheduleSync()
@@ -92,8 +96,7 @@ async function send(path, fields) {
     }
     return response.receipt
   } catch (failure) {
-    if (room.value && failure instanceof TypeError) reconnecting.value = true
-    else error.value = failure.message
+    handleFailure(failure)
   } finally {
     busy.value = false
     scheduleSync()
