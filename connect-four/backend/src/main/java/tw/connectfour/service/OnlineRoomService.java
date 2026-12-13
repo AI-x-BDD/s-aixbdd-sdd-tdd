@@ -7,6 +7,7 @@ import java.sql.SQLException;
 import java.time.Clock;
 import java.util.Base64;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 import org.springframework.beans.factory.ObjectProvider;
@@ -80,6 +81,30 @@ public class OnlineRoomService {
             }
         }
         throw new IllegalStateException("無法分配線上房碼");
+    }
+
+    public CommandResponse join(String authorization, UUID operationId, String roomCode, String nickname) {
+        byte[] tokenHash = identify(authorization);
+        if (operationId == null || roomCode == null || roomCode.isBlank() || roomCode.length() > 16
+                || nickname == null || nickname.isBlank() || nickname.codePointCount(0, nickname.length()) > 255) {
+            throw new Rejected(400, "INVALID_REQUEST", "請檢查房碼及暱稱。");
+        }
+        UUID memberId = UUID.randomUUID();
+        try {
+            var room = store.joinRoom(roomCode, memberId, nickname, tokenHash, clock.instant()).orElseThrow();
+            var members = room.members().stream()
+                    .map(member -> new RoomMember(member.id(), member.nickname(),
+                            member.seat().name().toLowerCase(Locale.ROOT), member.ready(), "online"))
+                    .toList();
+            var snapshot = new RoomSnapshot(room.id(), room.code(), room.revision(), room.status(),
+                    memberId, members, null, List.of());
+            return new CommandResponse(new Receipt(operationId, "join_room", room.id(), "ROOM_JOINED", memberId), snapshot);
+        } catch (SQLException error) {
+            if (store.isDuplicate(error)) {
+                throw new Rejected(409, "SEAT_ALREADY_BOUND", "這個訪客憑證已入座。");
+            }
+            throw new IllegalStateException("無法加入線上房間", error);
+        }
     }
 
     private String newRoomCode() {

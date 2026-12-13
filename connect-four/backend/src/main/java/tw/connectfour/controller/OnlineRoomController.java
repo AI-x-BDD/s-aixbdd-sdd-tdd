@@ -20,6 +20,7 @@ import tw.connectfour.service.OnlineRoomService.CommandResponse;
 @RequestMapping("/api/online/rooms")
 class OnlineRoomController {
     record CreateRequest(UUID operationId, String nickname) {}
+    record JoinRequest(UUID operationId, String roomCode, String nickname) {}
 
     private final OnlineRoomService rooms;
 
@@ -33,5 +34,13 @@ class OnlineRoomController {
             @RequestBody CreateRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).cacheControl(CacheControl.noStore())
                 .body(rooms.create(authorization, request.operationId(), request.nickname()));
+    }
+
+    @PostMapping("/join")
+    ResponseEntity<CommandResponse> joinOnlineRoom(
+            @RequestHeader(value = "Authorization", required = false) String authorization,
+            @RequestBody JoinRequest request) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(rooms.join(authorization, request.operationId(), request.roomCode(), request.nickname()));
     }
 }

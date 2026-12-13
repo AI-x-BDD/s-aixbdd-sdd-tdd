@@ -8,6 +8,7 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 
 public final class OnlineRoomStore {
@@ -29,6 +30,8 @@ public final class OnlineRoomStore {
 
     public record Member(UUID id, String nickname, Seat seat, boolean ready) {}
 
+    public record Room(UUID id, String code, long revision, String status, List<Member> members) {}
+
     public record Move(UUID gameId, int turn, int column) {}
 
     public static final class RoomCodeTaken extends SQLException {
@@ -36,6 +39,8 @@ public final class OnlineRoomStore {
             super(cause);
         }
     }
+
+    public static final class SeatUnavailable extends SQLException {}
 
     private final Connections connections;
 
@@ -127,8 +132,13 @@ public final class OnlineRoomStore {
     }
 
     public List<Member> members(UUID roomId) throws SQLException {
-        try (var connection = connections.open();
-                var query = connection.prepareStatement("""
+        try (var connection = connections.open()) {
+            return members(connection, roomId);
+        }
+    }
+
+    private List<Member> members(Connection connection, UUID roomId) throws SQLException {
+        try (var query = connection.prepareStatement("""
                         SELECT id, nickname, active_seat, ready
                         FROM online_room_members WHERE room_id = ? AND active_seat IS NOT NULL
                         ORDER BY active_seat
@@ -144,6 +154,37 @@ public final class OnlineRoomStore {
                 return List.copyOf(members);
             }
         }
+    }
+
+    public Optional<Room> joinRoom(String code, UUID memberId, String nickname, byte[] tokenHash, Instant now)
+            throws SQLException {
+        return write(connection -> {
+            try (var find = connection.prepareStatement("""
+                    SELECT id, room_code, revision, status FROM online_rooms WHERE room_code = ? FOR UPDATE
+                    """)) {
+                find.setString(1, code);
+                try (var row = find.executeQuery()) {
+                    if (!row.next()) {
+                        return Optional.empty();
+                    }
+                    UUID id = UUID.fromString(row.getString("id"));
+                    String status = row.getString("status");
+                    var currentMembers = members(connection, id);
+                    if (!status.equals("waiting") || currentMembers.size() >= 2) {
+                        throw new SeatUnavailable();
+                    }
+                    Seat seat = currentMembers.stream().anyMatch(member -> member.seat() == Seat.A) ? Seat.B : Seat.A;
+                    insertMember(connection, id, memberId, nickname, seat, tokenHash, now);
+                    try (var update = connection.prepareStatement(
+                            "UPDATE online_rooms SET revision = revision + 1 WHERE id = ?")) {
+                        update.setString(1, id.toString());
+                        update.executeUpdate();
+                    }
+                    return Optional.of(new Room(id, row.getString("room_code"), row.getLong("revision") + 1,
+                            status, members(connection, id)));
+                }
+            }
+        });
     }
 
     public void createGame(UUID roomId, UUID gameId, UUID firstMemberId, Instant now) throws SQLException {
