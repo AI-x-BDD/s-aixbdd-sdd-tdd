@@ -473,7 +473,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
     - `testplan.md` → FE-02 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
     - `ui/plan.md` → §3.3、§4、§5 — Why：使用操作名稱、狀態和回饋文字
 
-- [ ] T073 [US1] /tdd 綠燈 FE-02 在 `connect-four/frontend/src/onlineRoomSnapshot.js`、`connect-four/frontend/src/components/OnlineRoom.vue` 抽出並套用快照版本比較，拒絕「舊畫面晚到」，依案例驗證綠燈（FR-004、US1 驗收情境 5）
+- [X] T073 [US1] /tdd 綠燈 FE-02 在 `connect-four/frontend/src/onlineRoomSnapshot.js`、`connect-four/frontend/src/components/OnlineRoom.vue` 抽出並套用快照版本比較，拒絕「舊畫面晚到」，依案例驗證綠燈（FR-004、US1 驗收情境 5）
   - **Must Read**
     - `testplan.md` → FE-02 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
     - `ui/plan.md` → §3.3、§4、§5 — Why：使用操作名稱、狀態和回饋文字

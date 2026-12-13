@@ -2,6 +2,7 @@
 import { computed, onUnmounted, ref } from 'vue'
 import GameBoard from './GameBoard.vue'
 import { createOnlineCredential, onlineRequest } from '../onlineGameApi.js'
+import { mergeOnlineRoomSnapshot } from '../onlineRoomSnapshot.js'
 
 defineEmits(['back'])
 
@@ -45,7 +46,7 @@ async function syncRoom() {
   syncRequest = request
   try {
     const latest = await onlineRequest(credential, `/${room.value.id}/sync`, undefined, request.signal)
-    if (!request.signal.aborted) room.value = latest
+    if (!request.signal.aborted) room.value = mergeOnlineRoomSnapshot(room.value, latest)
   } catch {
     // 下一次同步會重新查詢。
   } finally {
@@ -68,7 +69,7 @@ async function send(path, fields) {
   syncRequest?.abort()
   try {
     const response = await onlineRequest(credential, path, { ...fields, operationId: crypto.randomUUID() })
-    room.value = response.room
+    if (!disposed) room.value = mergeOnlineRoomSnapshot(room.value, response.room)
     return response.receipt
   } catch (failure) {
     error.value = failure.message
