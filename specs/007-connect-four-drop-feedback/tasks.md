@@ -97,7 +97,7 @@ description: "Task list for 落子手感 implementation"
     - `testplan.md` → FE-02 — Why：依具體步驟和輸出驗證
     - `ui/plan.md` → §3.3、§4、§5 — Why：沿用操作與狀態文字
 
-- [ ] T006 [US2] /tdd 重構 FE-02 檢查 `connect-four/frontend/src/App.vue`、`connect-four/frontend/src/components/GameBoard.vue`、`connect-four/frontend/src/dropAudio.js` 與 `connect-four/frontend/e2e/feedback.spec.js` 的重複邏輯，保持測試通過（FR-004、FR-005、SC-003）
+- [X] T006 [US2] /tdd 重構 FE-02 檢查 `connect-four/frontend/src/App.vue`、`connect-four/frontend/src/components/GameBoard.vue`、`connect-four/frontend/src/dropAudio.js` 與 `connect-four/frontend/e2e/feedback.spec.js` 的重複邏輯，保持測試通過（FR-004、FR-005、SC-003）
   - **Must Read**
     - `testplan.md` → FE-02 — Why：依具體步驟和輸出驗證
     - `ui/plan.md` → §3.3、§4、§5 — Why：沿用操作與狀態文字
