@@ -807,7 +807,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
     - `testplan.md` → BE-31 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
     - `contracts/openapi.yaml` → `sendOnlineMessage` — Why：採用該操作的請求、結果與拒絕語意
 
-- [ ] T125 [US3] /tdd 綠燈 BE-31 在 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomErrorHandler.java` 拒絕空白或超限的文字並回覆 INVALID_MESSAGE（POST /api/online/rooms/{roomId}/messages `sendOnlineMessage`），依案例驗證綠燈（FR-013、US3 驗收情境 2）
+- [X] T125 [US3] /tdd 綠燈 BE-31 在 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomErrorHandler.java` 拒絕空白或超限的文字並回覆 INVALID_MESSAGE（POST /api/online/rooms/{roomId}/messages `sendOnlineMessage`），依案例驗證綠燈（FR-013、US3 驗收情境 2）
   - **Must Read**
     - `testplan.md` → BE-31 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
     - `contracts/openapi.yaml` → `sendOnlineMessage` — Why：採用該操作的請求、結果與拒絕語意

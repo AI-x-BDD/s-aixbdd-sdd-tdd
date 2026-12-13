@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.function.IntSupplier;
+import java.util.regex.Pattern;
 
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
@@ -23,6 +24,7 @@ import tw.connectfour.domain.OnlineRoom;
 import tw.connectfour.domain.OnlineRoom.GameSnapshot;
 import tw.connectfour.persistence.OnlineRoomStore;
 import tw.connectfour.persistence.OnlineRoomStore.Admission;
+import tw.connectfour.persistence.OnlineRoomStore.InvalidMessage;
 import tw.connectfour.persistence.OnlineRoomStore.Room;
 import tw.connectfour.persistence.OnlineRoomStore.OperationMismatch;
 import tw.connectfour.persistence.OnlineRoomStore.RoomCodeTaken;
@@ -63,6 +65,7 @@ public class OnlineRoomService {
     }
 
     private static final String ROOM_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    private static final Pattern MESSAGE_TEXT = Pattern.compile("\\S", Pattern.UNICODE_CHARACTER_CLASS);
     private final SecureRandom random = new SecureRandom();
     private final Clock clock;
     private final OnlineRoomStore store;
@@ -208,16 +211,23 @@ public class OnlineRoomService {
         }
         try {
             byte[] requestHash = hash(("send_message:" + roomId + ":" + body).getBytes(StandardCharsets.UTF_8));
-            var sent = store.sendMessageSnapshot(roomId, tokenHash, operationId, requestHash, body, clock.instant())
+            var sent = store.sendMessageSnapshot(roomId, tokenHash, operationId, requestHash,
+                    validMessage(body) ? body : null, clock.instant())
                     .orElseThrow(this::roomNotFound);
             var receipt = new Receipt(operationId, "send_message", roomId, sent.receipt().outcomeCode(),
                     null, null, null, null, null, sent.receipt().messageNumber());
             return new CommandResponse(receipt, snapshot(sent));
+        } catch (InvalidMessage error) {
+            throw new Rejected(400, "INVALID_MESSAGE", "請輸入 1 至 100 字的訊息");
         } catch (OperationMismatch error) {
             throw operationMismatch();
         } catch (SQLException error) {
             throw new IllegalStateException("無法儲存房內訊息", error);
         }
+    }
+
+    private boolean validMessage(String body) {
+        return body != null && body.codePointCount(0, body.length()) <= 100 && MESSAGE_TEXT.matcher(body).find();
     }
 
     public RoomSnapshot sync(String authorization, UUID roomId) {

@@ -96,6 +96,9 @@ public final class OnlineRoomStore {
             if (member.isEmpty()) {
                 return Optional.empty();
             }
+            if (body == null) {
+                throw new InvalidMessage();
+            }
             var row = locked.get();
             var prior = readReceipt(connection, tokenHash, operationId, requestHash);
             ReceiptData receipt;
@@ -153,6 +156,7 @@ public final class OnlineRoomStore {
                 JOIN online_room_members ON online_room_members.id = sender_member_id
                 WHERE online_messages.room_id = ?
                 ORDER BY message_number
+                FOR SHARE
                 """)) {
             query.setString(1, roomId.toString());
             try (var rows = query.executeQuery()) {
@@ -177,6 +181,7 @@ public final class OnlineRoomStore {
 
     public static final class SeatUnavailable extends SQLException {}
     public static final class OperationMismatch extends SQLException {}
+    public static final class InvalidMessage extends IllegalArgumentException {}
 
     private final Connections connections;
 
@@ -641,6 +646,7 @@ public final class OnlineRoomStore {
         try (var query = connection.prepareStatement("""
                 SELECT id FROM online_room_members
                 WHERE room_id = ? AND token_hash = ? AND active_seat IS NOT NULL
+                FOR SHARE
                 """)) {
             query.setString(1, roomId.toString());
             query.setBytes(2, tokenHash);
