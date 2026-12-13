@@ -114,7 +114,7 @@ description: "Task list for 落子手感 implementation"
     - `testplan.md` → FE-03 — Why：依具體步驟和輸出驗證
     - `ui/plan.md` → §3.3、§4、§5 — Why：沿用操作與狀態文字
 
-- [ ] T009 [US2] /tdd 重構 FE-03 檢查 `connect-four/frontend/src/dropAudio.js` 與 `connect-four/frontend/e2e/feedback.spec.js` 的重複邏輯，保持測試通過（FR-005）
+- [X] T009 [US2] /tdd 重構 FE-03 檢查 `connect-four/frontend/src/dropAudio.js` 與 `connect-four/frontend/e2e/feedback.spec.js` 的重複邏輯，保持測試通過（FR-005）
   - **Must Read**
     - `testplan.md` → FE-03 — Why：依具體步驟和輸出驗證
     - `ui/plan.md` → §3.3、§4、§5 — Why：沿用操作與狀態文字
