@@ -223,6 +223,47 @@ class GameHttpTest {
         assertThat(move.required("turnNumber").asInt()).isEqualTo(turn);
     }
 
+    @Test
+    @DisplayName("BE-22 機器人對局玩家勝利後不加手")
+    void stopsRobotReplyAfterPlayerWins() {
+        // Arrange 準備
+        var created = createGame("ROBOT");
+        assertThat(created.getStatusCode().value()).isEqualTo(201);
+        var path = "/api/games/" + created.getBody().required("gameId").asText();
+        int turn = 1;
+        for (int column : new int[] {4, 6, 5}) {
+            var response = playMove(path, column, turn);
+            assertThat(response.getStatusCode().value()).isEqualTo(200);
+            turn += 2;
+        }
+
+        // Act 執行
+        var response = playMove(path, 7, 7);
+
+        // Assert 驗證
+        assertThat(response.getStatusCode().value()).isEqualTo(200);
+        var body = response.getBody();
+        var moves = body.required("moves");
+        var game = body.required("game");
+        assertThat(moves).hasSize(1);
+        assertMove(moves.required(0), "FIRST", 7, 6, 7);
+        assertThat(game.required("result").asText()).isEqualTo("WIN");
+        assertThat(game.required("winner").asText()).isEqualTo("FIRST");
+        assertThat(game.required("nextParticipant").isNull()).isTrue();
+        assertThat(game.required("turnNumber").isNull()).isTrue();
+        var rows = new String[] {".......", ".......", ".......", "...B...", "...B...", "..BAAAA"};
+        for (int row = 0; row < 6; row++) {
+            for (int column = 0; column < 7; column++) {
+                String expected = switch (rows[row].charAt(column)) {
+                    case 'A' -> "FIRST";
+                    case 'B' -> "SECOND";
+                    default -> "null";
+                };
+                assertThat(game.required("board").required(row).required(column).asText()).isEqualTo(expected);
+            }
+        }
+    }
+
     private ResponseEntity<JsonNode> createGame(String mode) {
         return client.postForEntity("/api/games", Map.of("mode", mode), JsonNode.class);
     }
