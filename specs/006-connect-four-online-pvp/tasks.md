@@ -913,3 +913,72 @@ description: "四子棋線上雙人對戰實作任務清單"
 - 讀過既有 `connect-four/frontend/e2e/game.spec.js` 的 FE-01、FE-02、FE-04、FE-06 與既有 `connect-four/backend/src/test/java/tw/connectfour/GameHttpTest.java` 的 BE-11～BE-16、BE-21～BE-22。它們以原有按鈕與 API 斷言行為，線上入口不改這些行為。
 
 - 待確認 1：`contracts/openapi.yaml` 的 Error.code 包含 MISSING_CREDENTIAL、OPERATION_MISMATCH、SEAT_ALREADY_BOUND 等狀態。`ui/plan.md` §5 目前主要描述房碼、棋步、訊息及重連結果，未逐一描述這些錯誤。影響 T070、T116、T128。補齊 UI 回饋前，保留目前已確認的操作與回退路徑，服務拒絕時使用合約的繁體中文訊息，暫不自行定義重試或清除身分的行為。
+
+---
+
+## Phase 7: Convergence
+
+**Purpose**: 處理 `convergence.md` 第 2 輪的附加任務（G14、G15、G16、G17、G18、G19、G20、G21、G22、G23、G24、G25）
+
+- [ ] T132 [非 TDD] 依模式標示版面測試案例編號。修改 `connect-four/frontend/e2e/game.spec.js`（FR-004、G14）。原因：convergence 缺口
+  - **Must Read**
+    - `convergence.md` → G14 — Why：game.spec.js 的處理位置與剩餘工作，依模式標示版面測試案例編號
+    - `ui/plan.md` → §2 — Why：核對該項上游規則與驗收範圍
+    - `spec.md` → FR-004 — Why：確認適用行為
+- [ ] T133 [非 TDD] 補齊線上測試的繁中情境註解。修改 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java`、`connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomStoreIT.java`、`connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomTest.java`、`connect-four/frontend/e2e/online/online-game.spec.js`（FR-016、G15）。原因：convergence 缺口
+  - **Must Read**
+    - `convergence.md` → G15 — Why：OnlineRoomHttpIT.java 的處理位置與剩餘工作，補齊線上測試的繁中情境註解
+    - `testplan.md` → BE-20、DB-03、DO-01、FE-03 — Why：核對該項上游規則與驗收範圍
+    - `spec.md` → FR-016 — Why：確認適用行為
+- [ ] T134 [非 TDD] 失席後只回放原準備回執。修改 `connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java`（FR-007、FR-016、G16）。原因：convergence 缺口
+  - **Must Read**
+    - `convergence.md` → G16 — Why：OnlineRoomStore.java 的處理位置與剩餘工作，失席後只回放原準備回執
+    - `contracts/openapi.yaml` → readyOnlineRoom — Why：核對該項上游規則與驗收範圍
+    - `spec.md` → FR-007、FR-016 — Why：確認適用行為
+- [ ] T135 [非 TDD] 失席後只回放原聊天回執。修改 `connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java`（FR-012、FR-013、FR-015、FR-016、G17）。原因：convergence 缺口
+  - **Must Read**
+    - `convergence.md` → G17 — Why：OnlineRoomStore.java 的處理位置與剩餘工作，失席後只回放原聊天回執
+    - `contracts/openapi.yaml` → sendOnlineMessage — Why：核對該項上游規則與驗收範圍
+    - `spec.md` → FR-012、FR-013、FR-015、FR-016 — Why：確認適用行為
+- [ ] T136 [非 TDD] 房滿拒絕後重送維持原結果。修改 `connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java`（FR-002、FR-016、G18）。原因：convergence 缺口
+  - **Must Read**
+    - `convergence.md` → G18 — Why：OnlineRoomStore.java 的處理位置與剩餘工作，房滿拒絕後重送維持原結果
+    - `contracts/openapi.yaml` → joinOnlineRoom — Why：核對該項上游規則與驗收範圍
+    - `spec.md` → FR-002、FR-016 — Why：確認適用行為
+- [ ] T137 [非 TDD] 建房與加入結果未明時沿用原操作並支援稍後處理。修改 `connect-four/frontend/src/App.vue`、`connect-four/frontend/src/components/OnlineRoom.vue`、`connect-four/frontend/src/onlineGameApi.js`、`connect-four/frontend/e2e/online/online-game.spec.js`（FR-001、FR-016、G19）。原因：convergence 缺口
+  - **Must Read**
+    - `convergence.md` → G19 — Why：App.vue 的處理位置與剩餘工作，建房與加入結果未明時沿用原操作並支援稍後處理
+    - `ui/plan.md` → §3.3、§4、§5 — Why：核對該項上游規則與驗收範圍
+    - `spec.md` → FR-001、FR-016 — Why：確認適用行為
+- [ ] T138 [非 TDD] 依明確拒絕原因保留輸入並提供恢復操作。修改 `connect-four/frontend/src/App.vue`、`connect-four/frontend/src/components/OnlineRoom.vue`、`connect-four/frontend/src/onlineGameApi.js`、`connect-four/frontend/src/components/OnlineChat.vue`、`connect-four/frontend/e2e/online/online-game.spec.js`（FR-011、FR-016、G20）。原因：convergence 缺口
+  - **Must Read**
+    - `convergence.md` → G20 — Why：App.vue 的處理位置與剩餘工作，依明確拒絕原因保留輸入並提供恢復操作
+    - `ui/plan.md` → §3.3、§4、§5 — Why：核對該項上游規則與驗收範圍
+    - `spec.md` → FR-011、FR-016 — Why：確認適用行為
+- [ ] T139 [非 TDD] 標示雙席身分、準備狀態與先後手。修改 `connect-four/frontend/src/components/OnlineRoom.vue`、`connect-four/frontend/e2e/online/online-game.spec.js`（FR-003、FR-004、G21）。原因：convergence 缺口
+  - **Must Read**
+    - `convergence.md` → G21 — Why：OnlineRoom.vue 的處理位置與剩餘工作，標示雙席身分、準備狀態與先後手
+    - `ui/plan.md` → §4 — Why：核對該項上游規則與驗收範圍
+    - `spec.md` → FR-003、FR-004 — Why：確認適用行為
+- [ ] T140 [非 TDD] 暱稱及房碼錯誤在欄下回饋。修改 `connect-four/frontend/src/components/OnlineRoom.vue`、`connect-four/frontend/e2e/online/online-game.spec.js`（FR-001、FR-002、G22）。原因：convergence 缺口
+  - **Must Read**
+    - `convergence.md` → G22 — Why：OnlineRoom.vue 的處理位置與剩餘工作，暱稱及房碼錯誤在欄下回饋
+    - `ui/plan.md` → §5 — Why：核對該項上游規則與驗收範圍
+    - `spec.md` → FR-001、FR-002 — Why：確認適用行為
+- [ ] T141 [非 TDD] 發訊及再次準備先在鎖內裁定原期限。修改 `connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java`（FR-009、FR-010、G23）。原因：convergence 缺口
+  - **Must Read**
+    - `convergence.md` → G23 — Why：OnlineRoomStore.java 的處理位置與剩餘工作，發訊及再次準備先在鎖內裁定原期限
+    - `research.md` → §4 — Why：核對該項上游規則與驗收範圍
+    - `spec.md` → FR-009、FR-010 — Why：確認適用行為
+- [ ] T142 [非 TDD] 將落子錯誤顯示於棋盤上方。修改 `connect-four/frontend/src/components/OnlineRoom.vue`、`connect-four/frontend/e2e/online/online-game.spec.js`（FR-004、FR-005、G24）。原因：convergence 缺口
+  - **Must Read**
+    - `convergence.md` → G24 — Why：OnlineRoom.vue 的處理位置與剩餘工作，將落子錯誤顯示於棋盤上方
+    - `ui/plan.md` → §5 — Why：核對該項上游規則與驗收範圍
+    - `spec.md` → FR-004、FR-005 — Why：確認適用行為
+- [ ] T143 [非 TDD] 隔離無效房碼情境並核對房間與席位數。修改 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java`、`connect-four/backend/src/test/java/tw/connectfour/online/OnlineTestEnvironment.java`（FR-002、G25）。原因：convergence 缺口
+  - **Must Read**
+    - `convergence.md` → G25 — Why：OnlineRoomHttpIT.java 的處理位置與剩餘工作，隔離無效房碼情境並核對房間與席位數
+    - `testplan.md` → BE-03 — Why：核對該項上游規則與驗收範圍
+    - `spec.md` → FR-002 — Why：確認適用行為
+
+**Checkpoint**: convergence.md 第 2 輪的附加任務完成，可以再執行 converge
