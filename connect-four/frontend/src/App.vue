@@ -62,9 +62,21 @@ async function startGame(mode) {
   }
 }
 
+function presentGame(snapshot) {
+  game.value = snapshot
+  if (snapshot.result === 'WIN') {
+    const local = snapshot.mode === 'LOCAL'
+    const won = local || snapshot.winner === 'FIRST'
+    const title = local ? `${names.value[snapshot.winner]} 贏了！` : won ? '你贏了！' : '機器人獲勝！'
+    finale.value.show(title, '完成連四', won)
+  } else if (snapshot.result === 'DRAW') {
+    finale.value.show('和局', '棋盤已滿', false)
+  }
+}
+
 async function refreshGame() {
   try {
-    game.value = await api.getGame(game.value.gameId)
+    presentGame(await api.getGame(game.value.gameId))
     needsSync.value = false
     return true
   } catch (error) {
@@ -89,6 +101,7 @@ async function play(column) {
   try {
     if (needsSync.value) {
       if (!await refreshGame()) return
+      if (game.value.result !== 'IN_PROGRESS') return
       if (game.value.turnNumber !== priorTurn) {
         errorMessage.value = '回合已更新，請查看最新棋盤。'
         return
@@ -103,15 +116,7 @@ async function play(column) {
       displayedBoard.value[move.row - 1][move.column - 1] = move.participant
       await board.value.animateDrop(move)
     }
-    game.value = snapshot
-    if (snapshot.result === 'WIN') {
-      const local = snapshot.mode === 'LOCAL'
-      const won = local || snapshot.winner === 'FIRST'
-      const title = local ? `${names.value[snapshot.winner]} 贏了！` : won ? '你贏了！' : '機器人獲勝！'
-      finale.value.show(title, '完成連四', won)
-    } else if (snapshot.result === 'DRAW') {
-      finale.value.show('和局', '棋盤已滿', false)
-    }
+    presentGame(snapshot)
   } catch (error) {
     switch (error.code) {
       case 'COLUMN_FULL':

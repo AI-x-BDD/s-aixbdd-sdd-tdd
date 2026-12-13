@@ -36,6 +36,7 @@ const submittingMove = ref(false)
 const moveError = ref('')
 const board = ref(null)
 const finale = ref(null)
+const liveEnding = ref(false)
 const confirmation = ref(null)
 const error = ref('')
 const chatError = ref('')
@@ -148,7 +149,10 @@ async function presentRoom(incoming) {
       animating.value = false
     }
   }
-  if (ended && !disposed) announceResult()
+  if (ended && !disposed) {
+    liveEnding.value = true
+    announceResult()
+  }
 }
 
 async function syncRoom() {
@@ -414,7 +418,7 @@ async function play(column) {
         <p v-if="moveError && !game.result && !reconnecting && room.status !== 'paused'" role="alert">{{ moveError }}</p>
         <p v-if="submittingMove" role="status">正在確認落子…</p>
       </div>
-      <GameBoard ref="board" :winner="markedWinner" :cells="cells" :names="names" :disabled="busy || !!notice || reconnecting || animating || !myTurn"
+      <GameBoard ref="board" :winner="markedWinner" :pulse-win="liveEnding" :cells="cells" :names="names" :disabled="busy || !!notice || reconnecting || animating || !myTurn"
         :participant="myTurn ? pieceForSeat(me.assignedSeat) : null" @play="play" />
     </div>
   </section>

@@ -9,6 +9,7 @@ const props = defineProps({
   names: { type: Object, required: true },
   disabled: Boolean,
   winner: { type: String, default: null },
+  pulseWin: { type: Boolean, default: true },
   participant: { type: String, default: null },
 })
 
@@ -98,7 +99,7 @@ defineExpose({ animateDrop })
         :aria-label="`${names[participant]} 待落棋子`"
       ></span>
     </div>
-    <div ref="board" class="board" role="grid" aria-label="四子棋棋盤">
+    <div ref="board" class="board" :class="{ celebrating: winner && pulseWin }" role="grid" aria-label="四子棋棋盤">
       <div v-for="(row, r) in cells" :key="r" class="board-row" role="row">
         <div
           v-for="(piece, c) in row"
@@ -205,7 +206,7 @@ defineExpose({ animateDrop })
   box-shadow: inset 0 0 0 2px #482c18, 0 0 12px #ffbe45b0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .cell[aria-description] .piece { animation: celebrate .52s ease-in-out 2; }
+  .celebrating .cell[aria-description] .piece { animation: celebrate .52s ease-in-out 2; }
 }
 @keyframes celebrate {
   50% { filter: brightness(1.25); outline-color: #fff9d5; }
