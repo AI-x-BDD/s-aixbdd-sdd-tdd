@@ -8,9 +8,20 @@ import { mergeOnlineRoomSnapshot } from '../onlineRoomSnapshot.js'
 const emit = defineEmits(['back'])
 
 const pending = ref(pendingEntry())
-const nickname = ref(pending.value?.fields.nickname ?? '')
-const invitation = ref(pending.value?.fields.roomCode ?? '')
-const entering = ref(pending.value?.path === '/join' ? 'join' : 'create')
+const recoveryKey = 'connect-four-online-recovery'
+const saved = JSON.parse(sessionStorage.getItem(recoveryKey))
+const nickname = ref(pending.value?.fields.nickname ?? saved?.nickname ?? '')
+const invitation = ref(pending.value?.fields.roomCode ?? saved?.invitation ?? '')
+const entering = ref(pending.value?.path === '/join' ? 'join' : saved?.entering ?? 'create')
+const draft = ref(saved?.draft ?? '')
+const notices = {
+  MISSING_CREDENTIAL: ['無法確認你的身分', '目前的訪客身分已失效。使用新身分後，可能無法回到原本的對局。'],
+  OPERATION_MISMATCH: ['操作內容已變更', '這次操作與上次送出的內容不同。'],
+  SEAT_ALREADY_BOUND: ['已有房間紀錄', '這個訪客身分曾經加入過房間。'],
+}
+const rejection = ref(saved?.code ?? '')
+const notice = computed(() => notices[rejection.value])
+const changeDialog = ref(null)
 const room = ref(null)
 const busy = ref(false)
 const roomId = ref(savedOnlineRoom())
@@ -20,7 +31,7 @@ const board = ref(null)
 const confirmation = ref(null)
 const error = ref('')
 const chatError = ref('')
-const credential = onlineCredential()
+let credential = onlineCredential()
 let syncTimer
 let syncRequest
 let disposed = false
@@ -42,17 +53,49 @@ const cells = computed(() => game.value?.board.map((row) => row.map(pieceForSeat
 
 function scheduleSync() {
   clearTimeout(syncTimer)
-  if (!disposed && roomId.value && !busy.value) {
+  if (!disposed && roomId.value && !busy.value && !notice.value) {
     syncTimer = setTimeout(syncRoom, 500)
   }
 }
 
 function handleFailure(failure) {
+  if (Object.hasOwn(notices, failure.code)) {
+    rejection.value = failure.code
+    reconnecting.value = false
+    return
+  }
   if (roomId.value && failure instanceof TypeError) reconnecting.value = true
   else error.value = failure.message
 }
 
+function clearNotice() {
+  rejection.value = ''
+  error.value = ''
+  sessionStorage.removeItem(recoveryKey)
+  scheduleSync()
+}
+
+function returnToMenu() {
+  sessionStorage.setItem(recoveryKey, JSON.stringify({
+    nickname: nickname.value, invitation: invitation.value, entering: entering.value,
+    draft: draft.value, code: rejection.value,
+  }))
+  emit('back')
+}
+
+function useNewIdentity() {
+  changeDialog.value.close()
+  syncRequest?.abort()
+  forgetRoom()
+  roomId.value = null
+  room.value = null
+  pendingMessage = undefined
+  credential = onlineCredential()
+  clearNotice()
+}
+
 async function syncRoom() {
+  if (syncRequest || !roomId.value || rejection.value === 'MISSING_CREDENTIAL') return
   const request = new AbortController()
   syncRequest = request
   try {
@@ -60,6 +103,7 @@ async function syncRoom() {
     if (!request.signal.aborted) {
       room.value = mergeOnlineRoomSnapshot(room.value, latest)
       reconnecting.value = false
+      if (notice.value) clearNotice()
     }
   } catch (failure) {
     if (request.signal.aborted) return
@@ -70,9 +114,11 @@ async function syncRoom() {
   }
 }
 
-if (roomId.value) syncRoom()
+if (roomId.value && !notice.value) syncRoom()
+else reconnecting.value = false
 
 function back() {
+  sessionStorage.removeItem(recoveryKey)
   forgetRoom()
   emit('back')
 }
@@ -84,7 +130,7 @@ onUnmounted(() => {
 })
 
 async function send(path, fields, { operationId, onFailure = handleFailure } = {}) {
-  if (busy.value) return
+  if (busy.value || notice.value) return
   busy.value = true
   error.value = ''
   clearTimeout(syncTimer)
@@ -110,7 +156,7 @@ async function send(path, fields, { operationId, onFailure = handleFailure } = {
 }
 
 async function sendChatMessage(body) {
-  if (busy.value || reconnecting.value) return false
+  if (busy.value || notice.value || reconnecting.value) return false
   chatError.value = ''
   if (pendingMessage?.body !== body) {
     pendingMessage = { body, operationId: crypto.randomUUID() }
@@ -118,7 +164,10 @@ async function sendChatMessage(body) {
   const receipt = await send(`/${roomId.value}/messages`, { body }, {
     operationId: pendingMessage.operationId,
     onFailure(failure) {
-      if (failure instanceof TypeError) {
+      if (Object.hasOwn(notices, failure.code)) {
+        pendingMessage = undefined
+        handleFailure(failure)
+      } else if (failure instanceof TypeError) {
         handleFailure(failure)
       } else {
         pendingMessage = undefined
@@ -131,7 +180,7 @@ async function sendChatMessage(body) {
 }
 
 async function enter() {
-  if (busy.value) return
+  if (busy.value || notice.value) return
   if (!pending.value) {
     const joining = entering.value === 'join'
     const fields = { nickname: nickname.value }
@@ -162,7 +211,7 @@ function ready() {
 }
 
 async function play(column) {
-  if (!myTurn.value || busy.value || reconnecting.value) return
+  if (!myTurn.value || busy.value || notice.value || reconnecting.value) return
   if (cells.value[0][column - 1] !== null) {
     error.value = '這一欄已滿'
     return
@@ -187,6 +236,32 @@ async function play(column) {
   <section :class="game ? 'online-match' : 'mode-menu'">
     <div class="online-details">
       <h1>線上雙人</h1>
+      <section v-if="notice" class="pause-notice" role="alert">
+        <strong>{{ notice[0] }}</strong>
+        <span>{{ notice[1] }}</span>
+        <template v-if="rejection === 'OPERATION_MISMATCH'">
+          <template v-if="roomId">
+            <span>請先確認目前的房間狀態。</span>
+            <button type="button" @click="syncRoom">更新房間狀態</button>
+          </template>
+          <button type="button" @click="clearNotice">返回</button>
+        </template>
+        <template v-else>
+          <template v-if="roomId && rejection === 'SEAT_ALREADY_BOUND'">
+            <span>你可以嘗試返回原房間。</span>
+            <button type="button" @click="syncRoom">返回原房間</button>
+          </template>
+          <button type="button" @click="changeDialog.showModal()">使用新身分</button>
+          <button type="button" @click="returnToMenu">返回選單</button>
+        </template>
+      </section>
+      <dialog ref="changeDialog" aria-label="切換訪客身分">
+        <p>新身分無法接管原座位，確定要切換嗎？</p>
+        <div class="online-actions">
+          <button type="button" autofocus @click="changeDialog.close()">取消</button>
+          <button type="button" @click="useNewIdentity">確認使用新身分</button>
+        </div>
+      </dialog>
       <p v-if="error" role="alert">{{ error }}</p>
       <p v-if="reconnecting && !game" role="status">重新連線中…</p>
       <template v-if="!roomId">
@@ -205,7 +280,7 @@ async function play(column) {
               <button type="button" @click="emit('back')">稍後處理</button>
             </div>
           </section>
-          <button v-else type="submit" :disabled="busy">{{ entering === 'join' ? '加入房間' : '建立房間' }}</button>
+          <button v-else type="submit" :disabled="busy || !!notice">{{ entering === 'join' ? '加入房間' : '建立房間' }}</button>
           <p v-if="busy" role="status">連線處理中…</p>
         </form>
       </template>
@@ -235,23 +310,23 @@ async function play(column) {
         </section>
         <div v-if="!game" class="online-actions">
           <button v-if="room.members.length === 2" type="button"
-            :disabled="busy || reconnecting || me?.ready" @click="ready">準備</button>
-          <button type="button" :disabled="busy || reconnecting" @click="leave">離開房間</button>
+            :disabled="busy || !!notice || reconnecting || me?.ready" @click="ready">準備</button>
+          <button type="button" :disabled="busy || !!notice || reconnecting" @click="leave">離開房間</button>
         </div>
         <template v-else-if="!game.result">
-          <button type="button" :disabled="busy || reconnecting" @click="confirmation.showModal()">離開對局</button>
+          <button type="button" :disabled="busy || !!notice || reconnecting" @click="confirmation.showModal()">離開對局</button>
           <dialog ref="confirmation" aria-labelledby="leave-title">
             <p id="leave-title">離開這局會視為認輸。</p>
             <div class="online-actions">
               <button type="button" autofocus @click="confirmation.close()">取消</button>
-              <button type="button" :disabled="busy || reconnecting" @click="leave">確認離開</button>
+              <button type="button" :disabled="busy || !!notice || reconnecting" @click="leave">確認離開</button>
             </div>
           </dialog>
         </template>
-        <OnlineChat :messages="room.messages" :disabled="busy || reconnecting" :error="chatError"
+        <OnlineChat v-model="draft" :messages="room.messages" :disabled="busy || !!notice || reconnecting" :error="chatError"
           :send-message="sendChatMessage" />
       </template>
-      <button v-if="!pending && (!room || game?.result)" type="button" :disabled="busy"
+      <button v-if="!pending && !notice && (!room || game?.result)" type="button" :disabled="busy"
         @click="back">返回選擇模式</button>
     </div>
     <div v-if="game" class="online-board">
@@ -263,7 +338,7 @@ async function play(column) {
         <strong data-testid="online-turn">{{ myTurn ? '輪到你' : '輪到對手' }}</strong>・<span>第 {{ game.turnNumber }} 手</span>
       </p>
       <p v-if="submittingMove" role="status">正在確認落子…</p>
-      <GameBoard ref="board" :cells="cells" :names="names" :disabled="busy || reconnecting || !myTurn"
+      <GameBoard ref="board" :cells="cells" :names="names" :disabled="busy || !!notice || reconnecting || !myTurn"
         :participant="myTurn ? pieceForSeat(me.assignedSeat) : null" @play="play" />
     </div>
   </section>

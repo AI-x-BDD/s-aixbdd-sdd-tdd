@@ -344,3 +344,49 @@ for (const joining of [false, true]) {
     }
   })
 }
+
+for (const [code, title] of [
+  ['MISSING_CREDENTIAL', '無法確認你的身分'],
+  ['SEAT_ALREADY_BOUND', '已有房間紀錄'],
+  ['OPERATION_MISMATCH', '操作內容已變更'],
+]) {
+  test(`FE-01 明確拒絕後保留輸入：${title}`, async ({ page }) => {
+    await page.goto('/')
+    await page.route('/api/online/rooms', route => route.fulfill({
+      status: code === 'MISSING_CREDENTIAL' ? 401 : 409,
+      json: { code, message: '請確認' },
+    }), { times: 1 })
+    await page.getByRole('button', { name: '線上雙人' }).click()
+    await page.getByLabel('暱稱').fill('小林')
+    await page.getByText('建立房間', { exact: true }).click()
+    await expect(page.getByText(title, { exact: true })).toBeVisible({ timeout: 2000 })
+    await expect(page.getByText('重試建立房間')).toHaveCount(0)
+    await expect(page.getByText('返回原房間')).toHaveCount(0)
+    if (code === 'OPERATION_MISMATCH') {
+      await page.getByText('返回', { exact: true }).click()
+    } else {
+      await page.getByText('使用新身分', { exact: true }).click()
+      await page.getByText('取消', { exact: true }).click()
+      await expect(page.getByText(title, { exact: true })).toBeVisible()
+      await page.getByText('使用新身分', { exact: true }).click()
+      await page.getByText('確認使用新身分', { exact: true }).click()
+    }
+    await expect(page.getByLabel('暱稱')).toHaveValue('小林')
+    await expect(page.getByText(title, { exact: true })).toHaveCount(0)
+  })
+}
+
+test('FE-04 訊息衝突同步後保留草稿', async ({ page }) => {
+  await page.goto('/')
+  await create(page)
+  await page.route('**/messages', route => route.fulfill({
+    status: 409, json: { code: 'OPERATION_MISMATCH', message: '請確認' },
+  }), { times: 1 })
+  const draft = page.getByLabel('訊息', { exact: true })
+  await draft.fill('好棋')
+  await page.getByText('傳送', { exact: true }).click()
+  await expect(page.getByText('操作內容已變更')).toBeVisible({ timeout: 2000 })
+  await page.getByText('更新房間狀態').click()
+  await expect(page.getByText('操作內容已變更')).toHaveCount(0)
+  await expect(draft).toHaveValue('好棋')
+})

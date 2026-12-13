@@ -45,7 +45,8 @@ export function savedOnlineRoom() {
 }
 
 export function onlineCredential() {
-  if (savedOnlineRoom() || pendingEntry()) return sessionStorage.getItem(credentialKey)
+  const existing = sessionStorage.getItem(credentialKey)
+  if (existing) return existing
   const credential = createOnlineCredential()
   sessionStorage.setItem(credentialKey, credential)
   return credential

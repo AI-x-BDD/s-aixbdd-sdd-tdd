@@ -1,13 +1,11 @@
 <script setup>
-import { ref } from 'vue'
-
 const props = defineProps({
   messages: { type: Array, required: true },
   disabled: Boolean,
   error: String,
   sendMessage: { type: Function, required: true },
 })
-const draft = ref('')
+const draft = defineModel({ type: String, required: true })
 
 function plainText(body) {
   if (!body.includes('<')) return body
