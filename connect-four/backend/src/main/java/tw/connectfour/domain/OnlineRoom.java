@@ -61,7 +61,11 @@ public final class OnlineRoom {
                 }
             }
         }
-        String result = state.result() == Game.Result.WIN ? "connect_four" : null;
+        String result = switch (state.result()) {
+            case WIN -> "connect_four";
+            case DRAW -> "draw";
+            case IN_PROGRESS -> null;
+        };
         return new GameSnapshot(id, cells, first.id(), memberId(state.nextParticipant()), state.turnNumber(),
                 lastMove == null ? 0 : lastMove.turnNumber(), lastMove, result, memberId(state.winner()));
     }
