@@ -333,10 +333,12 @@ class OnlineRoomHttpIT {
         // 執行
         var below = move(started, pair.host(), 1, 0, UUID.randomUUID());
         var above = move(started, pair.host(), 1, 8, UUID.randomUUID());
+        var overflow = move(started, pair.host(), 1, 2_147_483_648L, UUID.randomUUID());
 
         // 驗證
         assertRejectedWithUnchangedGame(below, 400, "INVALID_COLUMN", pair, before);
         assertRejectedWithUnchangedGame(above, 400, "INVALID_COLUMN", pair, before);
+        assertRejectedWithUnchangedGame(overflow, 400, "INVALID_COLUMN", pair, before);
     }
 
     private static void assertRejectedWithUnchangedGame(HttpResponse<String> response, int status, String code,
@@ -598,13 +600,13 @@ class OnlineRoomHttpIT {
         return new StartedPair(pair, UUID.fromString(started.at("/room/game/id").asText()));
     }
 
-    private static HttpResponse<String> move(StartedPair started, String credential, int turn, int column,
+    private static HttpResponse<String> move(StartedPair started, String credential, int turn, long column,
             UUID operation) throws Exception {
         return move(client, started, credential, turn, column, operation);
     }
 
     private static HttpResponse<String> move(HttpClient http, StartedPair started, String credential, int turn,
-            int column, UUID operation) throws Exception {
+            long column, UUID operation) throws Exception {
         return post(http, started.pair().path() + "/moves", credential, Map.of("operationId", operation,
                 "gameId", started.gameId(), "expectedTurnNumber", turn, "columnNumber", column));
     }
@@ -687,17 +689,20 @@ class OnlineRoomHttpIT {
         assertThat(remaining.at("/members/0/ready").booleanValue()).isFalse();
     }
 
-    @Test
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
     @DisplayName("BE-21 對戰中離開判認輸")
-    void resignationEndsGame() throws Exception {
+    void resignationEndsGame(boolean hostResigns) throws Exception {
         // Arrange
         var started = withFirstMove();
         var pair = started.pair();
+        var resigning = hostResigns ? pair.host() : pair.guest();
+        var winner = pair.room().at(hostResigns ? "/members/1/id" : "/members/0/id");
         var board = sync(pair, pair.host()).at("/game/board");
 
         // Act
-        var left = post(pair.path() + "/leave", pair.guest(), Map.of("operationId", UUID.randomUUID()));
-        var rejected = move(started, pair.guest(), 2, 3, UUID.randomUUID());
+        var left = post(pair.path() + "/leave", resigning, Map.of("operationId", UUID.randomUUID()));
+        var rejected = move(started, resigning, 2, 3, UUID.randomUUID());
 
         // Assert
         assertThat(left.statusCode()).isEqualTo(200);
@@ -705,7 +710,7 @@ class OnlineRoomHttpIT {
         var game = reply.at("/room/game");
         assertThat(reply.at("/receipt/result").asText()).isEqualTo("resignation");
         assertThat(game.required("result").asText()).isEqualTo("resignation");
-        assertThat(game.required("winnerMemberId")).isEqualTo(pair.room().at("/members/0/id"));
+        assertThat(game.required("winnerMemberId")).isEqualTo(winner);
         assertThat(game.required("moveCount").asInt()).isEqualTo(1);
         assertThat(game.at("/board/5/3").asText()).isEqualTo("a");
         assertThat(game.required("board")).isEqualTo(board);
@@ -749,7 +754,7 @@ class OnlineRoomHttpIT {
         // Arrange
         var pair = withFirstMove().pair();
         var original = sync(pair, pair.host());
-        keepGuestOnlineFor28Seconds(pair);
+        keepOnlineFor28Seconds(pair, pair.guest());
         assertThat(sync(pair, pair.guest()).required("status").asText()).isEqualTo("paused");
 
         // Act
@@ -768,32 +773,36 @@ class OnlineRoomHttpIT {
         }
     }
 
-    @Test
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
     @DisplayName("BE-24 恰好 30 秒返回已逾時")
-    void deadlineCannotBeReset() throws Exception {
+    void deadlineCannotBeReset(boolean hostExpires) throws Exception {
         // Arrange
         var pair = withFirstMove().pair();
-        var board = sync(pair, pair.host()).at("/game/board");
-        keepGuestOnlineFor28Seconds(pair);
+        var survivor = hostExpires ? pair.guest() : pair.host();
+        var winner = pair.room().at(hostExpires ? "/members/1/id" : "/members/0/id");
+        var expired = hostExpires ? pair.host() : pair.guest();
+        var board = sync(pair, expired).at("/game/board");
+        keepOnlineFor28Seconds(pair, survivor);
 
         // Act
         environment.advance(Duration.ofSeconds(2));
-        var returned = sync(pair, pair.host());
-        var opponent = sync(pair, pair.guest());
+        var returned = sync(pair, expired);
+        var opponent = sync(pair, survivor);
 
         // Assert
         for (var room : List.of(returned, opponent)) {
             assertThat(room.at("/game/result").asText()).isEqualTo("timeout");
-            assertThat(room.at("/game/winnerMemberId")).isEqualTo(pair.room().at("/members/1/id"));
+            assertThat(room.at("/game/winnerMemberId")).isEqualTo(winner);
             assertThat(room.at("/game/board")).isEqualTo(board);
-            assertThat(room.at("/members/0/presence").asText()).isEqualTo("timed_out");
+            assertThat(room.at(hostExpires ? "/members/0/presence" : "/members/1/presence").asText()).isEqualTo("timed_out");
         }
     }
 
-    private static void keepGuestOnlineFor28Seconds(Pair pair) throws Exception {
+    private static void keepOnlineFor28Seconds(Pair pair, String credential) throws Exception {
         for (int i = 0; i < 7; i++) {
             environment.advance(Duration.ofSeconds(4));
-            sync(pair, pair.guest());
+            sync(pair, credential);
         }
     }
 
@@ -818,28 +827,31 @@ class OnlineRoomHttpIT {
         }
     }
 
-    @Test
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
     @DisplayName("BE-26 先到期而對手短暫離線時等待")
-    void waitForSecondDeadline() throws Exception {
+    void waitForSecondDeadline(boolean hostExpires) throws Exception {
         // Arrange
         var pair = withFirstMove().pair();
+        var survivor = hostExpires ? pair.guest() : pair.host();
+        var winner = pair.room().at(hostExpires ? "/members/1/id" : "/members/0/id");
         var store = new OnlineRoomStore(environment::connect);
         var clock = application.getBean(Clock.class);
         environment.advance(Duration.ofSeconds(10));
-        var board = sync(pair, pair.guest()).at("/game/board");
+        var board = sync(pair, survivor).at("/game/board");
 
         // Act
         environment.advance(Duration.ofSeconds(20));
         store.assessRooms(clock);
         var waiting = store.savedGame(UUID.fromString(pair.room().required("id").asText())).orElseThrow();
         environment.advance(Duration.ofSeconds(5));
-        var returned = sync(pair, pair.guest());
+        var returned = sync(pair, survivor);
 
         // Assert
         assertThat(waiting.result()).isNull();
         assertThat(waiting.winner()).isNull();
         assertThat(returned.at("/game/result").asText()).isEqualTo("timeout");
-        assertThat(returned.at("/game/winnerMemberId")).isEqualTo(pair.room().at("/members/1/id"));
+        assertThat(returned.at("/game/winnerMemberId")).isEqualTo(winner);
         assertThat(returned.at("/game/board")).isEqualTo(board);
     }
 

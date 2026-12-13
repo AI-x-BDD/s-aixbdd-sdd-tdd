@@ -16,6 +16,8 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.context.ConfigurableApplicationContext;
 
 import tw.connectfour.persistence.OnlineRoomStore;
@@ -171,26 +173,39 @@ class OnlineRoomStoreIT {
         assertThat(seats).extracting(OnlineRoomStore.Member::lastSeenAt).containsExactly(NOW, NOW);
     }
 
-    @Test
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
     @DisplayName("DB-04 訊息同操作重送只寫一次")
-    void replayKeepsOneMessage() throws Exception {
+    void replayKeepsOneMessage(boolean hasEarlierMessage) throws Exception {
         // Arrange 準備房間與發送操作
         var store = new OnlineRoomStore(environment::connect);
         UUID room = UUID.randomUUID();
         UUID host = UUID.randomUUID();
         UUID guest = UUID.randomUUID();
         UUID operation = UUID.randomUUID();
-        byte[] guestToken = tokenHash("DB-04 小周");
+        String code = hasEarlierMessage ? "ABCD78" : "ABCD56";
+        byte[] hostToken = tokenHash(hasEarlierMessage ? "DB-04 房主" : "DB-04 小林");
+        byte[] guestToken = tokenHash(hasEarlierMessage ? "DB-04 來賓" : "DB-04 小周");
         byte[] request = tokenHash("你好");
-        store.createRoom(room, "ABCD56", host, "小林", tokenHash("DB-04 小林"), NOW);
+        store.createRoom(room, code, host, "小林", hostToken, NOW);
         store.addMember(room, guest, "小周", Seat.B, guestToken, NOW);
+
+        if (hasEarlierMessage) {
+            store.sendMessage(room, hostToken, UUID.randomUUID(), tokenHash("早安"), "早安", NOW).orElseThrow();
+        }
+        var before = store.messages(room);
+        assertThat(before).hasSize(hasEarlierMessage ? 1 : 0);
 
         // Act 重送相同操作
         var first = store.sendMessage(room, guestToken, operation, request, "你好", NOW).orElseThrow();
         var replay = store.sendMessage(room, guestToken, operation, request, "你好", NOW).orElseThrow();
 
-        // Assert 讀回一則訊息，兩次操作引用同一結果，座位維持原成員
-        assertThat(store.messages(room)).singleElement().satisfies(message -> {
+        // Assert 舊訊息不變，同一操作只新增一則
+        var messages = store.messages(room);
+        assertThat(messages).hasSize(before.size() + 1);
+        assertThat(messages.subList(0, before.size())).isEqualTo(before);
+        assertThat(messages.subList(before.size(), messages.size())).singleElement().satisfies(message -> {
+            assertThat(message.messageNumber()).isEqualTo(before.size() + 1L);
             assertThat(message.body()).isEqualTo("你好");
             assertThat(message).isEqualTo(first).isEqualTo(replay);
         });
