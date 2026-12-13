@@ -796,12 +796,15 @@ test('FE-02 雙方確認同一勝方：關閉後及重整不重播', async ({ br
       expect(notes).toHaveLength(15)
       expect(notes.at(-1).duration).toBeGreaterThan(.4)
       frequencies.push(notes.at(-1).crossings)
+      await endingCard(page).evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(a => a.finished)))
+      const card = await endingCard(page).boundingBox()
+      const grid = await page.getByRole('grid').boundingBox()
+      expect(card.y + card.height).toBeLessThanOrEqual(grid.y)
     }
     expect(frequencies[0]).toBeGreaterThan(frequencies[1])
     const directory = process.env.FINALE_SCREENSHOTS
     if (directory) {
       for (const page of players) {
-        await endingCard(page).evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(a => a.finished)))
         await page.screenshot({ path: `${directory}/online-${page.viewportSize().width}.png`, fullPage: true })
       }
     }
