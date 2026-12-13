@@ -1,7 +1,8 @@
 <script setup>
 import { computed, onUnmounted, ref } from 'vue'
 import GameBoard from './GameBoard.vue'
-import { onlineCredential, savedOnlineRoom, rememberRoom, forgetRoom, onlineRequest } from '../onlineGameApi.js'
+import OnlineChat from './OnlineChat.vue'
+import { onlineCredential, savedOnlineRoom, rememberRoom, forgetRoom, onlineRequest, onlineCommand } from '../onlineGameApi.js'
 import { mergeOnlineRoomSnapshot } from '../onlineRoomSnapshot.js'
 
 const emit = defineEmits(['back'])
@@ -17,10 +18,12 @@ const submittingMove = ref(false)
 const board = ref(null)
 const confirmation = ref(null)
 const error = ref('')
+const chatError = ref('')
 const credential = onlineCredential()
 let syncTimer
 let syncRequest
 let disposed = false
+let pendingMessage
 const game = computed(() => room.value?.game)
 const me = computed(() => room.value?.members.find((member) => member.id === room.value.youMemberId))
 const first = computed(() => room.value?.members.find((member) => member.id === game.value?.firstMemberId))
@@ -38,7 +41,7 @@ const cells = computed(() => game.value?.board.map((row) => row.map(pieceForSeat
 
 function scheduleSync() {
   clearTimeout(syncTimer)
-  if (!disposed && roomId.value && room.value?.status !== 'finished' && !busy.value) {
+  if (!disposed && roomId.value && !busy.value) {
     syncTimer = setTimeout(syncRoom, 500)
   }
 }
@@ -79,14 +82,14 @@ onUnmounted(() => {
   syncRequest?.abort()
 })
 
-async function send(path, fields) {
+async function send(path, fields, { operationId, onFailure = handleFailure } = {}) {
   if (busy.value) return
   busy.value = true
   error.value = ''
   clearTimeout(syncTimer)
   syncRequest?.abort()
   try {
-    const response = await onlineRequest(credential, path, { ...fields, operationId: crypto.randomUUID() })
+    const response = await onlineCommand(credential, path, fields, operationId)
     if (!disposed && response.receipt.outcomeCode === 'ROOM_LEFT') {
       back()
     } else if (!disposed) {
@@ -96,11 +99,32 @@ async function send(path, fields) {
     }
     return response.receipt
   } catch (failure) {
-    handleFailure(failure)
+    onFailure(failure)
   } finally {
     busy.value = false
     scheduleSync()
   }
+}
+
+async function sendChatMessage(body) {
+  if (busy.value || reconnecting.value) return false
+  chatError.value = ''
+  if (pendingMessage?.body !== body) {
+    pendingMessage = { body, operationId: crypto.randomUUID() }
+  }
+  const receipt = await send(`/${roomId.value}/messages`, { body }, {
+    operationId: pendingMessage.operationId,
+    onFailure(failure) {
+      if (failure instanceof TypeError) {
+        handleFailure(failure)
+      } else {
+        pendingMessage = undefined
+        chatError.value = failure.message
+      }
+    },
+  })
+  if (receipt) pendingMessage = undefined
+  return Boolean(receipt)
 }
 
 function enter() {
@@ -195,6 +219,8 @@ async function play(column) {
             </div>
           </dialog>
         </template>
+        <OnlineChat :messages="room.messages" :disabled="busy || reconnecting" :error="chatError"
+          :send-message="sendChatMessage" />
       </template>
       <button v-if="!room || game?.result" type="button" :disabled="busy"
         @click="back">返回選擇模式</button>

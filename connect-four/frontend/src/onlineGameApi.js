@@ -19,6 +19,10 @@ export async function onlineRequest(credential, suffix, payload, signal) {
   return result
 }
 
+export function onlineCommand(credential, path, fields, operationId = crypto.randomUUID()) {
+  return onlineRequest(credential, path, { ...fields, operationId })
+}
+
 const roomKey = 'connect-four-online-room'
 const credentialKey = 'connect-four-online-credential'
 
