@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-180 -180 360 360">
+<defs>
+  <linearGradient id="shell" x2=".4" y2="1"><stop stop-color="#eaffff"/><stop offset=".27" stop-color="#6595b1"/><stop offset=".29" stop-color="#294c66"/><stop offset=".8" stop-color="#0c162e"/><stop offset="1" stop-color="#53869b"/></linearGradient>
+  <radialGradient id="eye"><stop stop-color="#fff"/><stop offset=".3" stop-color="#70ffff"/><stop offset=".55" stop-color="#00eaff"/><stop offset="1" stop-color="#007896" stop-opacity="0"/></radialGradient>
+  <g id="blade"><path d="M-50-119 -34-135H34L50-119 35-83H-35Z" fill="url(#shell)" stroke="#adfeff"/><path d="M-25-111H25" stroke="#00efff" stroke-width="5"/></g>
+</defs>
+<g transform="rotate(-15)">
+<circle r="151" fill="none" stroke="#6bfaff" stroke-dasharray="1 7" stroke-width="10"/>
+<circle r="128" fill="#06101d" stroke="#040915" stroke-width="8"/>
+<use href="#blade"/><use href="#blade" transform="rotate(60)"/><use href="#blade" transform="rotate(120)"/><use href="#blade" transform="rotate(180)"/><use href="#blade" transform="rotate(240)"/><use href="#blade" transform="rotate(300)"/>
+<circle r="79" fill="url(#shell)"/><circle r="70" fill="#091528" stroke="#7ff" stroke-width="3"/>
+<circle r="59" fill="none" stroke="#87ffff" stroke-width="6" stroke-dasharray="2 9"/>
+<circle r="47" fill="url(#eye)"/><path d="M-168 0H168" stroke="#eaffff"/>
+</g></svg>

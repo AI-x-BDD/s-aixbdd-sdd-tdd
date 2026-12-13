@@ -1,0 +1,192 @@
+html:root {
+  --ice:#00f0ff;
+  --heat:#ff3864;
+  --signal:#fcee09;
+  --muted:#9ab2c7;
+  --edge:#314860;
+  --ink:#070b12;
+  color:#e8f1f5;
+  background:var(--ink);
+  color-scheme:dark;
+}
+html body {
+  background:
+    radial-gradient(ellipse at 12% 45%, #04364666, transparent 48%),
+    radial-gradient(ellipse at 90% 90%, #41122b44, transparent 45%),
+    repeating-linear-gradient(110deg, transparent 0 70px, #809fff08 71px 72px),
+    var(--ink);
+  background-attachment:fixed;
+}
+#app .masthead {border-color:var(--edge); min-height:4.5rem}
+#app .mark {border:0; border-radius:0; background:repeating-linear-gradient(90deg,var(--signal) 0 17%,transparent 17% 27%); transform:skew(-17deg); width:1.8rem; height:1.25rem}
+#app .brand {font:italic 900 1rem Arial,sans-serif; letter-spacing:.08em}
+#app h1 {font-family:inherit; font-weight:900; letter-spacing:.06em}
+#app .mode-menu {background:transparent; border:0; padding:0; margin-top:clamp(2rem,8vh,6rem)}
+#app .mode-menu:has(.mode-options) {max-width:none}
+#app .mode-menu > h1 {display:inline-block; font-size:clamp(3rem,7vw,6rem); transform:skewX(-10deg); line-height:1.15}
+#app .mode-menu > h2 {display:inline-block; margin-left:1.4rem; color:var(--signal); letter-spacing:.22em}
+#app .mode-options {display:flex; gap:1rem; margin:2rem auto 0}
+#app .mode-options button {
+  --accent:var(--ice);
+  --art:url('core.svg');
+  position:relative;
+  flex:1; isolation:isolate;
+  height:clamp(20rem,49vh,32rem);
+  display:flex; align-items:end;
+  text-align:left; font-size:clamp(1.25rem,2.2vw,2rem); font-weight:850;
+  padding:1em;
+  color:white; border:0; border-radius:0;
+  border-bottom:4px solid var(--accent);
+  clip-path:polygon(0 0,calc(100% - 34px) 0,100% 34px,100% 100%,0 100%);
+  background:linear-gradient(transparent 56%,#060c18 100%),repeating-linear-gradient(118deg,transparent 0 30px,#ddd1 31px 32px),linear-gradient(140deg,color-mix(in srgb,var(--accent) 30%,#091327),#0a1322 85%);
+}
+#app .mode-options button:nth-child(2) {--accent:var(--heat); --art:url('duel.svg')}
+#app .mode-options button:nth-child(3) {--accent:var(--signal); --art:url('network.svg')}
+#app .mode-options button::before {
+  content:""; position:absolute; inset:4% 0 15%; z-index:-1;
+  background:var(--art) center / contain no-repeat;
+}
+#app .mode-options button::after {
+  content:""; width:.55em; height:.55em; margin:auto .15em .4em auto;
+  border:solid var(--accent); border-width:3px 3px 0 0; transform:rotate(45deg);
+}
+#app .mode-options button:is(:hover,:focus-visible) {box-shadow:inset 0 0 0 3px var(--accent); color:var(--accent)}
+@media (prefers-reduced-motion:no-preference) {
+  #app .mode-options button::before {transition:transform .32s ease}
+  #app .mode-options button:is(:hover,:focus-visible)::before {transform:scale(1.09) rotate(-4deg)}
+}
+@media(max-width:740px){
+  #app .mode-options {flex-direction:column}
+  #app .mode-options button {flex:none; height:clamp(8rem,20vh,12rem); align-items:center; padding:.8rem; font-size:clamp(1rem,5vw,1.4rem)}
+  #app .mode-options button::before {inset:0 0 0 50%}
+  #app .mode-options button::after {display:none}
+  #app .mode-menu > h2 {margin-left:.6rem; font-size:.9rem}
+}
+
+/* 保留棋盤原本的定位與落子座標，只重排周圍資訊。 */
+#app .shell {padding-block:0 2rem}
+#app :is(.mode,.eyebrow,.game-hint,.landing-help p,.board-caption,.player-card p) {color:var(--muted)}
+#app :is(.game-tools,.match-actions,.online-actions,.online-form,.online-chat,dialog) button {
+  background:#122436; color:#ecf8ff; border:1px solid #49647c; border-radius:2px;
+}
+#app :is(.match-actions,.online-form) button:first-of-type {background:var(--signal); color:var(--ink); border-color:var(--signal)}
+#app :is(.game-tools,.match-actions,.online-actions,.online-form,.online-chat,dialog) button:not(:disabled):hover {background:var(--ice); color:var(--ink)}
+#app :focus-visible {outline:2px solid var(--signal); outline-offset:2px}
+#app .game-layout {
+  grid-template-columns:minmax(0,1fr) min(100%,max(23rem,65vh),41rem) minmax(0,1fr);
+  gap:0; margin:1.25rem auto 0;
+}
+#app .play-area, #app .side-panel {display:contents}
+#app .game-layout > :is(.play-area,.side-panel) > * {grid-column:2}
+#app .play-area > .board-surface {grid-row:2}
+#app .side-panel > .players {grid-row:1; display:grid; grid-template-columns:1fr 1fr; gap:.7rem; background:none; padding:0; border:0}
+#app .play-area > .board-caption {grid-row:3; margin:.8rem 0 1rem}
+#app .side-panel > .match-actions {grid-row:4}
+#app .game-layout .play-area > :is(h1,.eyebrow,.game-hint) {grid-column:1; grid-row:2; padding-right:1rem}
+#app .play-area .eyebrow {margin-top:4rem; color:var(--ice)}
+#app .play-area h1 {margin-top:6rem; font-size:clamp(2rem,4vw,3.5rem); transform:skewX(-8deg)}
+#app .play-area .game-hint {margin-top:11rem; max-width:12rem; line-height:1.8}
+#app .game-layout .side-panel > :is(.match-title,.landing-help,.result-card) {grid-column:3; grid-row:2; margin:4rem 0 0 clamp(1rem,3vw,3rem)}
+#app .game-layout .side-panel > :is(.landing-help,.result-card) {margin-top:10rem; border-color:var(--edge)}
+#app .player-card {
+  --team:var(--ice);
+  min-width:0; min-height:4.5rem; margin:0; padding:.65rem .85rem;
+  background:#0d1928; border:0; border-bottom:2px solid var(--team); border-radius:0;
+}
+#app .player-card + .player-card {--team:var(--heat)}
+#app .player-card[aria-current=true] {background:linear-gradient(110deg,color-mix(in srgb,var(--team) 22%,#081524),#101c2a); box-shadow:0 5px 18px color-mix(in srgb,var(--team) 12%,transparent)}
+#app .player-card[aria-current=true] p {color:var(--team)}
+#app .turn-badge {background:#050911; border-radius:1px; border:1px solid var(--team); padding:.25rem .55rem}
+#app .first {--team:var(--ice)}
+#app .second {--team:var(--heat)}
+#app :is(.piece,.player-dot) {
+  background:radial-gradient(circle at 40% 28%,#ffffffac,transparent 39%),
+    radial-gradient(circle,var(--team) 36%,color-mix(in srgb,var(--team) 58%,#000) 54%,#101827 56% 60%,var(--team) 62% 66%,#172230 68%);
+  box-shadow:0 0 13px color-mix(in srgb,var(--team) 48%,transparent);
+}
+#app .board {
+  position:relative; border-radius:5px; border:1px solid #547388;
+  background:linear-gradient(145deg,#1a3346,#101e30 40%,#121d2e 72%,#332035);
+  box-shadow:inset 0 2px #a2deff33,0 9px #060b12,0 10px #405369,0 30px 65px #0008;
+}
+#app .cell {background:#050b14; box-shadow:inset 0 4px 10px #000,0 1px 1px #68819a}
+#app .column-controls button span {color:#ccdfef; font:bold .88rem/var(--label-height) monospace}
+#app .column-controls button.preview span {color:var(--signal)}
+#app .landing-ring {border-color:var(--ice); background:#00f0ff24}
+#app .board-surface:has(.waiting-piece.second) .landing-ring {border-color:var(--heat); background:#ff386429}
+#app .drop-guide {border-color:#d1eaff99}
+#app .board-caption span:first-child::before {background:var(--ice)}
+#app .cell[aria-description] .piece {outline-color:var(--signal); box-shadow:0 0 19px #fcee096b}
+#app .victor {outline-color:var(--signal); background:#282916}
+#app .winner-tag {border-radius:0; color:var(--ink); background:var(--signal)}
+#app .result-card {background:#172334; border-radius:0}
+#app .finale {top:4.6rem; border-radius:0; border:1px solid var(--edge); border-left:6px solid var(--muted); color:white; background:#0d1828; box-shadow:0 10px 30px #0009; min-height:0; padding-block:.5rem}
+#app .finale.bright {border-left-color:var(--signal); background:linear-gradient(110deg,#38361c,#0d1828 65%)}
+#app .finale :is(.emblem,.kicker,.reason,button) {color:#ccdef0}
+#app .bright :is(.kicker,.emblem) {color:var(--signal)}
+#app .finale .emblem {width:3.6rem}
+#app .finale button {background:none}
+#app .error {color:#ff91ac}
+@media(max-width:1040px){
+  #app .game-layout {grid-template-columns:minmax(0,1fr); max-width:36rem; row-gap:.55rem}
+  #app .game-layout :is(.play-area,.side-panel) > * {grid-column:1; grid-row:auto; margin:0}
+  #app .game-layout .play-area > h1:first-of-type {grid-row:1; font-size:2rem; margin-left:.25rem}
+  #app .game-layout .play-area .eyebrow {grid-row:1; justify-self:end; align-self:center; padding:0}
+  #app .game-layout .side-panel .players {grid-row:2; gap:.35rem}
+  #app .game-layout .play-area .board-surface {grid-row:3}
+  #app .game-layout .play-area .board-caption {grid-row:4; margin-top:.6rem}
+  #app .game-layout .side-panel .match-actions {grid-row:5}
+  #app .game-layout .play-area .game-hint {grid-row:6; max-width:none}
+  #app .game-layout .side-panel > :is(.match-title,.landing-help,.result-card) {grid-column:1; grid-row:auto; margin:0}
+  #app .match-title {display:flex; align-items:center; gap:.5rem}
+  #app .match-title h2 {font-size:1rem}
+  #app .match-title p {margin:0}
+}
+@media(max-width:540px){
+  #app .player-card {display:grid; grid-template-columns:1fr auto; padding:.55rem; gap:.2rem; position:relative}
+  #app .player-dot {position:absolute; width:.95rem; top:.75rem; left:.5rem}
+  #app .player-card h3 {padding-left:1.2rem; font-size:.95rem}
+  #app .player-card p {font-size:.75rem}
+  #app :is(.turn-badge,.winner-tag) {font-size:.72rem; padding:.25rem}
+}
+@media(prefers-reduced-motion:no-preference) {
+  #app .game-layout .board::after {
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(transparent 44%,#00f0ff39 49%,#d2ffff 50%,transparent 50.4%) 0 100% / 100% 220% no-repeat;
+    animation:scan .82s ease-out both;
+  }
+  #app .player-card {animation:enter .44s ease-out; transition:box-shadow .18s}
+  #app .player-card + .player-card {animation-direction:normal; --offset:15%}
+  #app .online-details {animation:enter .32s ease-out}
+}
+@keyframes scan {to {background-position:0 0}}
+@keyframes enter {from {opacity:.15; transform:translateX(var(--offset,-15%))}}
+
+/* 線上房間與聊天沿用原有表單、同步提示和停用狀態。 */
+#app :is(.online-form input,.online-chat textarea,dialog) {
+  background:#111c28; color:#eefaff; border-color:#456279; border-radius:2px; min-width:0;
+}
+#app .online-actions button[aria-pressed=true] {border-color:var(--ice); color:var(--ice)}
+#app .online-details h1 {font-size:clamp(1.7rem,3vw,2.6rem); margin:.75rem 0}
+#app .online-members li, #app .online-result {border-radius:0; background:#101c29; border-color:var(--edge)}
+#app .online-members .own:not(.victor) {background:#09272f; border-color:var(--ice)}
+#app .online-members small {color:var(--muted)}
+#app .online-chat {border-color:var(--edge)}
+#app :is(.online-chat strong,[data-testid=room-code]) {color:var(--ice); letter-spacing:.04em}
+#app .online-details [role=alert]:not(.pause-notice), #app .turn-status [role=alert] {color:#ff91ac}
+#app .pause-notice {border-radius:0; border-left:5px solid #ff854e}
+#app .online-finale {top:4.55rem; padding-block:.35rem}
+#app .online-finale .emblem {width:2.8rem}
+
+@media (prefers-reduced-motion:no-preference) {
+  #app :is(.game-layout,.online-match,.mode-menu:has(.online-details))::before {
+    content:""; position:fixed; inset:0; z-index:9; pointer-events:none;
+    background:linear-gradient(110deg,#00f0ff88,#080f22b8 52%,#ff386480);
+    animation:wipe .48s cubic-bezier(.25,.7,.3,1) both;
+  }
+}
+@keyframes wipe {
+  from {clip-path:polygon(-60% 0,-30% 0,-60% 100%,-90% 100%)}
+  40% {clip-path:polygon(20% 0,95% 0,65% 100%,-10% 100%)}
+  to {clip-path:polygon(135% 0,165% 0,135% 100%,105% 100%)}
+}

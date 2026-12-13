@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-180 -180 360 360">
+<defs>
+ <linearGradient id="rim" x2="0" y2="1"><stop stop-color="white"/><stop offset=".28" stop-color="#587391"/><stop offset=".35" stop-color="#182638"/><stop offset=".8" stop-color="#070914"/><stop offset="1" stop-color="#9cb7cb"/></linearGradient>
+ <g id="disc" stroke="currentColor">
+  <circle cx="17" r="100" fill="url(#rim)"/><circle r="100" fill="#030a19" stroke="url(#rim)" stroke-width="7"/>
+  <circle r="86" fill="currentColor" fill-opacity=".28" stroke-width="8"/>
+  <circle r="72" stroke-width="5" stroke-dasharray="1 6" fill="none"/>
+  <circle r="58" fill="currentColor" stroke="white"/><circle r="47" fill="#090d23" fill-opacity=".3"/>
+  <path d="M-20 0H20" stroke-width="9" stroke="white"/>
+ </g>
+</defs>
+<g transform="rotate(-26)">
+<use href="#disc" transform="translate(-81) scale(.68 1)" color="#00f0ff"/>
+<use href="#disc" transform="translate(81) scale(-.68 1)" color="#ff3864"/>
+<path d="M-7-159H11L-5-10 12-19-13 155-3 7-17 20Z" fill="white"/>
+</g></svg>

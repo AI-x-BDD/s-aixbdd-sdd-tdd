@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-180 -180 360 360">
+<defs>
+<radialGradient id="sun" cx=".7" cy=".2" r=".9"><stop stop-color="#fff096"/><stop offset=".38" stop-color="#967333"/><stop offset=".6" stop-color="#282130"/><stop offset="1" stop-color="#060c18"/></radialGradient>
+<g id="orbit"><ellipse rx="166" ry="58" fill="none" stroke="#fff245" stroke-width="2"/><circle cx="166" r="7" fill="#fff"/><circle cx="-166" r="6" fill="#ffef00"/></g>
+</defs>
+<g transform="rotate(-30)">
+<circle r="112" fill="url(#sun)" stroke="#ffff80" stroke-width="3"/>
+<g stroke="#ffee55" fill="none"><ellipse rx="95" ry="112"/><ellipse rx="58" ry="112"/><ellipse rx="17" ry="112"/><ellipse rx="112" ry="24"/><ellipse rx="97" ry="20" cy="55"/><ellipse rx="97" ry="20" cy="-55"/><path d="M-112 0H112"/></g>
+<use href="#orbit"/><use href="#orbit" transform="rotate(60)"/><use href="#orbit" transform="rotate(120)"/>
+</g></svg>
