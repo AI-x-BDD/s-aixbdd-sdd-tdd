@@ -3,7 +3,11 @@ package tw.connectfour.persistence;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 public final class OnlineRoomStore {
@@ -18,19 +22,90 @@ public final class OnlineRoomStore {
 
     public record Member(UUID id, String nickname, Seat seat, boolean ready) {}
 
-    public OnlineRoomStore(Connections connections) {}
+    private final Connections connections;
+
+    public OnlineRoomStore(Connections connections) {
+        this.connections = connections;
+    }
 
     public void createRoom(UUID roomId, String roomCode, UUID hostId, String nickname,
-            byte[] tokenHash, Instant now) {
-        throw new UnsupportedOperationException();
+            byte[] tokenHash, Instant now) throws SQLException {
+        try (var connection = connections.open()) {
+            connection.setAutoCommit(false);
+            try (var insert = connection.prepareStatement(
+                    "INSERT INTO online_rooms (id, room_code, created_at) VALUES (?, ?, ?)")) {
+                insert.setString(1, roomId.toString());
+                insert.setString(2, roomCode);
+                insert.setObject(3, LocalDateTime.ofInstant(now, ZoneOffset.UTC));
+                insert.executeUpdate();
+                insertMember(connection, roomId, hostId, nickname, Seat.A, tokenHash, now);
+                connection.commit();
+            } catch (SQLException error) {
+                connection.rollback();
+                throw error;
+            }
+        }
     }
 
     public boolean addMember(UUID roomId, UUID memberId, String nickname, Seat seat,
-            byte[] tokenHash, Instant now) {
-        throw new UnsupportedOperationException();
+            byte[] tokenHash, Instant now) throws SQLException {
+        try (var connection = connections.open()) {
+            connection.setAutoCommit(false);
+            try {
+                insertMember(connection, roomId, memberId, nickname, seat, tokenHash, now);
+                connection.commit();
+                return true;
+            } catch (SQLException error) {
+                connection.rollback();
+                if (error.getErrorCode() == 1062) {
+                    return false;
+                }
+                throw error;
+            }
+        }
     }
 
-    public List<Member> members(UUID roomId) {
-        throw new UnsupportedOperationException();
+    private void insertMember(Connection connection, UUID roomId, UUID memberId, String nickname,
+            Seat seat, byte[] tokenHash, Instant now) throws SQLException {
+        String seatValue = seat.name().toLowerCase(Locale.ROOT);
+        var time = LocalDateTime.ofInstant(now, ZoneOffset.UTC);
+        try (var member = connection.prepareStatement("""
+                INSERT INTO online_room_members (id, room_id, nickname, token_hash, assigned_seat, active_seat, joined_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """);
+                var presence = connection.prepareStatement(
+                        "INSERT INTO online_room_presence (member_id, last_seen_at) VALUES (?, ?)")) {
+            member.setString(1, memberId.toString());
+            member.setString(2, roomId.toString());
+            member.setString(3, nickname);
+            member.setBytes(4, tokenHash);
+            member.setString(5, seatValue);
+            member.setString(6, seatValue);
+            member.setObject(7, time);
+            member.executeUpdate();
+            presence.setString(1, memberId.toString());
+            presence.setObject(2, time);
+            presence.executeUpdate();
+        }
+    }
+
+    public List<Member> members(UUID roomId) throws SQLException {
+        try (var connection = connections.open();
+                var query = connection.prepareStatement("""
+                        SELECT id, nickname, active_seat, ready
+                        FROM online_room_members WHERE room_id = ? AND active_seat IS NOT NULL
+                        ORDER BY active_seat
+                        """)) {
+            query.setString(1, roomId.toString());
+            try (var rows = query.executeQuery()) {
+                List<Member> members = new ArrayList<>();
+                while (rows.next()) {
+                    members.add(new Member(UUID.fromString(rows.getString("id")), rows.getString("nickname"),
+                            Seat.valueOf(rows.getString("active_seat").toUpperCase(Locale.ROOT)),
+                            rows.getBoolean("ready")));
+                }
+                return List.copyOf(members);
+            }
+        }
     }
 }
