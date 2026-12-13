@@ -154,7 +154,7 @@ for (const mode of ['雙人對戰', '與機器人對戰']) {
     const human = mode === '雙人對戰' ? actual.hits : actual.hits.filter((_, i) => i % 2 === 0)
     expect(human).toEqual([-1, 1, 0])
     expect(actual.hits).toHaveLength(mode === '雙人對戰' ? 3 : 6)
-    expect(actual.sounds).toBe(actual.hits.length * 2)
+    expect(actual.sounds).toBe(mode === '雙人對戰' ? 6 : 12)
     expect(actual.peak).toBeGreaterThan(.01)
 
     // Act 2
