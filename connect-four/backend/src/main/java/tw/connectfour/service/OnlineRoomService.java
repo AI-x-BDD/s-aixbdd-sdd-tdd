@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 import tw.connectfour.domain.OnlineRoom;
 import tw.connectfour.domain.OnlineRoom.GameSnapshot;
 import tw.connectfour.persistence.OnlineRoomStore;
+import tw.connectfour.persistence.OnlineRoomStore.Admission;
 import tw.connectfour.persistence.OnlineRoomStore.Room;
 import tw.connectfour.persistence.OnlineRoomStore.OperationMismatch;
 import tw.connectfour.persistence.OnlineRoomStore.RoomCodeTaken;
@@ -85,9 +86,7 @@ public class OnlineRoomService {
             try {
                 var created = store.registerRoom(roomId, roomCode, memberId, nickname, tokenHash,
                         operationId, requestHash, clock.instant());
-                var room = created.membership() == null ? null : snapshot(created.membership());
-                return new CommandResponse(new Receipt(operationId, "create_room", created.roomId(), "ROOM_CREATED",
-                        created.memberId()), room);
+                return admissionResponse(operationId, "create_room", "ROOM_CREATED", created);
             } catch (RoomCodeTaken ignored) {
                 // 房碼已被其他房間使用，重新產生。
             } catch (OperationMismatch error) {
@@ -114,9 +113,7 @@ public class OnlineRoomService {
         try {
             var joined = store.joinRoom(roomCode, memberId, nickname, tokenHash, operationId, requestHash, clock.instant())
                     .orElseThrow(this::roomNotFound);
-            var room = joined.membership() == null ? null : snapshot(joined.membership());
-            return new CommandResponse(new Receipt(operationId, "join_room", joined.roomId(), "ROOM_JOINED",
-                    joined.memberId()), room);
+            return admissionResponse(operationId, "join_room", "ROOM_JOINED", joined);
         } catch (SeatUnavailable error) {
             throw new Rejected(409, "ROOM_FULL", "房間已滿");
         } catch (OperationMismatch error) {
@@ -187,8 +184,9 @@ public class OnlineRoomService {
         return snapshot(membership.room(), membership.memberId(), game);
     }
 
-    private RoomSnapshot snapshot(Room room, UUID memberId) {
-        return snapshot(room, memberId, null);
+    private CommandResponse admissionResponse(UUID operationId, String kind, String outcome, Admission admission) {
+        var room = admission.membership() == null ? null : snapshot(admission.membership());
+        return new CommandResponse(new Receipt(operationId, kind, admission.roomId(), outcome, admission.memberId()), room);
     }
 
     private RoomSnapshot snapshot(Room room, UUID memberId, GameSnapshot game) {
