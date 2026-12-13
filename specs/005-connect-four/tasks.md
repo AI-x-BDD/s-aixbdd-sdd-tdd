@@ -435,7 +435,7 @@ description: "Task list for 四子棋 MVP implementation"
 
 ### 前端（F1、F2、F3）
 
-- [ ] T058 [US2] /tdd 紅燈 FE-02 在 `connect-four/frontend/e2e/game.spec.js` 加入「選欄預覽並垂直落子」的失敗測試，依案例觀測通道確認失敗原因（FR-007、US2-10）。
+- [X] T058 [US2] /tdd 紅燈 FE-02 在 `connect-four/frontend/e2e/game.spec.js` 加入「選欄預覽並垂直落子」的失敗測試，依案例觀測通道確認失敗原因（FR-007、US2-10）。
   - **Must Read**
     - `testplan.md` → FE-02 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `testplan.md` → Fixture「雙人瀏覽器空局」 — Why：依公開邊界建立本案例的獨立資料

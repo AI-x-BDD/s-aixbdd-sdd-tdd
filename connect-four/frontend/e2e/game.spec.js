@@ -53,3 +53,67 @@ test('FE-01 雙人完整對局並再玩', async ({ page }) => {
   await expect(player(page, '玩家 A').getByText('第 1 手')).toBeVisible()
   await expect(page.getByText('玩家 A 獲勝', { exact: true })).toHaveCount(0)
 })
+
+test('FE-02 選欄預覽並垂直落子', async ({ page }) => {
+  // Arrange 準備
+  await page.goto('/')
+  await page.getByRole('button', { name: '雙人對戰' }).click()
+  const column = columnButton(page, 4)
+  const emptyTarget = board(page).getByRole('gridcell', { name: '第 6 列第 4 欄，空位' })
+  const ring = emptyTarget.getByRole('img', { name: '落點預覽' })
+  const waitingPiece = page.getByRole('img', { name: '玩家 A 待落棋子' })
+  const currentTurn = player(page, '玩家 A').getByText('第 1 手')
+
+  // Act 執行
+  await column.hover()
+  await expect(ring).toHaveCSS('border-top-style', 'dashed')
+  await expect(waitingPiece).toBeVisible()
+  await expect(column).toHaveCSS('background-color', 'rgba(242, 231, 217, 0.14)')
+  await expect(emptyCells(page)).toHaveCount(42)
+  await expect(currentTurn).toBeVisible()
+
+  await page.getByText('CONNECT FOUR').hover()
+  await expect(ring).toHaveCount(0)
+  for (let step = 0; step < 4; step++) {
+    await page.keyboard.press('Tab')
+  }
+  await expect(column).toBeFocused()
+  await expect(ring).toHaveCSS('border-top-style', 'dashed')
+  await expect(waitingPiece).toBeVisible()
+  await expect(column).toHaveCSS('background-color', 'rgba(242, 231, 217, 0.14)')
+  await expect(emptyCells(page)).toHaveCount(42)
+  await expect(currentTurn).toBeVisible()
+
+  const target = await ring.boundingBox()
+  await page.evaluate(() => {
+    window.dropFrames = new Promise((resolve) => {
+      function measure() {
+        const piece = document.querySelector('[role="gridcell"][data-row="6"][data-column="4"] .piece')
+        const animation = piece?.getAnimations()[0]
+        if (!animation) {
+          requestAnimationFrame(measure)
+          return
+        }
+        resolve(animation.effect.getKeyframes().map(({ transform }) => {
+          const { m41, m42 } = new DOMMatrixReadOnly(transform)
+          return [m41, m42]
+        }))
+      }
+      requestAnimationFrame(measure)
+    })
+  })
+  await page.keyboard.press('Enter')
+
+  // Assert 驗證
+  const frames = await page.evaluate(() => Promise.race([
+    window.dropFrames,
+    new Promise((resolve) => setTimeout(() => resolve([]), 2_000)),
+  ]))
+  expect(frames).toEqual([[0, expect.any(Number)], [0, 0]])
+  expect(frames[0][1]).toBeLessThan(0)
+  const occupant = board(page).getByRole('gridcell', { name: '第 6 列第 4 欄，玩家 A' })
+  await expect(player(page, '玩家 B').getByText('第 2 手')).toBeVisible()
+  const settled = await occupant.locator('.piece').boundingBox()
+  expect(settled.x + settled.width / 2).toBeCloseTo(target.x + target.width / 2, 0)
+  expect(settled.y + settled.height / 2).toBeCloseTo(target.y + target.height / 2, 0)
+})
