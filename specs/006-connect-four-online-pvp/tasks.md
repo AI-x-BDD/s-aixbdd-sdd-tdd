@@ -945,7 +945,7 @@ description: "四子棋線上雙人對戰實作任務清單"
     - `convergence.md` → G18 — Why：OnlineRoomStore.java 的處理位置與剩餘工作，房滿拒絕後重送維持原結果
     - `contracts/openapi.yaml` → joinOnlineRoom — Why：核對該項上游規則與驗收範圍
     - `spec.md` → FR-002、FR-016 — Why：確認適用行為
-- [ ] T137 [非 TDD] 建房與加入結果未明時沿用原操作並支援稍後處理。修改 `connect-four/frontend/src/App.vue`、`connect-four/frontend/src/components/OnlineRoom.vue`、`connect-four/frontend/src/onlineGameApi.js`、`connect-four/frontend/e2e/online/online-game.spec.js`（FR-001、FR-016、G19）。原因：convergence 缺口
+- [X] T137 [非 TDD] 建房與加入結果未明時沿用原操作並支援稍後處理。修改 `connect-four/frontend/src/App.vue`、`connect-four/frontend/src/components/OnlineRoom.vue`、`connect-four/frontend/src/onlineGameApi.js`、`connect-four/frontend/e2e/online/online-game.spec.js`（FR-001、FR-016、G19）。原因：convergence 缺口
   - **Must Read**
     - `convergence.md` → G19 — Why：App.vue 的處理位置與剩餘工作，建房與加入結果未明時沿用原操作並支援稍後處理
     - `ui/plan.md` → §3.3、§4、§5 — Why：核對該項上游規則與驗收範圍

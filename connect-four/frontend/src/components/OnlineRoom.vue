@@ -2,14 +2,15 @@
 import { computed, onUnmounted, ref } from 'vue'
 import GameBoard from './GameBoard.vue'
 import OnlineChat from './OnlineChat.vue'
-import { onlineCredential, savedOnlineRoom, rememberRoom, forgetRoom, onlineRequest, onlineCommand } from '../onlineGameApi.js'
+import { pendingEntry, saveEntry, onlineCredential, savedOnlineRoom, rememberRoom, forgetRoom, onlineRequest, onlineCommand } from '../onlineGameApi.js'
 import { mergeOnlineRoomSnapshot } from '../onlineRoomSnapshot.js'
 
 const emit = defineEmits(['back'])
 
-const nickname = ref('')
-const invitation = ref('')
-const entering = ref('create')
+const pending = ref(pendingEntry())
+const nickname = ref(pending.value?.fields.nickname ?? '')
+const invitation = ref(pending.value?.fields.roomCode ?? '')
+const entering = ref(pending.value?.path === '/join' ? 'join' : 'create')
 const room = ref(null)
 const busy = ref(false)
 const roomId = ref(savedOnlineRoom())
@@ -92,6 +93,8 @@ async function send(path, fields, { operationId, onFailure = handleFailure } = {
     const response = await onlineCommand(credential, path, fields, operationId)
     if (!disposed && response.receipt.outcomeCode === 'ROOM_LEFT') {
       back()
+    } else if (!disposed && !response.room) {
+      back()
     } else if (!disposed) {
       room.value = mergeOnlineRoomSnapshot(room.value, response.room)
       roomId.value = room.value.id
@@ -127,12 +130,26 @@ async function sendChatMessage(body) {
   return Boolean(receipt)
 }
 
-function enter() {
-  const fields = { nickname: nickname.value }
-  if (entering.value === 'join') {
-    return send('/join', { ...fields, roomCode: invitation.value })
+async function enter() {
+  if (busy.value) return
+  if (!pending.value) {
+    const joining = entering.value === 'join'
+    const fields = { nickname: nickname.value }
+    if (joining) fields.roomCode = invitation.value
+    pending.value = { path: joining ? '/join' : '', fields, operationId: crypto.randomUUID() }
+    saveEntry(pending.value)
   }
-  return send('', fields)
+  const { path, fields, operationId } = pending.value
+  const receipt = await send(path, fields, {
+    operationId,
+    onFailure(failure) {
+      if (!failure.code) return
+      saveEntry(null)
+      pending.value = null
+      handleFailure(failure)
+    },
+  })
+  if (receipt) pending.value = null
 }
 
 function leave() {
@@ -174,13 +191,21 @@ async function play(column) {
       <p v-if="reconnecting && !game" role="status">重新連線中…</p>
       <template v-if="!roomId">
         <div class="online-actions">
-          <button type="button" :aria-pressed="entering === 'create'" :disabled="busy" @click="entering = 'create'">開房</button>
-          <button type="button" :aria-pressed="entering === 'join'" :disabled="busy" @click="entering = 'join'">加入</button>
+          <button type="button" :aria-pressed="entering === 'create'" :disabled="busy || !!pending" @click="entering = 'create'">開房</button>
+          <button type="button" :aria-pressed="entering === 'join'" :disabled="busy || !!pending" @click="entering = 'join'">加入</button>
         </div>
         <form class="online-form" @submit.prevent="enter">
-          <label>暱稱 <input v-model="nickname" required maxlength="255"></label>
-          <label v-if="entering === 'join'">房碼 <input v-model.trim="invitation" required maxlength="16"></label>
-          <button type="submit" :disabled="busy">{{ entering === 'join' ? '加入房間' : '建立房間' }}</button>
+          <label>暱稱 <input v-model="nickname" :readonly="!!pending" required maxlength="255"></label>
+          <label v-if="entering === 'join'">房碼 <input v-model.trim="invitation" :readonly="!!pending" required maxlength="16"></label>
+          <section v-if="pending && !busy" class="pause-notice" role="alert">
+            <strong>連線中斷</strong>
+            <p>{{ pending.path ? '目前無法確認是否成功加入房間。' : '目前無法確認房間是否建立成功。' }}請在網路恢復後重試。</p>
+            <div class="online-actions">
+              <button type="submit">{{ pending.path ? '重試加入房間' : '重試建立房間' }}</button>
+              <button type="button" @click="emit('back')">稍後處理</button>
+            </div>
+          </section>
+          <button v-else type="submit" :disabled="busy">{{ entering === 'join' ? '加入房間' : '建立房間' }}</button>
           <p v-if="busy" role="status">連線處理中…</p>
         </form>
       </template>
@@ -226,7 +251,7 @@ async function play(column) {
         <OnlineChat :messages="room.messages" :disabled="busy || reconnecting" :error="chatError"
           :send-message="sendChatMessage" />
       </template>
-      <button v-if="!room || game?.result" type="button" :disabled="busy"
+      <button v-if="!pending && (!room || game?.result)" type="button" :disabled="busy"
         @click="back">返回選擇模式</button>
     </div>
     <div v-if="game" class="online-board">
@@ -258,7 +283,7 @@ dialog p { margin-top: 0; }
   color: #282d24;
   font: inherit;
 }
-.online-actions { display: flex; gap: .5rem; }
+.online-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .online-actions [aria-pressed="true"] { background: #e8eee2; border-color: #364636; }
 .online-members { display: flex; gap: 1rem; padding-inline-start: 0; list-style: none; }
 .online-match { display: grid; grid-template: "board details" / minmax(0, 1fr) minmax(12rem, 16rem); gap: 1.5rem; }

@@ -307,3 +307,40 @@ test('FE-04 等待回合時仍可聊天並重讀', async ({ browser, baseURL }) 
     }
   })
 })
+
+for (const joining of [false, true]) {
+  test(`FE-01 回應遺失後重試${joining ? '加入' : '建房'}沿用原操作`, async ({ page, browser, baseURL }) => {
+    const host = await browser.newPage({ baseURL })
+    try {
+      await host.goto('/')
+      const code = joining ? await create(host) : null
+      await page.goto('/')
+      const path = joining ? '/api/online/rooms/join' : '/api/online/rooms'
+      let original
+      await page.route(path, async route => {
+        const accepted = await route.fetch()
+        original = await accepted.json()
+        await route.abort()
+      }, { times: 1 })
+      if (joining) {
+        await join(page, code)
+      } else {
+        await page.getByRole('button', { name: '線上雙人' }).click()
+        await page.getByLabel('暱稱').fill('小林')
+        await page.getByRole('button', { name: '建立房間' }).click()
+      }
+      await expect(page.getByText('連線中斷', { exact: true })).toBeVisible()
+      await expect(page.getByLabel('暱稱')).not.toBeEditable()
+      await page.getByText('稍後處理').click()
+      await page.getByRole('button', { name: '線上雙人' }).click()
+      await expect(page.getByText('連線中斷', { exact: true })).toBeVisible()
+      await page.reload()
+      const replay = page.waitForResponse(r => r.url().endsWith(path))
+      await page.getByRole('button', { name: joining ? '重試加入房間' : '重試建立房間' }).click()
+      expect((await (await replay).json()).receipt).toEqual(original.receipt)
+      await expect(roomCode(page)).toHaveText(original.room.roomCode)
+    } finally {
+      await host.close()
+    }
+  })
+}

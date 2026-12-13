@@ -14,7 +14,9 @@ export async function onlineRequest(credential, suffix, payload, signal) {
   })
   const result = await response.json()
   if (!response.ok) {
-    throw new Error(result.message || '目前無法連線，請稍後再試。')
+    const error = new Error(result.message || '目前無法連線，請稍後再試。')
+    if (response.status >= 400 && response.status < 500) error.code = result.code
+    throw error
   }
   return result
 }
@@ -26,12 +28,24 @@ export function onlineCommand(credential, path, fields, operationId = crypto.ran
 const roomKey = 'connect-four-online-room'
 const credentialKey = 'connect-four-online-credential'
 
+const pendingKey = 'connect-four-online-entry'
+
+export function pendingEntry() {
+  if (!sessionStorage.getItem(credentialKey)) return null
+  return JSON.parse(sessionStorage.getItem(pendingKey))
+}
+
+export function saveEntry(entry) {
+  if (entry) sessionStorage.setItem(pendingKey, JSON.stringify(entry))
+  else sessionStorage.removeItem(pendingKey)
+}
+
 export function savedOnlineRoom() {
   return sessionStorage.getItem(credentialKey) && sessionStorage.getItem(roomKey)
 }
 
 export function onlineCredential() {
-  if (savedOnlineRoom()) return sessionStorage.getItem(credentialKey)
+  if (savedOnlineRoom() || pendingEntry()) return sessionStorage.getItem(credentialKey)
   const credential = createOnlineCredential()
   sessionStorage.setItem(credentialKey, credential)
   return credential
@@ -39,9 +53,11 @@ export function onlineCredential() {
 
 export function rememberRoom(id) {
   sessionStorage.setItem(roomKey, id)
+  saveEntry(null)
 }
 
 export function forgetRoom() {
+  saveEntry(null)
   sessionStorage.removeItem(roomKey)
   sessionStorage.removeItem(credentialKey)
 }
