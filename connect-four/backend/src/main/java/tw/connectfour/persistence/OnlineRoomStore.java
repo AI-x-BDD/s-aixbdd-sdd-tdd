@@ -667,13 +667,7 @@ public final class OnlineRoomStore {
         boolean active = row.status().equals("playing") || row.status().equals("paused");
         if (member != null && (!active || seats.stream().anyMatch(seat ->
                 seat.id().equals(member) && !OnlineRoom.expired(seat.lastSeenAt(), now)))) {
-            try (var checkIn = connection.prepareStatement("""
-                    UPDATE online_room_presence SET last_seen_at = ? WHERE member_id = ?
-                    """)) {
-                checkIn.setObject(1, LocalDateTime.ofInstant(now, ZoneOffset.UTC));
-                checkIn.setString(2, member.toString());
-                checkIn.executeUpdate();
-            }
+            checkIn(connection, member, now);
             seats = members(connection, roomId);
         }
         if (!active) {
@@ -708,6 +702,16 @@ public final class OnlineRoomStore {
                 var row = lockedRoom(connection, room).orElseThrow();
                 return assess(connection, room, row, clock.instant(), null);
             });
+        }
+    }
+
+    private void checkIn(Connection connection, UUID member, Instant now) throws SQLException {
+        try (var checkIn = connection.prepareStatement("""
+                UPDATE online_room_presence SET last_seen_at = ? WHERE member_id = ?
+                """)) {
+            checkIn.setObject(1, LocalDateTime.ofInstant(now, ZoneOffset.UTC));
+            checkIn.setString(2, member.toString());
+            checkIn.executeUpdate();
         }
     }
 }
