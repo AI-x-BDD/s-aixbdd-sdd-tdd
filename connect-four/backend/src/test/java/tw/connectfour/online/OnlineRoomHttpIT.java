@@ -21,6 +21,8 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.context.ConfigurableApplicationContext;
 
 class OnlineRoomHttpIT {
@@ -370,6 +372,61 @@ class OnlineRoomHttpIT {
         assertThat(game.required("turnNumber").asInt()).isEqualTo(2);
         assertThat(game.at("/board/5/3").asText()).isEqualTo("a");
         assertThat(game).isEqualTo(replayed.at("/room/game"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "1,1,2,2,3,3,4",
+            "1,2,1,2,1,2,1",
+            "1,2,2,3,7,3,3,4,7,4,6,4,4",
+            "7,6,6,5,1,5,5,4,1,4,2,4,4"
+    })
+    @DisplayName("BE-14 線上連四結算一致")
+    void fourDirectionsReportTheSameWinnerToBothPlayers(String columns) throws Exception {
+        // 準備
+        var started = startPair();
+        var pair = started.pair();
+        String[] moves = columns.split(",");
+        playPrefix(started, moves);
+        var before = sync(pair, pair.host()).at("/game/board");
+
+        // 執行
+        var response = move(started, pair.host(), moves.length, Integer.parseInt(moves[moves.length - 1]),
+                UUID.randomUUID());
+
+        // 驗證
+        assertThat(response.statusCode()).isEqualTo(200);
+        var room = JSON.readTree(response.body()).required("room");
+        var game = room.required("game");
+        assertThat(room.required("status").asText()).isEqualTo("finished");
+        assertThat(game.required("result").asText()).isEqualTo("connect_four");
+        assertThat(game.required("winnerMemberId")).isEqualTo(pair.room().at("/members/0/id"));
+        assertThat(sync(pair, pair.host()).required("game")).isEqualTo(game);
+        assertThat(sync(pair, pair.guest()).required("game")).isEqualTo(game);
+        assertOnlyLastCellChanged(before, game);
+    }
+
+    private static void playPrefix(StartedPair started, String[] moves) throws Exception {
+        for (int i = 0; i < moves.length - 1; i++) {
+            String player = i % 2 == 0 ? started.pair().host() : started.pair().guest();
+            assertThat(move(started, player, i + 1, Integer.parseInt(moves[i]), UUID.randomUUID()).statusCode())
+                    .isEqualTo(200);
+        }
+    }
+
+    private static void assertOnlyLastCellChanged(JsonNode before, JsonNode game) {
+        var board = game.required("board");
+        int lastRow = game.at("/lastMove/rowNumber").asInt() - 1;
+        int lastColumn = game.at("/lastMove/columnNumber").asInt() - 1;
+        assertThat(before.required(lastRow).required(lastColumn).isNull()).isTrue();
+        assertThat(board.required(lastRow).required(lastColumn)).isEqualTo(game.at("/lastMove/assignedSeat"));
+        for (int row = 0; row < 6; row++) {
+            for (int column = 0; column < 7; column++) {
+                if (row != lastRow || column != lastColumn) {
+                    assertThat(board.required(row).required(column)).isEqualTo(before.required(row).required(column));
+                }
+            }
+        }
     }
 
     @FunctionalInterface
