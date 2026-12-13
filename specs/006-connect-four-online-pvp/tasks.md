@@ -65,7 +65,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
   - **Must Read**
     - `research.md` → §3、§5 — Why：MySQL 版本、專用埠和資料隔離
 
-- [ ] T003 [非 TDD] 設定 `connect-four/frontend/vite.config.js` 線上模式的 5193 與 5194 代理，建立 `connect-four/frontend/playwright.online.config.js` 使用 8194 與獨立資料庫；以 `connect-four/frontend/playwright.config.js` 明確排除 `connect-four/frontend/e2e/online/`，保持原有測試入口及命令（research §1、§5）。原因：前端建置與隔離的 E2E 環境設定
+- [X] T003 [非 TDD] 設定 `connect-four/frontend/vite.config.js` 線上模式的 5193 與 5194 代理，建立 `connect-four/frontend/playwright.online.config.js` 使用 8194 與獨立資料庫；以 `connect-four/frontend/playwright.config.js` 明確排除 `connect-four/frontend/e2e/online/`，保持原有測試入口及命令（research §1、§5）。原因：前端建置與隔離的 E2E 環境設定
   - **Must Read**
     - `research.md` → §1、§5 — Why：埠、profile 及雙套瀏覽器設定
 

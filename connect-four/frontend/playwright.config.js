@@ -5,6 +5,7 @@ const frontend = 'http://127.0.0.1:5192'
 
 export default defineConfig({
   testDir: './e2e',
+  testIgnore: '**/e2e/online/**',
   use: {
     baseURL: frontend,
     browserName: 'chromium',

@@ -1,16 +1,22 @@
 import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
 
+const portByMode = new Map([
+  ['e2e', { frontend: 5192, backend: 8192 }],
+  ['online', { frontend: 5193, backend: 8193 }],
+  ['online-e2e', { frontend: 5194, backend: 8194 }],
+])
+
 export default defineConfig(({ mode }) => {
-  const e2e = mode === 'e2e'
+  const { frontend, backend } = portByMode.get(mode) ?? { frontend: 5191, backend: 8191 }
   return {
     plugins: [vue()],
     server: {
       host: '127.0.0.1',
-      port: e2e ? 5192 : 5191,
+      port: frontend,
       strictPort: true,
       proxy: {
-        '/api': e2e ? 'http://127.0.0.1:8192' : 'http://127.0.0.1:8191',
+        '/api': `http://127.0.0.1:${backend}`,
       },
     },
   }
