@@ -20,38 +20,58 @@ async function play(page, sequence) {
 
 const vertical = [1, 2, 1, 2, 1, 2, 1]
 
-test('FE-01 一眼看懂結局：末手停穩、關閉及再玩', async ({ page }) => {
-  // Arrange
-  await enter(page)
+// 從提示出現的第一幀開始量測，不依賴動畫名稱或渲染標籤。
+async function observeFinish(page) {
   await page.evaluate(() => {
-    const grid = document.querySelector('[role="grid"]')
+    function track(root) {
+      const nodes = [root, ...root.querySelectorAll('*')]
+      const before = nodes.map(node => node.getBoundingClientRect())
+      return () => nodes.some((node, i) => {
+        const box = node.getBoundingClientRect()
+        return ['x', 'y', 'width', 'height'].some(key => Math.abs(box[key] - before[i][key]) > .5)
+      })
+    }
     window.noticeCount = 0
     const observer = new MutationObserver(() => {
       const card = document.querySelector('[aria-label="終局提示"]')
-      if (card && window.lastCard !== card) {
-        window.noticeCount++
-        window.lastCard = card
-        // 亮圈會脈動。以棋盤與落子實際位移判定是否停穩。
-        const pieces = [...grid.querySelectorAll('*')]
-        window.moving = [grid, ...pieces].filter(el =>
-          !new DOMMatrix(getComputedStyle(el).transform).isIdentity
-        ).length
-      }
+      if (!card || window.lastCard === card) return
+      window.noticeCount++
+      window.lastCard = card
+      const gridMoved = track(document.querySelector('[role="grid"]'))
+      const cardMoved = track(card)
+      window.motion = new Promise(resolve => {
+        let frames = 0
+        let grid = false
+        let popup = false
+        function sample() {
+          grid ||= gridMoved()
+          popup ||= cardMoved()
+          if (++frames < 12) requestAnimationFrame(sample)
+          else resolve({ grid, popup })
+        }
+        requestAnimationFrame(sample)
+      })
     })
     observer.observe(document.body, { subtree: true, childList: true })
   })
+}
+
+test('FE-01 一眼看懂結局：末手停穩、關閉及再玩', async ({ page }) => {
+  // Arrange
+  await enter(page)
+  await observeFinish(page)
 
   // Act 1
   await play(page, vertical)
 
   // Assert 1
   await expect(notice(page)).toContainText('玩家 A 贏了！', { timeout: 2000 })
-  const result = await page.evaluate(() => ({
-    count: window.noticeCount, moving: window.moving, notes: window.notes,
+  const result = await page.evaluate(async () => ({
+    count: window.noticeCount, motion: await window.motion, notes: window.notes,
     peak: window.outputPeak, focus: window.lastCard.contains(document.activeElement),
   }))
   expect(result.count).toBe(1)
-  expect(result.moving).toBe(0)
+  expect(result.motion.grid).toBe(false)
   expect(result.focus).toBe(false)
   expect(result.notes).toHaveLength(15)
   expect(result.notes.at(-1).duration).toBeGreaterThan(.4)
@@ -81,21 +101,26 @@ test('FE-01 一眼看懂結局：末手停穩、關閉及再玩', async ({ page 
   await expect(badge(page)).toHaveCount(0)
 })
 
+async function expectWinner(page, title) {
+  await expect(notice(page)).toContainText(title)
+  await expect(rings(page)).toHaveCount(4)
+  await expect(badge(page)).toHaveCount(1)
+}
+
 for (const [sequence, title] of [[[4, 6, 5, 7], '你贏了！'], [[1, 1, 2, 2], '機器人獲勝！']]) {
   test(`FE-01 一眼看懂結局：只靜音，保留動態提示「${title}」`, async ({ page }) => {
     // Arrange
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await enter(page, '與機器人對戰')
+    await observeFinish(page)
     await button(page, '靜音').click()
 
     // Act 1
     await play(page, sequence)
 
     // Assert 1
-    await expect(notice(page)).toContainText(title)
-    await expect(rings(page)).toHaveCount(4)
-    await expect(badge(page)).toHaveCount(1)
-    expect(await notice(page).evaluate(el => getComputedStyle(el).animationName)).not.toBe('none')
+    await expectWinner(page, title)
+    expect((await page.evaluate(() => window.motion)).popup).toBe(true)
     expect(await page.evaluate(() => window.notes.length)).toBe(0)
   })
 
@@ -103,15 +128,15 @@ for (const [sequence, title] of [[[4, 6, 5, 7], '你贏了！'], [[1, 1, 2, 2], 
     // Arrange
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await enter(page, '與機器人對戰')
+    await observeFinish(page)
 
     // Act 1
     await play(page, sequence)
 
     // Assert 1
-    await expect(notice(page)).toContainText(title)
-    await expect(rings(page)).toHaveCount(4)
-    await expect(badge(page)).toHaveCount(1)
-    expect(await notice(page).evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0)
+    await expectWinner(page, title)
+    expect(await page.evaluate(() => window.motion)).toEqual({ grid: false, popup: false })
+    expect(await page.getByRole('grid').evaluate(grid => grid.getAnimations({ subtree: true }).length)).toBe(0)
     expect(await page.evaluate(() => window.notes.filter(note => note.duration > .4).length)).toBe(1)
   })
 }
