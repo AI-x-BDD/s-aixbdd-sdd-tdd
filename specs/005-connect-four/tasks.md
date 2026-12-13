@@ -700,7 +700,7 @@ description: "Task list for 四子棋 MVP implementation"
     - `testplan.md` → Fixture「機器人瀏覽器空局」 — Why：依公開邊界建立本案例的獨立資料
     - `testplan.md` → 測試組「前端畫面測試」 — Why：執行本案例與同端點回歸的命令
 
-- [ ] T094 [US1] /tdd 紅燈 FE-08 在 `connect-four/frontend/e2e/game.spec.js` 加入「機器人先連四時顯示機器人獲勝」的失敗測試，依案例觀測通道確認失敗原因（FR-008、US1-2）。
+- [X] T094 [US1] /tdd 紅燈 FE-08 在 `connect-four/frontend/e2e/game.spec.js` 加入「機器人先連四時顯示機器人獲勝」的失敗測試，依案例觀測通道確認失敗原因（FR-008、US1-2）。
   - **Must Read**
     - `testplan.md` → FE-08 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `testplan.md` → Fixture「機器人瀏覽器空局」 — Why：依公開邊界建立本案例的獨立資料

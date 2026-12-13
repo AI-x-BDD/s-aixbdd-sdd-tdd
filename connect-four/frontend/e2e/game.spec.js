@@ -268,3 +268,29 @@ test('FE-07 由機器人模式切到雙人', async ({ page }) => {
   await expect(emptyCells(page)).toHaveCount(42)
   await expect(page).toHaveURL(previousUrl)
 })
+
+test('FE-08 機器人先連四時顯示機器人獲勝', async ({ page }) => {
+  // Arrange 準備
+  await page.goto('/')
+  await page.getByRole('button', { name: '與機器人對戰' }).click()
+
+  // Act 執行
+  for (const column of [1, 1, 2, 2]) {
+    await columnButton(page, column).click()
+  }
+
+  // Assert 驗證
+  await expect(emptyCells(page)).toHaveCount(34)
+  for (const row of [3, 4, 5, 6]) {
+    await expect(board(page).getByRole('gridcell', {
+      name: `第 ${row} 列第 4 欄，機器人`,
+    })).toBeVisible()
+  }
+  for (const [row, column] of [[6, 1], [5, 1], [6, 2], [5, 2]]) {
+    await expect(board(page).getByRole('gridcell', {
+      name: `第 ${row} 列第 ${column} 欄，你`,
+    })).toBeVisible()
+  }
+  await expect(page.getByRole('region', { name: '對局結果' }).getByRole('status'))
+    .toHaveText('機器人獲勝')
+})
