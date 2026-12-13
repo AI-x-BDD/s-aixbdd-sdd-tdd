@@ -8,8 +8,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
-import tw.connectfour.service.OnlineRoomService.Rejected;
 import tw.connectfour.domain.OnlineRoom;
+import tw.connectfour.service.OnlineRoomService.Rejected;
 
 @Profile("online")
 @RestControllerAdvice(assignableTypes = OnlineRoomController.class)
