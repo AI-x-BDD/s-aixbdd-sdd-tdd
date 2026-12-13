@@ -792,4 +792,25 @@ class OnlineRoomHttpIT {
             sync(pair, pair.guest());
         }
     }
+
+    @Test
+    @DisplayName("BE-25 兩個期限都滿時作廢")
+    void bothDeadlinesVoidGame() throws Exception {
+        // Arrange
+        var pair = withFirstMove().pair();
+        var board = sync(pair, pair.guest()).at("/game/board");
+
+        // Act
+        environment.advance(Duration.ofSeconds(30));
+        var returned = sync(pair, pair.host());
+        var opponent = sync(pair, pair.guest());
+
+        // Assert
+        for (var room : List.of(returned, opponent)) {
+            assertThat(room.at("/game/result").asText()).isEqualTo("voided");
+            assertThat(room.required("status").asText()).isEqualTo("finished");
+            assertThat(room.at("/game/winnerMemberId").isNull()).isTrue();
+            assertThat(room.at("/game/board")).isEqualTo(board);
+        }
+    }
 }
