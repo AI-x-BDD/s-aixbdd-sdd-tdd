@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import tw.connectfour.domain.Game;
+import tw.connectfour.persistence.OnlineRoomStore.GamePaused;
 import tw.connectfour.domain.OnlineRoom;
 import tw.connectfour.service.OnlineRoomService.Rejected;
 
@@ -50,5 +51,10 @@ class OnlineRoomErrorHandler {
 
     private ResponseEntity<ErrorResponse> error(int status, String code, String message) {
         return ResponseEntity.status(status).cacheControl(CacheControl.noStore()).body(new ErrorResponse(code, message));
+    }
+
+    @ExceptionHandler(GamePaused.class)
+    ResponseEntity<ErrorResponse> gamePaused() {
+        return error(409, "GAME_PAUSED", "等待對手重連");
     }
 }

@@ -2,6 +2,7 @@ package tw.connectfour.persistence;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -454,6 +455,10 @@ public final class OnlineRoomStore {
                 return Optional.of(new Played(new Room(roomId, row.code(), row.revision(), row.status(), members),
                         memberId, game.snapshot(), previous.orElseThrow()));
             }
+            if (row.status().equals("paused") || (row.status().equals("playing")
+                    && members.stream().anyMatch(seat -> OnlineRoom.away(seat.lastSeenAt(), now)))) {
+                throw new GamePaused();
+            }
             var step = game.play(memberId, turn, column);
             insertMove(connection, gameId, turn, column);
             var snapshot = game.snapshot();
@@ -504,7 +509,7 @@ public final class OnlineRoomStore {
         }
     }
 
-    public Optional<Membership> sync(UUID roomId, byte[] tokenHash, Instant now) throws SQLException {
+    public Optional<Membership> sync(UUID roomId, byte[] tokenHash, Clock clock) throws SQLException {
         return write(connection -> {
             var locked = lockedRoom(connection, roomId);
             if (locked.isEmpty()) {
@@ -515,6 +520,8 @@ public final class OnlineRoomStore {
                 return Optional.empty();
             }
             UUID member = memberId.orElseThrow();
+            Instant now = clock.instant();
+            var row = assess(connection, roomId, locked.get(), now);
             try (var checkIn = connection.prepareStatement("""
                     UPDATE online_room_presence SET last_seen_at = ? WHERE member_id = ?
                     """)) {
@@ -522,7 +529,6 @@ public final class OnlineRoomStore {
                 checkIn.setString(2, member.toString());
                 checkIn.executeUpdate();
             }
-            var row = locked.orElseThrow();
             var room = new Room(roomId, row.code(), row.revision(), row.status(), members(connection, roomId));
             return Optional.of(new Membership(room, member, savedGame(connection, roomId).orElse(null), null));
         });
@@ -659,5 +665,41 @@ public final class OnlineRoomStore {
         var end = game.snapshot();
         finishGame(connection, roomId, end, now);
         return new ReceiptData("GAME_FINISHED", end.id(), null, end.result(), end.winnerMemberId());
+    }
+
+    public static final class GamePaused extends IllegalStateException {}
+
+    private LockedRoom assess(Connection connection, UUID roomId, LockedRoom row, Instant now) throws SQLException {
+        if (!row.status().equals("playing")) {
+            return row;
+        }
+        var seats = members(connection, roomId);
+        if (seats.stream().noneMatch(seat -> OnlineRoom.away(seat.lastSeenAt(), now))) {
+            return row;
+        }
+        try (var update = connection.prepareStatement(
+                "UPDATE online_rooms SET status = 'paused', revision = revision + 1 WHERE id = ?")) {
+            update.setString(1, roomId.toString());
+            update.executeUpdate();
+        }
+        return new LockedRoom(row.code(), row.revision() + 1, "paused");
+    }
+
+    public void assessRooms(Clock clock) throws SQLException {
+        List<UUID> rooms = new ArrayList<>();
+        try (var connection = connections.open();
+                var query = connection.prepareStatement(
+                        "SELECT id FROM online_rooms WHERE status IN ('playing', 'paused')");
+                var rows = query.executeQuery()) {
+            while (rows.next()) {
+                rooms.add(UUID.fromString(rows.getString(1)));
+            }
+        }
+        for (var room : rooms) {
+            write(connection -> {
+                var row = lockedRoom(connection, room).orElseThrow();
+                return assess(connection, room, row, clock.instant());
+            });
+        }
     }
 }

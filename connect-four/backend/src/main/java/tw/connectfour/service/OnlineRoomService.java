@@ -192,7 +192,7 @@ public class OnlineRoomService {
     public RoomSnapshot sync(String authorization, UUID roomId) {
         byte[] tokenHash = identify(authorization);
         try {
-            return snapshot(store.sync(roomId, tokenHash, clock.instant()).orElseThrow(this::roomNotFound));
+            return snapshot(store.sync(roomId, tokenHash, clock).orElseThrow(this::roomNotFound));
         } catch (SQLException error) {
             throw new IllegalStateException("無法同步線上房間", error);
         }
@@ -210,9 +210,11 @@ public class OnlineRoomService {
     }
 
     private RoomSnapshot snapshot(Room room, UUID memberId, GameSnapshot game) {
+        var now = clock.instant();
         var members = room.members().stream()
                 .map(member -> new RoomMember(member.id(), member.nickname(),
-                        member.seat().name().toLowerCase(Locale.ROOT), member.ready(), "online"))
+                        member.seat().name().toLowerCase(Locale.ROOT), member.ready(),
+                        OnlineRoom.away(member.lastSeenAt(), now) ? "temporarily_away" : "online"))
                 .toList();
         return new RoomSnapshot(room.id(), room.code(), room.revision(), room.status(), memberId, members, game, List.of());
     }
@@ -263,5 +265,9 @@ public class OnlineRoomService {
 
     private Rejected missingCredential() {
         return new Rejected(401, "MISSING_CREDENTIAL", "訪客憑證無效，請重新進入。");
+    }
+
+    void assessRooms() throws SQLException {
+        store.assessRooms(clock);
     }
 }
