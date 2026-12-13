@@ -104,6 +104,24 @@ class OnlineRoomHttpIT {
         assertThat(result.at("/receipt/outcomeCode").asText()).isEqualTo("ROOM_JOINED");
     }
 
+    @Test
+    @DisplayName("BE-03 查不到房碼時拒絕加入")
+    void missingInvitationDoesNotCreateARoom() throws Exception {
+        // 準備
+        String credential = credential();
+        var request = Map.<String, Object>of("roomCode", "ZZ0000", "nickname", "小周",
+                "operationId", UUID.randomUUID());
+
+        // 執行
+        var response = post(ROOMS + "/join", credential, request);
+
+        // 驗證
+        assertThat(response.statusCode()).isEqualTo(404);
+        var error = JSON.readTree(response.body());
+        assertThat(error.required("code").asText()).isEqualTo("ROOM_NOT_FOUND");
+        assertThat(error.required("message").asText()).isEqualTo("找不到房間或房碼已失效");
+    }
+
     private static JsonNode createRoom(String credential, String nickname) throws Exception {
         var response = post(ROOMS, credential, Map.of("nickname", nickname, "operationId", UUID.randomUUID()));
         assertThat(response.statusCode()).isEqualTo(201);
