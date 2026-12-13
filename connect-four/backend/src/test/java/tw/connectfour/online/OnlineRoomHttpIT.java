@@ -284,9 +284,7 @@ class OnlineRoomHttpIT {
         var response = move(started, pair.guest(), 1, 4, UUID.randomUUID());
 
         // 驗證
-        assertThat(response.statusCode()).isEqualTo(409);
-        assertThat(JSON.readTree(response.body()).required("code").asText()).isEqualTo("WRONG_TURN");
-        assertThat(sync(pair, pair.host()).required("game")).isEqualTo(before);
+        assertRejectedWithUnchangedGame(response, 409, "WRONG_TURN", pair, before);
     }
 
     @Test
@@ -305,8 +303,13 @@ class OnlineRoomHttpIT {
         var response = move(started, pair.host(), 7, 4, UUID.randomUUID());
 
         // 驗證
-        assertThat(response.statusCode()).isEqualTo(409);
-        assertThat(JSON.readTree(response.body()).required("code").asText()).isEqualTo("COLUMN_FULL");
+        assertRejectedWithUnchangedGame(response, 409, "COLUMN_FULL", pair, before);
+    }
+
+    private static void assertRejectedWithUnchangedGame(HttpResponse<String> response, int status, String code,
+            Pair pair, JsonNode before) throws Exception {
+        assertThat(response.statusCode()).isEqualTo(status);
+        assertThat(JSON.readTree(response.body()).required("code").asText()).isEqualTo(code);
         assertThat(sync(pair, pair.host()).required("game")).isEqualTo(before);
     }
 
