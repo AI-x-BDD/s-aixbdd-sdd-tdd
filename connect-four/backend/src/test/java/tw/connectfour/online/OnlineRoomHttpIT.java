@@ -237,9 +237,13 @@ class OnlineRoomHttpIT {
         assertThat(rejected.path("code").asText()).isEqualTo("ROOM_NOT_FOUND");
         assertThat(rejected.has("members")).isFalse();
         assertThat(response.body()).doesNotContain("小林", "小周");
-        var current = post(pair.path() + "/sync", pair.host(), Map.of());
-        assertThat(current.statusCode()).isEqualTo(200);
-        assertThat(JSON.readTree(current.body()).required("members")).isEqualTo(pair.room().required("members"));
+        assertThat(sync(pair, pair.host()).required("members")).isEqualTo(pair.room().required("members"));
+    }
+
+    private static JsonNode sync(Pair pair, String credential) throws Exception {
+        var response = post(pair.path() + "/sync", credential, Map.of());
+        assertThat(response.statusCode()).isEqualTo(200);
+        return JSON.readTree(response.body());
     }
 
     private static JsonNode ready(Pair pair, String credential, UUID operation) throws Exception {
