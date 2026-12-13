@@ -645,41 +645,50 @@ test('FE-01 雙頁確認、撞擊與復原：拒絕、提示換行及短暫失�
   })
 })
 
-test('FE-01 雙頁確認、撞擊與復原：從大廳直接收到第一手', async ({ browser, baseURL }) => {
-  // Arrange
-  await twoPlayers(browser, baseURL, async (host, guest) => {
-    await openWithSound(host, guest)
-    await host.getByRole('button', { name: '準備', exact: true }).click()
-    await expect(host.getByText('等待對手準備')).toBeVisible()
-    // 控制回應時間點，讓後手下一次看見的局面已經有一顆棋。
-    for (const page of [host, guest]) {
-      await page.route(/\/(ready|sync)$/, async route => {
-        const response = await route.fetch()
-        const json = await response.json()
-        const snapshot = json.room ?? json
-        if (snapshot.game?.moveCount === 0 && snapshot.youMemberId !== snapshot.game.firstMemberId) {
-          snapshot.game = null
-          snapshot.status = 'waiting'
-        }
-        await route.fulfill({ response, json })
-      })
-    }
+for (const ending of ['繼續', '認輸']) {
+  test(`FE-01 雙頁確認、撞擊與復原：從大廳直接收到第一手（${ending}）`, async ({ browser, baseURL }) => {
+    // Arrange
+    await twoPlayers(browser, baseURL, async (host, guest) => {
+      const resign = ending === '認輸'
+      await openWithSound(host, guest)
+      await host.getByRole('button', { name: '準備', exact: true }).click()
+      await expect(host.getByText('等待對手準備')).toBeVisible()
+      // 控制回應時間點，讓後手下一次看見的局面已經有一顆棋。
+      for (const page of [host, guest]) {
+        await page.route(/\/(ready|sync)$/, async route => {
+          const response = await route.fetch()
+          const json = await response.json()
+          const snapshot = json.room ?? json
+          const hold = snapshot.game && (snapshot.game.moveCount === 0 || (resign && !snapshot.game.result))
+          if (hold && snapshot.youMemberId !== snapshot.game.firstMemberId) {
+            snapshot.game = null
+            snapshot.status = 'waiting'
+          }
+          await route.fulfill({ response, json })
+        })
+      }
 
-    // Act 1
-    await guest.getByRole('button', { name: '準備', exact: true }).click()
-    const first = await Promise.race([host, guest].map(async page => {
-      await column(page, 4).waitFor()
-      return page
-    }))
-    await column(first, 4).click()
+      // Act 1
+      await guest.getByRole('button', { name: '準備', exact: true }).click()
+      const first = await Promise.race([host, guest].map(async page => {
+        await column(page, 4).waitFor()
+        return page
+      }))
+      await column(first, 4).click()
+      if (resign) {
+        await first.getByRole('button', { name: '離開對局' }).click()
+        await first.getByRole('button', { name: '確認離開' }).click()
+      }
 
-    // Assert 1
-    const other = first === host ? guest : host
-    await expect(empty(other)).toHaveCount(41)
-    await expect(column(other, 4)).toBeEnabled()
-    expect(await other.evaluate(() => window.notes.length)).toBe(2)
+      // Assert 1
+      const other = first === host ? guest : host
+      await expect(empty(other)).toHaveCount(41)
+      if (resign) await expect(other.getByText('對手認輸')).toBeVisible()
+      else await expect(column(other, 4)).toBeEnabled()
+      await expect.poll(() => other.evaluate(() => window.notes.length), { timeout: 1500 }).toBe(2)
+    })
   })
-})
+}
 
 test('FE-01 雙頁確認、撞擊與復原：對手恢復後立刻下棋仍能看到新手', async ({ browser, baseURL }) => {
   // Arrange
