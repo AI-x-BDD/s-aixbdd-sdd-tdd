@@ -97,9 +97,16 @@ public final class OnlineRoom {
 
     public record RoomState(String status, GameSnapshot game) {}
 
+    public static boolean canStart(String status, int seats, boolean allReady) {
+        return status.equals("waiting") && seats == 2 && allReady;
+    }
+
+    public static String presenceStatus(Instant firstSeen, Instant secondSeen, Instant now) {
+        return away(firstSeen, now) || away(secondSeen, now) ? "paused" : "playing";
+    }
+
     public RoomState evaluate(Instant firstSeen, Instant secondSeen, Instant now) {
-        boolean away = away(firstSeen, now) || away(secondSeen, now);
-        return new RoomState(away ? "paused" : "playing", snapshot());
+        return new RoomState(presenceStatus(firstSeen, secondSeen, now), snapshot());
     }
 
     public RoomState checkIn(UUID member, Instant firstSeen, Instant secondSeen, Instant now) {

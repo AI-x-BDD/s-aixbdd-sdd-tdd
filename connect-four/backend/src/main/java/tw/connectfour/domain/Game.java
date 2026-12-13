@@ -3,6 +3,10 @@ package tw.connectfour.domain;
 public final class Game {
     public static final int MAX_TURNS = Board.ROWS * Board.COLUMNS;
 
+    public static boolean validTurn(int turn) {
+        return turn >= 1 && turn <= MAX_TURNS;
+    }
+
     public enum Result { IN_PROGRESS, WIN, DRAW }
 
     public record Move(Participant participant, int column, int row, int turnNumber) {}

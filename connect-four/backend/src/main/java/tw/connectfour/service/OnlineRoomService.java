@@ -20,6 +20,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.stereotype.Service;
 
+import tw.connectfour.domain.Game;
 import tw.connectfour.domain.OnlineRoom;
 import tw.connectfour.domain.OnlineRoom.GameSnapshot;
 import tw.connectfour.persistence.OnlineRoomStore;
@@ -163,19 +164,20 @@ public class OnlineRoomService {
                     .getBytes(StandardCharsets.UTF_8));
             var played = store.play(roomId, tokenHash, operationId, requestHash, gameId, turn, column, clock)
                     .orElseThrow(this::roomNotFound);
-            // 房間已先提交到期裁定。此時拒絕落子不會回滾結局。
-            if (played.receipt() == null) {
-                if (played.room().status().equals("paused")) {
-                    throw new OnlineRoomStore.GamePaused();
-                }
-                throw new OnlineRoom.GameUnavailable();
-            }
+            // 儲存層提交原操作結果後，再轉譯成 HTTP 錯誤。
             var receipt = played.receipt();
+            switch (receipt.outcomeCode()) {
+                case "STALE_TURN" -> throw new Rejected(409, "STALE_TURN", "棋盤已更新，請再選欄");
+                case "WRONG_TURN" -> throw new OnlineRoom.WrongTurn();
+                case "COLUMN_FULL" -> throw new Game.ColumnFullException();
+                case "GAME_PAUSED" -> throw new OnlineRoomStore.GamePaused();
+                case "GAME_UNAVAILABLE" -> throw new OnlineRoom.GameUnavailable();
+                case "MOVE_ACCEPTED" -> { }
+                default -> throw new IllegalStateException("無法辨識落子回執");
+            }
             return new CommandResponse(new Receipt(operationId, "play_move", roomId, receipt.outcomeCode(),
                     null, gameId, receipt.move(), receipt.result(), receipt.winnerMemberId()),
                     snapshot(played.room(), played.memberId(), played.game()));
-        } catch (OnlineRoom.StaleTurn error) {
-            throw new Rejected(409, "STALE_TURN", "棋盤已更新，請再選欄");
         } catch (OperationMismatch error) {
             throw operationMismatch();
         } catch (SQLException error) {
@@ -190,8 +192,7 @@ public class OnlineRoomService {
         }
         try {
             byte[] requestHash = hash(("leave_room:" + roomId).getBytes(StandardCharsets.UTF_8));
-            var left = store.leave(roomId, tokenHash, operationId, requestHash, clock)
-                    .orElseThrow(this::roomNotFound);
+            var left = leaveAfterDeadlineCheck(roomId, tokenHash, operationId, requestHash);
             var receipt = left.receipt();
             return new CommandResponse(new Receipt(operationId, "leave_room", roomId, receipt.outcomeCode(),
                     null, receipt.gameId(), null, receipt.result(), receipt.winnerMemberId()),
@@ -200,6 +201,26 @@ public class OnlineRoomService {
             throw operationMismatch();
         } catch (SQLException error) {
             throw new IllegalStateException("無法離開房間", error);
+        }
+    }
+
+    private OnlineRoomStore.Membership leaveAfterDeadlineCheck(UUID roomId, byte[] tokenHash,
+            UUID operationId, byte[] requestHash) throws SQLException {
+        // 逾時者不能搶先認輸。每次等待前已釋放資料庫連線及房間鎖。
+        long start = System.nanoTime();
+        while (true) {
+            var attempt = store.leave(roomId, tokenHash, operationId, requestHash, clock)
+                    .orElseThrow(this::roomNotFound);
+            if (attempt.receipt() != null) return attempt;
+            if (System.nanoTime() - start > java.time.Duration.ofSeconds(30).toNanos()) {
+                throw new IllegalStateException("等待重連結果逾時");
+            }
+            try {
+                Thread.sleep(250);
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException("等待重連結果時中斷", interrupted);
+            }
         }
     }
 

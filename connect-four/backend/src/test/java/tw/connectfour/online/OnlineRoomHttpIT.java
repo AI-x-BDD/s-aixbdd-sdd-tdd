@@ -1,6 +1,7 @@
 package tw.connectfour.online;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -432,6 +433,23 @@ class OnlineRoomHttpIT {
         assertThat(game.required("turnNumber").asInt()).isEqualTo(2);
         assertThat(game.required("currentMemberId")).isEqualTo(pair.room().at("/members/1/id"));
         assertThat(sync(pair, pair.guest()).required("game")).isEqualTo(game);
+    }
+
+    @Test
+    @DisplayName("BE-13 已拒絕的未來手數重送時維持拒絕")
+    void staleMoveStaysRejected() throws Exception {
+        var started = startPair();
+        var pair = started.pair();
+        UUID operation = UUID.randomUUID();
+        var early = move(started, pair.guest(), 2, 3, operation);
+        assertThat(early.statusCode()).isEqualTo(409);
+        assertThat(JSON.readTree(early.body()).required("code").asText()).isEqualTo("STALE_TURN");
+        assertThat(move(started, pair.host(), 1, 4, UUID.randomUUID()).statusCode()).isEqualTo(200);
+
+        var before = sync(pair, pair.guest()).required("game");
+        var retry = move(started, pair.guest(), 2, 3, operation);
+        assertRejectedWithUnchangedGame(retry, 409, "STALE_TURN", pair, before);
+        assertThat(move(started, pair.guest(), 2, 3, UUID.randomUUID()).statusCode()).isEqualTo(200);
     }
 
     @Test
@@ -898,6 +916,33 @@ class OnlineRoomHttpIT {
         for (int i = 0; i < 7; i++) {
             environment.advance(Duration.ofSeconds(4));
             sync(pair, credential);
+        }
+    }
+
+    @DisplayName("BE-26 逾時者離房仍等另一席返回或到期")
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void lateLeaveWaitsForOtherSeat(boolean returns) throws Exception {
+        var pair = withFirstMove().pair();
+        environment.advance(Duration.ofSeconds(10));
+        sync(pair, pair.guest());
+        environment.advance(Duration.ofSeconds(20));
+        var operation = Map.<String, Object>of("operationId", UUID.randomUUID());
+        try (var executor = Executors.newSingleThreadExecutor()) {
+            var leaving = executor.submit(() -> post(pair.path() + "/leave", pair.host(), operation));
+            try {
+                assertThatThrownBy(() -> leaving.get(500, TimeUnit.MILLISECONDS))
+                        .isInstanceOf(java.util.concurrent.TimeoutException.class);
+            } finally {
+                environment.advance(Duration.ofSeconds(returns ? 5 : 10));
+                sync(pair, pair.guest());
+            }
+            var response = leaving.get(5, TimeUnit.SECONDS);
+            assertThat(response.statusCode()).isEqualTo(200);
+            var receipt = JSON.readTree(response.body()).required("receipt");
+            assertThat(receipt.required("result").asText()).isEqualTo(returns ? "timeout" : "voided");
+            var replay = post(pair.path() + "/leave", pair.host(), operation);
+            assertThat(JSON.readTree(replay.body()).required("receipt")).isEqualTo(receipt);
         }
     }
 

@@ -13,6 +13,7 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.IntSupplier;
+import tw.connectfour.domain.Game;
 import tw.connectfour.domain.OnlineRoom;
 
 public final class OnlineRoomStore {
@@ -75,7 +76,11 @@ public final class OnlineRoomStore {
             return new Membership(null, null, null, receipt);
         }
     }
-    public record Played(Room room, UUID memberId, OnlineRoom.GameSnapshot game, ReceiptData receipt) {}
+    public record Played(Room room, UUID memberId, OnlineRoom.GameSnapshot game, ReceiptData receipt) {
+        static Played rejection(ReceiptData receipt) {
+            return new Played(null, null, null, receipt);
+        }
+    }
     public record Admission(UUID roomId, UUID memberId, Membership membership) {}
 
     private record LockedRoom(String code, long revision, String status) {}
@@ -434,7 +439,7 @@ public final class OnlineRoomStore {
             var game = savedGame(connection, roomId).orElse(null);
             String status = locked.status();
             var receipt = new ReceiptData("READY", null);
-            if (status.equals("waiting") && members.size() == 2 && members.stream().allMatch(Member::ready)) {
+            if (OnlineRoom.canStart(status, members.size(), members.stream().allMatch(Member::ready))) {
                 game = new SavedGame(UUID.randomUUID(), members.get(firstSeat.getAsInt()).id());
                 insertGame(connection, roomId, game.id(), game.firstMemberId(), now);
                 try (var activate = connection.prepareStatement("UPDATE online_rooms SET status = 'playing' WHERE id = ?")) {
@@ -576,15 +581,33 @@ public final class OnlineRoomStore {
             var now = clock.instant();
             var previous = readReceipt(connection, tokenHash, operationId, requestHash);
             var row = assess(connection, roomId, locked.get(), now, memberId);
-            var start = savedGame(connection, roomId).filter(data -> data.id().equals(gameId))
-                    .orElseThrow(OnlineRoom.GameUnavailable::new);
-            var members = members(connection, roomId);
-            var game = start.restore(members);
-            if (previous.isPresent() || !row.status().equals("playing")) {
-                return Optional.of(new Played(roomSnapshot(connection, roomId, row.code(), row.revision(), row.status(), members),
-                        memberId, game.snapshot(), previous.orElse(null)));
+            var saved = savedGame(connection, roomId).filter(data -> data.id().equals(gameId));
+            if (previous.isPresent() && previous.get().move() == null) {
+                return Optional.of(Played.rejection(previous.get()));
             }
-            var step = game.play(memberId, turn, column);
+            if (saved.isEmpty()) {
+                return rejectMove(connection, roomId, tokenHash, operationId, requestHash, "GAME_UNAVAILABLE", now);
+            }
+            var members = members(connection, roomId);
+            var game = saved.get().restore(members);
+            if (previous.isPresent()) {
+                return Optional.of(new Played(roomSnapshot(connection, roomId, row.code(), row.revision(), row.status(), members),
+                        memberId, game.snapshot(), previous.get()));
+            }
+            if (!row.status().equals("playing")) {
+                String code = row.status().equals("paused") ? "GAME_PAUSED" : "GAME_UNAVAILABLE";
+                return rejectMove(connection, roomId, tokenHash, operationId, requestHash, code, now);
+            }
+            OnlineRoom.Move step;
+            try {
+                step = game.play(memberId, turn, column);
+            } catch (OnlineRoom.StaleTurn rejected) {
+                return rejectMove(connection, roomId, tokenHash, operationId, requestHash, "STALE_TURN", now);
+            } catch (OnlineRoom.WrongTurn rejected) {
+                return rejectMove(connection, roomId, tokenHash, operationId, requestHash, "WRONG_TURN", now);
+            } catch (Game.ColumnFullException rejected) {
+                return rejectMove(connection, roomId, tokenHash, operationId, requestHash, "COLUMN_FULL", now);
+            }
             insertMove(connection, gameId, turn, column);
             var snapshot = game.snapshot();
             String status = row.status();
@@ -598,6 +621,13 @@ public final class OnlineRoomStore {
             return Optional.of(new Played(roomSnapshot(connection, roomId, row.code(), row.revision() + 1, status, members),
                     memberId, snapshot, receipt));
         });
+    }
+
+    private Optional<Played> rejectMove(Connection connection, UUID roomId, byte[] tokenHash,
+            UUID operationId, byte[] requestHash, String code, Instant now) throws SQLException {
+        var receipt = new ReceiptData(code, null);
+        saveReceipt(connection, tokenHash, operationId, requestHash, roomId, "play_move", receipt, now);
+        return Optional.of(Played.rejection(receipt));
     }
 
     private void finishGame(Connection connection, UUID roomId, OnlineRoom.GameSnapshot game, Instant now)
@@ -763,6 +793,10 @@ public final class OnlineRoomStore {
                     receipt = new ReceiptData("ROOM_LEFT", null);
                 } else {
                     row = assess(connection, roomId, row, now, member.get());
+                    if (row.status().equals("paused") && members(connection, roomId).stream()
+                            .anyMatch(seat -> seat.id().equals(member.get()) && OnlineRoom.expired(seat.lastSeenAt(), now))) {
+                        return Optional.of(new Membership(roomSnapshot(connection, roomId, row), member.get(), null, null));
+                    }
                     receipt = finishOrReadResult(connection, roomId, member.get(), row, now);
                     row = lockedRoom(connection, roomId).orElseThrow();
                 }
@@ -809,6 +843,8 @@ public final class OnlineRoomStore {
         return new ReceiptData("GAME_FINISHED", end.id(), null, end.result(), end.winnerMemberId());
     }
 
+
+
     public static final class GamePaused extends IllegalStateException {}
 
     private LockedRoom assess(Connection connection, UUID roomId, LockedRoom row, Instant now, UUID member) throws SQLException {
@@ -833,8 +869,7 @@ public final class OnlineRoomStore {
         if (!active) {
             return row;
         }
-        boolean away = seats.stream().anyMatch(seat -> OnlineRoom.away(seat.lastSeenAt(), now));
-        String status = away ? "paused" : "playing";
+        String status = OnlineRoom.presenceStatus(seats.get(0).lastSeenAt(), seats.get(1).lastSeenAt(), now);
         if (status.equals(row.status())) {
             return row;
         }

@@ -8,6 +8,10 @@ public final class Board {
 
     public record Position(int row, int column) {}
 
+    public static boolean validColumn(int column) {
+        return column >= 1 && column <= COLUMNS;
+    }
+
     public Position drop(int column, Participant participant) {
         int row = landingRow(column);
         cells[row - 1][column - 1] = participant;
@@ -39,7 +43,7 @@ public final class Board {
         int count = 0;
         int row = position.row() + rowStep;
         int column = position.column() + columnStep;
-        while (row >= 1 && row <= ROWS && column >= 1 && column <= COLUMNS
+        while (row >= 1 && row <= ROWS && validColumn(column)
                 && cellAt(row, column) == participant) {
             count++;
             row += rowStep;

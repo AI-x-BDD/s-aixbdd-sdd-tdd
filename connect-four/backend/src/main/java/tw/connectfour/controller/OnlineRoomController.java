@@ -97,21 +97,20 @@ class OnlineRoomController {
     }
 
     private int columnNumber(JsonNode value) {
-        if (!inRange(value, Board.COLUMNS)) {
+        if (!isInteger(value) || !Board.validColumn(value.intValue())) {
             throw new InvalidColumn();
         }
         return value.intValue();
     }
 
     private int turnNumber(JsonNode value) {
-        if (!inRange(value, Game.MAX_TURNS)) {
+        if (!isInteger(value) || !Game.validTurn(value.intValue())) {
             throw new InvalidTurn();
         }
         return value.intValue();
     }
 
-    private boolean inRange(JsonNode value, int maximum) {
-        return value != null && value.canConvertToExactIntegral() && value.canConvertToInt()
-                && value.intValue() >= 1 && value.intValue() <= maximum;
+    private boolean isInteger(JsonNode value) {
+        return value != null && value.canConvertToExactIntegral() && value.canConvertToInt();
     }
 }
