@@ -186,19 +186,34 @@ class OnlineRoomHttpIT {
     @Test
     @DisplayName("BE-03 查不到房碼時拒絕加入")
     void missingInvitationDoesNotCreateARoom() throws Exception {
-        // 準備
-        String credential = credential();
-        var request = Map.<String, Object>of("roomCode", "ZZ0000", "nickname", "小周",
-                "operationId", UUID.randomUUID());
+        try (var isolated = new OnlineTestEnvironment();
+                var server = isolated.startHttp();
+                var connection = isolated.connect()) {
+            var address = URI.create("http://127.0.0.1:" + server.getEnvironment().getProperty("local.server.port"));
+            var request = Map.<String, Object>of("roomCode", "ZZ0000", "nickname", "小周",
+                    "operationId", UUID.randomUUID());
+            assertNoRoomsOrSeats(connection);
 
-        // 執行
-        var response = post(ROOMS + "/join", credential, request);
+            var response = post(client, address.resolve(ROOMS + "/join"), credential(), request);
 
-        // 驗證
-        assertThat(response.statusCode()).isEqualTo(404);
-        var error = JSON.readTree(response.body());
-        assertThat(error.required("code").asText()).isEqualTo("ROOM_NOT_FOUND");
-        assertThat(error.required("message").asText()).isEqualTo("找不到房間或房碼已失效");
+            assertThat(response.statusCode()).isEqualTo(404);
+            var error = JSON.readTree(response.body());
+            assertThat(error.required("code").asText()).isEqualTo("ROOM_NOT_FOUND");
+            assertThat(error.required("message").asText()).isEqualTo("找不到房間或房碼已失效");
+            assertNoRoomsOrSeats(connection);
+        }
+    }
+
+    private static void assertNoRoomsOrSeats(java.sql.Connection connection) throws java.sql.SQLException {
+        try (var statement = connection.createStatement();
+                var row = statement.executeQuery("""
+                        SELECT (SELECT COUNT(*) FROM online_rooms),
+                               (SELECT COUNT(*) FROM online_room_members)
+                        """)) {
+            assertThat(row.next()).isTrue();
+            assertThat(row.getInt(1)).isZero();
+            assertThat(row.getInt(2)).isZero();
+        }
     }
 
     @Test
@@ -693,7 +708,12 @@ class OnlineRoomHttpIT {
 
     private static HttpResponse<String> post(HttpClient http, String path, String credential,
             Map<String, Object> body) throws Exception {
-        var request = HttpRequest.newBuilder(origin.resolve(path))
+        return post(http, origin.resolve(path), credential, body);
+    }
+
+    private static HttpResponse<String> post(HttpClient http, URI uri, String credential,
+            Map<String, Object> body) throws Exception {
+        var request = HttpRequest.newBuilder(uri)
                 .timeout(Duration.ofSeconds(10))
                 .header("Authorization", "Bearer " + credential)
                 .header("Content-Type", "application/json")

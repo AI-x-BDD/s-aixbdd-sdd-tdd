@@ -975,7 +975,7 @@ description: "四子棋線上雙人對戰實作任務清單"
     - `convergence.md` → G24 — Why：OnlineRoom.vue 的處理位置與剩餘工作，將落子錯誤顯示於棋盤上方
     - `ui/plan.md` → §5 — Why：核對該項上游規則與驗收範圍
     - `spec.md` → FR-004、FR-005 — Why：確認適用行為
-- [ ] T143 [非 TDD] 隔離無效房碼情境並核對房間與席位數。修改 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java`、`connect-four/backend/src/test/java/tw/connectfour/online/OnlineTestEnvironment.java`（FR-002、G25）。原因：convergence 缺口
+- [X] T143 [非 TDD] 隔離無效房碼情境並核對房間與席位數。修改 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java`、`connect-four/backend/src/test/java/tw/connectfour/online/OnlineTestEnvironment.java`（FR-002、G25）。原因：convergence 缺口
   - **Must Read**
     - `convergence.md` → G25 — Why：OnlineRoomHttpIT.java 的處理位置與剩餘工作，隔離無效房碼情境並核對房間與席位數
     - `testplan.md` → BE-03 — Why：核對該項上游規則與驗收範圍
