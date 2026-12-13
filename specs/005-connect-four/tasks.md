@@ -624,7 +624,7 @@ description: "Task list for 四子棋 MVP implementation"
     - `research.md` → §4 — Why：HTTP 請求與回傳邊界
     - `testplan.md` → 測試組「後端測試」 — Why：執行本案例與同端點回歸的命令
 
-- [ ] T084 [US1] /tdd 重構 BE-21 檢視 `connect-four/backend/src/test/java/tw/connectfour/GameHttpTest.java` 與 `connect-four/backend/src/main/java/tw/connectfour/controller/GameController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/GameService.java` 本循環改動。去除此循環確實新增的重複，維持「機器人模式同一回應含兩手」可觀察行為，重跑測試（FR-001、FR-002、FR-004、US1-1、US1-4、US1-6）。
+- [X] T084 [US1] /tdd 重構 BE-21 檢視 `connect-four/backend/src/test/java/tw/connectfour/GameHttpTest.java` 與 `connect-four/backend/src/main/java/tw/connectfour/controller/GameController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/GameService.java` 本循環改動。去除此循環確實新增的重複，維持「機器人模式同一回應含兩手」可觀察行為，重跑測試（FR-001、FR-002、FR-004、US1-1、US1-4、US1-6）。
   - **Must Read**
     - `testplan.md` → BE-21 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `testplan.md` → 測試組「後端測試」 — Why：執行本案例與同端點回歸的命令

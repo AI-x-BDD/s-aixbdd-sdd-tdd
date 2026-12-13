@@ -83,10 +83,7 @@ class GameHttpTest {
         var moves = body.required("moves");
         var game = body.required("game");
         assertThat(moves).hasSize(1);
-        assertThat(moves.get(0).required("participant").asText()).isEqualTo("FIRST");
-        assertThat(moves.get(0).required("turnNumber").asInt()).isEqualTo(1);
-        assertThat(moves.get(0).required("row").asInt()).isEqualTo(6);
-        assertThat(moves.get(0).required("column").asInt()).isEqualTo(4);
+        assertMove(moves.required(0), "FIRST", 4, 6, 1);
         assertThat(game.required("mode").asText()).isEqualTo("LOCAL");
         assertThat(game.required("nextParticipant").asText()).isEqualTo("SECOND");
         assertThat(game.required("turnNumber").asInt()).isEqualTo(2);
