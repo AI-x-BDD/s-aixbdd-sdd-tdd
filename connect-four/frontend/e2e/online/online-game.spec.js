@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { chromium, expect, test } from '@playwright/test'
 import { observeDrops } from '../observeDrops.js'
 import { listen } from '../listen.js'
 
@@ -543,7 +543,7 @@ for (const width of [1280, 390]) {
 
       // Act 1：等候伺服器確認
       await column(first, 4).click()
-      await expect(first.getByText('正在確認落子…')).toBeVisible()
+      await first.getByText('正在確認落子…').waitFor()
       const during = await top(first)
       release()
 
@@ -631,10 +631,10 @@ test('FE-01 雙頁確認、撞擊與復原：拒絕、提示換行及短暫失�
 
     // Act 2
     await actor.route('**/sync', route => route.abort(), { times: 1 })
-    await expect(actor.getByText('重新連線中…')).toBeVisible()
-    await expect(column(actor, 4)).toBeEnabled()
 
     // Assert 2
+    await expect(actor.getByText('重新連線中…')).toBeVisible()
+    await expect(column(actor, 4)).toBeEnabled()
     const result = await actor.evaluate(() => ({
       delta: Math.max(...window.drops.positions) - Math.min(...window.drops.positions),
       hits: window.drops.hits.length,
@@ -713,7 +713,7 @@ test('FE-01 雙頁確認、撞擊與復原：對手恢復後立刻下棋仍能�
     }, { times: 1 })
     await first.context().setOffline(false)
     await column(first, 4).click()
-    await expect(empty(first)).toHaveCount(41)
+    await first.getByRole('gridcell', { name: /^第 6 列第 4 欄，(小林|小周)$/ }).waitFor()
     release()
 
     // Assert 2
@@ -724,25 +724,30 @@ test('FE-01 雙頁確認、撞擊與復原：對手恢復後立刻下棋仍能�
   })
 })
 
-test('FE-01 雙頁確認、撞擊與復原：重整不補播，允許播放時能聽見對手下一手', async ({ browser, baseURL }) => {
+test('FE-01 雙頁確認、撞擊與復原：重整不補播，允許播放時能聽見對手下一手', async ({ baseURL }) => {
   // Arrange
-  await twoPlayers(browser, baseURL, async (host, guest) => {
-    await openWithSound(host, guest)
-    const [first, other] = await start(host, guest)
+  const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] })
+  try {
+    await twoPlayers(browser, baseURL, async (host, guest) => {
+      await openWithSound(host, guest)
+      const [first, other] = await start(host, guest)
 
-    // Act 1
-    await other.reload()
+      // Act 1
+      await other.reload()
 
-    // Assert 1
-    await expect(empty(other)).toHaveCount(42)
-    expect(await other.evaluate(() => window.notes)).toEqual([])
+      // Assert 1
+      await expect(empty(other)).toHaveCount(42)
+      expect(await other.evaluate(() => window.notes)).toEqual([])
 
-    // Act 2
-    await column(first, 4).click()
+      // Act 2
+      await column(first, 4).click()
 
-    // Assert 2
-    await expect(empty(other)).toHaveCount(41)
-    await expect(column(other, 4)).toBeEnabled()
-    expect(await other.evaluate(() => window.notes.length)).toBe(2)
-  })
+      // Assert 2
+      await expect(empty(other)).toHaveCount(41)
+      await expect(column(other, 4)).toBeEnabled()
+      expect(await other.evaluate(() => window.notes.length)).toBe(2)
+    })
+  } finally {
+    await browser.close()
+  }
 })
