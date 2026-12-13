@@ -759,6 +759,39 @@ class OnlineRoomHttpIT {
         assertRejectedWithUnchangedGame(rejected, 409, "GAME_UNAVAILABLE", pair, game);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"/ready", "/messages"})
+    @DisplayName("BE-22 準備與聊天回應反映原期限的暫停及結算")
+    void commandsAssessPresence(String path) throws Exception {
+        var pair = withFirstMove().pair();
+        environment.advance(Duration.ofSeconds(4));
+        sync(pair, pair.guest());
+        environment.advance(Duration.ofSeconds(1));
+        var paused = roomAfterCommand(pair, path);
+        assertThat(paused.required("status").asText()).isEqualTo("paused");
+        assertThat(paused.at("/game/turnNumber").asInt()).isEqualTo(2);
+
+        for (int i = 0; i < 6; i++) {
+            environment.advance(Duration.ofSeconds(4));
+            sync(pair, pair.guest());
+        }
+        environment.advance(Duration.ofSeconds(1));
+        var finished = roomAfterCommand(pair, path);
+        assertThat(finished.required("status").asText()).isEqualTo("finished");
+        assertThat(finished.at("/game/result").asText()).isEqualTo("timeout");
+        assertThat(finished.at("/game/winnerMemberId")).isEqualTo(pair.room().at("/members/1/id"));
+        assertThat(finished.at("/game/board")).isEqualTo(paused.at("/game/board"));
+    }
+
+    private static JsonNode roomAfterCommand(Pair pair, String path) throws Exception {
+        Map<String, Object> request = path.equals("/ready")
+                ? Map.of("operationId", UUID.randomUUID())
+                : Map.of("operationId", UUID.randomUUID(), "body", "還在嗎");
+        var response = post(pair.path() + path, pair.guest(), request);
+        assertThat(response.statusCode()).isEqualTo(200);
+        return JSON.readTree(response.body()).required("room");
+    }
+
     @Test
     @DisplayName("BE-22 暫離後禁止落子")
     void pausedRoomRejectsMoves() throws Exception {

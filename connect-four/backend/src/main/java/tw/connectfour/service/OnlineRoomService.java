@@ -140,7 +140,7 @@ public class OnlineRoomService {
         }
         try {
             byte[] requestHash = hash(("ready:" + roomId).getBytes(StandardCharsets.UTF_8));
-            var membership = store.ready(roomId, tokenHash, operationId, requestHash, clock.instant(), firstSeat)
+            var membership = store.ready(roomId, tokenHash, operationId, requestHash, clock, firstSeat)
                     .orElseThrow(this::roomNotFound);
             var receipt = membership.receipt();
             return new CommandResponse(new Receipt(operationId, "ready", roomId, receipt.outcomeCode(), null,
@@ -211,7 +211,7 @@ public class OnlineRoomService {
         try {
             byte[] requestHash = hash(("send_message:" + roomId + ":" + body).getBytes(StandardCharsets.UTF_8));
             var sent = store.sendMessageSnapshot(roomId, tokenHash, operationId, requestHash,
-                    validMessage(body) ? body : null, clock.instant())
+                    validMessage(body) ? body : null, clock)
                     .orElseThrow(this::roomNotFound);
             var receipt = new Receipt(operationId, "send_message", roomId, sent.receipt().outcomeCode(),
                     null, null, null, null, null, sent.receipt().messageNumber());

@@ -965,7 +965,7 @@ description: "四子棋線上雙人對戰實作任務清單"
     - `convergence.md` → G22 — Why：OnlineRoom.vue 的處理位置與剩餘工作，暱稱及房碼錯誤在欄下回饋
     - `ui/plan.md` → §5 — Why：核對該項上游規則與驗收範圍
     - `spec.md` → FR-001、FR-002 — Why：確認適用行為
-- [ ] T141 [非 TDD] 發訊及再次準備先在鎖內裁定原期限。修改 `connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java`（FR-009、FR-010、G23）。原因：convergence 缺口
+- [X] T141 [非 TDD] 發訊及再次準備先在鎖內裁定原期限。修改 `connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java`（FR-009、FR-010、G23）。原因：convergence 缺口
   - **Must Read**
     - `convergence.md` → G23 — Why：OnlineRoomStore.java 的處理位置與剩餘工作，發訊及再次準備先在鎖內裁定原期限
     - `research.md` → §4 — Why：核對該項上游規則與驗收範圍

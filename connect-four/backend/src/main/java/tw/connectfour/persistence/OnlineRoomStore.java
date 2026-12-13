@@ -84,7 +84,7 @@ public final class OnlineRoomStore {
 
     public Optional<Message> sendMessage(UUID roomId, byte[] tokenHash, UUID operationId, byte[] requestHash,
             String body, Instant now) throws SQLException {
-        return sendMessageSnapshot(roomId, tokenHash, operationId, requestHash, body, now)
+        return sendMessageSnapshot(roomId, tokenHash, operationId, requestHash, body, Clock.fixed(now, ZoneOffset.UTC))
                 .filter(sent -> sent.room() != null)
                 .map(sent -> sent.room().messages().stream()
                         .filter(message -> message.messageNumber() == sent.receipt().messageNumber())
@@ -92,7 +92,7 @@ public final class OnlineRoomStore {
     }
 
     public Optional<Membership> sendMessageSnapshot(UUID roomId, byte[] tokenHash, UUID operationId,
-            byte[] requestHash, String body, Instant now) throws SQLException {
+            byte[] requestHash, String body, Clock clock) throws SQLException {
         return write(connection -> {
             var locked = lockedRoom(connection, roomId);
             if (locked.isEmpty()) {
@@ -107,7 +107,8 @@ public final class OnlineRoomStore {
             if (member.isEmpty()) {
                 return prior.map(Membership::receiptOnly);
             }
-            var row = locked.get();
+            var now = clock.instant();
+            var row = assess(connection, roomId, locked.get(), now, member.get());
             ReceiptData receipt;
             long revision = row.revision();
             if (prior.isPresent()) {
@@ -409,7 +410,7 @@ public final class OnlineRoomStore {
     }
 
     public Optional<Membership> ready(UUID roomId, byte[] tokenHash, UUID operationId, byte[] requestHash,
-            Instant now, IntSupplier firstSeat) throws SQLException {
+            Clock clock, IntSupplier firstSeat) throws SQLException {
         return write(connection -> {
             var room = lockedRoom(connection, roomId);
             if (room.isEmpty()) {
@@ -421,7 +422,8 @@ public final class OnlineRoomStore {
                 return prior.map(Membership::receiptOnly);
             }
             UUID member = memberId.orElseThrow();
-            var locked = room.orElseThrow();
+            var now = clock.instant();
+            var locked = assess(connection, roomId, room.orElseThrow(), now, member);
             if (prior.isPresent()) {
                 return Optional.of(new Membership(
                         roomSnapshot(connection, roomId, locked),
