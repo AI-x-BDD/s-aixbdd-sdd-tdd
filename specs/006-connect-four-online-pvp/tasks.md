@@ -1,11 +1,11 @@
 ---
 
-description: "Task list for 四子棋線上雙人對戰 implementation"
+description: "四子棋線上雙人對戰實作任務清單"
 ---
 
 # Tasks: 四子棋線上雙人對戰 (Connect Four Online PvP)
 
-**Input**: Design documents from `/specs/006-connect-four-online-pvp/`（依下方 Reference Loading Contract 按任務載入）
+**Input**: 設計文件取自 `/specs/006-connect-four-online-pvp/`（依下方 Reference Loading Contract 按任務載入）
 
 **Tests**: 依 `testplan.md` 開發。User Story Phase 中，testplan.md 的每個 TDD Slice 與 Acceptance Journey 拆成 `/tdd 紅燈`、`/tdd 綠燈`、`/tdd 重構` 三個任務。NFR 驗證案例、環境設定與文件標成 `[非 TDD]`，並寫出原因。線上模式新增獨立入口與測試檔。現有模式的名稱、落子行為與回應維持原合約。若實作後證實有既有測試依賴的行為變動，先修正規格，再在同一 Phase 排入明確的相依測試更新。Polish 重跑原套件作回歸。所有新測試名稱以案例編號開頭，程式註解採臺灣繁體中文。
 
@@ -34,8 +34,8 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
 
 ## Format: `[ID] [P?] [Story] 步驟 Description`
 
-- **[P]**: Can run in parallel (different files, no dependencies)
-- **[Story]**: Which user story this task belongs to (e.g., US1, US2, US3)
+- **[P]**: 任務修改不同檔案且彼此沒有相依關係時，可平行執行。
+- **[Story]**: 標示任務所屬的使用者故事，例如 US1、US2、US3。
 - **步驟**：每個任務恰好一個：
   - `/tdd 紅燈 <案例編號>`：只寫這個案例的測試，執行後確認失敗原因是行為尚不存在。不寫實作，只允許加入沒有行為的空殼。
   - `/tdd 綠燈 <案例編號>`：只寫讓這個案例通過的最少實作，全部測試通過。TDD Slice 在本步驟做意圖驗證；Acceptance Journey 在本步驟逐步推進。
@@ -43,7 +43,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
   - `[非 TDD]`：不呼叫 `tdd`。描述最後寫「原因：…」。
 - 同一個案例的紅燈、綠燈、重構任務一定相鄰，依序執行，不標 [P]。
 - 綠燈任務寫出要修改的實作檔。第一次需要共用程式（連線池、錯誤回應格式）的綠燈任務，在描述中寫出要一併建立的共用檔。
-- Include exact file paths in descriptions
+- 在任務說明中列出完整的檔案路徑。
 
 ## Path Conventions
 
@@ -55,7 +55,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
 
 ## Phase 1: Setup (Shared Infrastructure)
 
-**Purpose**: Project initialization and basic structure
+**Purpose**: 初始化專案並建立基本結構。
 
 - [X] T001 [非 TDD] 在 `connect-four/backend/pom.xml` 配置 Spring JDBC、Flyway MySQL、MySQL Connector/J、Testcontainers MySQL 與 online-tests 整合測試執行設定；保留預設 Maven 測試及 JaCoCo（research §1、§3、§5）。原因：後端建置與測試設定
   - **Must Read**
@@ -75,7 +75,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
 
 **Purpose**: 只放測試與執行環境。連線池、錯誤回應格式等共用程式不在這裡預先寫，由第一個需要它的綠燈任務建立。
 
-**⚠️ CRITICAL**: No user story work can begin until this phase is complete
+**⚠️ CRITICAL**: 完成此階段後，才能開始任何使用者故事的實作。
 
 - [X] T004 [非 TDD] 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineTestEnvironment.java` 建立共用試驗環境：真 MySQL、固定測試時鐘、固定先手、個別案例可取得的空白資料及真 HTTP 啟動方式；只提供測試環境（research §5）。原因：測試環境準備
   - **Must Read**
@@ -841,7 +841,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-**Purpose**: Improvements that affect multiple user stories
+**Purpose**: 執行涉及多個使用者故事的改善工作。
 
 - [X] T130 [非 TDD] 實際依 `connect-four/README.md` 的既有指令跑 `connect-four/backend/pom.xml` 預設測試及 `connect-four/frontend/e2e/game.spec.js`、`connect-four/frontend/e2e/smoke.spec.js` 的完整原模式回歸，記錄試驗數量與狀態（research §5）。原因：既有模式完整回歸
   - **Must Read**
@@ -856,58 +856,58 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
 
 ## Dependencies & Execution Order
 
-### Phase Dependencies
+### 各階段的相依關係
 
-- **Setup (Phase 1)**: No dependencies - can start immediately
-- **Foundational (Phase 2)**: Depends on Setup completion - BLOCKS all user stories
+- **Setup (Phase 1)**: 無前置任務，可立即開始。
+- **Foundational (Phase 2)**: 須先完成 Setup。所有使用者故事都須等此階段完成後才能開始。
 - **User Stories (Phase 3～5)**: 依 testplan.md「開發順序」循序進行：US1 → US2 → US3。先完成雙頁的第一手再沿同條旅程完成直連四，接著驗證恢復與聊天。
-- **Polish (Final Phase)**: Depends on all user stories being complete
+- **Polish (Final Phase)**: 須先完成所有使用者故事。
 
-### User Story Dependencies
+### 使用者故事之間的相依關係
 
 - **User Story 1 (P1，開發順序 1)**: 無。
 - **User Story 2 (P1，開發順序 2)**: 依賴 US1 的線上房間與棋局。
 - **User Story 3 (P2，開發順序 3)**: 依賴 US1 房間和 US2 重新整理恢復。
 
-### Within Each User Story
+### 各使用者故事的執行順序
 
 - 同一個案例：紅燈 → 綠燈 → 重構，一定循序
 - 下一個案例的紅燈，在上一個案例的重構完成後才開始
 - 案例順序依 testplan.md：資料庫 → 後端 → Acceptance Journey → 前端 → NFR 驗證
 
-### Parallel Opportunities
+### 可平行執行的任務
 
 - 依 Phase 和案例順序執行。本清單不使用 [P]。
 
 ---
 
-## Implementation Strategy
+## 實作策略
 
-### MVP First (開發順序 1 的 User Story)
+### 優先完成 MVP（開發順序 1 的使用者故事）
 
-1. Complete Phase 1: Setup
-2. Complete Phase 2: Foundational (CRITICAL - blocks all stories)
-3. Complete Phase 3: User Story 1（開發順序 1）
-4. **STOP and VALIDATE**: 執行 testplan.md 的 FE-01、FE-02、NF-01，先觀察第一手同步，再驗證完整直連四與量測。
-5. Deploy/demo if ready
+1. 完成 Phase 1 的 Setup。
+2. 完成 Phase 2 的 Foundational。這是所有使用者故事的必要前置條件。
+3. 完成 Phase 3 的 User Story 1（開發順序 1）。
+4. **暫停並驗證**： 執行 testplan.md 的 FE-01、FE-02、NF-01，先觀察第一手同步，再驗證完整直連四與量測。
+5. 準備就緒後即可部署或展示。
 
-### Incremental Delivery
+### 增量交付
 
-1. Complete Setup + Foundational → Foundation ready
-2. Add User Story 1 → Test independently → Deploy/Demo (MVP：兩個頁面完成同一局)
-3. Add User Story 2 → Test independently → Deploy/Demo（棋局恢復及結算）
-4. Add User Story 3 → Test independently → Deploy/Demo（房內聊天）
-5. Each story adds value without breaking previous stories
+1. 完成 Setup 與 Foundational，備妥基礎環境。
+2. 實作 User Story 1 → 獨立測試 → 部署或展示（MVP：兩個頁面完成同一局）。
+3. 實作 User Story 2 → 獨立測試 → 部署或展示（棋局恢復及結算）。
+4. 實作 User Story 3 → 獨立測試 → 部署或展示（房內聊天）。
+5. 每個使用者故事都應增加產品價值，並維持先前故事的功能。
 
 ---
 
 ## Notes
 
-- [P] tasks = different files, no dependencies
-- [Story] label maps task to specific user story for traceability
-- Each user story should be independently completable and testable
-- Stop at any checkpoint to validate story independently
-- Avoid: vague tasks, same file conflicts, cross-story dependencies that break independence
+- [P] 表示各任務修改不同檔案，且彼此沒有相依關係。
+- [Story] 標籤用於追溯任務所屬的使用者故事。
+- 每個使用者故事都應能獨立完成及測試。
+- 可在任何檢查點暫停，獨立驗證該使用者故事。
+- 避免任務描述含糊、修改同一檔案造成衝突，以及妨礙各故事獨立完成的跨故事相依關係。
 - 補具體檔名的理由：plan 的 Source Code 以目錄列出檔案責任。線上 HTTP 控制器、服務、資料儲存、領域、排程及 UI 元件依該結構命名。獨立 SQL 遷移、Java 測試環境、線上 E2E 與快照單元檔各自置於對應目錄。
 - 為隔離開發與 E2E 的 MySQL，依 research §5 新增 `connect-four/compose.online.yml` 與 `connect-four/frontend/playwright.online.config.js`。同一應用沿用 `pom.xml`、`vite.config.js`、`application-online.properties`、`.gitignore`、`README.md` 與既有測試入口。
 - 讀過既有 `connect-four/frontend/e2e/game.spec.js` 的 FE-01、FE-02、FE-04、FE-06 與既有 `connect-four/backend/src/test/java/tw/connectfour/GameHttpTest.java` 的 BE-11～BE-16、BE-21～BE-22。它們以原有按鈕與 API 斷言行為，線上入口不改這些行為。

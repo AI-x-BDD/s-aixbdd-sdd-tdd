@@ -115,6 +115,11 @@
         <button type="button" data-state="create">開房</button>
         <button type="button" data-state="join">加入</button>
       </div>
+      <section id="recovery" class="status paused" hidden>
+        <h2 id="recovery-title"></h2>
+        <p id="recovery-text" role="alert"></p>
+        <div id="recovery-actions" class="toolbar"></div>
+      </section>
       <form id="entry-form" novalidate>
         <label>暱稱 <input id="nickname" type="text" autocomplete="off" aria-describedby="name-error"></label>
         <p id="name-error" class="error" role="alert" hidden></p>
@@ -219,7 +224,12 @@
 
   const later = (fn, duration = 550) => timers.push(setTimeout(fn, duration));
 
+  let pending = sessionStorage.getItem('prototype-pending');
   function view(section) {
+    show('#recovery', false);
+    show('#entry-form .toolbar', true);
+    $('#entry .choices').inert = false;
+    $('#nickname').readOnly = $('#room-code').readOnly = false;
     ['menu', 'entry', 'room'].forEach(id => show('#' + id, id === section));
     if ($('#leave-dialog').open) $('#leave-dialog').close();
   }
@@ -423,8 +433,73 @@
     renderRoom(['own', 'other'].includes(state) ? 'playing' : state);
   }
 
+  function recovery(key) {
+    const retry = key === 'retry-create' || key === 'retry-join';
+    const join = key !== 'retry-create';
+    entry(join);
+    $('#nickname').value = join ? MOCK.b : MOCK.a;
+    $('#room-code').value = join ? MOCK.code : '';
+    show('#recovery', true);
+    show('#entry-form .toolbar', false);
+    $('#entry .choices').inert = retry;
+    $('#nickname').readOnly = $('#room-code').readOnly = retry;
+    const actions = $('#recovery-actions');
+    actions.replaceChildren();
+    function action(label, run) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      button.onclick = run;
+      actions.append(button);
+    }
+    function notice(title, text) {
+      setText('#recovery-title', title);
+      setText('#recovery-text', text);
+    }
+    function resume() {
+      entry(join, '連線處理中…');
+      markState('loading');
+      later(() => {
+        pending = null;
+        sessionStorage.removeItem('prototype-pending');
+        applyState(join ? 'lobby' : 'waiting');
+        if (join) {
+          nickname = MOCK.b;
+          opponent = MOCK.a;
+          perspective = 2;
+          renderRoom('lobby');
+        }
+      });
+    }
+    if (retry) {
+      pending = key;
+      sessionStorage.setItem('prototype-pending', key);
+      notice('連線中斷', (join ? '目前無法確認是否成功加入房間。' : '目前無法確認房間是否建立成功。') + '請在網路恢復後重試。');
+      action(join ? '重試加入房間' : '重試建立房間', resume);
+      action('稍後處理', () => applyState('menu'));
+    } else if (key === 'changed') {
+      notice('操作內容已變更', '這次操作與上次送出的內容不同。請先確認目前的房間狀態。');
+      action('更新房間狀態', resume);
+      action('返回', () => applyState('join'));
+    } else if (key === 'identity') {
+      notice('確認使用新身分', '新身分無法接管原座位。');
+      action('取消', () => applyState(previousNotice));
+      action('確認使用新身分', () => applyState('join'));
+    } else {
+      previousNotice = key;
+      if (key === 'bound') {
+        notice('已有房間紀錄', '這個訪客身分曾經加入過房間。你可以嘗試返回原房間。');
+        action('返回原房間', resume);
+      } else {
+        notice('無法確認你的身分', '目前的訪客身分已失效。使用新身分後，可能無法回到原本的對局。');
+      }
+      action('使用新身分', () => applyState('identity'));
+      action('返回選單', () => applyState('menu'));
+    }
+  }
+  let previousNotice = 'invalid';
   document.querySelectorAll('[data-state]').forEach(button => {
-    button.addEventListener('click', () => applyState(button.dataset.state));
+    button.addEventListener('click', () => applyState(pending && button.closest('#menu') ? pending : button.dataset.state));
   });
   document.querySelectorAll('[data-mode]').forEach(button => {
     button.addEventListener('click', () => {
@@ -515,6 +590,12 @@
 
   // 雛形狀態（ui/plan.md 第 4、5 節）
   const STATES = [
+    { key: 'retry-create', label: '建房結果未明', apply() { recovery('retry-create'); } },
+    { key: 'retry-join', label: '入房結果未明', apply() { recovery('retry-join'); } },
+    { key: 'invalid', label: '無法確認你的身分', apply() { recovery('invalid'); } },
+    { key: 'changed', label: '操作內容已變更', apply() { recovery('changed'); } },
+    { key: 'bound', label: '已有房間紀錄', apply() { recovery('bound'); } },
+    { key: 'identity', label: '確認使用新身分', apply() { recovery('identity'); } },
     { key: 'menu', label: '選擇模式', apply() { view('menu'); show('#mode-result', false); } },
     { key: 'create', label: '建立房間', apply() { entry(false); } },
     { key: 'join', label: '加入房間', apply() { entry(true); } },
@@ -560,7 +641,7 @@
     markState(key);
   }
 
-  applyState('menu');
+  applyState(pending || 'menu');
 </script>
 </body>
 </html>

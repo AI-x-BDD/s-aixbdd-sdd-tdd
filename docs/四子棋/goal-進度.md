@@ -203,3 +203,9 @@ ef04c598e924fd438ad4983f30a762be8caadce3
 本輪 Playwright 透過 `CONNECT_FOUR_QA_SCREENSHOTS` 重新產生 [雙人勝局](qa/local-win.png)（09:23:08）與 [人機對局勝局](qa/robot-win.png)（09:23:52）。兩個檔案都與 `5d46220` 的版本逐位元組相同。截圖取捨見[自動決策紀錄](自動決策紀錄.md#step-11-提交範圍)。
 
 比對本檔「起始狀態」的六個未追蹤路徑，六項均已在 Step 11 起始 HEAD 追蹤。這一步的提交檔案為 `connect-four/README.md`、根目錄 `README.md`、本進度檔與自動決策紀錄。根目錄 README 的差異限於「道館 4 各題的作品」。本次僅在本機提交。
+
+## 006 線上雙人續行
+
+2026-12-13 14:36（臺灣）。本節接續 006，前文為 005 歷史。工作目錄 `/Volumes/data/Projects-practice/wsa-tdd`，review_base `03a197cfb31cfa2e6b1a39627505fadba8912cde`。開始時 HEAD `a8e4cc9`，未提交的檔案為自動決策紀錄、006/tasks.md 與 006/convergence.md。Step 7 的 QA-01～04 均經使用者確認，Step 8 分支覆蓋率 328/423。
+
+Step 9 已採用 G3、G7、G8 的決定。UI 規劃與雛形涵蓋 F1～F5，沿用米白桌遊風格、系統字體與淡橘色提示。使用 Chromium 逐一切換 27 個狀態，無頁面錯誤，另驗建房稍後處理後重試。check_ui、check_testplan、check_tasks 均退出 0，無查核問題。接續收斂與附加任務。
