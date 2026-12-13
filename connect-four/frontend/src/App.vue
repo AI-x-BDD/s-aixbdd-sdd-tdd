@@ -12,8 +12,8 @@ const needsSync = ref(false)
 const busy = ref(null)
 const errorMessage = ref('')
 const modes = {
-  LOCAL: { label: '雙人對戰', title: '雙人對局', names: { FIRST: '玩家 A', SECOND: '玩家 B' } },
   ROBOT: { label: '與機器人對戰', title: '單人對局', names: { FIRST: '你', SECOND: '機器人' } },
+  LOCAL: { label: '雙人對戰', title: '雙人對局', names: { FIRST: '玩家 A', SECOND: '玩家 B' } },
 }
 const mode = computed(() => modes[game.value?.mode])
 const names = computed(() => mode.value?.names)
@@ -131,8 +131,13 @@ async function play(column) {
       <p v-if="errorMessage" class="error" role="alert">{{ errorMessage }}</p>
       <p v-if="busy" role="status">{{ busy }}</p>
       <div class="mode-options">
-        <button type="button" :disabled="!!busy" @click="startGame('ROBOT')">與機器人對戰</button>
-        <button type="button" :disabled="!!busy" @click="startGame('LOCAL')">雙人對戰</button>
+        <button
+          v-for="(option, key) in modes"
+          :key="key"
+          type="button"
+          :disabled="!!busy"
+          @click="startGame(key)"
+        >{{ option.label }}</button>
       </div>
     </section>
 
