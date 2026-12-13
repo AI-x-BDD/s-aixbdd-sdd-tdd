@@ -1,5 +1,9 @@
 # 四子棋 Goal 進度
 
+目前進度見 [006 線上雙人續行](#006-線上雙人續行)。006 已完成 Step 11 本機驗證。
+
+## 005 原模式歷史摘要
+
 - 工作目錄：`/Volumes/data/Projects-practice/wsa-tdd`
 - 目前：Step 0～11 已完成。最終實作為 `a71fc2f`，Step 11 重跑啟動、測試與覆蓋率。
 - 使用者待辦：按 [Step 7](workflow-提示詞-v1.md#step-7人工-qa) 做人工 QA，並自行推送到 `origin` 與 `wsa`。
@@ -216,3 +220,45 @@ Step 9 已採用 G3、G7、G8 的決定。UI 規劃與雛形涵蓋 F1～F5，沿
 - 先測得失席重送準備和聊天為 404，滿房重送意外入座為 200，逾時判定前仍回 playing。修正後真 HTTP 測試通過，原操作只取回執，滿房重送維持 409，準備及聊天在房鎖內裁定。前端先驗證重試、三類拒絕、草稿、座位、欄位及落子錯誤的失敗，再補實作。BE-03 為驗證隔離，首次通過。
 - `connect-four/backend` 執行 `mvn -B -Ponline-tests clean verify` 退出 0，31 + 48 項通過。前端執行 `npm run build`、`node --test test/*.test.js`、Playwright 原模式與 online 設定皆退出 0，單元 1、原模式 14、線上 15 項通過。報告見 [JaCoCo](../../connect-four/backend/target/site/jacoco/index.html)、[收斂紀錄](../../specs/006-connect-four-online-pvp/convergence.md#L123)。
 - 代理自查，未經使用者驗證。下一步 Step 10，基準沿用 006 的 `03a197cfb31cfa2e6b1a39627505fadba8912cde`。
+
+### 006 Step 10 完成
+
+基準 `03a197cfb31cfa2e6b1a39627505fadba8912cde` 到 `c3f144d`。逐輪以 `git diff <review_base>...HEAD`、`git log <review_base>..HEAD --oneline` 審查已提交版本。第五輪工作樹乾淨，兩個審查軸均無必修問題。每次程式修改後均重新量測、跑兩端測試、擷取原模式勝局並重查收斂。
+
+#### Standards
+
+- 第一輪指出欄位與手數範圍、開局及在線狀態判定分層。採用 Advisor 對分層的建議，保留 HTTP 格式解析和 JDBC 交易，將規則集中到純 Java domain。第二至五輪均無硬性違反。
+- 第五輪判斷題 2 項。可能的 Data Clumps，OnlineRoomStore.java 的 readReceipt 和 saveReceipt 可沿用 CommandKey。可能的 Duplicated Code，OnlineRoom.vue 聊天與落子的失敗分流可共用。保留為後續重構選項。
+
+#### Spec
+
+- 第一輪 `fb2c40c`：重現未來手數遭拒後重送成功、已逾時玩家離房搶先判認輸、聊天已存但回覆 502 再送新增第二則。以 `8d9070e`、`dc4ec0b` 修正。
+- 第二輪 `bdbd00c`：巢狀 template 丟失內文。修正於 `89470b1`。
+- 第三輪 `60d01fd`：同一入房操作因房滿而改變原拒絕原因，另驗證房外拒絕及同鍵併發。修正於 `ef8b07b`。依合約第 7、198 行，非法空白輸入在失席後優先拒絕房外存取。
+- 第四輪 `ef314c6`：同步無回應造成舊回合提示持續。以 `5a6af02` 修正，加入 FE-03 請求逾時及恢復測試。
+- 第五輪 `c3f144d`：0 項未解。第七輪 converge 已收斂。後端完整 verify 通過 86 項，前端建置成功，單元 1 項、原模式 14 項、線上 18 項通過，退出碼均為 0。下一步為 Step 11。
+
+### 006 Step 11 最終驗證與本機提交
+
+2026-12-13 臺灣時間。檢查版本 `c3f144d`，工作目錄為 repo 根目錄下的 `connect-four/backend`、`connect-four/frontend`。最後一筆程式修改為 `5a6af02`。已整合起始時的 G3、G7、G8 和第一輪報告。以下命令均退出 0。
+
+| 驗證 | 結果 |
+|---|---|
+| `mvn -B test`、`mvn -B -Ponline-tests clean verify` | [預設](../../connect-four/backend/target/surefire-reports/) 31、[整合](../../connect-four/backend/target/failsafe-reports/) 55，合計 86。兩批失敗、錯誤及略過皆為 0 |
+| [JaCoCo](../../connect-four/backend/target/site/jacoco/index.html) | 行 922/1001（92.11%），分支 386/484（79.75%） |
+| `npm ci --offline --no-audit --no-fund`、`npm run build`、`node --test test/*.test.js` | 依賴從本機快取安裝，建置成功，單元測試 1 項通過 |
+| `npx playwright test`、`npx playwright test --config playwright.online.config.js` | 使用已安裝的 Chromium。原模式 14、線上 18，全部通過，無略過。原模式以 CONNECT_FOUR_QA_SCREENSHOTS 指向本目錄下的 qa，測試輸出分別置於 /tmp/wsa11-local 及 /tmp/wsa11-online |
+| NF-01 | 10 手為 709、710、708、206、706、707、706、706、708、709 毫秒，均在 2 秒內 |
+| 服務 | 保留既有原模式服務。依 README 重啟線上後端，兩個開發首頁回 200，5191、5193、8191、8193 的 /api/health 均為 UP。測試後停止 mysql-e2e |
+| 文件查核 | check_ui、check_testplan、check_tasks、tasks_state.py status 均通過，143/143、無剩餘、無受阻。第七輪已收斂。第五輪審查無必修 |
+
+**人工驗收**：QA-01～04 已由使用者確認。G7、G8 設計已核准，實作由代理測試，待使用者體驗。線上截圖取自本機正式 Vue 頁面，使用 Playwright 模擬斷線與明確拒絕。所有變更僅本機提交，推送由使用者決定。
+
+| 本輪截圖 | SHA-256 |
+|---|---|
+| [local-win](qa/local-win.png) | `66ea1f75294b01ee99c0ddb39e8efb3941ce7ed5e207cf51e517d987b9daec89` |
+| [online-bound](qa/online-bound.png) | `f29a5ecb4379cac2bab3c83c97e51b0469cd738f43058762b117b8b9a0a5c93f` |
+| [online-conflict](qa/online-conflict.png) | `d1d63ac4db37d131946ad34ea519e92ea9041261b80d5fd160222a8352818d54` |
+| [online-identity](qa/online-identity.png) | `43c3ed923e24ad67715f4e584c1470fe2eaeeb7cfee53b03090a4669b5aadecd` |
+| [online-retry](qa/online-retry.png) | `219555f45959513a77c7ed39cc7349b27e322f8070424025400c8b3cd8278749` |
+| [robot-win](qa/robot-win.png) | `6142bfbd7095cf2546a7bd077d83b9d4954c0752e5f5ed3bb0ecda4753eba52b` |
