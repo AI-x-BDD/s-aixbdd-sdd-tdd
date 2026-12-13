@@ -32,7 +32,7 @@ test('FE-01 一眼看懂結局：末手停穩、關閉及再玩', async ({ page 
         window.noticeCount++
         window.lastCard = card
         // 亮圈會脈動。以棋盤與落子實際位移判定是否停穩。
-        const pieces = [...grid.querySelectorAll('[role=gridcell] > span')]
+        const pieces = [...grid.querySelectorAll('*')]
         window.moving = [grid, ...pieces].filter(el =>
           !new DOMMatrix(getComputedStyle(el).transform).isIdentity
         ).length
@@ -82,9 +82,9 @@ test('FE-01 一眼看懂結局：末手停穩、關閉及再玩', async ({ page 
 })
 
 for (const [sequence, title] of [[[4, 6, 5, 7], '你贏了！'], [[1, 1, 2, 2], '機器人獲勝！']]) {
-  test(`FE-01 一眼看懂結局：靜音及減少動態的${title}`, async ({ page }) => {
+  test(`FE-01 一眼看懂結局：只靜音，保留動態提示「${title}」`, async ({ page }) => {
     // Arrange
-    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
     await enter(page, '與機器人對戰')
     await button(page, '靜音').click()
 
@@ -92,11 +92,27 @@ for (const [sequence, title] of [[[4, 6, 5, 7], '你贏了！'], [[1, 1, 2, 2], 
     await play(page, sequence)
 
     // Assert 1
-    await expect(notice(page)).toContainText(title, { timeout: 2000 })
+    await expect(notice(page)).toContainText(title)
+    await expect(rings(page)).toHaveCount(4)
+    await expect(badge(page)).toHaveCount(1)
+    expect(await notice(page).evaluate(el => getComputedStyle(el).animationName)).not.toBe('none')
+    expect(await page.evaluate(() => window.notes.length)).toBe(0)
+  })
+
+  test(`FE-01 一眼看懂結局：只減少動態，保留短音「${title}」`, async ({ page }) => {
+    // Arrange
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await enter(page, '與機器人對戰')
+
+    // Act 1
+    await play(page, sequence)
+
+    // Assert 1
+    await expect(notice(page)).toContainText(title)
     await expect(rings(page)).toHaveCount(4)
     await expect(badge(page)).toHaveCount(1)
     expect(await notice(page).evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0)
-    expect(await page.evaluate(() => window.notes.length)).toBe(0)
+    expect(await page.evaluate(() => window.notes.filter(note => note.duration > .4).length)).toBe(1)
   })
 }
 
