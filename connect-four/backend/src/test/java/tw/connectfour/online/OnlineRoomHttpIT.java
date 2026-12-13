@@ -886,4 +886,53 @@ class OnlineRoomHttpIT {
             }
         }
     }
+
+    @Test
+    @DisplayName("BE-28 最後一手撞上逾時仍只有單一結局")
+    void winningMoveAndTimeoutKeepFirstResult() throws Exception {
+        for (String order : List.of("move", "timeout", "deadline")) {
+            // Arrange
+            var started = startPair();
+            var pair = started.pair();
+            playPrefix(started, "1,2,1,2,1,2,1".split(","));
+            var before = sync(pair, pair.host()).at("/game/board");
+            boolean moveFirst = order.equals("move");
+
+            // Act
+            HttpResponse<String> response = null;
+            if (moveFirst) {
+                response = move(started, pair.host(), 7, 1, UUID.randomUUID());
+            }
+            for (int i = 0; i < 7; i++) {
+                environment.advance(Duration.ofSeconds(4));
+                sync(pair, pair.host());
+            }
+            environment.advance(Duration.ofSeconds(2));
+            var firstResult = order.equals("timeout") ? sync(pair, pair.host()).required("game") : null;
+            if (!moveFirst) {
+                response = move(started, pair.host(), 7, 1, UUID.randomUUID());
+            }
+            var stored = new OnlineRoomStore(environment::connect)
+                    .savedGame(UUID.fromString(pair.room().required("id").asText())).orElseThrow();
+            var game = sync(pair, pair.host()).required("game");
+
+            // Assert
+            assertThat(stored.result()).isEqualTo(moveFirst ? "connect_four" : "timeout");
+            assertThat(game.required("result").asText()).isEqualTo(stored.result());
+            assertThat(game.required("winnerMemberId")).isEqualTo(pair.room().at("/members/0/id"));
+            assertThat(game.required("moveCount").asInt()).isEqualTo(moveFirst ? 7 : 6);
+            assertThat(sync(pair, pair.guest()).required("game")).isEqualTo(game);
+            if (moveFirst) {
+                assertThat(response.statusCode()).isEqualTo(200);
+                assertThat(JSON.readTree(response.body()).at("/room/game")).isEqualTo(game);
+                assertOnlyLastCellChanged(before, game);
+            } else {
+                if (firstResult != null) {
+                    assertThat(firstResult).isEqualTo(game);
+                }
+                assertThat(game.required("board")).isEqualTo(before);
+                assertRejectedWithUnchangedGame(response, 409, "GAME_UNAVAILABLE", pair, game);
+            }
+        }
+    }
 }
