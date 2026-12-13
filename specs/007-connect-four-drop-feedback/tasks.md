@@ -87,7 +87,7 @@ description: "Task list for 落子手感 implementation"
 
 ### Acceptance Journey（F2）
 
-- [ ] T004 [US2] /tdd 紅燈 FE-02 在 `connect-four/frontend/e2e/feedback.spec.js` 驗證滑音、碰撞音與可記憶鍵盤靜音，確認行為缺口（FR-004、FR-005、SC-003）
+- [X] T004 [US2] /tdd 紅燈 FE-02 在 `connect-four/frontend/e2e/feedback.spec.js` 驗證滑音、碰撞音與可記憶鍵盤靜音，確認行為缺口（FR-004、FR-005、SC-003）
   - **Must Read**
     - `testplan.md` → FE-02 — Why：依具體步驟和輸出驗證
     - `ui/plan.md` → §3.3、§4、§5 — Why：沿用操作與狀態文字
