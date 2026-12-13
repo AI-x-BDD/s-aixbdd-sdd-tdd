@@ -506,7 +506,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
   - **Must Read**
     - `testplan.md` → DB-03 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
 
-- [ ] T077 [US2] /tdd 綠燈 DB-03 在 `connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 以同一持久資料來源的公開查詢還原有效席位與棋局，保留重啟後的原報到時間，依案例驗證綠燈（FR-011、FR-015、SC-004、US2 驗收情境 5）
+- [X] T077 [US2] /tdd 綠燈 DB-03 在 `connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 以同一持久資料來源的公開查詢還原有效席位與棋局，保留重啟後的原報到時間，依案例驗證綠燈（FR-011、FR-015、SC-004、US2 驗收情境 5）
   - **Must Read**
     - `testplan.md` → DB-03 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
     - `data/data-model.dbml` → Table online_games — Why：依表用途、關聯與索引處理資料

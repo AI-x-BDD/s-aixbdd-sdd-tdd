@@ -31,9 +31,7 @@ public final class OnlineRoomStore {
         A, B
     }
 
-    public record Member(UUID id, String nickname, Seat seat, boolean ready) {
-        public Instant lastSeenAt() { throw new UnsupportedOperationException(); }
-    }
+    public record Member(UUID id, String nickname, Seat seat, boolean ready, Instant lastSeenAt) {}
 
     public record Room(UUID id, String code, long revision, String status, List<Member> members) {}
     public record SavedGame(UUID id, UUID firstMemberId, List<Move> moves) {
@@ -223,8 +221,9 @@ public final class OnlineRoomStore {
 
     private List<Member> members(Connection connection, UUID roomId) throws SQLException {
         try (var query = connection.prepareStatement("""
-                        SELECT id, nickname, active_seat, ready
-                        FROM online_room_members WHERE room_id = ? AND active_seat IS NOT NULL
+                        SELECT id, nickname, active_seat, ready, last_seen_at
+                        FROM online_room_members JOIN online_room_presence ON member_id = id
+                        WHERE room_id = ? AND active_seat IS NOT NULL
                         ORDER BY active_seat
                         """)) {
             query.setString(1, roomId.toString());
@@ -233,7 +232,7 @@ public final class OnlineRoomStore {
                 while (rows.next()) {
                     members.add(new Member(UUID.fromString(rows.getString("id")), rows.getString("nickname"),
                             Seat.valueOf(rows.getString("active_seat").toUpperCase(Locale.ROOT)),
-                            rows.getBoolean("ready")));
+                            rows.getBoolean("ready"), rows.getObject("last_seen_at", LocalDateTime.class).toInstant(ZoneOffset.UTC)));
                 }
                 return List.copyOf(members);
             }
