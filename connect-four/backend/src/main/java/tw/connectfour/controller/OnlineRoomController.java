@@ -7,6 +7,7 @@ import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -21,6 +22,7 @@ import tw.connectfour.service.OnlineRoomService.CommandResponse;
 class OnlineRoomController {
     record CreateRequest(UUID operationId, String nickname) {}
     record JoinRequest(UUID operationId, String roomCode, String nickname) {}
+    record OperationRequest(UUID operationId) {}
 
     private final OnlineRoomService rooms;
 
@@ -42,5 +44,13 @@ class OnlineRoomController {
             @RequestBody JoinRequest request) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
                 .body(rooms.join(authorization, request.operationId(), request.roomCode(), request.nickname()));
+    }
+
+    @PostMapping("/{roomId}/ready")
+    ResponseEntity<CommandResponse> readyOnlineRoom(
+            @RequestHeader(value = "Authorization", required = false) String authorization,
+            @PathVariable UUID roomId, @RequestBody OperationRequest request) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(rooms.ready(authorization, roomId, request.operationId()));
     }
 }

@@ -17,6 +17,7 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.stereotype.Service;
 
 import tw.connectfour.persistence.OnlineRoomStore;
+import tw.connectfour.persistence.OnlineRoomStore.Room;
 import tw.connectfour.persistence.OnlineRoomStore.RoomCodeTaken;
 import tw.connectfour.persistence.OnlineRoomStore.SeatUnavailable;
 
@@ -93,12 +94,7 @@ public class OnlineRoomService {
         try {
             var room = store.joinRoom(roomCode, memberId, nickname, tokenHash, clock.instant())
                     .orElseThrow(this::roomNotFound);
-            var members = room.members().stream()
-                    .map(member -> new RoomMember(member.id(), member.nickname(),
-                            member.seat().name().toLowerCase(Locale.ROOT), member.ready(), "online"))
-                    .toList();
-            var snapshot = new RoomSnapshot(room.id(), room.code(), room.revision(), room.status(),
-                    memberId, members, null, List.of());
+            var snapshot = snapshot(room, memberId);
             return new CommandResponse(new Receipt(operationId, "join_room", room.id(), "ROOM_JOINED", memberId), snapshot);
         } catch (SeatUnavailable error) {
             throw new Rejected(409, "ROOM_FULL", "房間已滿");
@@ -108,6 +104,28 @@ public class OnlineRoomService {
             }
             throw new IllegalStateException("無法加入線上房間", error);
         }
+    }
+
+    public CommandResponse ready(String authorization, UUID roomId, UUID operationId) {
+        byte[] tokenHash = identify(authorization);
+        if (operationId == null) {
+            throw new Rejected(400, "INVALID_REQUEST", "請檢查操作識別值。");
+        }
+        try {
+            var membership = store.ready(roomId, tokenHash).orElseThrow(this::roomNotFound);
+            return new CommandResponse(new Receipt(operationId, "ready", roomId, "READY", null),
+                    snapshot(membership.room(), membership.memberId()));
+        } catch (SQLException error) {
+            throw new IllegalStateException("無法記錄準備狀態", error);
+        }
+    }
+
+    private RoomSnapshot snapshot(Room room, UUID memberId) {
+        var members = room.members().stream()
+                .map(member -> new RoomMember(member.id(), member.nickname(),
+                        member.seat().name().toLowerCase(Locale.ROOT), member.ready(), "online"))
+                .toList();
+        return new RoomSnapshot(room.id(), room.code(), room.revision(), room.status(), memberId, members, null, List.of());
     }
 
     private boolean validNickname(String nickname) {

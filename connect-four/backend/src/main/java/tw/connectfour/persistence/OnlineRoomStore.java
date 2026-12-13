@@ -31,6 +31,7 @@ public final class OnlineRoomStore {
     public record Member(UUID id, String nickname, Seat seat, boolean ready) {}
 
     public record Room(UUID id, String code, long revision, String status, List<Member> members) {}
+    public record Membership(Room room, UUID memberId) {}
 
     public record Move(UUID gameId, int turn, int column) {}
 
@@ -188,6 +189,57 @@ public final class OnlineRoomStore {
                 "UPDATE online_rooms SET revision = revision + 1 WHERE id = ?")) {
             update.setString(1, id.toString());
             update.executeUpdate();
+        }
+    }
+
+    public Optional<Membership> ready(UUID roomId, byte[] tokenHash) throws SQLException {
+        return write(connection -> {
+            var room = lockedRoom(connection, roomId);
+            var memberId = activeMemberId(connection, roomId, tokenHash);
+            if (room.isEmpty() || memberId.isEmpty()) {
+                return Optional.empty();
+            }
+            UUID member = memberId.orElseThrow();
+            try (var update = connection.prepareStatement("""
+                    UPDATE online_room_members SET ready = TRUE WHERE id = ? AND ready = FALSE
+                    """)) {
+                update.setString(1, member.toString());
+                int changed = update.executeUpdate();
+                if (changed == 1) {
+                    incrementRevision(connection, roomId);
+                }
+                var locked = room.orElseThrow();
+                return Optional.of(new Membership(new Room(roomId, locked.code(), locked.revision() + changed,
+                        locked.status(), members(connection, roomId)), member));
+            }
+        });
+    }
+
+    private Optional<Room> lockedRoom(Connection connection, UUID roomId) throws SQLException {
+        try (var find = connection.prepareStatement("""
+                SELECT room_code, revision, status FROM online_rooms WHERE id = ? FOR UPDATE
+                """)) {
+            find.setString(1, roomId.toString());
+            try (var row = find.executeQuery()) {
+                if (!row.next()) {
+                    return Optional.empty();
+                }
+                return Optional.of(new Room(roomId, row.getString("room_code"), row.getLong("revision"),
+                        row.getString("status"), members(connection, roomId)));
+            }
+        }
+    }
+
+    private Optional<UUID> activeMemberId(Connection connection, UUID roomId, byte[] tokenHash) throws SQLException {
+        try (var query = connection.prepareStatement("""
+                SELECT id FROM online_room_members
+                WHERE room_id = ? AND token_hash = ? AND active_seat IS NOT NULL
+                """)) {
+            query.setString(1, roomId.toString());
+            query.setBytes(2, tokenHash);
+            try (var row = query.executeQuery()) {
+                return row.next() ? Optional.of(UUID.fromString(row.getString("id"))) : Optional.empty();
+            }
         }
     }
 
