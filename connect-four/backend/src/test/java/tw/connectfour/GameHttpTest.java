@@ -51,6 +51,12 @@ class GameHttpTest {
         for (var row : board) {
             assertThat(row).hasSize(7).allMatch(JsonNode::isNull);
         }
+
+        var malformed = postRawJson("/api/games", """
+                {"mode":"LOCAL"} {}
+                """);
+        assertThat(malformed.getStatusCode().value()).isEqualTo(400);
+        assertThat(malformed.getBody().required("code").asText()).isEqualTo("INVALID_REQUEST");
     }
 
     @Test
@@ -107,6 +113,9 @@ class GameHttpTest {
         var before = readGame(alternatePath);
         for (String invalid : List.of(
                 """
+                {"column":4,"expectedTurnNumber":1} {}
+                """,
+                """
                 {"column":"4","expectedTurnNumber":1}
                 """,
                 """
@@ -127,13 +136,13 @@ class GameHttpTest {
                 """
                 {"column":4,"expectedTurnNumber":43}
                 """)) {
-            var rejected = playRawMove(alternatePath, invalid);
+            var rejected = postRawJson(alternatePath + "/moves", invalid);
             assertThat(rejected.getStatusCode().value()).as(invalid).isEqualTo(400);
             assertThat(rejected.getBody().required("code").asText()).isEqualTo("INVALID_REQUEST");
         }
         assertThat(readGame(alternatePath)).isEqualTo(before);
 
-        var equivalent = playRawMove(alternatePath, """
+        var equivalent = postRawJson(alternatePath + "/moves", """
                 {"column":4.0,"expectedTurnNumber":1e0}
                 """);
 
@@ -186,10 +195,10 @@ class GameHttpTest {
                 Map.of("column", column, "expectedTurnNumber", turn), JsonNode.class);
     }
 
-    private ResponseEntity<JsonNode> playRawMove(String path, String json) {
+    private ResponseEntity<JsonNode> postRawJson(String path, String json) {
         var headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
-        return client.postForEntity(path + "/moves", new HttpEntity<>(json, headers), JsonNode.class);
+        return client.postForEntity(path, new HttpEntity<>(json, headers), JsonNode.class);
     }
 
     private JsonNode readGame(String path) {
