@@ -103,6 +103,10 @@ public final class OnlineRoom {
     }
 
     public RoomState checkIn(UUID member, Instant firstSeen, Instant secondSeen, Instant now) {
-        throw new UnsupportedOperationException();
+        if (!now.isBefore(firstSeen.plusSeconds(30)) && !now.isBefore(secondSeen.plusSeconds(30))) {
+            finish("voided", null);
+            return new RoomState("finished", snapshot());
+        }
+        return evaluate(firstSeen, secondSeen, now);
     }
 }

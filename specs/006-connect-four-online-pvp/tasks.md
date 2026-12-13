@@ -580,7 +580,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
     - `testplan.md` → DO-02 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
     - `contracts/openapi.yaml` → `syncOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
 
-- [ ] T089 [US2] /tdd 綠燈 DO-02 在 `connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 兩席均逾時時先確定 voided，不讓遲到的報到重設期限（POST /api/online/rooms/{roomId}/sync `syncOnlineRoom`），依案例驗證綠燈（FR-010、US2 驗收情境 4、6）
+- [X] T089 [US2] /tdd 綠燈 DO-02 在 `connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 兩席均逾時時先確定 voided，不讓遲到的報到重設期限（POST /api/online/rooms/{roomId}/sync `syncOnlineRoom`），依案例驗證綠燈（FR-010、US2 驗收情境 4、6）
   - **Must Read**
     - `testplan.md` → DO-02 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
     - `contracts/openapi.yaml` → `syncOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
