@@ -1,0 +1,103 @@
+import { expect, test } from '@playwright/test'
+
+const columns = (page) => page.getByRole('button', { name: /^第 [1-7] 欄$/ })
+const column = (page, number) => page.getByRole('button', { name: `第 ${number} 欄`, exact: true })
+const empty = (page) => page.getByRole('gridcell', { name: /空位$/ })
+const roomCode = (page) => page.getByTestId('room-code')
+const turn = (page) => page.getByTestId('online-turn')
+
+async function twoPlayers(browser, baseURL, usePages) {
+  const contexts = await Promise.all([browser.newContext({ baseURL }), browser.newContext({ baseURL })])
+  try {
+    const pages = await Promise.all(contexts.map((context) => context.newPage()))
+    await Promise.all(pages.map((page) => page.goto('/')))
+    await usePages(...pages)
+  } finally {
+    await Promise.all(contexts.map((context) => context.close()))
+  }
+}
+
+async function create(page) {
+  await page.getByRole('button', { name: '線上雙人' }).click({ timeout: 3_000 })
+  await page.getByLabel('暱稱').fill('小林')
+  await page.getByRole('button', { name: '建立房間' }).click()
+  await expect(page.getByText('等待對手加入')).toBeVisible()
+  await expect(roomCode(page)).not.toHaveText('')
+  return roomCode(page).textContent()
+}
+
+async function join(page, code) {
+  await page.getByRole('button', { name: '線上雙人' }).click({ timeout: 3_000 })
+  await page.getByRole('button', { name: '加入', exact: true }).click()
+  await page.getByLabel('暱稱').fill('小周')
+  await page.getByLabel('房碼').fill(code)
+  await page.getByRole('button', { name: '加入房間' }).click()
+}
+
+async function checkRoom(page, code) {
+  await expect(roomCode(page)).toHaveText(code)
+  const members = page.getByRole('region', { name: '房間玩家' })
+  await expect(members.getByText('小林', { exact: true })).toBeVisible()
+  await expect(members.getByText('小周', { exact: true })).toBeVisible()
+}
+
+async function start(host, guest) {
+  await Promise.all([host, guest].map((page) => page.getByRole('button', { name: '準備', exact: true }).click()))
+  for (const page of [host, guest]) {
+    await expect(empty(page)).toHaveCount(42)
+  }
+  await expect.poll(async () => [await turn(host).textContent(), await turn(guest).textContent()].sort())
+    .toEqual(['輪到你', '輪到對手'].sort())
+  return (await turn(host).textContent()) === '輪到你' ? [host, guest] : [guest, host]
+}
+
+async function expectTurn(active, waiting) {
+  await expect(turn(active)).toHaveText('輪到你')
+  await expect(turn(waiting)).toHaveText('輪到對手')
+  await expect(column(active, 1)).toBeEnabled()
+  for (const button of await columns(waiting).all()) {
+    await expect(button).toBeDisabled()
+  }
+}
+
+test('FE-01 兩頁從開房完成直連四', async ({ browser, baseURL }) => {
+  await twoPlayers(browser, baseURL, async (host, guest) => {
+    const code = await test.step('步驟 1：開房並顯示邀請碼', () => create(host))
+    await test.step('步驟 2：朋友加入同一房間', async () => {
+      await join(guest, code)
+      await Promise.all([checkRoom(host, code), checkRoom(guest, code)])
+    })
+    const [first, second] = await test.step('步驟 3：雙方準備後開局', async () => {
+      const pair = await start(host, guest)
+      await expectTurn(...pair)
+      return pair
+    })
+    await test.step('步驟 4：落子後在另一頁同步換手', async () => {
+      await column(first, 1).click()
+      await expectTurn(second, first)
+      await column(second, 2).click()
+      await expectTurn(first, second)
+      for (const page of [first, second]) {
+        await expect(empty(page)).toHaveCount(40)
+        await expect(page.getByRole('gridcell', { name: /^第 6 列第 1 欄，(小林|小周)$/ })).toBeVisible()
+        await expect(page.getByRole('gridcell', { name: /^第 6 列第 2 欄，(小林|小周)$/ })).toBeVisible()
+      }
+    })
+    await test.step('步驟 5：兩頁都看到直連四終局', async () => {
+      for (const [index, number] of [1, 2, 1, 2, 1].entries()) {
+        await column(index % 2 === 0 ? first : second, number).click()
+      }
+      const winner = first === host ? '小林' : '小周'
+      await expect(first.getByRole('region', { name: '對局結果' })).toContainText('你贏了')
+      await expect(second.getByRole('region', { name: '對局結果' })).toContainText('對手獲勝')
+      for (const page of [first, second]) {
+        await expect(page.getByRole('region', { name: '對局結果' })).toContainText(winner)
+        for (const button of await columns(page).all()) {
+          await expect(button).toBeDisabled()
+        }
+        await checkRoom(page, code)
+        await expect(empty(page)).toHaveCount(35)
+      }
+    })
+  })
+})
