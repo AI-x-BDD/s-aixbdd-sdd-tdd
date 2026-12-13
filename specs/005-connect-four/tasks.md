@@ -657,7 +657,7 @@ description: "Task list for 四子棋 MVP implementation"
     - `testplan.md` → FE-06 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `testplan.md` → 測試組「前端畫面測試」 — Why：執行本案例與同端點回歸的命令
 
-- [ ] T089 [US1] /tdd 綠燈 FE-06 在 `connect-four/frontend/src/App.vue`、`connect-four/frontend/src/gameApi.js`、`connect-four/frontend/src/components/GameBoard.vue` 使「機器人完整對局並再玩」通過。串接「與機器人對戰」與 ROBOT 回應。依 moves 順序套用雙方落點，呈現「你獲勝」及同模式「再玩一局」。返回模式與另一方獲勝的分支交給後續 Slice。執行案例與回歸（FR-001、FR-002、FR-004、FR-006、FR-008、FR-009、SC-001、SC-003、US1-1、US1-5、US1-6、US1-7）。
+- [X] T089 [US1] /tdd 綠燈 FE-06 在 `connect-four/frontend/src/App.vue`、`connect-four/frontend/src/gameApi.js`、`connect-four/frontend/src/components/GameBoard.vue` 使「機器人完整對局並再玩」通過。串接「與機器人對戰」與 ROBOT 回應。依 moves 順序套用雙方落點，呈現「你獲勝」及同模式「再玩一局」。返回模式與另一方獲勝的分支交給後續 Slice。執行案例與回歸（FR-001、FR-002、FR-004、FR-006、FR-008、FR-009、SC-001、SC-003、US1-1、US1-5、US1-6、US1-7）。
   - **Must Read**
     - `testplan.md` → FE-06 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `ui/plan.md` → §3.3 — Why：選單、欄選取與再玩等操作

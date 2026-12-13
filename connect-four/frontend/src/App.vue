@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import GameBoard from './components/GameBoard.vue'
 import { createGameApi } from './gameApi.js'
 
@@ -7,10 +7,18 @@ const api = createGameApi(window.fetch.bind(window))
 const game = ref(null)
 const board = ref(null)
 const displayedBoard = ref(null)
+const robotTurn = ref(null)
 const needsSync = ref(false)
 const busy = ref(null)
 const errorMessage = ref('')
-const names = { FIRST: '玩家 A', SECOND: '玩家 B' }
+const modes = {
+  LOCAL: { label: '雙人對戰', title: '雙人對局', names: { FIRST: '玩家 A', SECOND: '玩家 B' } },
+  ROBOT: { label: '與機器人對戰', title: '單人對局', names: { FIRST: '你', SECOND: '機器人' } },
+}
+const mode = computed(() => modes[game.value?.mode])
+const names = computed(() => mode.value?.names)
+const activeParticipant = computed(() => robotTurn.value === null ? game.value?.nextParticipant : 'SECOND')
+const currentTurn = computed(() => robotTurn.value ?? game.value?.turnNumber)
 
 async function startGame(mode) {
   if (busy.value) return
@@ -63,6 +71,9 @@ async function play(column) {
     const { game: snapshot, moves } = await api.playMove(game.value.gameId, column, priorTurn)
     displayedBoard.value = game.value.board.map((row) => [...row])
     for (const move of moves) {
+      if (game.value.mode === 'ROBOT' && move.participant === 'SECOND') {
+        robotTurn.value = move.turnNumber
+      }
       displayedBoard.value[move.row - 1][move.column - 1] = move.participant
       await board.value.animateDrop(move)
     }
@@ -89,6 +100,7 @@ async function play(column) {
     }
   } finally {
     displayedBoard.value = null
+    robotTurn.value = null
     busy.value = null
   }
 }
@@ -98,7 +110,7 @@ async function play(column) {
   <main class="shell">
     <header class="masthead">
       <span class="brand"><span aria-hidden="true" class="mark"></span>CONNECT FOUR</span>
-      <span v-if="game" class="mode">雙人對戰</span>
+      <span v-if="game" class="mode">{{ mode.label }}</span>
     </header>
 
     <section v-if="!game" class="mode-menu">
@@ -107,14 +119,14 @@ async function play(column) {
       <p v-if="errorMessage" class="error" role="alert">{{ errorMessage }}</p>
       <p v-if="busy" role="status">{{ busy }}</p>
       <div class="mode-options">
-        <button type="button" disabled>與機器人對戰</button>
+        <button type="button" :disabled="!!busy" @click="startGame('ROBOT')">與機器人對戰</button>
         <button type="button" :disabled="!!busy" @click="startGame('LOCAL')">雙人對戰</button>
       </div>
     </section>
 
     <section v-else class="game-layout">
       <div class="play-area">
-        <h1>雙人對局</h1>
+        <h1>{{ mode.title }}</h1>
         <GameBoard
           ref="board"
           :cells="displayedBoard ?? game.board"
@@ -132,16 +144,17 @@ async function play(column) {
           :key="participant"
           class="player-card"
           :aria-label="name"
-          :aria-current="game.nextParticipant === participant ? 'true' : undefined"
+          :aria-current="activeParticipant === participant ? 'true' : undefined"
         >
           <span class="player-dot" :class="participant.toLowerCase()" aria-hidden="true"></span>
           <div>
             <h2>{{ name }}</h2>
-            <p v-if="game.nextParticipant === participant">第 {{ game.turnNumber }} 手</p>
+            <p v-if="activeParticipant === participant">第 {{ currentTurn }} 手</p>
+            <p v-if="robotTurn !== null && participant === 'SECOND'" role="status">思考中…</p>
           </div>
         </section>
         <section v-if="game.result !== 'IN_PROGRESS'" class="result-card" aria-label="對局結果">
-          <h2 role="status">{{ game.result === 'DRAW' ? '和局' : names[game.winner] + ' 獲勝' }}</h2>
+          <h2 role="status">{{ game.result === 'DRAW' ? '和局' : game.mode === 'ROBOT' && game.winner === 'FIRST' ? '你獲勝' : names[game.winner] + ' 獲勝' }}</h2>
           <button type="button" :disabled="!!busy" @click="startGame(game.mode)">再玩一局</button>
         </section>
         <button v-if="game.result === 'IN_PROGRESS'" type="button" :disabled="!!busy" @click="startGame(game.mode)">重新開始</button>
