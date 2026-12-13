@@ -105,3 +105,42 @@ for (const stage of ['建立音訊', '播放']) {
     expect(errors).toEqual([])
   })
 }
+
+test('NF-01 撞底與疊子的聲源啟動均在落點畫格 50 ms 內', async ({ page }) => {
+  // Arrange
+  await page.addInitScript(listen)
+  await page.goto('/')
+  await button(page, '雙人對戰').click()
+  await expect(page.getByRole("grid")).toBeVisible()
+  await page.evaluate(() => {
+    window.landed = []
+    const grid = document.querySelector('[role=grid]')
+    function frame() {
+      const pieces = grid.querySelectorAll('.piece')
+      if (pieces.length > window.landed.length) {
+        const incoming = pieces[0]
+        const cell = incoming.parentElement.getBoundingClientRect()
+        const piece = incoming.getBoundingClientRect()
+        if (Math.abs(piece.y + piece.height / 2 - cell.y - cell.height / 2) < 1) {
+          window.landed.push(performance.now())
+        }
+      }
+      requestAnimationFrame(frame)
+    }
+    frame()
+  })
+
+  // Act
+  await drop(page, 4)
+  await drop(page, 4)
+
+  // Assert
+  const result = await page.evaluate(() => ({
+    peak: window.outputPeak,
+    timings: window.landed.map((time, index) => window.notes[2 * index + 1].time - time),
+  }))
+  console.log('NF-01', JSON.stringify(result))
+  expect(result.timings).toHaveLength(2)
+  for (const delta of result.timings) expect(Math.abs(delta)).toBeLessThanOrEqual(50)
+  expect(result.peak).toBeGreaterThan(.01)
+})

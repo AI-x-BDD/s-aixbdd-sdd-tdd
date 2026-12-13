@@ -121,7 +121,7 @@ description: "Task list for 落子手感 implementation"
 
 ### NFR 驗證（F2）
 
-- [ ] T010 [US2] [非 TDD] 在 `connect-four/frontend/e2e/feedback.spec.js` 量測 NF-01 兩次時差（NFR-001、SC-003）。原因：效能量測
+- [X] T010 [US2] [非 TDD] 在 `connect-four/frontend/e2e/feedback.spec.js` 量測 NF-01 兩次時差（NFR-001、SC-003）。原因：效能量測
   - **Must Read**
     - `testplan.md` → NF-01 — Why：依時差門檻驗收
 
