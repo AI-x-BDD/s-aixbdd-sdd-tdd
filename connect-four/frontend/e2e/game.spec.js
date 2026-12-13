@@ -64,13 +64,17 @@ test('FE-02 選欄預覽並垂直落子', async ({ page }) => {
   const waitingPiece = page.getByRole('img', { name: '玩家 A 待落棋子' })
   const currentTurn = player(page, '玩家 A').getByText('第 1 手')
 
+  async function expectPreview() {
+    await expect(ring).toHaveCSS('border-top-style', 'dashed')
+    await expect(waitingPiece).toBeVisible()
+    await expect(column).toHaveCSS('background-color', 'rgba(242, 231, 217, 0.14)')
+    await expect(emptyCells(page)).toHaveCount(42)
+    await expect(currentTurn).toBeVisible()
+  }
+
   // Act 執行
   await column.hover()
-  await expect(ring).toHaveCSS('border-top-style', 'dashed')
-  await expect(waitingPiece).toBeVisible()
-  await expect(column).toHaveCSS('background-color', 'rgba(242, 231, 217, 0.14)')
-  await expect(emptyCells(page)).toHaveCount(42)
-  await expect(currentTurn).toBeVisible()
+  await expectPreview()
 
   await page.getByText('CONNECT FOUR').hover()
   await expect(ring).toHaveCount(0)
@@ -78,11 +82,7 @@ test('FE-02 選欄預覽並垂直落子', async ({ page }) => {
     await page.keyboard.press('Tab')
   }
   await expect(column).toBeFocused()
-  await expect(ring).toHaveCSS('border-top-style', 'dashed')
-  await expect(waitingPiece).toBeVisible()
-  await expect(column).toHaveCSS('background-color', 'rgba(242, 231, 217, 0.14)')
-  await expect(emptyCells(page)).toHaveCount(42)
-  await expect(currentTurn).toBeVisible()
+  await expectPreview()
 
   const target = await ring.boundingBox()
   await page.evaluate(() => {
