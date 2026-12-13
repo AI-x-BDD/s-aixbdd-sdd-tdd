@@ -667,9 +667,15 @@ public final class OnlineRoomStore {
         boolean active = row.status().equals("playing") || row.status().equals("paused");
         if (active && seats.stream().anyMatch(seat -> OnlineRoom.expired(seat.lastSeenAt(), now))) {
             var online = seats.stream().filter(seat -> !OnlineRoom.away(seat.lastSeenAt(), now)).findFirst();
+            var saved = savedGame(connection, roomId).orElseThrow();
+            var game = saved.restore(seats);
+            var first = seats.get(0).id().equals(saved.firstMemberId()) ? seats.get(0) : seats.get(1);
+            var second = first == seats.get(0) ? seats.get(1) : seats.get(0);
+            game.checkIn(member, first.lastSeenAt(), second.lastSeenAt(), now);
             if (online.isPresent()) {
-                var game = savedGame(connection, roomId).orElseThrow().restore(seats);
                 game.finish("timeout", online.get().id());
+            }
+            if (game.snapshot().result() != null) {
                 finishGame(connection, roomId, game.snapshot(), now);
                 incrementRevision(connection, roomId);
                 return new LockedRoom(row.code(), row.revision() + 1, "finished");
