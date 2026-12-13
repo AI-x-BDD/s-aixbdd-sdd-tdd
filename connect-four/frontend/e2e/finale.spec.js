@@ -116,3 +116,48 @@ test('FE-01 一眼看懂結局：和局沒有勝方', async ({ page }) => {
   await expect(rings(page)).toHaveCount(0)
   await expect(badge(page)).toHaveCount(0)
 })
+
+for (const [width, height] of [[390, 844], [1280, 1100]]) {
+  test(`NF-01 提示停留及版面：${width} px`, async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width, height })
+    await enter(page)
+    const top = () => page.getByRole('grid').evaluate(grid => grid.getBoundingClientRect().top + scrollY)
+    const before = await top()
+    await page.evaluate(() => {
+      const observer = new MutationObserver(() => {
+        if (document.querySelector('[aria-label="終局提示"]')) {
+          window.appeared ??= performance.now()
+        } else if (window.appeared) {
+          window.elapsed = performance.now() - window.appeared
+          observer.disconnect()
+        }
+      })
+      observer.observe(document.body, { childList: true, subtree: true })
+    })
+
+    // Act
+    await play(page, vertical)
+    await notice(page).waitFor()
+    await notice(page).evaluate(card => Promise.all(card.getAnimations({ subtree: true }).map(a => a.finished)))
+    const box = await notice(page).boundingBox()
+    const during = await top()
+    const directory = process.env.FINALE_SCREENSHOTS
+    if (directory) await page.screenshot({ path: `${directory}/win-${width}.png` })
+    await notice(page).waitFor({ state: 'hidden', timeout: 5100 })
+
+    // Assert
+    const elapsed = await page.evaluate(() => window.elapsed)
+    console.log('終局量測', JSON.stringify({ width, height, box, elapsed, before, during, after: await top() }))
+    expect(elapsed).toBeGreaterThanOrEqual(3500)
+    expect(elapsed).toBeLessThanOrEqual(5000)
+    expect(box.x).toBeGreaterThanOrEqual(0)
+    expect(box.y).toBeGreaterThanOrEqual(0)
+    expect(box.x + box.width).toBeLessThanOrEqual(width)
+    expect(box.y + box.height).toBeLessThanOrEqual(height)
+    expect(during).toBe(before)
+    expect(await top()).toBe(before)
+    await expect(rings(page)).toHaveCount(4)
+    await expect(badge(page)).toHaveCount(1)
+  })
+}

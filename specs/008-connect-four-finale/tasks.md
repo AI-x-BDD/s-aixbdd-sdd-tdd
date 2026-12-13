@@ -94,7 +94,7 @@ description: "Task list for 終局提醒 implementation"
 
 ### NFR 驗證（F1）
 
-- [ ] T007 [US1] [非 TDD] 在 `connect-four/frontend/e2e/finale.spec.js` 量測 NF-01 兩種視窗的時間與邊界（NFR-001、FR-001）。原因：效能量測
+- [X] T007 [US1] [非 TDD] 在 `connect-four/frontend/e2e/finale.spec.js` 量測 NF-01 兩種視窗的時間與邊界（NFR-001、FR-001）。原因：效能量測
   - **Must Read**
     - `testplan.md` → NF-01 — Why：依時間及位置門檻驗收
 
