@@ -81,7 +81,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
   - **Must Read**
     - `testplan.md` → 環境「真 MySQL」、環境「真 HTTP」、環境「時間」、環境「固定先手」 — Why：隔離資料、服務與時鐘
 
-- [ ] T005 [非 TDD] 在 `connect-four/backend/pom.xml` 及 `connect-four/frontend/playwright.online.config.js` 檢驗測試進入點。確認 MySQL 可連線，Chromium 可經線上 Vite 讀既有健康探針；建房煙霧驗收在 BE-01 綠燈執行（research §5）。原因：測試環境煙霧驗證
+- [X] T005 [非 TDD] 在 `connect-four/backend/pom.xml` 及 `connect-four/frontend/playwright.online.config.js` 檢驗測試進入點。確認 MySQL 可連線，Chromium 可經線上 Vite 讀既有健康探針；建房煙霧驗收在 BE-01 綠燈執行（research §5）。原因：測試環境煙霧驗證
   - **Must Read**
     - `testplan.md` → 環境「兩個瀏覽器情境」、環境「真 HTTP」 — Why：核對代理、容器、測試程序及稍後以真實房間驗證的範圍
 

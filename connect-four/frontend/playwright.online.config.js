@@ -22,12 +22,14 @@ export default defineConfig({
       url: 'http://127.0.0.1:8194/api/health',
       reuseExistingServer: false,
       timeout: 120_000,
+      gracefulShutdown: { signal: 'SIGTERM', timeout: 5_000 },
     },
     {
       command: 'npm run dev -- --mode online-e2e',
       cwd: fileURLToPath(new URL('./', import.meta.url)),
       url: frontend,
       reuseExistingServer: false,
+      gracefulShutdown: { signal: 'SIGTERM', timeout: 5_000 },
     },
   ],
 })
