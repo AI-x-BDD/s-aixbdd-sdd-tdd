@@ -1,20 +1,25 @@
 package tw.connectfour.domain;
 
 public final class Board {
-    private static final int ROWS = 6;
-    private static final int COLUMNS = 7;
+    public static final int ROWS = 6;
+    public static final int COLUMNS = 7;
 
     private final Participant[][] cells = new Participant[ROWS][COLUMNS];
 
     public record Position(int row, int column) {}
 
     public Position drop(int column, Participant participant) {
+        int row = landingRow(column);
+        cells[row - 1][column - 1] = participant;
+        return new Position(row, column);
+    }
+
+    int landingRow(int column) {
         int row = ROWS;
         while (cellAt(row, column) != null) {
             row--;
         }
-        cells[row - 1][column - 1] = participant;
-        return new Position(row, column);
+        return row;
     }
 
     boolean hasFour(Position position, Participant participant) {

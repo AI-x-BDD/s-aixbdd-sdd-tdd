@@ -1,6 +1,8 @@
 package tw.connectfour.domain;
 
 public final class Game {
+    public static final int MAX_TURNS = Board.ROWS * Board.COLUMNS;
+
     public enum Result { IN_PROGRESS, WIN, DRAW }
 
     public record Move(Participant participant, int column, int row, int turnNumber) {}
@@ -21,6 +23,10 @@ public final class Game {
     private Participant nextParticipant = Participant.FIRST;
     private int turnNumber = 1;
     private Participant winner;
+
+    public int chooseRobotColumn(RobotStrategy robot) {
+        return robot.chooseColumn(board);
+    }
 
     public Move play(int column) {
         if (board.isColumnFull(column)) {

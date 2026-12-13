@@ -7,13 +7,12 @@ import java.util.stream.IntStream;
 public final class RobotStrategy {
     private static final int[] COLUMN_ORDER = {4, 3, 5, 2, 6, 1, 7};
 
-    public int chooseColumn(Board board, Participant robot) {
-        var win = winningColumn(board, robot);
+    public int chooseColumn(Board board) {
+        var win = winningColumn(board, Participant.SECOND);
         if (win.isPresent()) {
             return win.getAsInt();
         }
-        var opponent = robot == Participant.FIRST ? Participant.SECOND : Participant.FIRST;
-        return winningColumn(board, opponent).orElseGet(() -> legalColumns(board)
+        return winningColumn(board, Participant.FIRST).orElseGet(() -> legalColumns(board)
                 .findFirst()
                 .orElseThrow());
     }
@@ -29,10 +28,6 @@ public final class RobotStrategy {
     }
 
     private boolean winsAtDrop(Board board, Participant participant, int column) {
-        int row = 6;
-        while (board.cellAt(row, column) != null) {
-            row--;
-        }
-        return board.hasFour(new Board.Position(row, column), participant);
+        return board.hasFour(new Board.Position(board.landingRow(column), column), participant);
     }
 }

@@ -25,7 +25,7 @@ class RobotStrategyTest {
         var before = cells(board);
 
         // Act 執行
-        int column = new RobotStrategy().chooseColumn(board, SECOND);
+        int column = new RobotStrategy().chooseColumn(board);
 
         // Assert 驗證
         assertThat(column).isEqualTo(7);
@@ -40,7 +40,7 @@ class RobotStrategyTest {
         var before = cells(board);
 
         // Act 執行
-        int column = new RobotStrategy().chooseColumn(board, SECOND);
+        int column = new RobotStrategy().chooseColumn(board);
 
         // Assert 驗證
         assertThat(column).isEqualTo(1);
@@ -56,7 +56,7 @@ class RobotStrategyTest {
         var before = cells(board);
 
         // Act 執行
-        int column = new RobotStrategy().chooseColumn(board, SECOND);
+        int column = new RobotStrategy().chooseColumn(board);
 
         // Assert 驗證
         assertThat(column).as("子案例 %s", example).isEqualTo(expected);
@@ -89,7 +89,7 @@ class RobotStrategyTest {
         var before = cells(board);
 
         // Act 執行
-        int column = new RobotStrategy().chooseColumn(board, SECOND);
+        int column = new RobotStrategy().chooseColumn(board);
 
         // Assert 驗證
         assertThat(column).isEqualTo(3);

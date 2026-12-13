@@ -67,25 +67,11 @@ public class GameService {
         var move = game.play(column);
         List<Game.Move> moves = List.of(move);
         if (session.mode() == Mode.ROBOT && game.snapshot().result() == Game.Result.IN_PROGRESS) {
-            int replyColumn = robot.chooseColumn(boardForRobot(game), Participant.SECOND);
+            int replyColumn = game.chooseRobotColumn(robot);
             moves = List.of(move, game.play(replyColumn));
         }
         games.put(id, new Session(session.mode(), game, clock.instant()));
         return new MoveResponse(snapshot(id, session), moves);
-    }
-
-    private Board boardForRobot(Game game) {
-        var board = new Board();
-        for (int column = 1; column <= 7; column++) {
-            for (int row = 6; row >= 1; row--) {
-                var participant = game.cellAt(row, column);
-                if (participant == null) {
-                    break;
-                }
-                board.drop(column, participant);
-            }
-        }
-        return board;
     }
 
     private Session find(UUID id) {
@@ -104,7 +90,7 @@ public class GameService {
     private GameSnapshot snapshot(UUID id, Session session) {
         var game = session.game();
         var state = game.snapshot();
-        var cells = new Participant[6][7];
+        var cells = new Participant[Board.ROWS][Board.COLUMNS];
         for (int row = 0; row < cells.length; row++) {
             for (int column = 0; column < cells[row].length; column++) {
                 cells[row][column] = game.cellAt(row + 1, column + 1);

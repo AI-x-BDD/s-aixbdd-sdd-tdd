@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import tw.connectfour.domain.Board;
 import tw.connectfour.domain.Game;
 import tw.connectfour.service.GameService;
 
@@ -41,8 +42,8 @@ class GameController {
     @PostMapping("/{gameId}/moves")
     GameService.MoveResponse playMove(@PathVariable String gameId, @RequestBody JsonNode request) {
         UUID id = parseId(gameId);
-        int column = requiredInt(request, "column", 7);
-        int expectedTurn = requiredInt(request, "expectedTurnNumber", 42);
+        int column = requiredInt(request, "column", Board.COLUMNS);
+        int expectedTurn = requiredInt(request, "expectedTurnNumber", Game.MAX_TURNS);
         return games.play(id, column, expectedTurn);
     }
 
