@@ -57,7 +57,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
 
 **Purpose**: Project initialization and basic structure
 
-- [ ] T001 [非 TDD] 在 `connect-four/backend/pom.xml` 配置 Spring JDBC、Flyway MySQL、MySQL Connector/J、Testcontainers MySQL 與 online-tests 整合測試執行設定；保留預設 Maven 測試及 JaCoCo（research §1、§3、§5）。原因：後端建置與測試設定
+- [X] T001 [非 TDD] 在 `connect-four/backend/pom.xml` 配置 Spring JDBC、Flyway MySQL、MySQL Connector/J、Testcontainers MySQL 與 online-tests 整合測試執行設定；保留預設 Maven 測試及 JaCoCo（research §1、§3、§5）。原因：後端建置與測試設定
   - **Must Read**
     - `research.md` → §1、§3、§5 — Why：依既有版本配置線上相依、測試 profile 與覆蓋率
 
