@@ -161,3 +161,29 @@ for (const [width, height] of [[390, 844], [1280, 1100]]) {
     await expect(badge(page)).toHaveCount(1)
   })
 }
+
+test('FE-01 一眼看懂結局：末手回應遺失後確認新勝局', async ({ page }) => {
+  // Arrange
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await enter(page)
+  await play(page, vertical.slice(0, -1))
+  await page.route('**/moves', async route => {
+    await route.fetch()
+    await route.abort()
+  }, { times: 1 })
+
+  // Act 1
+  await column(page, 1).click()
+
+  // Assert 1
+  await expect(page.getByRole('alert')).toBeVisible()
+  await expect(notice(page)).toHaveCount(0)
+
+  // Act 2
+  await column(page, 1).click()
+
+  // Assert 2
+  await expect(notice(page)).toContainText('玩家 A 贏了！', { timeout: 2000 })
+  await expect(rings(page)).toHaveCount(4)
+  expect(await page.evaluate(() => window.notes.filter(note => note.duration > .4).length)).toBe(1)
+})

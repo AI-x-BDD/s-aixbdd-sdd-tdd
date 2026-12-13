@@ -233,18 +233,27 @@ test('FE-03 同一棋局經短暫斷線恢復後可認輸', async ({ browser, ba
 })
 
 test('FE-03 重連逾時後雙方看見各自的結果', async ({ browser, baseURL }) => {
+  // Arrange
   test.setTimeout(55_000)
   await twoPlayers(browser, baseURL, async (host, guest) => {
     await join(guest, await create(host))
     await start(host, guest)
+
+    // Act 1
     await guest.context().setOffline(true)
+
+    // Assert 1
     await expect(host.getByText('等待對手重連')).toBeVisible({ timeout: 10_000 })
     await expect(host.getByRole('region', { name: '對局結果' }))
       .toHaveText('你贏了・對手重連逾時', { timeout: 35_000 })
     await expect(endingCard(host)).toContainText('對手重連逾時')
     await expect(winningSeat(host)).toContainText('小林')
     await expect(winningRings(host)).toHaveCount(0)
+
+    // Act 2
     await guest.context().setOffline(false)
+
+    // Assert 2
     await expect(guest.getByRole('region', { name: '對局結果' })).toHaveText('對手獲勝・你重連逾時')
     for (const page of [host, guest]) {
       await expect(page.getByText(/對局暫停|等待對手重連|重新連線中|輪到你|輪到對手/)).toHaveCount(0)
@@ -836,6 +845,7 @@ test('FE-02 雙方確認同一勝方：關閉後及重整不重播', async ({ br
       await expect(winningSeat(page)).toContainText(name)
       await expect(winningSeat(page)).toContainText(seat)
       await expect(winningRings(page)).toHaveCount(4)
+      expect(await page.getByRole('grid').evaluate(grid => grid.getAnimations({ subtree: true }).length)).toBe(0)
       await expect(endingCard(page)).toHaveCount(0)
       expect(await page.evaluate(() => window.notes.length)).toBe(0)
     }
@@ -865,24 +875,22 @@ test('FE-02 雙方確認同一勝方：同名認輸以席位區分', async ({ br
 
 test('FE-02 雙方確認同一勝方：作廢不標記勝方', async ({ browser, baseURL }) => {
   // Arrange
+  test.setTimeout(50000)
   await twoPlayers(browser, baseURL, async (host, guest) => {
     await join(guest, await create(host))
     await start(host, guest)
+    const contexts = [host.context(), guest.context()]
 
-    // Act 1：模擬雙方逾時後的伺服器裁定
-    await host.route('**/sync', async route => {
-      const response = await route.fetch()
-      const room = await response.json()
-      room.revision++
-      room.status = 'finished'
-      room.game.result = 'voided'
-      room.game.currentMemberId = null
-      await route.fulfill({ response, json: room })
-    })
+    // Act 1：雙方都超過真實後端的 30 秒期限才恢復網路
+    await Promise.all(contexts.map(context => context.setOffline(true)))
+    await host.waitForTimeout(31500)
+    await Promise.all(contexts.map(context => context.setOffline(false)))
 
     // Assert 1
-    await expect(endingCard(host)).toContainText('對局作廢')
-    await expect(winningSeat(host)).toHaveCount(0)
-    await expect(winningRings(host)).toHaveCount(0)
+    for (const page of [host, guest]) {
+      await expect(endingCard(page)).toContainText('對局作廢')
+      await expect(winningSeat(page)).toHaveCount(0)
+      await expect(winningRings(page)).toHaveCount(0)
+    }
   })
 })
