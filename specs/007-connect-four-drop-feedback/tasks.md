@@ -109,7 +109,7 @@ description: "Task list for 落子手感 implementation"
     - `testplan.md` → FE-03 — Why：依具體步驟和輸出驗證
     - `ui/plan.md` → §3.3、§4、§5 — Why：沿用操作與狀態文字
 
-- [ ] T008 [US2] /tdd 綠燈 FE-03 在 `connect-four/frontend/src/dropAudio.js` 實作處理裝置拒絕播放，跑測試組並查核意圖（FR-005）
+- [X] T008 [US2] /tdd 綠燈 FE-03 在 `connect-four/frontend/src/dropAudio.js` 實作處理裝置拒絕播放，跑測試組並查核意圖（FR-005）
   - **Must Read**
     - `testplan.md` → FE-03 — Why：依具體步驟和輸出驗證
     - `ui/plan.md` → §3.3、§4、§5 — Why：沿用操作與狀態文字

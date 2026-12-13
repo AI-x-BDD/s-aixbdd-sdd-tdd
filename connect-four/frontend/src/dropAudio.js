@@ -24,8 +24,12 @@ const active = new Set()
 
 export function enableAudio() {
   if (muted.value) return
-  context ??= new AudioContext()
-  if (context.state === 'suspended') context.resume()
+  try {
+    context ??= new AudioContext()
+    if (context.state === 'suspended') context.resume().catch(() => {})
+  } catch {
+    // 裝置可能拒絕建立音訊，仍讓操作繼續。
+  }
 }
 
 export function silence() {
@@ -35,6 +39,14 @@ export function silence() {
 
 function play(duration, sample) {
   if (muted.value || context?.state !== 'running') return
+  try {
+    render(duration, sample)
+  } catch {
+    // 本手略過音訊，不延後補播。
+  }
+}
+
+function render(duration, sample) {
   const rate = context.sampleRate
   const buffer = context.createBuffer(1, Math.ceil(rate * duration), rate)
   const data = buffer.getChannelData(0)
