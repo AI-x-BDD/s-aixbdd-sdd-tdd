@@ -989,4 +989,29 @@ class OnlineRoomHttpIT {
         assertThat(memberView.required("messages")).singleElement()
                 .satisfies(message -> assertThat(message.required("body").asText()).isEqualTo("你好"));
     }
+
+    @Test
+    @DisplayName("BE-31 空白與超長訊息遭拒")
+    void rejectsBlankAndOverlongRoomMessages() throws Exception {
+        // Arrange 準備沒有訊息的雙席房
+        var pair = createPair();
+
+        // Act 依序送出空白與超過上限的訊息，兩席同步
+        var blank = post(pair.path() + "/messages", pair.host(),
+                Map.of("operationId", UUID.randomUUID(), "body", "   "));
+        var overlong = post(pair.path() + "/messages", pair.host(),
+                Map.of("operationId", UUID.randomUUID(), "body", "甲".repeat(101)));
+        var hostMessages = sync(pair, pair.host()).required("messages");
+        var guestMessages = sync(pair, pair.guest()).required("messages");
+
+        // Assert 各次送出皆遭拒，兩席的聊天紀錄維持空白
+        for (var response : List.of(blank, overlong)) {
+            assertThat(response.statusCode()).isEqualTo(400);
+            var error = JSON.readTree(response.body());
+            assertThat(error.required("code").asText()).isEqualTo("INVALID_MESSAGE");
+            assertThat(error.required("message").asText()).isEqualTo("請輸入 1 至 100 字的訊息");
+        }
+        assertThat(hostMessages).isEmpty();
+        assertThat(guestMessages).isEmpty();
+    }
 }

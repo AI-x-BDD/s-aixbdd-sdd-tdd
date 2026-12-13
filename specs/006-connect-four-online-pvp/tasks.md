@@ -802,7 +802,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
   - **Must Read**
     - `testplan.md` → BE-30 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
 
-- [ ] T124 [US3] /tdd 紅燈 BE-31 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「空白與超長訊息遭拒」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-013、US3 驗收情境 2）
+- [X] T124 [US3] /tdd 紅燈 BE-31 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「空白與超長訊息遭拒」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-013、US3 驗收情境 2）
   - **Must Read**
     - `testplan.md` → BE-31 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
     - `contracts/openapi.yaml` → `sendOnlineMessage` — Why：採用該操作的請求、結果與拒絕語意
