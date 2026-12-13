@@ -10,6 +10,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 import tw.connectfour.domain.Game;
 import tw.connectfour.persistence.OnlineRoomStore.GamePaused;
+import tw.connectfour.persistence.OnlineRoomStore.InvalidMessage;
 import tw.connectfour.domain.OnlineRoom;
 import tw.connectfour.service.OnlineRoomService.Rejected;
 
@@ -42,6 +43,11 @@ class OnlineRoomErrorHandler {
     @ExceptionHandler(OnlineRoomController.InvalidColumn.class)
     ResponseEntity<ErrorResponse> invalidColumn() {
         return error(400, "INVALID_COLUMN", "請選擇第 1 到第 7 欄");
+    }
+
+    @ExceptionHandler(InvalidMessage.class)
+    ResponseEntity<ErrorResponse> invalidMessage() {
+        return error(400, "INVALID_MESSAGE", "請輸入 1 至 100 字的訊息");
     }
 
     @ExceptionHandler(OnlineRoom.GameUnavailable.class)

@@ -24,7 +24,6 @@ import tw.connectfour.domain.OnlineRoom;
 import tw.connectfour.domain.OnlineRoom.GameSnapshot;
 import tw.connectfour.persistence.OnlineRoomStore;
 import tw.connectfour.persistence.OnlineRoomStore.Admission;
-import tw.connectfour.persistence.OnlineRoomStore.InvalidMessage;
 import tw.connectfour.persistence.OnlineRoomStore.Room;
 import tw.connectfour.persistence.OnlineRoomStore.OperationMismatch;
 import tw.connectfour.persistence.OnlineRoomStore.RoomCodeTaken;
@@ -217,8 +216,6 @@ public class OnlineRoomService {
             var receipt = new Receipt(operationId, "send_message", roomId, sent.receipt().outcomeCode(),
                     null, null, null, null, null, sent.receipt().messageNumber());
             return new CommandResponse(receipt, snapshot(sent));
-        } catch (InvalidMessage error) {
-            throw new Rejected(400, "INVALID_MESSAGE", "請輸入 1 至 100 字的訊息");
         } catch (OperationMismatch error) {
             throw operationMismatch();
         } catch (SQLException error) {
