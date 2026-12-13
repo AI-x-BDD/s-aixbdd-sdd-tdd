@@ -144,6 +144,7 @@ async function play(column) {
           <h2 role="status">{{ names[game.winner] }} 獲勝</h2>
           <button type="button" :disabled="!!busy" @click="startGame(game.mode)">再玩一局</button>
         </section>
+        <button v-if="game.result === 'IN_PROGRESS'" type="button" :disabled="!!busy" @click="startGame(game.mode)">重新開始</button>
       </aside>
     </section>
   </main>
