@@ -406,6 +406,33 @@ class OnlineRoomHttpIT {
         assertOnlyLastCellChanged(before, game);
     }
 
+    @Test
+    @DisplayName("BE-15 未連四的最後一格結束為和局")
+    void fullBoardWithoutFourEndsInADraw() throws Exception {
+        // 準備
+        var started = startPair();
+        var pair = started.pair();
+        String[] moves = ("6,3,3,4,5,7,1,7,7,2,2,6,5,3,5,7,7,1,7,5,2,"
+                + "1,5,3,6,5,1,3,2,1,1,4,6,6,6,4,3,2,4,2,4,4").split(",");
+        playPrefix(started, moves);
+        var before = sync(pair, pair.host()).at("/game/board");
+
+        // 執行
+        var response = move(started, pair.guest(), 42, 4, UUID.randomUUID());
+
+        // 驗證
+        assertThat(response.statusCode()).isEqualTo(200);
+        var room = JSON.readTree(response.body()).required("room");
+        var game = room.required("game");
+        assertThat(room.required("status").asText()).isEqualTo("finished");
+        assertThat(game.required("result").asText()).isEqualTo("draw");
+        assertThat(game.required("winnerMemberId").isNull()).isTrue();
+        assertThat(game.required("moveCount").asInt()).isEqualTo(42);
+        assertThat(sync(pair, pair.host()).required("game")).isEqualTo(game);
+        assertThat(sync(pair, pair.guest()).required("game")).isEqualTo(game);
+        assertOnlyLastCellChanged(before, game);
+    }
+
     private static void playPrefix(StartedPair started, String[] moves) throws Exception {
         for (int i = 0; i < moves.length - 1; i++) {
             String player = i % 2 == 0 ? started.pair().host() : started.pair().guest();

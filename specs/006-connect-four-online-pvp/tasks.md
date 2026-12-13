@@ -368,7 +368,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
   - **Must Read**
     - `testplan.md` → BE-14 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
 
-- [ ] T054 [US1] /tdd 紅燈 BE-15 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「未連四的最後一格結束為和局」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-006、US1 驗收情境 6）
+- [X] T054 [US1] /tdd 紅燈 BE-15 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「未連四的最後一格結束為和局」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-006、US1 驗收情境 6）
   - **Must Read**
     - `testplan.md` → BE-15 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
     - `contracts/openapi.yaml` → `playOnlineMove` — Why：採用該操作的請求、結果與拒絕語意
