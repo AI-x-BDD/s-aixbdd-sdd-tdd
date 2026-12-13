@@ -209,3 +209,10 @@ ef04c598e924fd438ad4983f30a762be8caadce3
 2026-12-13 14:36（臺灣）。本節接續 006，前文為 005 歷史。工作目錄 `/Volumes/data/Projects-practice/wsa-tdd`，review_base `03a197cfb31cfa2e6b1a39627505fadba8912cde`。開始時 HEAD `a8e4cc9`，未提交的檔案為自動決策紀錄、006/tasks.md 與 006/convergence.md。Step 7 的 QA-01～04 均經使用者確認，Step 8 分支覆蓋率 328/423。
 
 Step 9 已採用 G3、G7、G8 的決定。UI 規劃與雛形涵蓋 F1～F5，沿用米白桌遊風格、系統字體與淡橘色提示。使用 Chromium 逐一切換 27 個狀態，無頁面錯誤，另驗建房稍後處理後重試。check_ui、check_testplan、check_tasks 均退出 0，無查核問題。接續收斂與附加任務。
+
+### 006 Step 9 完成
+
+- 第二輪確認 G3 已修正，G7、G8 已有設計，G14～25 依序對應 T132～143。第三輪在 `8160275` 對照全部 143 項任務，無剩餘缺口。check_ui、check_tasks、check_testplan、tasks_state.py status 與 report 均退出 0，無受阻及剩餘項。
+- 先測得失席重送準備和聊天為 404，滿房重送意外入座為 200，逾時判定前仍回 playing。修正後真 HTTP 測試通過，原操作只取回執，滿房重送維持 409，準備及聊天在房鎖內裁定。前端先驗證重試、三類拒絕、草稿、座位、欄位及落子錯誤的失敗，再補實作。BE-03 為驗證隔離，首次通過。
+- `connect-four/backend` 執行 `mvn -B -Ponline-tests clean verify` 退出 0，31 + 48 項通過。前端執行 `npm run build`、`node --test test/*.test.js`、Playwright 原模式與 online 設定皆退出 0，單元 1、原模式 14、線上 15 項通過。報告見 [JaCoCo](../../connect-four/backend/target/site/jacoco/index.html)、[收斂紀錄](../../specs/006-connect-four-online-pvp/convergence.md#L123)。
+- 代理自查，未經使用者驗證。下一步 Step 10，基準沿用 006 的 `03a197cfb31cfa2e6b1a39627505fadba8912cde`。

@@ -2,7 +2,7 @@
 
 - **spec 目錄**：`specs/006-connect-four-online-pvp/`
 - **程式目錄**：`connect-four/`
-- **輪次**：2
+- **輪次**：3
 
 ## 第 1 輪
 
@@ -119,3 +119,47 @@
 1. 執行 `tasks` 附加模式，加入本輪缺口。
 2. 以 `implement` 只執行新 Phase。
 3. 完成後再執行 `converge`。
+
+## 第 3 輪
+
+- **日期**：2026-12-13
+- **評估狀態**：HEAD `8160275`，工作目錄乾淨。沿用首輪 review_base。靜態對照，未執行測試。
+- **結果**：已收斂（附加任務 0、上游缺口 0、不處理 0）
+
+### 檢查範圍
+
+| 項目 | 數量 | 說明 |
+|---|---|---|
+| 功能需求 | 16 | FR-001～016，含 Step 7 更新及 Step 8 D 類移交 |
+| 非功能需求 | 1 | NFR-001，NF-01 有 10 手雙頁量測與 2 秒判定 |
+| 成功標準 | 5 | SC-001～005，無排除。對照 FE-01、NF-01、BE-12、DB-03、BE-23、FE-03、BE-30、FE-04 |
+| User Story 情境 | 15 | US1 6、US2 6、US3 3 |
+| Edge Case | 5 | 搶席或同手、舊快照、末格連四、30 秒邊界、回應遺失重送 |
+| 系統介面 | 16 | D1～D4、B1～B7、F1～F5。七個線上 POST 與七張資料表均可對應，原模式與健康探針沿用既有入口 |
+| 技術決定 | 5 | research.md §1～5 及 techstack.md。比對部署、身分與同步、交易、時鐘與排程、測試隔離 |
+| 憲法規則 | 5 | .agents/constitution/shared.md Rule 1、skills/implement/code.md Rule 1～4，兩檔皆已讀。Java 分層及 Vue script setup 符合。缺 notification/，本輪無通知介面 |
+| 任務 | 143 | T001～T143 依來源與實作逐項比對，沿用第一輪對照索引。T132～143 依序對應 G14～25。 |
+| 待確認 | 1 | Notes 待確認 1 已由 ui/plan.md §4、§5 與使用者核准決定補齊 |
+| 前一輪缺口 | 12 | 見下列重新確認及本輪缺口表 |
+
+程式範圍：和第 1 輪相同。搜尋關鍵字與歸屬同第一輪，新增 0 檔。
+
+前一輪缺口的重新確認：
+
+- G14、G15：`connect-four/frontend/e2e/game.spec.js:22-24` 依模式產生 FE-01、FE-06。後端 online/OnlineRoomHttpIT.java:734、OnlineRoomStoreIT.java:137、OnlineRoomTest.java:25 及 frontend/e2e/online/online-game.spec.js:174 已補繁中註解。
+- G16、G17：`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java:74-76`、同檔 106-111、419-426 允許失席後只重取同一回執。OnlineRoomHttpIT.java:278、1073 驗證 200、404、409 與原資料。
+- G18：OnlineRoomStore.java:369-398 將滿房拒絕入庫並回放。OnlineRoomHttpIT.java:52 驗證原操作遭拒與新操作補位。
+- G19、G20：`connect-four/frontend/src/components/OnlineRoom.vue:72-128`、193-216、260-308 與 onlineGameApi.js 實作手動重試、保留身分及三類拒絕。online-game.spec.js:312-393 驗證重整與回執、草稿及確認切換。
+- G21、G22：OnlineRoom.vue:50-53、294-299、314-328 顯示兩席資訊、本人標記及欄下錯誤。online-game.spec.js:394-438 涵蓋同名與長度邊界。
+- G23：OnlineRoomStore.java:111、426 在交易鎖內依原報到時間評估。OnlineRoomHttpIT.java:785 檢查兩條操作的暫停及逾時。
+- G24：OnlineRoom.vue:229-245、373 將落子拒絕移至盤上。online-game.spec.js:439 驗證窄畫面位置與下一手清除。
+- G25：`connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java:187-217` 使用獨立 MySQL 與服務，驗證 404 前後兩表皆空。
+
+### 缺口
+
+| ID | 缺口類型 | 嚴重度 | 來源 | 證據 | 剩餘工作 | 處理 |
+|---|---|---|---|---|---|---|
+
+### 下一步
+
+本輪不執行 `tasks` 附加模式，無須再次執行 `converge`。
