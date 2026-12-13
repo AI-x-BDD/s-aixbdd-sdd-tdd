@@ -144,6 +144,16 @@ test('FE-02 選欄預覽並垂直落子', async ({ page }) => {
   await expect(column).toBeFocused()
   await expectPreview()
 
+  // Act 按住焦點欄並拖出，放開時不確認落子
+  const focusedBounds = await column.boundingBox()
+  const adjacentBounds = await columnButton(page, 5).boundingBox()
+  await page.mouse.move(focusedBounds.x + focusedBounds.width / 2, focusedBounds.y + focusedBounds.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(adjacentBounds.x + adjacentBounds.width / 2, adjacentBounds.y + adjacentBounds.height / 2)
+  await page.mouse.up()
+  await expect(column).toBeFocused()
+  await expectPreview()
+
   const target = await ring.boundingBox()
   await page.evaluate(() => {
     window.dropFrames = new Promise((resolve) => {
