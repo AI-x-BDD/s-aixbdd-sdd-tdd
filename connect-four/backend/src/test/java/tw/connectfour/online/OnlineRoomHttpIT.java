@@ -347,6 +347,31 @@ class OnlineRoomHttpIT {
         assertThat(sync(pair, pair.guest()).required("game")).isEqualTo(game);
     }
 
+    @Test
+    @DisplayName("BE-13 已提交落子可重送")
+    void replayOfACommittedMoveReturnsTheOriginalReceipt() throws Exception {
+        // 準備
+        var started = startPair();
+        var pair = started.pair();
+        UUID operation = UUID.randomUUID();
+        var first = move(started, pair.host(), 1, 4, operation);
+        assertThat(first.statusCode()).isEqualTo(200);
+        var accepted = JSON.readTree(first.body());
+
+        // 執行
+        var retry = move(started, pair.host(), 1, 4, operation);
+
+        // 驗證
+        assertThat(retry.statusCode()).isEqualTo(200);
+        var replayed = JSON.readTree(retry.body());
+        assertThat(replayed.required("receipt")).isEqualTo(accepted.required("receipt"));
+        var game = sync(pair, pair.host()).required("game");
+        assertThat(game.required("moveCount").asInt()).isEqualTo(1);
+        assertThat(game.required("turnNumber").asInt()).isEqualTo(2);
+        assertThat(game.at("/board/5/3").asText()).isEqualTo("a");
+        assertThat(game).isEqualTo(replayed.at("/room/game"));
+    }
+
     @FunctionalInterface
     private interface HttpAction {
         HttpResponse<String> run(HttpClient client) throws Exception;
