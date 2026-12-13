@@ -154,8 +154,15 @@ public class OnlineRoomService {
         try {
             byte[] requestHash = hash(("play_move:" + roomId + ":" + gameId + ":" + turn + ":" + column)
                     .getBytes(StandardCharsets.UTF_8));
-            var played = store.play(roomId, tokenHash, operationId, requestHash, gameId, turn, column, clock.instant())
+            var played = store.play(roomId, tokenHash, operationId, requestHash, gameId, turn, column, clock)
                     .orElseThrow(this::roomNotFound);
+            // 房間已先提交到期裁定。此時拒絕落子不會回滾結局。
+            if (played.receipt() == null) {
+                if (played.room().status().equals("paused")) {
+                    throw new OnlineRoomStore.GamePaused();
+                }
+                throw new OnlineRoom.GameUnavailable();
+            }
             var receipt = played.receipt();
             return new CommandResponse(new Receipt(operationId, "play_move", roomId, receipt.outcomeCode(),
                     null, gameId, receipt.move(), receipt.result(), receipt.winnerMemberId()),

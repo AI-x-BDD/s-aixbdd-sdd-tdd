@@ -434,7 +434,7 @@ public final class OnlineRoomStore {
     }
 
     public Optional<Played> play(UUID roomId, byte[] tokenHash, UUID operationId, byte[] requestHash,
-            UUID gameId, int turn, int column, Instant now) throws SQLException {
+            UUID gameId, int turn, int column, Clock clock) throws SQLException {
         return write(connection -> {
             var locked = lockedRoom(connection, roomId);
             if (locked.isEmpty()) {
@@ -444,20 +444,17 @@ public final class OnlineRoomStore {
             if (member.isEmpty()) {
                 return Optional.empty();
             }
+            UUID memberId = member.orElseThrow();
+            var now = clock.instant();
+            var previous = readReceipt(connection, tokenHash, operationId, requestHash);
+            var row = assess(connection, roomId, locked.get(), now, memberId);
             var start = savedGame(connection, roomId).filter(data -> data.id().equals(gameId))
                     .orElseThrow(OnlineRoom.GameUnavailable::new);
             var members = members(connection, roomId);
             var game = start.restore(members);
-            UUID memberId = member.orElseThrow();
-            var row = locked.orElseThrow();
-            var previous = readReceipt(connection, tokenHash, operationId, requestHash);
-            if (previous.isPresent()) {
+            if (previous.isPresent() || !row.status().equals("playing")) {
                 return Optional.of(new Played(new Room(roomId, row.code(), row.revision(), row.status(), members),
-                        memberId, game.snapshot(), previous.orElseThrow()));
-            }
-            if (row.status().equals("paused") || (row.status().equals("playing")
-                    && members.stream().anyMatch(seat -> OnlineRoom.away(seat.lastSeenAt(), now)))) {
-                throw new GamePaused();
+                        memberId, game.snapshot(), previous.orElse(null)));
             }
             var step = game.play(memberId, turn, column);
             insertMove(connection, gameId, turn, column);
