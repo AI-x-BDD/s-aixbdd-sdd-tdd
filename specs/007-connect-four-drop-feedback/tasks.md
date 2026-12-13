@@ -72,7 +72,7 @@ description: "Task list for 落子手感 implementation"
     - `testplan.md` → FE-01 — Why：依具體步驟和輸出驗證
     - `ui/plan.md` → §3.3、§4、§5 — Why：沿用操作與狀態文字
 
-- [ ] T003 [US1] /tdd 重構 FE-01 檢查 `connect-four/frontend/src/components/OnlineRoom.vue`、`connect-four/frontend/src/components/GameBoard.vue`、`connect-four/frontend/src/onlineRoomSnapshot.js` 與 `connect-four/frontend/e2e/online/online-game.spec.js` 的重複邏輯，保持測試通過（FR-001、FR-002、FR-003、SC-001、SC-002）
+- [X] T003 [US1] /tdd 重構 FE-01 檢查 `connect-four/frontend/src/components/OnlineRoom.vue`、`connect-four/frontend/src/components/GameBoard.vue`、`connect-four/frontend/src/onlineRoomSnapshot.js` 與 `connect-four/frontend/e2e/online/online-game.spec.js` 的重複邏輯，保持測試通過（FR-001、FR-002、FR-003、SC-001、SC-002）
   - **Must Read**
     - `testplan.md` → FE-01 — Why：依具體步驟和輸出驗證
     - `ui/plan.md` → §3.3、§4、§5 — Why：沿用操作與狀態文字
