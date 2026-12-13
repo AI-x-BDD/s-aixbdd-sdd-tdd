@@ -95,3 +95,18 @@ function impact(bottom, force) {
     return .3 * force * (ring * Math.exp(-decay * t) + tap)
   })
 }
+
+// 同一段波形內安排所有音符，靜音或換局即可一次停止。
+export function playFinale(bright) {
+  const notes = bright ? [523.25, 659.25, 784, 1046.5] : [392, 329.63, 293.66]
+  play(.94, time => {
+    let chord = 0
+    for (const [index, pitch] of notes.entries()) {
+      const age = time - .115 * index
+      if (age < 0) break
+      const strike = Math.min(1, age / .009) * Math.exp(-7 * age)
+      chord += strike * (wave(age * pitch) + .22 * wave(age * pitch * 2))
+    }
+    return .115 * chord * Math.min(1, (.94 - time) / .08)
+  })
+}

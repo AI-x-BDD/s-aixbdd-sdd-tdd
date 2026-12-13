@@ -31,7 +31,11 @@ test('FE-01 一眼看懂結局：末手停穩、關閉及再玩', async ({ page 
       if (card && window.lastCard !== card) {
         window.noticeCount++
         window.lastCard = card
-        window.moving = grid.getAnimations({ subtree: true }).length
+        // 亮圈會脈動。以棋盤與落子實際位移判定是否停穩。
+        const pieces = [...grid.querySelectorAll('[role=gridcell] > span')]
+        window.moving = [grid, ...pieces].filter(el =>
+          !new DOMMatrix(getComputedStyle(el).transform).isIdentity
+        ).length
       }
     })
     observer.observe(document.body, { subtree: true, childList: true })

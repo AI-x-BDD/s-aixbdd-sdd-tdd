@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
+import FinaleNotice from './components/FinaleNotice.vue'
 import GameBoard from './components/GameBoard.vue'
 import { savedOnlineRoom, pendingEntry } from './onlineGameApi.js'
 import OnlineRoom from './components/OnlineRoom.vue'
@@ -18,6 +19,7 @@ const onlineEnabled = ['online', 'online-e2e'].includes(import.meta.env.MODE)
 const online = ref(onlineEnabled && !!(savedOnlineRoom() || pendingEntry()))
 if (online.value) enableAudio(createContext)
 const board = ref(null)
+const finale = ref(null)
 const displayedBoard = ref(null)
 const robotTurn = ref(null)
 const needsSync = ref(false)
@@ -102,6 +104,14 @@ async function play(column) {
       await board.value.animateDrop(move)
     }
     game.value = snapshot
+    if (snapshot.result === 'WIN') {
+      const local = snapshot.mode === 'LOCAL'
+      const won = local || snapshot.winner === 'FIRST'
+      const title = local ? `${names.value[snapshot.winner]} 贏了！` : won ? '你贏了！' : '機器人獲勝！'
+      finale.value.show(title, '完成連四', won)
+    } else if (snapshot.result === 'DRAW') {
+      finale.value.show('和局', '棋盤已滿', false)
+    }
   } catch (error) {
     switch (error.code) {
       case 'COLUMN_FULL':
@@ -167,6 +177,7 @@ async function play(column) {
     </section>
 
     <section v-else class="game-layout">
+      <FinaleNotice :key="`result-${game.gameId}`" ref="finale" />
       <div class="play-area">
         <h2 class="eyebrow">{{ mode.title }}</h2>
         <h1>四子棋</h1>
@@ -177,6 +188,7 @@ async function play(column) {
           :cells="displayedBoard ?? game.board"
           :names="names"
           :participant="game.nextParticipant"
+          :winner="game.winner"
           :disabled="!!busy || game.result !== 'IN_PROGRESS'"
           @play="play"
         />
@@ -197,6 +209,7 @@ async function play(column) {
             v-for="(name, participant) in names"
             :key="participant"
             class="player-card"
+            :class="{ victor: game.winner === participant }"
             :aria-label="name"
             :aria-current="activeParticipant === participant ? 'true' : undefined"
           >
@@ -211,7 +224,8 @@ async function play(column) {
                 {{ game.mode === 'ROBOT' && participant === 'SECOND' ? '等待你的落子' : '等待對手落子' }}
               </p>
             </div>
-            <span v-if="activeParticipant === participant" class="turn-badge">第 {{ currentTurn }} 手</span>
+            <span v-if="game.winner === participant" class="winner-tag">勝方</span>
+            <span v-else-if="activeParticipant === participant" class="turn-badge">第 {{ currentTurn }} 手</span>
           </section>
         </div>
         <section v-if="game.result !== 'IN_PROGRESS'" class="result-card" aria-label="對局結果">
@@ -321,6 +335,23 @@ h2 { font-size: 1.05rem; margin: 0; }
   background: #ece6d6;
   border: 1px solid #d7d0c0;
   border-radius: .85rem;
+}
+.shell .victor {
+  background: #fff1c9;
+  outline: 3px solid #ad651c;
+  outline-offset: -2px;
+  box-shadow: 0 3px 10px #82521b20;
+}
+.winner-tag {
+  display: inline-block;
+  margin-left: auto;
+  border-radius: 2rem;
+  padding: .28rem .72rem;
+  background: #754214;
+  color: #fff8dd;
+  font-size: .85rem;
+  font-weight: 750;
+  white-space: nowrap;
 }
 .mode-return { background: transparent; }
 .error { color: #88402d; }

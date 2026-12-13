@@ -82,7 +82,7 @@ description: "Task list for 終局提醒 implementation"
     - `testplan.md` → FE-01 — Why：依具體步驟和輸出驗證
     - `ui/plan.md` → §3.3、§4、§5 — Why：沿用操作與狀態文字
 
-- [ ] T005 [US1] /tdd 綠燈 FE-01 在 `connect-four/frontend/src/App.vue`、`connect-four/frontend/src/components/GameBoard.vue`、`connect-four/frontend/src/components/FinaleNotice.vue`、`connect-four/frontend/src/dropAudio.js` 實作共用浮卡、勝方外框、連線亮圈和一次性終局短音，跑測試組並查核意圖（FR-001、FR-002、FR-003、SC-001、SC-002）
+- [X] T005 [US1] /tdd 綠燈 FE-01 在 `connect-four/frontend/src/App.vue`、`connect-four/frontend/src/components/GameBoard.vue`、`connect-four/frontend/src/components/FinaleNotice.vue`、`connect-four/frontend/src/dropAudio.js` 實作共用浮卡、勝方外框、連線亮圈和一次性終局短音，跑測試組並查核意圖（FR-001、FR-002、FR-003、SC-001、SC-002）
   - **Must Read**
     - `testplan.md` → FE-01 — Why：依具體步驟和輸出驗證
     - `ui/plan.md` → §3.3、§4、§5 — Why：沿用操作與狀態文字

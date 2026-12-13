@@ -1,16 +1,19 @@
 <script setup>
 import { computed, nextTick, onUnmounted, ref } from 'vue'
 
+import { winningCells } from '../winningCells.js'
 import { slide, beginDrop, silence } from '../dropAudio.js'
 
 const props = defineProps({
   cells: { type: Array, required: true },
   names: { type: Object, required: true },
   disabled: Boolean,
+  winner: { type: String, default: null },
   participant: { type: String, default: null },
 })
 
 defineEmits(['play'])
+const marked = computed(() => winningCells(props.cells, props.winner))
 const board = ref(null)
 const hoveredColumn = ref(null)
 const focusedColumn = ref(null)
@@ -102,6 +105,7 @@ defineExpose({ animateDrop })
           :key="c"
           class="cell"
           role="gridcell"
+          :aria-description="marked.has(`${r + 1},${c + 1}`) ? '致勝連線' : undefined"
           :data-row="r + 1"
           :data-column="c + 1"
           :aria-label="`第 ${r + 1} 列第 ${c + 1} 欄，${names[piece] ?? '空位'}`"
@@ -195,6 +199,17 @@ defineExpose({ animateDrop })
 }
 .first { background: radial-gradient(circle at 35% 26%, #ffa087, #f27a5b 52%, #c75a43); }
 .second { background: radial-gradient(circle at 35% 26%, #fff4d6, #e6d2aa 52%, #bd9f71); }
+.cell[aria-description] .piece {
+  outline: 3px solid #ffda69;
+  outline-offset: 1px;
+  box-shadow: inset 0 0 0 2px #482c18, 0 0 12px #ffbe45b0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cell[aria-description] .piece { animation: celebrate .52s ease-in-out 2; }
+}
+@keyframes celebrate {
+  50% { filter: brightness(1.25); outline-color: #fff9d5; }
+}
 .column-controls {
   position: absolute;
   inset: 0 var(--board-padding);
