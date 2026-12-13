@@ -718,7 +718,7 @@ description: "Task list for 四子棋 MVP implementation"
     - `contracts/openapi.yaml` → `playMove` — Why：請求結構、快照與可觀察的成功和拒絕回應
     - `testplan.md` → 測試組「前端畫面測試」 — Why：執行本案例與同端點回歸的命令
 
-- [ ] T096 [US1] /tdd 重構 FE-08 檢視 `connect-four/frontend/e2e/game.spec.js` 與 `connect-four/frontend/src/App.vue` 本循環改動。去除此循環確實新增的重複，維持「機器人先連四時顯示機器人獲勝」可觀察行為，重跑測試（FR-008、US1-2）。
+- [X] T096 [US1] /tdd 重構 FE-08 檢視 `connect-four/frontend/e2e/game.spec.js` 與 `connect-four/frontend/src/App.vue` 本循環改動。去除此循環確實新增的重複，維持「機器人先連四時顯示機器人獲勝」可觀察行為，重跑測試（FR-008、US1-2）。
   - **Must Read**
     - `testplan.md` → FE-08 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `testplan.md` → Fixture「機器人瀏覽器空局」 — Why：依公開邊界建立本案例的獨立資料
