@@ -970,7 +970,7 @@ description: "四子棋線上雙人對戰實作任務清單"
     - `convergence.md` → G23 — Why：OnlineRoomStore.java 的處理位置與剩餘工作，發訊及再次準備先在鎖內裁定原期限
     - `research.md` → §4 — Why：核對該項上游規則與驗收範圍
     - `spec.md` → FR-009、FR-010 — Why：確認適用行為
-- [ ] T142 [非 TDD] 將落子錯誤顯示於棋盤上方。修改 `connect-four/frontend/src/components/OnlineRoom.vue`、`connect-four/frontend/e2e/online/online-game.spec.js`（FR-004、FR-005、G24）。原因：convergence 缺口
+- [X] T142 [非 TDD] 將落子錯誤顯示於棋盤上方。修改 `connect-four/frontend/src/components/OnlineRoom.vue`、`connect-four/frontend/e2e/online/online-game.spec.js`（FR-004、FR-005、G24）。原因：convergence 缺口
   - **Must Read**
     - `convergence.md` → G24 — Why：OnlineRoom.vue 的處理位置與剩餘工作，將落子錯誤顯示於棋盤上方
     - `ui/plan.md` → §5 — Why：核對該項上游規則與驗收範圍

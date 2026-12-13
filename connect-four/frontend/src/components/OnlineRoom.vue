@@ -32,6 +32,7 @@ const busy = ref(false)
 const roomId = ref(savedOnlineRoom())
 const reconnecting = ref(!!roomId.value)
 const submittingMove = ref(false)
+const moveError = ref('')
 const board = ref(null)
 const confirmation = ref(null)
 const error = ref('')
@@ -110,6 +111,7 @@ async function syncRoom() {
   try {
     const latest = await onlineRequest(credential, `/${roomId.value}/sync`, undefined, request.signal)
     if (!request.signal.aborted) {
+      if (latest.revision > room.value?.revision) moveError.value = ''
       room.value = mergeOnlineRoomSnapshot(room.value, latest)
       reconnecting.value = false
       if (notice.value) clearNotice()
@@ -225,8 +227,9 @@ function ready() {
 
 async function play(column) {
   if (!myTurn.value || busy.value || notice.value || reconnecting.value) return
+  moveError.value = ''
   if (cells.value[0][column - 1] !== null) {
-    error.value = '這一欄已滿'
+    moveError.value = '這一欄已滿'
     return
   }
   submittingMove.value = true
@@ -235,6 +238,11 @@ async function play(column) {
       gameId: game.value.id,
       expectedTurnNumber: game.value.turnNumber,
       columnNumber: column,
+    }, {
+      onFailure(failure) {
+        if (!failure.code || Object.hasOwn(notices, failure.code)) handleFailure(failure)
+        else moveError.value = failure.message
+      },
     })
     if (receipt?.move && board.value) {
       await board.value.animateDrop({ row: receipt.move.rowNumber, column: receipt.move.columnNumber })
@@ -362,6 +370,7 @@ async function play(column) {
       <p v-else-if="!game.result && game.turnNumber">
         <strong data-testid="online-turn">{{ myTurn ? '輪到你' : '輪到對手' }}</strong>・<span>第 {{ game.turnNumber }} 手</span>
       </p>
+      <p v-if="moveError && !game.result" role="alert">{{ moveError }}</p>
       <p v-if="submittingMove" role="status">正在確認落子…</p>
       <GameBoard ref="board" :cells="cells" :names="names" :disabled="busy || !!notice || reconnecting || !myTurn"
         :participant="myTurn ? pieceForSeat(me.assignedSeat) : null" @play="play" />

@@ -435,3 +435,23 @@ test('FE-01 檢查暱稱與房碼邊界並保留原輸入', async ({ page }) => 
   await page.getByText('加入房間', { exact: true }).click()
   await expect(page.getByText('找不到房間或房碼已失效')).toBeVisible()
 })
+
+test('FE-01 窄畫面落子拒絕原因出現在棋盤上方', async ({ browser, baseURL }) => {
+  await twoPlayers(browser, baseURL, async (host, guest) => {
+    await join(guest, await create(host))
+    const [actor] = await start(host, guest)
+    await actor.setViewportSize({ width: 390, height: 844 })
+    await actor.route('**/moves', route => route.fulfill({
+      status: 409, json: { code: 'STALE_TURN', message: '棋盤已更新，請再選欄' },
+    }), { times: 1 })
+    await column(actor, 2).click()
+    const alert = actor.getByRole('alert')
+    await expect(alert).toHaveText('棋盤已更新，請再選欄')
+    const message = await alert.boundingBox()
+    const grid = await actor.getByRole('grid').boundingBox()
+    expect(message.y + message.height).toBeLessThan(grid.y)
+    await expect(empty(actor)).toHaveCount(42)
+    await column(actor, 3).click()
+    await expect(alert).toHaveCount(0)
+  })
+})
