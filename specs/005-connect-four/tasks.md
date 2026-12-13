@@ -652,7 +652,7 @@ description: "Task list for 四子棋 MVP implementation"
 
 ### Acceptance Journey（F1、F2、F3）
 
-- [ ] T088 [US1] /tdd 紅燈 FE-06 在 `connect-four/frontend/e2e/game.spec.js` 加入「機器人完整對局並再玩」的失敗測試，依案例觀測通道確認失敗原因（FR-001、FR-002、FR-004、FR-006、FR-008、FR-009、SC-001、SC-003、US1-1、US1-5、US1-6、US1-7）。
+- [X] T088 [US1] /tdd 紅燈 FE-06 在 `connect-four/frontend/e2e/game.spec.js` 加入「機器人完整對局並再玩」的失敗測試，依案例觀測通道確認失敗原因（FR-001、FR-002、FR-004、FR-006、FR-008、FR-009、SC-001、SC-003、US1-1、US1-5、US1-6、US1-7）。
   - **Must Read**
     - `testplan.md` → FE-06 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `testplan.md` → 測試組「前端畫面測試」 — Why：執行本案例與同端點回歸的命令

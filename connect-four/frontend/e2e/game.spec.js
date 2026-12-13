@@ -182,3 +182,67 @@ test('FE-05 滿盤無連四時顯示和局', async ({ page }) => {
   }
   await expect(page.getByRole('region', { name: '對局結果' })).toContainText('和局')
 })
+
+test('FE-06 機器人完整對局並再玩', async ({ page }) => {
+  // Arrange 準備
+  await page.goto('/')
+  const you = player(page, '你')
+  const robot = player(page, '機器人')
+  const pieces = []
+  async function expectPieces(...newPieces) {
+    pieces.push(...newPieces)
+    await expect(emptyCells(page)).toHaveCount(42 - pieces.length)
+    for (const [row, column, name] of pieces) {
+      await expect(board(page).getByRole('gridcell', {
+        name: `第 ${row} 列第 ${column} 欄，${name}`,
+      })).toBeVisible()
+    }
+  }
+
+  // Act 1 進入單人對局
+  await page.getByRole('button', { name: '與機器人對戰' }).click({ timeout: 5_000 })
+
+  // Assert 1 空盤與先手
+  await expect(page.getByRole('heading', { name: '單人對局' })).toBeVisible()
+  await expect(you.getByText('第 1 手')).toBeVisible()
+  await expect(robot).toBeVisible()
+  await expect(emptyCells(page)).toHaveCount(42)
+
+  // Act 2 玩家在第 4 欄落子
+  await columnButton(page, 4).click()
+
+  // Assert 2 機器人依序回手
+  await expect(robot.getByText('思考中…')).toBeVisible()
+  await expect(you.getByText('第 3 手')).toBeVisible()
+  await expectPieces([6, 4, '你'], [5, 4, '機器人'])
+
+  // Act 3 玩家在第 6 欄落子
+  await columnButton(page, 6).click()
+
+  // Assert 3 機器人回第 4 欄
+  await expect(you.getByText('第 5 手')).toBeVisible()
+  await expectPieces([6, 6, '你'], [4, 4, '機器人'])
+
+  // Act 4 玩家在第 5 欄落子
+  await columnButton(page, 5).click()
+
+  // Assert 4 機器人堵第 3 欄
+  await expect(you.getByText('第 7 手')).toBeVisible()
+  await expectPieces([6, 5, '你'], [6, 3, '機器人'])
+
+  // Act 5 玩家在第 7 欄連四
+  await columnButton(page, 7).click()
+
+  // Assert 5 玩家獲勝且沒有第 8 手
+  await expectPieces([6, 7, '你'])
+  await expect(page.getByText('你獲勝', { exact: true })).toBeVisible()
+
+  // Act 6 在同模式再玩
+  await page.getByRole('button', { name: '再玩一局' }).click()
+
+  // Assert 6 回到空盤
+  await expect(page.getByRole('heading', { name: '單人對局' })).toBeVisible()
+  await expect(emptyCells(page)).toHaveCount(42)
+  await expect(you.getByText('第 1 手')).toBeVisible()
+  await expect(page.getByText('你獲勝', { exact: true })).toHaveCount(0)
+})
