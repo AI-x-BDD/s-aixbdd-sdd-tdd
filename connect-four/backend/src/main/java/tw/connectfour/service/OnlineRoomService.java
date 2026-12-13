@@ -90,11 +90,8 @@ public class OnlineRoomService {
         }
         UUID memberId = UUID.randomUUID();
         try {
-            var joined = store.joinRoom(roomCode, memberId, nickname, tokenHash, clock.instant());
-            if (joined.isEmpty()) {
-                throw roomNotFound();
-            }
-            var room = joined.orElseThrow();
+            var room = store.joinRoom(roomCode, memberId, nickname, tokenHash, clock.instant())
+                    .orElseThrow(this::roomNotFound);
             var members = room.members().stream()
                     .map(member -> new RoomMember(member.id(), member.nickname(),
                             member.seat().name().toLowerCase(Locale.ROOT), member.ready(), "online"))
