@@ -237,6 +237,26 @@ class OnlineRoomHttpIT {
     }
 
     @Test
+    @DisplayName("BE-06 離房後重送準備只回傳原回執")
+    void replayReadyAfterDeparture() throws Exception {
+        var pair = createPair();
+        var operation = UUID.randomUUID();
+        var first = ready(pair, pair.guest(), operation);
+        var left = post(pair.path() + "/leave", pair.guest(), Map.of("operationId", UUID.randomUUID()));
+        assertThat(left.statusCode()).isEqualTo(200);
+        var before = sync(pair, pair.host());
+
+        var replay = ready(pair, pair.guest(), operation);
+        assertThat(replay.required("room").isNull()).isTrue();
+        assertThat(replay.required("receipt")).isEqualTo(first.required("receipt"));
+        assertThat(post(pair.path() + "/ready", pair.guest(), Map.of("operationId", UUID.randomUUID()))
+                .statusCode()).isEqualTo(404);
+        assertThat(post(pair.path() + "/leave", pair.guest(), Map.of("operationId", operation))
+                .statusCode()).isEqualTo(409);
+        assertThat(sync(pair, pair.host())).isEqualTo(before);
+    }
+
+    @Test
     @DisplayName("BE-07 房外身分不能取得房間")
     void anotherRoomsMemberCannotReadThisRoom() throws Exception {
         // 準備

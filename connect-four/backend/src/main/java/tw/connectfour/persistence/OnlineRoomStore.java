@@ -69,7 +69,12 @@ public final class OnlineRoomStore {
             this(outcomeCode, gameId, move, result, winnerMemberId, null, null);
         }
     }
-    public record Membership(Room room, UUID memberId, SavedGame game, ReceiptData receipt) {}
+    public record Membership(Room room, UUID memberId, SavedGame game, ReceiptData receipt) {
+        // 離房後只可讀取同一操作的回執。
+        static Membership receiptOnly(ReceiptData receipt) {
+            return new Membership(null, null, null, receipt);
+        }
+    }
     public record Played(Room room, UUID memberId, OnlineRoom.GameSnapshot game, ReceiptData receipt) {}
     public record Admission(UUID roomId, UUID memberId, Membership membership) {}
 
@@ -398,13 +403,13 @@ public final class OnlineRoomStore {
             if (room.isEmpty()) {
                 return Optional.empty();
             }
+            var prior = readReceipt(connection, tokenHash, operationId, requestHash);
             var memberId = activeMemberId(connection, roomId, tokenHash);
             if (memberId.isEmpty()) {
-                return Optional.empty();
+                return prior.map(Membership::receiptOnly);
             }
             UUID member = memberId.orElseThrow();
             var locked = room.orElseThrow();
-            var prior = readReceipt(connection, tokenHash, operationId, requestHash);
             if (prior.isPresent()) {
                 return Optional.of(new Membership(
                         roomSnapshot(connection, roomId, locked),

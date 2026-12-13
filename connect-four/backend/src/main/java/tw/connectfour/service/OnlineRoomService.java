@@ -237,6 +237,7 @@ public class OnlineRoomService {
     }
 
     private RoomSnapshot snapshot(OnlineRoomStore.Membership membership) {
+        if (membership.room() == null) return null;
         var start = membership.game();
         var game = start == null ? null : start.restore(membership.room().members()).snapshot();
         return snapshot(membership.room(), membership.memberId(), game);
