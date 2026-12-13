@@ -843,7 +843,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
 
 **Purpose**: Improvements that affect multiple user stories
 
-- [ ] T130 [非 TDD] 實際依 `connect-four/README.md` 的既有指令跑 `connect-four/backend/pom.xml` 預設測試及 `connect-four/frontend/e2e/game.spec.js`、`connect-four/frontend/e2e/smoke.spec.js` 的完整原模式回歸，記錄試驗數量與狀態（research §5）。原因：既有模式完整回歸
+- [X] T130 [非 TDD] 實際依 `connect-four/README.md` 的既有指令跑 `connect-four/backend/pom.xml` 預設測試及 `connect-four/frontend/e2e/game.spec.js`、`connect-four/frontend/e2e/smoke.spec.js` 的完整原模式回歸，記錄試驗數量與狀態（research §5）。原因：既有模式完整回歸
   - **Must Read**
     - `testplan.md` → 測試組「後端測試」、測試組「前端畫面測試」 — Why：對照原模式的實際回歸與執行範圍
 
