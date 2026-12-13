@@ -745,10 +745,7 @@ class OnlineRoomHttpIT {
         // Arrange
         var pair = withFirstMove().pair();
         var original = sync(pair, pair.host());
-        for (int i = 0; i < 7; i++) {
-            environment.advance(Duration.ofSeconds(4));
-            sync(pair, pair.guest());
-        }
+        keepGuestOnlineFor28Seconds(pair);
         assertThat(sync(pair, pair.guest()).required("status").asText()).isEqualTo("paused");
 
         // Act
@@ -773,10 +770,7 @@ class OnlineRoomHttpIT {
         // Arrange
         var pair = withFirstMove().pair();
         var board = sync(pair, pair.host()).at("/game/board");
-        for (int i = 0; i < 7; i++) {
-            environment.advance(Duration.ofSeconds(4));
-            sync(pair, pair.guest());
-        }
+        keepGuestOnlineFor28Seconds(pair);
 
         // Act
         environment.advance(Duration.ofSeconds(2));
@@ -789,6 +783,13 @@ class OnlineRoomHttpIT {
             assertThat(room.at("/game/winnerMemberId")).isEqualTo(pair.room().at("/members/1/id"));
             assertThat(room.at("/game/board")).isEqualTo(board);
             assertThat(room.at("/members/0/presence").asText()).isEqualTo("timed_out");
+        }
+    }
+
+    private static void keepGuestOnlineFor28Seconds(Pair pair) throws Exception {
+        for (int i = 0; i < 7; i++) {
+            environment.advance(Duration.ofSeconds(4));
+            sync(pair, pair.guest());
         }
     }
 }
