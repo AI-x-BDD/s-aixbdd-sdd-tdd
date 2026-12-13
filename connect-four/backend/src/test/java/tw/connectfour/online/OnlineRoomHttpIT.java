@@ -708,4 +708,29 @@ class OnlineRoomHttpIT {
         assertThat(game.required("board")).isEqualTo(board);
         assertRejectedWithUnchangedGame(rejected, 409, "GAME_UNAVAILABLE", pair, game);
     }
+
+    @Test
+    @DisplayName("BE-22 暫離後禁止落子")
+    void pausedRoomRejectsMoves() throws Exception {
+        // Arrange
+        var started = startPair();
+        var pair = started.pair();
+        assertThat(move(started, pair.host(), 1, 4, UUID.randomUUID()).statusCode()).isEqualTo(200);
+        environment.advance(Duration.ofSeconds(4));
+        var before = sync(pair, pair.guest()).required("game");
+
+        // Act
+        environment.advance(Duration.ofSeconds(1));
+        var paused = sync(pair, pair.guest());
+        var rejected = move(started, pair.guest(), 2, 3, UUID.randomUUID());
+
+        // Assert
+        assertThat(rejected.statusCode()).isEqualTo(409);
+        assertThat(JSON.readTree(rejected.body()).required("code").asText()).isEqualTo("GAME_PAUSED");
+        assertThat(paused.required("status").asText()).isEqualTo("paused");
+        assertThat(paused.at("/members/0/presence").asText()).isEqualTo("temporarily_away");
+        assertThat(paused.at("/game/turnNumber").asInt()).isEqualTo(2);
+        assertThat(paused.at("/game/currentMemberId")).isEqualTo(pair.room().at("/members/1/id"));
+        assertThat(sync(pair, pair.guest()).required("game")).isEqualTo(before);
+    }
 }
