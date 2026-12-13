@@ -1,13 +1,14 @@
 <script setup>
 import { computed, ref } from 'vue'
 import GameBoard from './components/GameBoard.vue'
+import { savedOnlineRoom } from './onlineGameApi.js'
 import OnlineRoom from './components/OnlineRoom.vue'
 import { createGameApi } from './gameApi.js'
 
 const api = createGameApi(window.fetch.bind(window))
 const game = ref(null)
-const online = ref(false)
 const onlineEnabled = ['online', 'online-e2e'].includes(import.meta.env.MODE)
+const online = ref(onlineEnabled && !!savedOnlineRoom())
 const board = ref(null)
 const displayedBoard = ref(null)
 const robotTurn = ref(null)

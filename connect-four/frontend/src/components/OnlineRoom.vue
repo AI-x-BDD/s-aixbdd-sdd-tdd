@@ -1,21 +1,23 @@
 <script setup>
 import { computed, onUnmounted, ref } from 'vue'
 import GameBoard from './GameBoard.vue'
-import { createOnlineCredential, onlineRequest } from '../onlineGameApi.js'
+import { onlineCredential, savedOnlineRoom, rememberRoom, forgetRoom, onlineRequest } from '../onlineGameApi.js'
 import { mergeOnlineRoomSnapshot } from '../onlineRoomSnapshot.js'
 
-defineEmits(['back'])
+const emit = defineEmits(['back'])
 
 const nickname = ref('')
 const invitation = ref('')
 const entering = ref('create')
 const room = ref(null)
 const busy = ref(false)
+const roomId = ref(savedOnlineRoom())
+const reconnecting = ref(!!roomId.value)
 const submittingMove = ref(false)
 const board = ref(null)
+const confirmation = ref(null)
 const error = ref('')
-const credential = createOnlineCredential()
-sessionStorage.setItem('connect-four-online-credential', credential)
+const credential = onlineCredential()
 let syncTimer
 let syncRequest
 let disposed = false
@@ -36,7 +38,7 @@ const cells = computed(() => game.value?.board.map((row) => row.map(pieceForSeat
 
 function scheduleSync() {
   clearTimeout(syncTimer)
-  if (!disposed && room.value && room.value.status !== 'finished' && !busy.value) {
+  if (!disposed && roomId.value && room.value?.status !== 'finished' && !busy.value) {
     syncTimer = setTimeout(syncRoom, 500)
   }
 }
@@ -45,14 +47,26 @@ async function syncRoom() {
   const request = new AbortController()
   syncRequest = request
   try {
-    const latest = await onlineRequest(credential, `/${room.value.id}/sync`, undefined, request.signal)
-    if (!request.signal.aborted) room.value = mergeOnlineRoomSnapshot(room.value, latest)
-  } catch {
-    // 下一次同步會重新查詢。
+    const latest = await onlineRequest(credential, `/${roomId.value}/sync`, undefined, request.signal)
+    if (!request.signal.aborted) {
+      room.value = mergeOnlineRoomSnapshot(room.value, latest)
+      reconnecting.value = false
+    }
+  } catch (failure) {
+    if (request.signal.aborted) return
+    if (failure instanceof TypeError) reconnecting.value = true
+    else error.value = failure.message
   } finally {
     if (syncRequest === request) syncRequest = undefined
     scheduleSync()
   }
+}
+
+if (roomId.value) syncRoom()
+
+function back() {
+  forgetRoom()
+  emit('back')
 }
 
 onUnmounted(() => {
@@ -69,10 +83,17 @@ async function send(path, fields) {
   syncRequest?.abort()
   try {
     const response = await onlineRequest(credential, path, { ...fields, operationId: crypto.randomUUID() })
-    if (!disposed) room.value = mergeOnlineRoomSnapshot(room.value, response.room)
+    if (!disposed && response.receipt.outcomeCode === 'ROOM_LEFT') {
+      back()
+    } else if (!disposed) {
+      room.value = mergeOnlineRoomSnapshot(room.value, response.room)
+      roomId.value = room.value.id
+      rememberRoom(roomId.value)
+    }
     return response.receipt
   } catch (failure) {
-    error.value = failure.message
+    if (room.value && failure instanceof TypeError) reconnecting.value = true
+    else error.value = failure.message
   } finally {
     busy.value = false
     scheduleSync()
@@ -87,12 +108,17 @@ function enter() {
   return send('', fields)
 }
 
+function leave() {
+  confirmation.value?.close()
+  if (!reconnecting.value && !game.value?.result) return send(`/${room.value.id}/leave`, {})
+}
+
 function ready() {
   return send(`/${room.value.id}/ready`, {})
 }
 
 async function play(column) {
-  if (!myTurn.value || busy.value) return
+  if (!myTurn.value || busy.value || reconnecting.value) return
   if (cells.value[0][column - 1] !== null) {
     error.value = '這一欄已滿'
     return
@@ -118,7 +144,9 @@ async function play(column) {
     <div class="online-details">
       <h1>線上雙人</h1>
       <p v-if="error" role="alert">{{ error }}</p>
-      <template v-if="!room">
+      <p v-if="reconnecting" role="status">重新連線中</p>
+      <p v-else-if="room?.status === 'paused'" role="status">等待對手重連</p>
+      <template v-if="!roomId">
         <div class="online-actions">
           <button type="button" :aria-pressed="entering === 'create'" :disabled="busy" @click="entering = 'create'">開房</button>
           <button type="button" :aria-pressed="entering === 'join'" :disabled="busy" @click="entering = 'join'">加入</button>
@@ -130,7 +158,7 @@ async function play(column) {
           <p v-if="busy" role="status">連線處理中…</p>
         </form>
       </template>
-      <template v-else>
+      <template v-else-if="room">
         <p>房碼 <strong data-testid="room-code">{{ room.roomCode }}</strong></p>
         <section aria-label="房間玩家">
           <ul class="online-members">
@@ -141,32 +169,49 @@ async function play(column) {
         <template v-else-if="!game">
           <h2>準備大廳</h2>
           <p v-if="me?.ready" role="status">等待對手準備</p>
-          <button type="button" :disabled="busy || me?.ready" @click="ready">準備</button>
+          <button type="button" :disabled="busy || reconnecting || me?.ready" @click="ready">準備</button>
         </template>
-          <section v-else-if="game.result" class="online-result" aria-label="對局結果" role="region">
-            <template v-if="game.result === 'connect_four'">
-              <h2>{{ winner?.id === me?.id ? '你贏了' : '對手獲勝' }}</h2>
-              <p>{{ winner?.nickname }}完成連四</p>
-            </template>
-            <h2 v-else-if="game.result === 'draw'">和局</h2>
-          </section>
+        <section v-else-if="game.result" class="online-result" aria-label="對局結果" role="region">
+          <h2 v-if="game.result === 'draw'">和局</h2>
+          <h2 v-else-if="game.result === 'voided'">對局作廢</h2>
+          <template v-else>
+            <h2>{{ winner?.id === me?.id ? '你贏了' : '對手獲勝' }}</h2>
+            <p v-if="game.result === 'connect_four'">{{ winner?.nickname }}完成連四</p>
+            <p v-else-if="game.result === 'resignation'">{{ winner?.id === me?.id ? '對手認輸' : '你已認輸' }}</p>
+            <p v-else-if="game.result === 'timeout'">重連期限已過</p>
+          </template>
+        </section>
+        <button v-if="!game" type="button" :disabled="busy || reconnecting" @click="leave">離開房間</button>
+        <template v-else-if="!game.result">
+          <button type="button" :disabled="busy || reconnecting" @click="confirmation.showModal()">離開對局</button>
+          <dialog ref="confirmation" aria-labelledby="leave-title">
+            <p id="leave-title">離開這局會視為認輸。</p>
+            <div class="online-actions">
+              <button type="button" autofocus @click="confirmation.close()">取消</button>
+              <button type="button" :disabled="busy || reconnecting" @click="leave">確認離開</button>
+            </div>
+          </dialog>
+        </template>
       </template>
       <button v-if="!room || game?.result" type="button" :disabled="busy"
-        @click="$emit('back')">返回選擇模式</button>
+        @click="back">返回選擇模式</button>
     </div>
     <div v-if="game" class="online-board">
       <p v-if="game.turnNumber">
-        <strong data-testid="online-turn">{{ myTurn ? '輪到你' : '輪到對手' }}</strong>
+        <strong data-testid="online-turn">{{ game.currentMemberId === me.id ? '輪到你' : '輪到對手' }}</strong>
         <span class="hand">第 {{ game.turnNumber }} 手</span>
       </p>
       <p v-if="submittingMove" role="status">正在確認落子…</p>
-      <GameBoard ref="board" :cells="cells" :names="names" :disabled="busy || !myTurn"
+      <GameBoard ref="board" :cells="cells" :names="names" :disabled="busy || reconnecting || !myTurn"
         :participant="myTurn ? pieceForSeat(me.assignedSeat) : null" @play="play" />
     </div>
   </section>
 </template>
 
 <style scoped>
+dialog { border: 1px solid #d7d0c0; border-radius: .75rem; background: #faf8f2; color: #282d24; padding: 1.5rem; }
+dialog::backdrop { background: rgb(25 33 25 / 45%); }
+dialog p { margin-top: 0; }
 .online-form { display: grid; gap: .75rem; margin-block: 1rem; }
 .online-form label { display: grid; gap: .3rem; }
 .online-form input {

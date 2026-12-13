@@ -18,3 +18,26 @@ export async function onlineRequest(credential, suffix, payload, signal) {
   }
   return result
 }
+
+const roomKey = 'connect-four-online-room'
+const credentialKey = 'connect-four-online-credential'
+
+export function savedOnlineRoom() {
+  return sessionStorage.getItem(credentialKey) && sessionStorage.getItem(roomKey)
+}
+
+export function onlineCredential() {
+  if (savedOnlineRoom()) return sessionStorage.getItem(credentialKey)
+  const credential = createOnlineCredential()
+  sessionStorage.setItem(credentialKey, credential)
+  return credential
+}
+
+export function rememberRoom(id) {
+  sessionStorage.setItem(roomKey, id)
+}
+
+export function forgetRoom() {
+  sessionStorage.removeItem(roomKey)
+  sessionStorage.removeItem(credentialKey)
+}
