@@ -43,6 +43,11 @@ class OnlineRoomErrorHandler {
         return error(400, "INVALID_COLUMN", "請選擇第 1 到第 7 欄");
     }
 
+    @ExceptionHandler(OnlineRoom.GameUnavailable.class)
+    ResponseEntity<ErrorResponse> gameUnavailable() {
+        return error(409, "GAME_UNAVAILABLE", "棋局不存在或已結束");
+    }
+
     private ResponseEntity<ErrorResponse> error(int status, String code, String message) {
         return ResponseEntity.status(status).cacheControl(CacheControl.noStore()).body(new ErrorResponse(code, message));
     }
