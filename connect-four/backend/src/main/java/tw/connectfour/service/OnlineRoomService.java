@@ -100,7 +100,7 @@ public class OnlineRoomService {
             } catch (OperationMismatch error) {
                 throw operationMismatch();
             } catch (SQLException error) {
-                if (store.isDuplicate(error)) {
+                if (error instanceof OnlineRoomStore.SeatAlreadyBound) {
                     throw new Rejected(409, "SEAT_ALREADY_BOUND", "這個訪客憑證已入座。");
                 }
                 throw new IllegalStateException("無法建立線上房間", error);
@@ -127,7 +127,7 @@ public class OnlineRoomService {
         } catch (OperationMismatch error) {
             throw operationMismatch();
         } catch (SQLException error) {
-            if (store.isDuplicate(error)) {
+            if (error instanceof OnlineRoomStore.SeatAlreadyBound) {
                 throw new Rejected(409, "SEAT_ALREADY_BOUND", "這個訪客憑證已入座。");
             }
             throw new IllegalStateException("無法加入線上房間", error);

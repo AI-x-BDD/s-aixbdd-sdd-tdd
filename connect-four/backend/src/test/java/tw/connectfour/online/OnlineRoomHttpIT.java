@@ -49,6 +49,55 @@ class OnlineRoomHttpIT {
     }
 
     @Test
+    @DisplayName("BE-04 同時以同鍵提交兩次已入座的加入請求")
+    void concurrentBoundJoin() throws Exception {
+        String visitor = credential();
+        createRoom(visitor, "先入座");
+        String code = createRoom(credential(), "房主").required("roomCode").asText();
+        var request = Map.<String, Object>of("roomCode", code, "nickname", "來賓", "operationId", UUID.randomUUID());
+        HttpAction attempt = http -> post(http, ROOMS + "/join", visitor, request);
+        for (var response : concurrent(attempt, attempt)) {
+            assertThat(response.statusCode()).isEqualTo(409);
+            assertThat(JSON.readTree(response.body()).required("code").asText()).isEqualTo("SEAT_ALREADY_BOUND");
+        }
+    }
+
+    @Test
+    @DisplayName("BE-04 既有座位遭拒後重送維持原原因")
+    void boundSeatRejectionSurvivesRoomFilling() throws Exception {
+        String visitor = credential();
+        createRoom(visitor, "先入座");
+        var target = createRoom(credential(), "房主");
+        String code = target.required("roomCode").asText();
+        var request = Map.<String, Object>of("roomCode", code, "nickname", "來賓", "operationId", UUID.randomUUID());
+        var first = post(ROOMS + "/join", visitor, request);
+        assertThat(first.statusCode()).isEqualTo(409);
+        assertThat(JSON.readTree(first.body()).required("code").asText()).isEqualTo("SEAT_ALREADY_BOUND");
+        assertThat(post(ROOMS + "/join", credential(), request).statusCode()).isEqualTo(200);
+        var retry = post(ROOMS + "/join", visitor, request);
+        assertThat(retry.statusCode()).isEqualTo(first.statusCode());
+        assertThat(JSON.readTree(retry.body())).isEqualTo(JSON.readTree(first.body()));
+    }
+
+    @Test
+    @DisplayName("BE-07 先前被拒的房外操作不因後來入座而生效")
+    void outsiderReplayAfterJoining() throws Exception {
+        String host = credential();
+        var target = createRoom(host, "房主");
+        String path = ROOMS + "/" + target.required("id").asText();
+        String visitor = credential();
+        var action = Map.<String, Object>of("operationId", UUID.randomUUID());
+        var before = post(path + "/ready", visitor, action);
+        assertThat(before.statusCode()).isEqualTo(404);
+        var joined = post(ROOMS + "/join", visitor, Map.of("roomCode", target.required("roomCode").asText(),
+                "nickname", "來賓", "operationId", UUID.randomUUID()));
+        assertThat(joined.statusCode()).isEqualTo(200);
+        var retry = post(path + "/ready", visitor, action);
+        assertThat(retry.statusCode()).isEqualTo(404);
+        assertThat(JSON.readTree(retry.body())).isEqualTo(JSON.readTree(before.body()));
+    }
+
+    @Test
     @DisplayName("BE-04 房滿遭拒後重送維持拒絕，新操作才可補位")
     void replayFullJoinAfterVacancy() throws Exception {
         var pair = createPair();
@@ -1167,6 +1216,19 @@ class OnlineRoomHttpIT {
         }
         assertThat(memberView.required("messages")).singleElement()
                 .satisfies(message -> assertThat(message.required("body").asText()).isEqualTo("你好"));
+    }
+
+    @Test
+    @DisplayName("BE-31 失席後的非法輸入仍受房間權限限制")
+    void invalidMessageAfterLeaving() throws Exception {
+        var pair = createPair();
+        String path = pair.path() + "/messages";
+        var invalid = Map.<String, Object>of("operationId", UUID.randomUUID(), "body", "   ");
+        assertThat(post(path, pair.guest(), invalid).statusCode()).isEqualTo(400);
+        assertThat(post(pair.path() + "/leave", pair.guest(), Map.of("operationId", UUID.randomUUID()))
+                .statusCode()).isEqualTo(200);
+        assertThat(post(path, pair.guest(), invalid).statusCode()).isEqualTo(404);
+        assertThat(sync(pair, pair.host()).required("messages")).isEmpty();
     }
 
     @Test

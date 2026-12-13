@@ -98,16 +98,22 @@ public final class OnlineRoomStore {
 
     public Optional<Membership> sendMessageSnapshot(UUID roomId, byte[] tokenHash, UUID operationId,
             byte[] requestHash, String body, Clock clock) throws SQLException {
-        return write(connection -> {
+        if (body == null) {
+            return write(connection -> {
+                if (lockedRoom(connection, roomId).isEmpty()
+                        || activeMemberId(connection, roomId, tokenHash).isEmpty()) {
+                    return Optional.empty();
+                }
+                throw new InvalidMessage();
+            });
+        }
+        var key = new CommandKey(tokenHash, operationId, requestHash, "send_message");
+        return writeCommand(key, clock.instant(), connection -> {
             var locked = lockedRoom(connection, roomId);
             if (locked.isEmpty()) {
                 return Optional.empty();
             }
             var member = activeMemberId(connection, roomId, tokenHash);
-            if (body == null) {
-                if (member.isEmpty()) return Optional.empty();
-                throw new InvalidMessage();
-            }
             var prior = readReceipt(connection, tokenHash, operationId, requestHash);
             if (member.isEmpty()) {
                 return prior.map(Membership::receiptOnly);
@@ -193,6 +199,8 @@ public final class OnlineRoomStore {
     }
 
     public static final class SeatUnavailable extends SQLException {}
+    public static final class SeatAlreadyBound extends SQLException {}
+    private static final class RoomNotFound extends SQLException {}
     public static final class OperationMismatch extends SQLException {}
     public static final class InvalidMessage extends IllegalArgumentException {}
 
@@ -202,7 +210,7 @@ public final class OnlineRoomStore {
         this.connections = connections;
     }
 
-    public boolean isDuplicate(SQLException error) {
+    private boolean isDuplicate(SQLException error) {
         return error.getErrorCode() == DUPLICATE_KEY;
     }
 
@@ -235,31 +243,74 @@ public final class OnlineRoomStore {
 
     public Admission registerRoom(UUID roomId, String roomCode, UUID hostId, String nickname, byte[] tokenHash,
             UUID operationId, byte[] requestHash, Instant now) throws SQLException {
+        var key = new CommandKey(tokenHash, operationId, requestHash, "create_room");
+        return writeCommand(key, now, connection -> {
+            var previous = readReceipt(connection, tokenHash, operationId, requestHash);
+            if (previous.isPresent()) {
+                return Optional.of(admission(connection, tokenHash, previous.orElseThrow()));
+            }
+            insertRoom(connection, roomId, roomCode, hostId, nickname, tokenHash, now);
+            var receipt = new ReceiptData("ROOM_CREATED", null, null, null, null, roomId, hostId);
+            saveReceipt(connection, tokenHash, operationId, requestHash, roomId, "create_room", receipt, now);
+            return Optional.of(admission(connection, tokenHash, receipt));
+        }).orElseThrow(SeatAlreadyBound::new);
+    }
+
+    private record CommandKey(byte[] actor, UUID id, byte[] hash, String kind) {}
+
+    private <T> Optional<T> writeCommand(CommandKey key, Instant now, Write<Optional<T>> action) throws SQLException {
+        try {
+            return executeCommand(key, now, action);
+        } catch (RoomNotFound missing) {
+            return Optional.empty();
+        }
+    }
+
+    private <T> Optional<T> executeCommand(CommandKey key, Instant now, Write<Optional<T>> action) throws SQLException {
         try {
             return write(connection -> {
-                var previous = readReceipt(connection, tokenHash, operationId, requestHash);
-                if (previous.isPresent()) {
-                    return admission(connection, tokenHash, previous.orElseThrow());
+                var result = action.apply(connection);
+                if (result.isEmpty()) {
+                    saveReceipt(connection, key.actor(), key.id(), key.hash(), null, key.kind(),
+                            new ReceiptData("ROOM_NOT_FOUND", null), now);
                 }
-                insertRoom(connection, roomId, roomCode, hostId, nickname, tokenHash, now);
-                var receipt = new ReceiptData("ROOM_CREATED", null, null, null, null, roomId, hostId);
-                saveReceipt(connection, tokenHash, operationId, requestHash, roomId, "create_room", receipt, now);
-                return admission(connection, tokenHash, receipt);
+                return result;
+            });
+        } catch (SQLException conflict) {
+            if (!isDuplicate(conflict)) throw conflict;
+            // 原交易已回滾。若競爭者先提交回執，必須以新交易比對原輸入。
+            if (key.kind().equals("create_room") || key.kind().equals("join_room")) {
+                recordSeatConflict(key, now, conflict);
+            }
+            return write(connection -> {
+                if (readReceipt(connection, key.actor(), key.id(), key.hash()).isEmpty()) throw conflict;
+                return action.apply(connection);
+            });
+        }
+    }
+
+    private void recordSeatConflict(CommandKey key, Instant now, SQLException conflict) throws SQLException {
+        try {
+            write(connection -> {
+                if (readReceipt(connection, key.actor(), key.id(), key.hash()).isEmpty()) {
+                    if (!hasSeatRecord(connection, key.actor())) throw conflict;
+                    saveReceipt(connection, key.actor(), key.id(), key.hash(), null, key.kind(),
+                            new ReceiptData("SEAT_ALREADY_BOUND", null), now);
+                }
+                return null;
             });
         } catch (SQLException error) {
-            if (isDuplicate(error)) {
-                var previous = write(connection -> {
-                    var receipt = readReceipt(connection, tokenHash, operationId, requestHash);
-                    if (receipt.isPresent()) {
-                        return Optional.of(admission(connection, tokenHash, receipt.orElseThrow()));
-                    }
-                    return Optional.<Admission>empty();
-                });
-                if (previous.isPresent()) {
-                    return previous.orElseThrow();
-                }
+            // 同鍵競爭時，下一筆交易會取回勝出的回執或拒絕異內容。
+            if (error == conflict || !isDuplicate(error)) throw error;
+        }
+    }
+
+    private boolean hasSeatRecord(Connection connection, byte[] actor) throws SQLException {
+        try (var query = connection.prepareStatement("SELECT 1 FROM online_room_members WHERE token_hash = ?")) {
+            query.setBytes(1, actor);
+            try (var row = query.executeQuery()) {
+                return row.next();
             }
-            throw error;
         }
     }
 
@@ -363,8 +414,8 @@ public final class OnlineRoomStore {
     public Optional<Admission> joinRoom(String code, UUID memberId, String nickname, byte[] tokenHash,
             UUID operationId, byte[] requestHash, Instant now)
             throws SQLException {
-        record JoinResult(Admission admission, boolean full) {}
-        var result = write(connection -> {
+        var key = new CommandKey(tokenHash, operationId, requestHash, "join_room");
+        var result = this.<Admission>writeCommand(key, now, connection -> {
             try (var find = connection.prepareStatement("""
                     SELECT id, status FROM online_rooms WHERE room_code = ? FOR UPDATE
                     """)) {
@@ -373,37 +424,34 @@ public final class OnlineRoomStore {
                     var previous = readReceipt(connection, tokenHash, operationId, requestHash);
                     if (previous.isPresent()) {
                         var receipt = previous.orElseThrow();
-                        if (receipt.outcomeCode().equals("ROOM_FULL")) {
-                            return new JoinResult(null, true);
-                        }
-                        return new JoinResult(admission(connection, tokenHash, receipt), false);
+                        return Optional.of(admission(connection, tokenHash, receipt));
                     }
                     if (!row.next()) {
-                        return new JoinResult(null, false);
+                        return Optional.empty();
                     }
                     UUID id = UUID.fromString(row.getString("id"));
                     String status = row.getString("status");
                     if (status.equals("closed")) {
-                        return new JoinResult(null, false);
+                        return Optional.empty();
                     }
                     var currentMembers = members(connection, id);
                     if (!status.equals("waiting") || currentMembers.size() >= 2) {
                         saveReceipt(connection, tokenHash, operationId, requestHash, id, "join_room",
                                 new ReceiptData("ROOM_FULL", null), now);
-                        return new JoinResult(null, true);
+                        return Optional.of(new Admission(id, null, null));
                     }
                     Seat seat = currentMembers.stream().anyMatch(member -> member.seat() == Seat.A) ? Seat.B : Seat.A;
                     insertMember(connection, id, memberId, nickname, seat, tokenHash, now);
                     incrementRevision(connection, id);
                     var receipt = new ReceiptData("ROOM_JOINED", null, null, null, null, id, memberId);
                     saveReceipt(connection, tokenHash, operationId, requestHash, id, "join_room", receipt, now);
-                    return new JoinResult(admission(connection, tokenHash, receipt), false);
+                    return Optional.of(admission(connection, tokenHash, receipt));
                 }
             }
         });
         // 先提交拒絕回執，避免拋錯時回滾，導致重送意外入座。
-        if (result.full()) throw new SeatUnavailable();
-        return Optional.ofNullable(result.admission());
+        if (result.isPresent() && result.get().memberId() == null) throw new SeatUnavailable();
+        return result;
     }
 
     private void incrementRevision(Connection connection, UUID id) throws SQLException {
@@ -416,7 +464,8 @@ public final class OnlineRoomStore {
 
     public Optional<Membership> ready(UUID roomId, byte[] tokenHash, UUID operationId, byte[] requestHash,
             Clock clock, IntSupplier firstSeat) throws SQLException {
-        return write(connection -> {
+        var key = new CommandKey(tokenHash, operationId, requestHash, "ready");
+        return writeCommand(key, clock.instant(), connection -> {
             var room = lockedRoom(connection, roomId);
             if (room.isEmpty()) {
                 return Optional.empty();
@@ -492,6 +541,11 @@ public final class OnlineRoomStore {
                 if (!Arrays.equals(row.getBytes("request_hash"), requestHash)) {
                     throw new OperationMismatch();
                 }
+                switch (row.getString("outcome_code")) {
+                    case "ROOM_NOT_FOUND" -> throw new RoomNotFound();
+                    case "SEAT_ALREADY_BOUND" -> throw new SeatAlreadyBound();
+                    case "ROOM_FULL" -> throw new SeatUnavailable();
+                }
                 String gameId = row.getString("game_id");
                 String seat = row.getString("seat");
                 var move = seat == null ? null : new OnlineRoom.Move(row.getInt("turn_number"),
@@ -518,7 +572,7 @@ public final class OnlineRoomStore {
             insert.setString(2, operationId.toString());
             insert.setString(3, kind);
             insert.setBytes(4, requestHash);
-            insert.setString(5, roomId.toString());
+            insert.setString(5, roomId == null ? null : roomId.toString());
             insert.setString(6, receipt.outcomeCode());
             insert.setString(7, receiptDataJson(receipt));
             insert.setObject(8, LocalDateTime.ofInstant(now, ZoneOffset.UTC));
@@ -568,7 +622,8 @@ public final class OnlineRoomStore {
 
     public Optional<Played> play(UUID roomId, byte[] tokenHash, UUID operationId, byte[] requestHash,
             UUID gameId, int turn, int column, Clock clock) throws SQLException {
-        return write(connection -> {
+        var key = new CommandKey(tokenHash, operationId, requestHash, "play_move");
+        return writeCommand(key, clock.instant(), connection -> {
             var locked = lockedRoom(connection, roomId);
             if (locked.isEmpty()) {
                 return Optional.empty();
@@ -774,7 +829,8 @@ public final class OnlineRoomStore {
 
     public Optional<Membership> leave(UUID roomId, byte[] tokenHash, UUID operationId, byte[] requestHash,
             Clock clock) throws SQLException {
-        return write(connection -> {
+        var key = new CommandKey(tokenHash, operationId, requestHash, "leave_room");
+        return writeCommand(key, clock.instant(), connection -> {
             var locked = lockedRoom(connection, roomId);
             var prior = readReceipt(connection, tokenHash, operationId, requestHash);
             var member = activeMemberId(connection, roomId, tokenHash);
