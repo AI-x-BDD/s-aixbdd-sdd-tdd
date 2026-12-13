@@ -525,7 +525,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
 
 ### 後端（B2、B3、B5、B6、D2）
 
-- [ ] T079 [US2] /tdd 紅燈 BE-20 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「開局前離開釋出座位」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-007、US2 驗收情境 1）
+- [X] T079 [US2] /tdd 紅燈 BE-20 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「開局前離開釋出座位」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-007、US2 驗收情境 1）
   - **Must Read**
     - `testplan.md` → BE-20 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
     - `contracts/openapi.yaml` → `leaveOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意

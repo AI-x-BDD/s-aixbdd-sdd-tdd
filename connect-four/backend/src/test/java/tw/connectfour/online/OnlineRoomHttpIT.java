@@ -659,4 +659,27 @@ class OnlineRoomHttpIT {
         RANDOM.nextBytes(token);
         return Base64.getUrlEncoder().withoutPadding().encodeToString(token);
     }
+
+    @Test
+    @DisplayName("BE-20 開局前離開釋出座位")
+    void leavingClearsReadiness() throws Exception {
+        // Arrange
+        var pair = createPair();
+        ready(pair, pair.host(), UUID.randomUUID());
+
+        // Act
+        var response = post(pair.path() + "/leave", pair.guest(), Map.of("operationId", UUID.randomUUID()));
+
+        // Assert
+        assertThat(response.statusCode()).isEqualTo(200);
+        var reply = JSON.readTree(response.body());
+        assertThat(reply.at("/receipt/outcomeCode").asText()).isEqualTo("ROOM_LEFT");
+        assertThat(reply.required("room").isNull()).isTrue();
+        var remaining = sync(pair, pair.host());
+        assertThat(remaining.required("status").asText()).isEqualTo("waiting");
+        assertThat(remaining.required("members").size()).isEqualTo(1);
+        assertThat(remaining.at("/members/0/id")).isEqualTo(pair.room().at("/members/0/id"));
+        assertThat(remaining.at("/members/0/assignedSeat").asText()).isEqualTo("a");
+        assertThat(remaining.at("/members/0/ready").booleanValue()).isFalse();
+    }
 }
