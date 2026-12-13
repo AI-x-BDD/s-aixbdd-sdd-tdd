@@ -416,7 +416,7 @@ description: "Task list for 四子棋 MVP implementation"
     - `testplan.md` → FE-01 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `testplan.md` → 測試組「前端畫面測試」 — Why：執行本案例與同端點回歸的命令
 
-- [ ] T056 [US2] /tdd 綠燈 FE-01 在 `connect-four/frontend/src/App.vue`、`connect-four/frontend/src/gameApi.js`、`connect-four/frontend/src/components/GameBoard.vue` 使「雙人完整對局並再玩」通過。串接「雙人對戰」、交替落子、顯示「玩家 A 獲勝」、同模式「再玩一局」。只建立本 Journey 所需的基本控制項及結果。預覽、進行中重開、關頁隔離及和局畫面留給後續 Slice。執行案例與回歸（FR-003、FR-004、FR-005、FR-006、FR-008、FR-009、SC-002、SC-003、US2-1、US2-5、US2-12）。
+- [X] T056 [US2] /tdd 綠燈 FE-01 在 `connect-four/frontend/src/App.vue`、`connect-four/frontend/src/gameApi.js`、`connect-four/frontend/src/components/GameBoard.vue` 使「雙人完整對局並再玩」通過。串接「雙人對戰」、交替落子、顯示「玩家 A 獲勝」、同模式「再玩一局」。只建立本 Journey 所需的基本控制項及結果。預覽、進行中重開、關頁隔離及和局畫面留給後續 Slice。執行案例與回歸（FR-003、FR-004、FR-005、FR-006、FR-008、FR-009、SC-002、SC-003、US2-1、US2-5、US2-12）。
   - **Must Read**
     - `testplan.md` → FE-01 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `ui/plan.md` → §3.3 — Why：選單、欄選取與再玩等操作

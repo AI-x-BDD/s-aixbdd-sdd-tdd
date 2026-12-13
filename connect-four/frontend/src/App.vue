@@ -1,8 +1,200 @@
 <script setup>
+import { ref } from 'vue'
+import GameBoard from './components/GameBoard.vue'
+import { createGameApi } from './gameApi.js'
+
+const api = createGameApi(window.fetch.bind(window))
+const game = ref(null)
+const board = ref(null)
+const displayedBoard = ref(null)
+const needsSync = ref(false)
+const busy = ref(null)
+const errorMessage = ref('')
+const names = { FIRST: '玩家 A', SECOND: '玩家 B' }
+
+async function startGame(mode) {
+  if (busy.value) return
+  busy.value = '正在開局…'
+  errorMessage.value = ''
+  try {
+    game.value = await api.createGame(mode)
+    needsSync.value = false
+  } catch (error) {
+    errorMessage.value = error.code === 'INVALID_REQUEST'
+      ? error.message
+      : '無法開局，請再試一次。'
+  } finally {
+    busy.value = null
+  }
+}
+
+async function refreshGame() {
+  try {
+    game.value = await api.getGame(game.value.gameId)
+    needsSync.value = false
+    return true
+  } catch (error) {
+    if (error.code === 'GAME_NOT_FOUND') {
+      game.value = null
+      needsSync.value = false
+      errorMessage.value = error.message
+    } else {
+      needsSync.value = true
+      errorMessage.value = '暫時無法確認落子，請再試一次。'
+    }
+    return false
+  }
+}
+
+async function play(column) {
+  if (busy.value || game.value?.result !== 'IN_PROGRESS') return
+  const priorTurn = game.value.turnNumber
+  busy.value = '正在落子…'
+  errorMessage.value = ''
+
+  try {
+    if (needsSync.value) {
+      if (!await refreshGame()) return
+      if (game.value.turnNumber !== priorTurn) {
+        errorMessage.value = '回合已更新，請查看最新棋盤。'
+        return
+      }
+    }
+    const { game: snapshot, moves } = await api.playMove(game.value.gameId, column, priorTurn)
+    displayedBoard.value = game.value.board.map((row) => [...row])
+    for (const move of moves) {
+      displayedBoard.value[move.row - 1][move.column - 1] = move.participant
+      await board.value.animateDrop(move)
+    }
+    game.value = snapshot
+  } catch (error) {
+    switch (error.code) {
+      case 'COLUMN_FULL':
+        errorMessage.value = `第 ${column} 欄已滿，請選其他欄。`
+        break
+      case 'GAME_NOT_FOUND':
+        game.value = null
+        errorMessage.value = error.message
+        break
+      case 'STALE_TURN':
+      case 'GAME_FINISHED':
+        if (await refreshGame()) errorMessage.value = error.message
+        break
+      case 'INVALID_REQUEST':
+        errorMessage.value = error.message
+        break
+      default:
+        needsSync.value = true
+        errorMessage.value = '暫時無法確認落子，請再試一次。'
+    }
+  } finally {
+    displayedBoard.value = null
+    busy.value = null
+  }
+}
 </script>
 
 <template>
-  <main>
-    <h1>四子棋</h1>
+  <main class="shell">
+    <header class="masthead">
+      <span class="brand"><span aria-hidden="true" class="mark"></span>CONNECT FOUR</span>
+      <span v-if="game" class="mode">雙人對戰</span>
+    </header>
+
+    <section v-if="!game" class="mode-menu">
+      <h1>四子棋</h1>
+      <h2>選擇模式</h2>
+      <p v-if="errorMessage" class="error" role="alert">{{ errorMessage }}</p>
+      <p v-if="busy" role="status">{{ busy }}</p>
+      <div class="mode-options">
+        <button type="button" disabled>與機器人對戰</button>
+        <button type="button" :disabled="!!busy" @click="startGame('LOCAL')">雙人對戰</button>
+      </div>
+    </section>
+
+    <section v-else class="game-layout">
+      <div class="play-area">
+        <h1>雙人對局</h1>
+        <GameBoard
+          ref="board"
+          :cells="displayedBoard ?? game.board"
+          :names="names"
+          :disabled="!!busy || game.result !== 'IN_PROGRESS'"
+          @play="play"
+        />
+        <p v-if="errorMessage" class="error" role="alert">{{ errorMessage }}</p>
+        <p v-if="busy" role="status">{{ busy }}</p>
+      </div>
+      <aside class="side-panel" aria-label="對局資訊">
+        <section
+          v-for="(name, participant) in names"
+          :key="participant"
+          class="player-card"
+          :aria-label="name"
+          :aria-current="game.nextParticipant === participant ? 'true' : undefined"
+        >
+          <span class="player-dot" :class="participant.toLowerCase()" aria-hidden="true"></span>
+          <div>
+            <h2>{{ name }}</h2>
+            <p v-if="game.nextParticipant === participant">第 {{ game.turnNumber }} 手</p>
+          </div>
+        </section>
+        <section v-if="game.result === 'WIN'" class="result-card" aria-label="對局結果">
+          <h2 role="status">{{ names[game.winner] }} 獲勝</h2>
+          <button type="button" :disabled="!!busy" @click="startGame(game.mode)">再玩一局</button>
+        </section>
+      </aside>
+    </section>
   </main>
 </template>
+
+<style>
+:root {
+  font-family: system-ui, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  color: #282d24;
+  background: #faf8f2;
+  font-synthesis: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 280px; background: linear-gradient(155deg, #faf8f2, #eee9dd); }
+button {
+  font: inherit;
+  font-weight: 650;
+  color: #282d24;
+  background: #f9f6ed;
+  border: 1px solid #aba28e;
+  border-radius: .65rem;
+  padding: .65rem 1rem;
+  cursor: pointer;
+}
+button:disabled { opacity: .62; cursor: default; }
+button:focus-visible { outline: 2px solid #88402d; outline-offset: 3px; }
+button:not(:disabled):hover { background: #f2e7d9; }
+.shell { max-width: 76rem; min-height: 100vh; margin: auto; padding: 1.25rem clamp(1rem, 4vw, 3.25rem) 3rem; }
+.masthead { display: flex; align-items: center; justify-content: space-between; padding: .6rem 0 1rem; border-bottom: 1px solid #d7d0c0; }
+.brand { display: inline-flex; align-items: center; gap: .65rem; font-size: .75rem; font-weight: 750; letter-spacing: .13em; }
+.mark { width: 1.35rem; aspect-ratio: 1; border: 4px solid #383b33; border-radius: 50%; background: #f27a5b; }
+.mode { color: #5d6456; font-size: .9rem; }
+.mode-menu { max-width: 36rem; margin: clamp(2rem, 12vh, 8rem) auto 0; padding: clamp(1.25rem, 5vw, 3rem); background: #f9f6ed; border: 1px solid #d7d0c0; border-radius: 1.2rem; }
+.mode-options { display: grid; gap: .75rem; margin-top: 1.35rem; }
+.game-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(12rem, 17rem); gap: clamp(1rem, 4vw, 3rem); align-items: start; margin-top: 2rem; }
+h1 { font-family: 'Songti TC', 'PMingLiU', Georgia, serif; font-size: clamp(2rem, 5vw, 3.8rem); margin: 0 0 1rem; }
+h2 { font-size: 1.05rem; margin: 0; }
+.side-panel { display: grid; gap: .75rem; }
+.player-card { display: flex; align-items: center; gap: .75rem; min-height: 4.75rem; padding: 1rem; background: #f9f6ed; border: 1px solid #d7d0c0; border-radius: .85rem; }
+.player-card[aria-current="true"] { background: #f2e7d9; border-color: #ad8068; }
+.player-card p { font-size: .85rem; color: #5d6456; margin: .2rem 0 0; }
+.player-dot { width: 1.4rem; aspect-ratio: 1; border-radius: 50%; border: 1px solid #282d2444; }
+.player-dot.first { background: #f27a5b; }
+.player-dot.second { background: #e6d2aa; }
+.result-card {
+  padding: 1rem;
+  background: #ece6d6;
+  border: 1px solid #d7d0c0;
+  border-radius: .85rem;
+}
+.error { color: #88402d; }
+@media (max-width: 680px) {
+  .game-layout { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
