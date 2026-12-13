@@ -1,0 +1,121 @@
+{
+  "驗證日期": "2026-12-13",
+  "受測程式": "df1e700",
+  "測試版本": {
+    "原模式": "e82e4a0",
+    "線上": "4d8647f"
+  },
+  "通過": {
+    "一般": 31,
+    "整合": 55,
+    "前端單元": 1,
+    "原模式": 22,
+    "線上": 25
+  },
+  "失敗": 0,
+  "略過": 0,
+  "後端 JaCoCo 各項已涵蓋與未涵蓋數": {
+    "INSTRUCTION": [
+      5772,
+      517
+    ],
+    "BRANCH": [
+      386,
+      114
+    ],
+    "LINE": [
+      922,
+      108
+    ],
+    "COMPLEXITY": [
+      398,
+      112
+    ],
+    "METHOD": [
+      244,
+      12
+    ],
+    "CLASS": [
+      62,
+      3
+    ]
+  },
+  "瀏覽器量測": [
+    "NF-01 {\"peak\":0.37608686089515686,\"timings\":[-0.3999999910593033,-0.29999999701976776]}",
+    "雙人對戰 { hits: [ -1, 1, 0 ], sounds: 6, peak: 0.37608686089515686 }",
+    "與機器人對戰 { hits: [ -1, 0, 1, 0, 0, 0 ], sounds: 12, peak: 0.37608686089515686 }",
+    "NF-01 {\"timings\":[{\"turn\":1,\"milliseconds\":710},{\"turn\":2,\"milliseconds\":206},{\"turn\":3,\"milliseconds\":0},{\"turn\":4,\"milliseconds\":0},{\"turn\":5,\"milliseconds\":503},{\"turn\":6,\"milliseconds\":503},{\"turn\":7,\"milliseconds\":707},{\"turn\":8,\"milliseconds\":205},{\"turn\":9,\"milliseconds\":1},{\"turn\":10,\"milliseconds\":1}],\"passed\":true}",
+    "{ width: 1280, before: 172.59375, during: 172.59375 }",
+    "{ width: 390, before: 172.59375, during: 172.59375 }",
+    "{ depth: 4.77625, tilt: 0, recovery: true, bounced: true },",
+    "{ depth: 4.36337, tilt: 0, recovery: true, bounced: true },",
+    "{ depth: 4.77476, tilt: -0.00666677, recovery: true, bounced: true },",
+    "{ depth: 4.77501, tilt: 0.00666712, recovery: true, bounced: true }",
+    "雙頁輸出 1280 { count: 8, peak: 0.37608686089515686 }",
+    "{ depth: 4.78064, tilt: 0, recovery: true, bounced: true },",
+    "{ depth: 4.36151, tilt: 0, recovery: true, bounced: true },",
+    "{ depth: 4.78014, tilt: -0.00667429, recovery: true, bounced: true },",
+    "{ depth: 4.77619, tilt: 0.00666876, recovery: true, bounced: true }",
+    "雙頁輸出 1280 { count: 8, peak: 0.37608686089515686 }",
+    "{ depth: 4.77438, tilt: 0, recovery: true, bounced: true },",
+    "{ depth: 4.36168, tilt: 0, recovery: true, bounced: true },",
+    "{ depth: 4.77712, tilt: -0.00667006, recovery: true, bounced: true },",
+    "{ depth: 4.77538, tilt: 0.00666764, recovery: true, bounced: true }",
+    "雙頁輸出 390 { count: 8, peak: 0.37608686089515686 }",
+    "{ depth: 4.77947, tilt: 0, recovery: true, bounced: true },",
+    "{ depth: 4.36032, tilt: 0, recovery: true, bounced: true },",
+    "{ depth: 4.77885, tilt: -0.00667248, recovery: true, bounced: true },",
+    "{ depth: 4.77699, tilt: 0.00666989, recovery: true, bounced: true }",
+    "雙頁輸出 390 { count: 8, peak: 0.37608686089515686 }",
+    "失敗與重連 { delta: 0, hits: 0, sounds: 0 }"
+  ],
+  "瀏覽器通過案例": [
+    "e2e/feedback.spec.js:60:3 › FE-03 播放失敗仍能落子：裝置拒絕建立音訊仍正常換手 (1.2s)",
+    "e2e/feedback.spec.js:60:3 › FE-03 播放失敗仍能落子：裝置拒絕播放仍正常換手 (1.4s)",
+    "e2e/feedback.spec.js:83:1 › NF-01 撞擊同步：撞底與疊子的聲源啟動均在落點畫格 50 ms 內 (2.0s)",
+    "e2e/feedback.spec.js:13:1 › FE-02 疊子與靜音偏好：由撞底到疊子，靜音後重整再開啟音效 (3.2s)",
+    "e2e/feedback.spec.js:123:3 › FE-02 疊子與靜音偏好：雙人對戰左右欄及回手逐一播放，重開後不補播 (2.8s)",
+    "e2e/feedback.spec.js:179:1 › FE-02 疊子與靜音偏好：減少動態時快速重開會中止上一局的撞擊聲 (362ms)",
+    "e2e/game.spec.js:24:3 › FE-01 QA-03 雙人對戰 的桌面與手機版面 (322ms)",
+    "e2e/feedback.spec.js:154:1 › FE-02 疊子與靜音偏好：下落途中開啟音效，下一手才有聲音 (2.0s)",
+    "e2e/game.spec.js:24:3 › FE-06 QA-03 與機器人對戰 的桌面與手機版面 (371ms)",
+    "e2e/feedback.spec.js:123:3 › FE-02 疊子與靜音偏好：與機器人對戰左右欄及回手逐一播放，重開後不補播 (3.8s)",
+    "e2e/game.spec.js:151:1 › FE-02 選欄預覽並垂直落子 (3.1s)",
+    "e2e/game.spec.js:62:1 › FE-01 雙人完整對局並再玩 (6.0s)",
+    "e2e/game.spec.js:256:1 › FE-03 進行中重新開始 (1.1s)",
+    "e2e/game.spec.js:275:3 › FE-03 單人對局拒絕滿欄，且可重新開始 (4.0s)",
+    "e2e/game.spec.js:322:1 › FE-04 關頁後從選單重新進入 (1.1s)",
+    "e2e/game.spec.js:275:3 › FE-03 雙人對局拒絕滿欄，且可重新開始 (5.6s)",
+    "e2e/game.spec.js:362:1 › FE-06 機器人完整對局並再玩 (4.7s)",
+    "e2e/game.spec.js:432:1 › FE-07 由機器人模式切到雙人 (1.7s)",
+    "e2e/game.spec.js:125:1 › FE-01 雙人第 42 手填滿棋盤並連四時判勝 (18.3s)",
+    "e2e/smoke.spec.js:3:1 › SETUP-02 Chromium 透過 Vite 取得後端健康回應 (60ms)",
+    "e2e/game.spec.js:454:1 › FE-08 機器人先連四時顯示機器人獲勝 (3.8s)",
+    "e2e/game.spec.js:338:1 › FE-05 滿盤無連四時顯示和局 (18.0s)",
+    "e2e/online/online-game.spec.js:65:1 › FE-01 準備大廳的按鈕在兩種寬度及狀態下都有間距 (1.6s)",
+    "e2e/online/online-game.spec.js:91:1 › FE-01 兩頁從開房完成直連四 (8.5s)",
+    "e2e/online/online-game.spec.js:139:1 › NF-01 落子與回合的雙頁同步時限 (9.1s)",
+    "e2e/online/online-game.spec.js:314:3 › FE-01 回應遺失後重試建房沿用原操作 (459ms)",
+    "e2e/online/online-game.spec.js:314:3 › FE-01 回應遺失後重試加入沿用原操作 (604ms)",
+    "e2e/online/online-game.spec.js:174:1 › FE-03 同一棋局經短暫斷線恢復後可認輸 (10.4s)",
+    "e2e/online/online-game.spec.js:355:3 › FE-01 明確拒絕後保留輸入：無法確認你的身分 (313ms)",
+    "e2e/online/online-game.spec.js:355:3 › FE-01 明確拒絕後保留輸入：已有房間紀錄 (362ms)",
+    "e2e/online/online-game.spec.js:355:3 › FE-01 明確拒絕後保留輸入：操作內容已變更 (271ms)",
+    "e2e/online/online-game.spec.js:381:1 › FE-04 訊息衝突同步後保留草稿 (364ms)",
+    "e2e/online/online-game.spec.js:420:1 › FE-01 檢查暱稱與房碼邊界並保留原輸入 (302ms)",
+    "e2e/online/online-game.spec.js:252:1 › FE-04 等待回合時仍可聊天並重讀 (3.4s)",
+    "e2e/online/online-game.spec.js:461:1 › FE-04 聊天已寫入但回應為 502 時重送只保留一則 (1.1s)",
+    "e2e/online/online-game.spec.js:480:1 › FE-04 移除巢狀範本標籤時保留內文及順序 (268ms)",
+    "e2e/online/online-game.spec.js:441:1 › FE-01 窄畫面落子拒絕原因出現在棋盤上方 (2.1s)",
+    "e2e/online/online-game.spec.js:396:1 › FE-01 同名玩家能辨認空席、準備、補位及先後手 (3.7s)",
+    "e2e/online/online-game.spec.js:524:3 › FE-01 雙頁確認、撞擊與復原：1280 雙頁確認時外框固定，只有新落子帶來撞擊 (5.8s)",
+    "e2e/online/online-game.spec.js:524:3 › FE-01 雙頁確認、撞擊與復原：390 雙頁確認時外框固定，只有新落子帶來撞擊 (5.9s)",
+    "e2e/online/online-game.spec.js:490:1 › FE-03 同步請求無回應時停用落子，恢復後重讀原回合 (7.9s)",
+    "e2e/online/online-game.spec.js:618:1 › FE-01 雙頁確認、撞擊與復原：拒絕、提示換行及短暫失聯不產生位移或補播 (2.7s)",
+    "e2e/online/online-game.spec.js:653:3 › FE-01 雙頁確認、撞擊與復原：從大廳直接收到第一手（繼續） (2.8s)",
+    "e2e/online/online-game.spec.js:653:3 › FE-01 雙頁確認、撞擊與復原：從大廳直接收到第一手（認輸） (3.1s)",
+    "e2e/online/online-game.spec.js:731:1 › FE-01 雙頁確認、撞擊與復原：重整不補播，允許播放時能聽見對手下一手 (3.4s)",
+    "e2e/online/online-game.spec.js:697:1 › FE-01 雙頁確認、撞擊與復原：對手恢復後立刻下棋仍能看到新手 (8.6s)",
+    "e2e/online/online-game.spec.js:235:1 › FE-03 重連逾時後雙方看見各自的結果 (32.6s)"
+  ]
+}
