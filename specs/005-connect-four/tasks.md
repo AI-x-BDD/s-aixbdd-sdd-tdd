@@ -588,7 +588,7 @@ description: "Task list for 四子棋 MVP implementation"
     - `spec.md` → FR-002 — Why：選欄的三層優先與固定欄序
     - `testplan.md` → 測試組「後端測試」 — Why：執行本案例與同端點回歸的命令
 
-- [ ] T078 [US1] /tdd 重構 BE-19 檢視 `connect-four/backend/src/test/java/tw/connectfour/RobotStrategyTest.java` 與 `connect-four/backend/src/main/java/tw/connectfour/domain/RobotStrategy.java` 本循環改動。去除此循環確實新增的重複，維持「依靠中間順序挑合法欄」可觀察行為，重跑測試（FR-002、US1-4）。
+- [X] T078 [US1] /tdd 重構 BE-19 檢視 `connect-four/backend/src/test/java/tw/connectfour/RobotStrategyTest.java` 與 `connect-four/backend/src/main/java/tw/connectfour/domain/RobotStrategy.java` 本循環改動。去除此循環確實新增的重複，維持「依靠中間順序挑合法欄」可觀察行為，重跑測試（FR-002、US1-4）。
   - **Must Read**
     - `testplan.md` → BE-19 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `testplan.md` → 測試組「後端測試」 — Why：執行本案例與同端點回歸的命令

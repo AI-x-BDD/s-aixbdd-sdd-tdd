@@ -2,6 +2,7 @@ package tw.connectfour.domain;
 
 import java.util.Arrays;
 import java.util.OptionalInt;
+import java.util.stream.IntStream;
 
 public final class RobotStrategy {
     private static final int[] COLUMN_ORDER = {4, 3, 5, 2, 6, 1, 7};
@@ -12,25 +13,26 @@ public final class RobotStrategy {
             return win.getAsInt();
         }
         var opponent = robot == Participant.FIRST ? Participant.SECOND : Participant.FIRST;
-        return winningColumn(board, opponent).orElseGet(() -> Arrays.stream(COLUMN_ORDER)
-                .filter(column -> !board.isColumnFull(column))
+        return winningColumn(board, opponent).orElseGet(() -> legalColumns(board)
                 .findFirst()
                 .orElseThrow());
     }
 
+    private IntStream legalColumns(Board board) {
+        return Arrays.stream(COLUMN_ORDER).filter(column -> !board.isColumnFull(column));
+    }
+
     private OptionalInt winningColumn(Board board, Participant participant) {
-        for (int column : COLUMN_ORDER) {
-            if (board.isColumnFull(column)) {
-                continue;
-            }
-            int row = 6;
-            while (board.cellAt(row, column) != null) {
-                row--;
-            }
-            if (board.hasFour(new Board.Position(row, column), participant)) {
-                return OptionalInt.of(column);
-            }
+        return legalColumns(board)
+                .filter(column -> winsAtDrop(board, participant, column))
+                .findFirst();
+    }
+
+    private boolean winsAtDrop(Board board, Participant participant, int column) {
+        int row = 6;
+        while (board.cellAt(row, column) != null) {
+            row--;
         }
-        return OptionalInt.empty();
+        return board.hasFour(new Board.Position(row, column), participant);
     }
 }
