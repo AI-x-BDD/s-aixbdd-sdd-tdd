@@ -184,7 +184,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
     - `testplan.md` → BE-03 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
     - `contracts/openapi.yaml` → `joinOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
 
-- [ ] T019 [US1] /tdd 綠燈 BE-03 在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomErrorHandler.java` 回覆 ROOM_NOT_FOUND，不新增房間（POST /api/online/rooms/join `joinOnlineRoom`），依案例驗證綠燈（FR-002、US1 驗收情境 2）
+- [X] T019 [US1] /tdd 綠燈 BE-03 在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomErrorHandler.java` 回覆 ROOM_NOT_FOUND，不新增房間（POST /api/online/rooms/join `joinOnlineRoom`），依案例驗證綠燈（FR-002、US1 驗收情境 2）
   - **Must Read**
     - `testplan.md` → BE-03 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
     - `contracts/openapi.yaml` → `joinOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意

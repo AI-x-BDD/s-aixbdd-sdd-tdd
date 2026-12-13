@@ -90,7 +90,11 @@ public class OnlineRoomService {
         }
         UUID memberId = UUID.randomUUID();
         try {
-            var room = store.joinRoom(roomCode, memberId, nickname, tokenHash, clock.instant()).orElseThrow();
+            var joined = store.joinRoom(roomCode, memberId, nickname, tokenHash, clock.instant());
+            if (joined.isEmpty()) {
+                throw roomNotFound();
+            }
+            var room = joined.orElseThrow();
             var members = room.members().stream()
                     .map(member -> new RoomMember(member.id(), member.nickname(),
                             member.seat().name().toLowerCase(Locale.ROOT), member.ready(), "online"))
@@ -108,6 +112,10 @@ public class OnlineRoomService {
 
     private boolean validNickname(String nickname) {
         return nickname != null && !nickname.isBlank() && nickname.codePointCount(0, nickname.length()) <= 255;
+    }
+
+    private Rejected roomNotFound() {
+        return new Rejected(404, "ROOM_NOT_FOUND", "找不到房間或房碼已失效");
     }
 
     private String newRoomCode() {
