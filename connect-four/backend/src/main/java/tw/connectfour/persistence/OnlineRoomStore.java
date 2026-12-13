@@ -129,15 +129,56 @@ public final class OnlineRoomStore {
         }
     }
 
-    public void createGame(UUID roomId, UUID gameId, UUID firstMemberId, Instant now) {
-        throw new UnsupportedOperationException();
+    public void createGame(UUID roomId, UUID gameId, UUID firstMemberId, Instant now) throws SQLException {
+        write(connection -> {
+            try (var insert = connection.prepareStatement("""
+                    INSERT INTO online_games (id, room_id, first_member_id, started_at)
+                    VALUES (?, ?, ?, ?)
+                    """)) {
+                insert.setString(1, gameId.toString());
+                insert.setString(2, roomId.toString());
+                insert.setString(3, firstMemberId.toString());
+                insert.setObject(4, LocalDateTime.ofInstant(now, ZoneOffset.UTC));
+                insert.executeUpdate();
+            }
+            return null;
+        });
     }
 
-    public boolean addMove(UUID gameId, int turn, int column) {
-        throw new UnsupportedOperationException();
+    public boolean addMove(UUID gameId, int turn, int column) throws SQLException {
+        try {
+            return write(connection -> {
+                try (var insert = connection.prepareStatement("""
+                        INSERT INTO online_moves (game_id, turn_number, column_number) VALUES (?, ?, ?)
+                        """)) {
+                    insert.setString(1, gameId.toString());
+                    insert.setInt(2, turn);
+                    insert.setInt(3, column);
+                    insert.executeUpdate();
+                }
+                return true;
+            });
+        } catch (SQLException error) {
+            if (error.getErrorCode() == DUPLICATE_KEY) {
+                return false;
+            }
+            throw error;
+        }
     }
 
-    public List<Move> moves(UUID gameId) {
-        throw new UnsupportedOperationException();
+    public List<Move> moves(UUID gameId) throws SQLException {
+        try (var connection = connections.open();
+                var query = connection.prepareStatement("""
+                        SELECT turn_number, column_number FROM online_moves WHERE game_id = ? ORDER BY turn_number
+                        """)) {
+            query.setString(1, gameId.toString());
+            try (var rows = query.executeQuery()) {
+                List<Move> moves = new ArrayList<>();
+                while (rows.next()) {
+                    moves.add(new Move(gameId, rows.getInt("turn_number"), rows.getInt("column_number")));
+                }
+                return List.copyOf(moves);
+            }
+        }
     }
 }
