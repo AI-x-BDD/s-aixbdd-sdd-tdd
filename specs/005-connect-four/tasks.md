@@ -615,7 +615,7 @@ description: "Task list for 四子棋 MVP implementation"
     - `testplan.md` → BE-21 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `testplan.md` → 測試組「後端測試」 — Why：執行本案例與同端點回歸的命令
 
-- [ ] T083 [US1] /tdd 綠燈 BE-21 在 `connect-four/backend/src/main/java/tw/connectfour/controller/GameController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/GameService.java` 使「機器人模式同一回應含兩手」通過。createGame（POST /api/games）、playMove（POST /api/games/{gameId}/moves） → 200，moves 恰為 FIRST（列 6、欄 4、第 1 手）、SECOND（列 5、欄 4、第 2 手），game.board 在兩個落點更新。game.nextParticipant = FIRST，game.turnNumber = 3。執行案例與回歸（FR-001、FR-002、FR-004、US1-1、US1-4、US1-6）。
+- [X] T083 [US1] /tdd 綠燈 BE-21 在 `connect-four/backend/src/main/java/tw/connectfour/controller/GameController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/GameService.java` 使「機器人模式同一回應含兩手」通過。createGame（POST /api/games）、playMove（POST /api/games/{gameId}/moves） → 200，moves 恰為 FIRST（列 6、欄 4、第 1 手）、SECOND（列 5、欄 4、第 2 手），game.board 在兩個落點更新。game.nextParticipant = FIRST，game.turnNumber = 3。執行案例與回歸（FR-001、FR-002、FR-004、US1-1、US1-4、US1-6）。
   - **Must Read**
     - `testplan.md` → BE-21 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `contracts/openapi.yaml` → `createGame` — Why：請求結構、快照與可觀察的成功和拒絕回應

@@ -10,8 +10,10 @@ import java.util.Objects;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
+import tw.connectfour.domain.Board;
 import tw.connectfour.domain.Game;
 import tw.connectfour.domain.Participant;
+import tw.connectfour.domain.RobotStrategy;
 
 @Service
 public class GameService {
@@ -33,6 +35,7 @@ public class GameService {
     private static final Duration IDLE_TIMEOUT = Duration.ofMinutes(30);
     private final Map<UUID, Session> games = new HashMap<>();
     private final Clock clock;
+    private final RobotStrategy robot = new RobotStrategy();
 
     public GameService(ObjectProvider<Clock> clock) {
         this.clock = clock.getIfAvailable(Clock::systemUTC);
@@ -60,9 +63,29 @@ public class GameService {
         if (!Objects.equals(state.turnNumber(), expectedTurn)) {
             throw new StaleTurnException();
         }
-        var move = session.game().play(column);
-        games.put(id, new Session(session.mode(), session.game(), clock.instant()));
-        return new MoveResponse(snapshot(id, session), List.of(move));
+        var game = session.game();
+        var move = game.play(column);
+        List<Game.Move> moves = List.of(move);
+        if (session.mode() == Mode.ROBOT && game.snapshot().result() == Game.Result.IN_PROGRESS) {
+            int replyColumn = robot.chooseColumn(boardForRobot(game), Participant.SECOND);
+            moves = List.of(move, game.play(replyColumn));
+        }
+        games.put(id, new Session(session.mode(), game, clock.instant()));
+        return new MoveResponse(snapshot(id, session), moves);
+    }
+
+    private Board boardForRobot(Game game) {
+        var board = new Board();
+        for (int column = 1; column <= 7; column++) {
+            for (int row = 6; row >= 1; row--) {
+                var participant = game.cellAt(row, column);
+                if (participant == null) {
+                    break;
+                }
+                board.drop(column, participant);
+            }
+        }
+        return board;
     }
 
     private Session find(UUID id) {
