@@ -33,6 +33,8 @@ public final class OnlineRoomStore {
     public record Room(UUID id, String code, long revision, String status, List<Member> members) {}
     public record Membership(Room room, UUID memberId) {}
 
+    private record LockedRoom(String code, long revision, String status) {}
+
     public record Move(UUID gameId, int turn, int column) {}
 
     public static final class RoomCodeTaken extends SQLException {
@@ -195,8 +197,11 @@ public final class OnlineRoomStore {
     public Optional<Membership> ready(UUID roomId, byte[] tokenHash) throws SQLException {
         return write(connection -> {
             var room = lockedRoom(connection, roomId);
+            if (room.isEmpty()) {
+                return Optional.empty();
+            }
             var memberId = activeMemberId(connection, roomId, tokenHash);
-            if (room.isEmpty() || memberId.isEmpty()) {
+            if (memberId.isEmpty()) {
                 return Optional.empty();
             }
             UUID member = memberId.orElseThrow();
@@ -215,7 +220,7 @@ public final class OnlineRoomStore {
         });
     }
 
-    private Optional<Room> lockedRoom(Connection connection, UUID roomId) throws SQLException {
+    private Optional<LockedRoom> lockedRoom(Connection connection, UUID roomId) throws SQLException {
         try (var find = connection.prepareStatement("""
                 SELECT room_code, revision, status FROM online_rooms WHERE id = ? FOR UPDATE
                 """)) {
@@ -224,8 +229,8 @@ public final class OnlineRoomStore {
                 if (!row.next()) {
                     return Optional.empty();
                 }
-                return Optional.of(new Room(roomId, row.getString("room_code"), row.getLong("revision"),
-                        row.getString("status"), members(connection, roomId)));
+                return Optional.of(new LockedRoom(row.getString("room_code"), row.getLong("revision"),
+                        row.getString("status")));
             }
         }
     }
