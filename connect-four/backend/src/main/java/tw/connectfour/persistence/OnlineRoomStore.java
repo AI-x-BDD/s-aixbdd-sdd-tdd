@@ -218,34 +218,38 @@ public final class OnlineRoomStore {
                         new Room(roomId, locked.code(), locked.revision(), locked.status(), members(connection, roomId)),
                         member, gameStart(connection, roomId).orElse(null), prior.orElseThrow()));
             }
-            try (var update = connection.prepareStatement("""
-                    UPDATE online_room_members SET ready = TRUE WHERE id = ? AND ready = FALSE
-                    """)) {
-                update.setString(1, member.toString());
-                boolean changed = update.executeUpdate() == 1;
-                var members = members(connection, roomId);
-                var game = gameStart(connection, roomId).orElse(null);
-                String status = locked.status();
-                var receipt = new ReceiptData("READY", null);
-                if (status.equals("waiting") && members.size() == 2 && members.stream().allMatch(Member::ready)) {
-                    game = new GameStart(UUID.randomUUID(), members.get(firstSeat.getAsInt()).id());
-                    insertGame(connection, roomId, game.id(), game.firstMemberId(), now);
-                    try (var activate = connection.prepareStatement("UPDATE online_rooms SET status = 'playing' WHERE id = ?")) {
-                        activate.setString(1, roomId.toString());
-                        activate.executeUpdate();
-                    }
-                    status = "playing";
-                    changed = true;
-                    receipt = new ReceiptData("GAME_STARTED", game.id());
+            boolean changed = markReady(connection, member);
+            var members = members(connection, roomId);
+            var game = gameStart(connection, roomId).orElse(null);
+            String status = locked.status();
+            var receipt = new ReceiptData("READY", null);
+            if (status.equals("waiting") && members.size() == 2 && members.stream().allMatch(Member::ready)) {
+                game = new GameStart(UUID.randomUUID(), members.get(firstSeat.getAsInt()).id());
+                insertGame(connection, roomId, game.id(), game.firstMemberId(), now);
+                try (var activate = connection.prepareStatement("UPDATE online_rooms SET status = 'playing' WHERE id = ?")) {
+                    activate.setString(1, roomId.toString());
+                    activate.executeUpdate();
                 }
-                if (changed) {
-                    incrementRevision(connection, roomId);
-                }
-                saveReadyReceipt(connection, tokenHash, operationId, requestHash, roomId, receipt, now);
-                return Optional.of(new Membership(new Room(roomId, locked.code(), locked.revision() + (changed ? 1 : 0),
-                        status, members), member, game, receipt));
+                status = "playing";
+                changed = true;
+                receipt = new ReceiptData("GAME_STARTED", game.id());
             }
+            if (changed) {
+                incrementRevision(connection, roomId);
+            }
+            saveReadyReceipt(connection, tokenHash, operationId, requestHash, roomId, receipt, now);
+            return Optional.of(new Membership(new Room(roomId, locked.code(), locked.revision() + (changed ? 1 : 0),
+                    status, members), member, game, receipt));
         });
+    }
+
+    private boolean markReady(Connection connection, UUID member) throws SQLException {
+        try (var update = connection.prepareStatement("""
+                UPDATE online_room_members SET ready = TRUE WHERE id = ? AND ready = FALSE
+                """)) {
+            update.setString(1, member.toString());
+            return update.executeUpdate() == 1;
+        }
     }
 
     private Optional<ReceiptData> readReceipt(Connection connection, byte[] tokenHash, UUID operationId,
