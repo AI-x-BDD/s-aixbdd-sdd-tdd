@@ -732,7 +732,7 @@ description: "Task list for 四子棋 MVP implementation"
 
 **Purpose**: Improvements that affect multiple user stories
 
-- [ ] T097 [非 TDD] 在 `connect-four/backend/pom.xml` 與 `connect-four/frontend/package.json` 對應的專案目錄執行 mvn test、mvn clean verify、npm run build 與 npx playwright test。確認兩條 Acceptance Journey、煙霧測試和規則測試皆有執行，記錄覆蓋率報告與測試摘要（SC-001、SC-002、SC-003、research §5）。原因：兩模式完整回歸及後端覆蓋率查核。
+- [X] T097 [非 TDD] 在 `connect-four/backend/pom.xml` 與 `connect-four/frontend/package.json` 對應的專案目錄執行 mvn test、mvn clean verify、npm run build 與 npx playwright test。確認兩條 Acceptance Journey、煙霧測試和規則測試皆有執行，記錄覆蓋率報告與測試摘要（SC-001、SC-002、SC-003、research §5）。原因：兩模式完整回歸及後端覆蓋率查核。
   - **Must Read**
     - `research.md` → §5 — Why：兩端回歸與 JaCoCo 命令
     - `testplan.md` → FE-01、FE-06 — Why：核對兩條 Journey 已納入本次回歸
