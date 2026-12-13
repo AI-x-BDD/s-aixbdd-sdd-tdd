@@ -155,3 +155,20 @@ for (const mode of ['雙人對戰', '與機器人對戰']) {
     expect(await page.evaluate(() => window.notes.length)).toBe(actual.sounds)
   })
 }
+
+test('FE-02 疊子與靜音偏好：下落途中開啟音效，下一手才有聲音', async ({ page }) => {
+  // Arrange
+  await page.addInitScript(listen)
+  await page.goto('/')
+  await button(page, '雙人對戰').click()
+  await button(page, '靜音').click()
+
+  // Act
+  await button(page, '第 4 欄').click()
+  await expect(page.getByRole('gridcell', { name: /玩家 A/ })).toHaveCount(1)
+  await button(page, '開啟音效').click()
+
+  // Assert
+  await expect(button(page, '第 4 欄')).toBeEnabled()
+  expect(await page.evaluate(() => window.notes.length)).toBe(0)
+})

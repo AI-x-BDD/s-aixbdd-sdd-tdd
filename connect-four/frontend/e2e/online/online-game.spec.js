@@ -641,3 +641,43 @@ test('FE-01 拒絕、提示換行及短暫失聯不產生位移或補播', async
     expect(result).toEqual({ delta: 0, hits: 0, sounds: 0 })
   })
 })
+
+test('FE-01 雙頁確認、撞擊與復原：從大廳直接收到第一手', async ({ browser, baseURL }) => {
+  // Arrange
+  await twoPlayers(browser, baseURL, async (host, guest) => {
+    for (const page of [host, guest]) {
+      await page.addInitScript(listen)
+      await page.reload()
+    }
+    await join(guest, await create(host))
+    await host.getByRole('button', { name: '準備', exact: true }).click()
+    await expect(host.getByText('等待對手準備')).toBeVisible()
+    // 控制回應時間點，讓後手下一次看見的局面已經有一顆棋。
+    for (const page of [host, guest]) {
+      await page.route(/\/(ready|sync)$/, async route => {
+        const response = await route.fetch()
+        const json = await response.json()
+        const snapshot = json.room ?? json
+        if (snapshot.game?.moveCount === 0 && snapshot.youMemberId !== snapshot.game.firstMemberId) {
+          snapshot.game = null
+          snapshot.status = 'waiting'
+        }
+        await route.fulfill({ response, json })
+      })
+    }
+
+    // Act
+    await guest.getByRole('button', { name: '準備', exact: true }).click()
+    const first = await Promise.race([host, guest].map(async page => {
+      await column(page, 4).waitFor()
+      return page
+    }))
+    await column(first, 4).click()
+
+    // Assert
+    const other = first === host ? guest : host
+    await expect(empty(other)).toHaveCount(41)
+    await expect(column(other, 4)).toBeEnabled()
+    expect(await other.evaluate(() => window.notes.length)).toBe(2)
+  })
+})
