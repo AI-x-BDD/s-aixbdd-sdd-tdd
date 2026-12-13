@@ -117,3 +117,19 @@ test('FE-02 選欄預覽並垂直落子', async ({ page }) => {
   expect(settled.x + settled.width / 2).toBeCloseTo(target.x + target.width / 2, 0)
   expect(settled.y + settled.height / 2).toBeCloseTo(target.y + target.height / 2, 0)
 })
+
+test('FE-03 進行中重新開始', async ({ page }) => {
+  // Arrange 準備
+  await page.goto('/')
+  await page.getByRole('button', { name: '雙人對戰' }).click()
+  await columnButton(page, 4).click()
+  await expect(player(page, '玩家 B').getByText('第 2 手')).toBeVisible()
+
+  // Act 執行
+  await page.getByRole('button', { name: '重新開始' }).click({ timeout: 5_000 })
+
+  // Assert 驗證
+  await expect(page.getByRole('heading', { name: '雙人對局' })).toBeVisible()
+  await expect(emptyCells(page)).toHaveCount(42)
+  await expect(player(page, '玩家 A').getByText('第 1 手')).toBeVisible()
+})
