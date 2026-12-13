@@ -666,15 +666,7 @@ public final class OnlineRoomStore {
         var seats = members(connection, roomId);
         boolean active = row.status().equals("playing") || row.status().equals("paused");
         if (active && seats.stream().anyMatch(seat -> OnlineRoom.expired(seat.lastSeenAt(), now))) {
-            var online = seats.stream().filter(seat -> !OnlineRoom.away(seat.lastSeenAt(), now)).findFirst();
-            var saved = savedGame(connection, roomId).orElseThrow();
-            var game = saved.restore(seats);
-            var first = seats.get(0).id().equals(saved.firstMemberId()) ? seats.get(0) : seats.get(1);
-            var second = first == seats.get(0) ? seats.get(1) : seats.get(0);
-            game.checkIn(member, first.lastSeenAt(), second.lastSeenAt(), now);
-            if (online.isPresent()) {
-                game.finish("timeout", online.get().id());
-            }
+            var game = evaluateDeadline(connection, roomId, seats, member, now);
             if (game.snapshot().result() != null) {
                 finishGame(connection, roomId, game.snapshot(), now);
                 incrementRevision(connection, roomId);
@@ -729,5 +721,19 @@ public final class OnlineRoomStore {
             checkIn.setString(2, member.toString());
             checkIn.executeUpdate();
         }
+    }
+
+    private OnlineRoom evaluateDeadline(Connection connection, UUID roomId, List<Member> seats,
+            UUID member, Instant now) throws SQLException {
+        var online = seats.stream().filter(seat -> !OnlineRoom.away(seat.lastSeenAt(), now)).findFirst();
+        var saved = savedGame(connection, roomId).orElseThrow();
+        var game = saved.restore(seats);
+        var first = seats.get(0).id().equals(saved.firstMemberId()) ? seats.get(0) : seats.get(1);
+        var second = first == seats.get(0) ? seats.get(1) : seats.get(0);
+        game.checkIn(member, first.lastSeenAt(), second.lastSeenAt(), now);
+        if (online.isPresent()) {
+            game.finish("timeout", online.get().id());
+        }
+        return game;
     }
 }

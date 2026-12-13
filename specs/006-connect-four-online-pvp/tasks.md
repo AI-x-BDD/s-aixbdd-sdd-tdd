@@ -658,7 +658,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
     - `research.md` → §3 — Why：依同房鎖與操作收據交易設計寫入
     - `research.md` → §4 — Why：依時鐘與交易內的裁定順序處理報到和終局
 
-- [ ] T102 [US2] /tdd 重構 BE-25 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlinePresenceScheduler.java` 的本案變更，維持所有測試通過（FR-010、US2 驗收情境 4）
+- [X] T102 [US2] /tdd 重構 BE-25 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlinePresenceScheduler.java` 的本案變更，維持所有測試通過（FR-010、US2 驗收情境 4）
   - **Must Read**
     - `testplan.md` → BE-25 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
 
