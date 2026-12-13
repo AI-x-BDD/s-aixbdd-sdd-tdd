@@ -615,20 +615,24 @@ public final class OnlineRoomStore {
             if (locked.isEmpty() || member.isEmpty() || !locked.get().status().equals("waiting")) {
                 return Optional.empty();
             }
-            try (var release = connection.prepareStatement("""
-                    UPDATE online_room_members SET active_seat = NULL, left_at = ?, ready = FALSE WHERE id = ?
-                    """);
-                    var reset = connection.prepareStatement("UPDATE online_room_members SET ready = FALSE WHERE room_id = ?")) {
-                release.setObject(1, LocalDateTime.ofInstant(now, ZoneOffset.UTC));
-                release.setString(2, member.get().toString());
-                release.executeUpdate();
-                reset.setString(1, roomId.toString());
-                reset.executeUpdate();
-            }
+            releaseSeat(connection, roomId, member.get(), now);
             incrementRevision(connection, roomId);
             var receipt = new ReceiptData("ROOM_LEFT", null);
             saveReceipt(connection, tokenHash, operationId, requestHash, roomId, "leave_room", receipt, now);
             return Optional.of(receipt);
         });
+    }
+
+    private void releaseSeat(Connection connection, UUID roomId, UUID member, Instant now) throws SQLException {
+        try (var release = connection.prepareStatement("""
+                UPDATE online_room_members SET active_seat = NULL, left_at = ?, ready = FALSE WHERE id = ?
+                """);
+                var reset = connection.prepareStatement("UPDATE online_room_members SET ready = FALSE WHERE room_id = ?")) {
+            release.setObject(1, LocalDateTime.ofInstant(now, ZoneOffset.UTC));
+            release.setString(2, member.toString());
+            release.executeUpdate();
+            reset.setString(1, roomId.toString());
+            reset.executeUpdate();
+        }
     }
 }
