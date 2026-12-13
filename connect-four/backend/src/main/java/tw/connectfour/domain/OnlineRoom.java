@@ -98,6 +98,7 @@ public final class OnlineRoom {
     public record RoomState(String status, GameSnapshot game) {}
 
     public RoomState evaluate(Instant firstSeen, Instant secondSeen, Instant now) {
-        throw new UnsupportedOperationException();
+        boolean away = !now.isBefore(firstSeen.plusSeconds(5)) || !now.isBefore(secondSeen.plusSeconds(5));
+        return new RoomState(away ? "paused" : "playing", snapshot());
     }
 }

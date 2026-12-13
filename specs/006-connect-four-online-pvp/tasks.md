@@ -565,7 +565,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
     - `testplan.md` → DO-01 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
     - `contracts/openapi.yaml` → `syncOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
 
-- [ ] T086 [US2] /tdd 綠燈 DO-01 在 `connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 以明確時間輸入判定暫離邊界，不直接讀取機器時鐘（POST /api/online/rooms/{roomId}/sync `syncOnlineRoom`），依案例驗證綠燈（FR-009、US2 驗收情境 3）
+- [X] T086 [US2] /tdd 綠燈 DO-01 在 `connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 以明確時間輸入判定暫離邊界，不直接讀取機器時鐘（POST /api/online/rooms/{roomId}/sync `syncOnlineRoom`），依案例驗證綠燈（FR-009、US2 驗收情境 3）
   - **Must Read**
     - `testplan.md` → DO-01 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
     - `contracts/openapi.yaml` → `syncOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
