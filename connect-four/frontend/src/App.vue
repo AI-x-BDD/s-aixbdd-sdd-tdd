@@ -19,6 +19,12 @@ const mode = computed(() => modes[game.value?.mode])
 const names = computed(() => mode.value?.names)
 const activeParticipant = computed(() => robotTurn.value === null ? game.value?.nextParticipant : 'SECOND')
 const currentTurn = computed(() => robotTurn.value ?? game.value?.turnNumber)
+const resultText = computed(() => {
+  if (game.value?.result === 'DRAW') return '和局'
+  if (game.value?.result !== 'WIN') return ''
+  if (game.value.mode === 'ROBOT' && game.value.winner === 'FIRST') return '你獲勝'
+  return names.value[game.value.winner] + ' 獲勝'
+})
 
 async function startGame(mode) {
   if (busy.value) return
@@ -154,7 +160,7 @@ async function play(column) {
           </div>
         </section>
         <section v-if="game.result !== 'IN_PROGRESS'" class="result-card" aria-label="對局結果">
-          <h2 role="status">{{ game.result === 'DRAW' ? '和局' : game.mode === 'ROBOT' && game.winner === 'FIRST' ? '你獲勝' : names[game.winner] + ' 獲勝' }}</h2>
+          <h2 role="status">{{ resultText }}</h2>
           <button type="button" :disabled="!!busy" @click="startGame(game.mode)">再玩一局</button>
         </section>
         <button v-if="game.result === 'IN_PROGRESS'" type="button" :disabled="!!busy" @click="startGame(game.mode)">重新開始</button>
