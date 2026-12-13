@@ -1,14 +1,28 @@
 <script setup>
-import { nextTick, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 
-defineProps({
+const props = defineProps({
   cells: { type: Array, required: true },
   names: { type: Object, required: true },
   disabled: Boolean,
+  participant: { type: String, default: null },
 })
 
 defineEmits(['play'])
 const board = ref(null)
+const hoveredColumn = ref(null)
+const focusedColumn = ref(null)
+const activeColumn = computed(() => props.disabled ? null : focusedColumn.value ?? hoveredColumn.value)
+const landingRow = computed(() => {
+  const column = activeColumn.value
+  if (column === null) return -1
+  return props.cells.findLastIndex((row) => row[column - 1] === null)
+})
+
+function followPointer(column) {
+  focusedColumn.value = null
+  hoveredColumn.value = column
+}
 
 async function animateDrop({ row, column }) {
   await nextTick()
@@ -27,21 +41,37 @@ defineExpose({ animateDrop })
 
 <template>
   <div class="board-surface">
-  <div ref="board" class="board" role="grid" aria-label="四子棋棋盤">
-    <div v-for="(row, r) in cells" :key="r" class="board-row" role="row">
-      <div
-        v-for="(piece, c) in row"
-        :key="c"
-        class="cell"
-        role="gridcell"
-        :data-row="r + 1"
-        :data-column="c + 1"
-        :aria-label="`第 ${r + 1} 列第 ${c + 1} 欄，${names[piece] ?? '空位'}`"
-      >
-        <span v-if="piece" class="piece" :class="piece.toLowerCase()" aria-hidden="true"></span>
+    <div class="preview-strip">
+      <span
+        v-if="landingRow >= 0 && participant"
+        class="piece waiting-piece"
+        :class="participant.toLowerCase()"
+        :style="{ gridColumn: activeColumn }"
+        role="img"
+        :aria-label="`${names[participant]} 待落棋子`"
+      ></span>
+    </div>
+    <div ref="board" class="board" role="grid" aria-label="四子棋棋盤">
+      <div v-for="(row, r) in cells" :key="r" class="board-row" role="row">
+        <div
+          v-for="(piece, c) in row"
+          :key="c"
+          class="cell"
+          role="gridcell"
+          :data-row="r + 1"
+          :data-column="c + 1"
+          :aria-label="`第 ${r + 1} 列第 ${c + 1} 欄，${names[piece] ?? '空位'}`"
+        >
+          <span v-if="piece" class="piece" :class="piece.toLowerCase()" aria-hidden="true"></span>
+          <span
+            v-else-if="landingRow === r && activeColumn === c + 1"
+            class="landing-ring"
+            role="img"
+            aria-label="落點預覽"
+          ></span>
+        </div>
       </div>
     </div>
-  </div>
     <div class="column-controls" aria-label="選擇落子欄">
       <button
         v-for="column in 7"
@@ -49,6 +79,12 @@ defineExpose({ animateDrop })
         type="button"
         :aria-label="`第 ${column} 欄`"
         :disabled="disabled"
+        :class="{ preview: activeColumn === column }"
+        @pointerenter="hoveredColumn = column"
+        @pointermove="followPointer(column)"
+        @pointerleave="hoveredColumn = null"
+        @focus="focusedColumn = column"
+        @blur="focusedColumn = null"
         @click="$emit('play', column)"
       ><span>{{ column }}</span></button>
     </div>
@@ -61,6 +97,22 @@ defineExpose({ animateDrop })
   --board-padding: clamp(.55rem, 2vw, 1.4rem);
   position: relative;
   padding-bottom: 2.5rem;
+}
+.preview-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: center;
+  justify-items: center;
+  gap: var(--board-gap);
+  margin: 0 var(--board-padding);
+  height: clamp(1.5rem, 5vw, 3.4rem);
+}
+.waiting-piece { max-width: clamp(1.2rem, 4vw, 2.8rem); }
+.landing-ring {
+  width: 78%;
+  aspect-ratio: 1;
+  border: 2px dashed #f9f6ed;
+  border-radius: 50%;
 }
 .board {
   display: grid;
@@ -111,5 +163,6 @@ defineExpose({ animateDrop })
 }
 .column-controls button:not(:disabled):hover { background: transparent; }
 .column-controls button span { min-width: 2rem; padding: .15rem; border-radius: .4rem; }
+.column-controls button:not(:disabled).preview { background-color: rgba(242, 231, 217, 0.14); }
 .column-controls button:not(:disabled):hover span { background: #f2e7d9; }
 </style>

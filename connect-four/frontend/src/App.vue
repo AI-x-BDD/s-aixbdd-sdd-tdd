@@ -119,6 +119,7 @@ async function play(column) {
           ref="board"
           :cells="displayedBoard ?? game.board"
           :names="names"
+          :participant="game.nextParticipant"
           :disabled="!!busy || game.result !== 'IN_PROGRESS'"
           @play="play"
         />
