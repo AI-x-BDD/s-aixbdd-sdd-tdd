@@ -98,17 +98,17 @@ public final class OnlineRoomStore {
             byte[] tokenHash, Instant now) throws SQLException {
         try (var insert = connection.prepareStatement(
                 "INSERT INTO online_rooms (id, room_code, created_at) VALUES (?, ?, ?)")) {
-                insert.setString(1, roomId.toString());
-                insert.setString(2, roomCode);
-                insert.setObject(3, LocalDateTime.ofInstant(now, ZoneOffset.UTC));
-                try {
-                    insert.executeUpdate();
-                } catch (SQLException error) {
-                    if (isDuplicate(error)) {
-                        throw new RoomCodeTaken(error);
-                    }
-                    throw error;
+            insert.setString(1, roomId.toString());
+            insert.setString(2, roomCode);
+            insert.setObject(3, LocalDateTime.ofInstant(now, ZoneOffset.UTC));
+            try {
+                insert.executeUpdate();
+            } catch (SQLException error) {
+                if (isDuplicate(error)) {
+                    throw new RoomCodeTaken(error);
                 }
+                throw error;
+            }
         }
         insertMember(connection, roomId, hostId, nickname, Seat.A, tokenHash, now);
     }
