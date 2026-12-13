@@ -31,7 +31,9 @@ public final class OnlineRoomStore {
         A, B
     }
 
-    public record Member(UUID id, String nickname, Seat seat, boolean ready) {}
+    public record Member(UUID id, String nickname, Seat seat, boolean ready) {
+        public Instant lastSeenAt() { throw new UnsupportedOperationException(); }
+    }
 
     public record Room(UUID id, String code, long revision, String status, List<Member> members) {}
     public record SavedGame(UUID id, UUID firstMemberId, List<Move> moves) {

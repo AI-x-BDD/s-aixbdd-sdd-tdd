@@ -502,7 +502,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
 
 ### 資料庫（D2、D3）
 
-- [ ] T076 [US2] /tdd 紅燈 DB-03 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomStoreIT.java` 寫「重啟後保留已提交的落子」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-011、FR-015、SC-004、US2 驗收情境 5）
+- [X] T076 [US2] /tdd 紅燈 DB-03 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomStoreIT.java` 寫「重啟後保留已提交的落子」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-011、FR-015、SC-004、US2 驗收情境 5）
   - **Must Read**
     - `testplan.md` → DB-03 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
 

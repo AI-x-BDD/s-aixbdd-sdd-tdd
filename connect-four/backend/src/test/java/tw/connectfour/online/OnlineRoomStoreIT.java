@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Instant;
+import java.time.Duration;
+import tw.connectfour.service.OnlineRoomService;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CyclicBarrier;
@@ -125,5 +127,47 @@ class OnlineRoomStoreIT {
 
     private static byte[] tokenHash(String text) throws Exception {
         return MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8));
+    }
+
+    @Test
+    @DisplayName("DB-03 重啟後保留已提交的落子")
+    void restartRetainsCommittedMove() throws Exception {
+        // Arrange
+        var service = application.getBean(OnlineRoomService.class);
+        String host = "Bearer " + "A".repeat(43);
+        String guest = "Bearer " + "B".repeat(43);
+        var room = service.create(host, UUID.randomUUID(), "小林").room();
+        var joined = service.join(guest, UUID.randomUUID(), room.roomCode(), "小周").room();
+        service.ready(host, room.id(), UUID.randomUUID());
+        var game = service.ready(guest, room.id(), UUID.randomUUID()).room().game();
+        service.play(host, room.id(), UUID.randomUUID(), game.id(), 1, 4);
+
+        // Act
+        application.close();
+        environment.advance(Duration.ofSeconds(2));
+        application = environment.startHttp();
+        var store = new OnlineRoomStore(environment::connect);
+        var seats = store.members(room.id());
+        var restarted = application.getBean(OnlineRoomService.class);
+        var first = restarted.sync(host, room.id());
+        var second = restarted.sync(guest, room.id());
+
+        // Assert
+        assertThat(store.moves(game.id())).containsExactly(new Move(game.id(), 1, 4));
+        assertThat(first.youMemberId()).isEqualTo(room.youMemberId());
+        assertThat(second.youMemberId()).isEqualTo(joined.youMemberId());
+        var board = new String[6][7];
+        board[5][3] = "a";
+        for (var restored : List.of(first, second)) {
+            assertThat(restored.id()).isEqualTo(room.id());
+            assertThat(restored.roomCode()).isEqualTo(room.roomCode());
+            assertThat(restored.members()).extracting(OnlineRoomService.RoomMember::id)
+                    .containsExactly(room.youMemberId(), joined.youMemberId());
+            assertThat(restored.game().id()).isEqualTo(game.id());
+            assertThat(restored.game().board()).isDeepEqualTo(board);
+            assertThat(restored.game().turnNumber()).isEqualTo(2);
+            assertThat(restored.game().currentMemberId()).isEqualTo(joined.youMemberId());
+        }
+        assertThat(seats).extracting(OnlineRoomStore.Member::lastSeenAt).containsExactly(NOW, NOW);
     }
 }
