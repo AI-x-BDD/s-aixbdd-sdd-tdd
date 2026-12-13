@@ -462,7 +462,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
     - `research.md` → §2 — Why：依身分、REST 回覆或同步次序實作
     - `plan.md` → Source Code — Why：確認線上 UI 與共用棋盤、既有模式的邊界
 
-- [ ] T071 [US1] /tdd 重構 FE-01 整理 `connect-four/frontend/e2e/online/online-game.spec.js` 與 `connect-four/frontend/src/App.vue`、`connect-four/frontend/src/components/OnlineRoom.vue`、`connect-four/frontend/src/onlineGameApi.js` 的本案變更，維持所有測試通過（FR-001、FR-003、FR-004、FR-006、SC-001、US1 驗收情境 1、3、4、6）
+- [X] T071 [US1] /tdd 重構 FE-01 整理 `connect-four/frontend/e2e/online/online-game.spec.js` 與 `connect-four/frontend/src/App.vue`、`connect-four/frontend/src/components/OnlineRoom.vue`、`connect-four/frontend/src/onlineGameApi.js` 的本案變更，維持所有測試通過（FR-001、FR-003、FR-004、FR-006、SC-001、US1 驗收情境 1、3、4、6）
   - **Must Read**
     - `testplan.md` → FE-01 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
 

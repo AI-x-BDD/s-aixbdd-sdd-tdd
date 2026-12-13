@@ -113,53 +113,55 @@ async function play(column) {
 </script>
 
 <template>
-  <section class="mode-menu">
-    <h1>線上雙人</h1>
-    <p v-if="error" role="alert">{{ error }}</p>
-    <template v-if="!room">
-      <div class="online-actions">
-        <button type="button" :aria-pressed="entering === 'create'" :disabled="busy" @click="entering = 'create'">開房</button>
-        <button type="button" :aria-pressed="entering === 'join'" :disabled="busy" @click="entering = 'join'">加入</button>
-      </div>
-      <form class="online-form" @submit.prevent="enter">
-        <label>暱稱 <input v-model="nickname" required maxlength="255"></label>
-        <label v-if="entering === 'join'">房碼 <input v-model.trim="invitation" required maxlength="16"></label>
-        <button type="submit" :disabled="busy">{{ entering === 'join' ? '加入房間' : '建立房間' }}</button>
-        <p v-if="busy" role="status">連線處理中…</p>
-      </form>
-    </template>
-    <template v-else>
-      <p>房碼 <strong data-testid="room-code">{{ room.roomCode }}</strong></p>
-      <section aria-label="房間玩家">
-        <ul class="online-members">
-          <li v-for="member in room.members" :key="member.id">{{ member.nickname }}</li>
-        </ul>
-      </section>
-      <p v-if="room.members.length === 1" role="status">等待對手加入</p>
-      <template v-else-if="!game">
-        <h2>準備大廳</h2>
-        <p v-if="me?.ready" role="status">等待對手準備</p>
-        <button type="button" :disabled="busy || me?.ready" @click="ready">準備</button>
+  <section :class="game ? 'online-match' : 'mode-menu'">
+    <div class="online-details">
+      <h1>線上雙人</h1>
+      <p v-if="error" role="alert">{{ error }}</p>
+      <template v-if="!room">
+        <div class="online-actions">
+          <button type="button" :aria-pressed="entering === 'create'" :disabled="busy" @click="entering = 'create'">開房</button>
+          <button type="button" :aria-pressed="entering === 'join'" :disabled="busy" @click="entering = 'join'">加入</button>
+        </div>
+        <form class="online-form" @submit.prevent="enter">
+          <label>暱稱 <input v-model="nickname" required maxlength="255"></label>
+          <label v-if="entering === 'join'">房碼 <input v-model.trim="invitation" required maxlength="16"></label>
+          <button type="submit" :disabled="busy">{{ entering === 'join' ? '加入房間' : '建立房間' }}</button>
+          <p v-if="busy" role="status">連線處理中…</p>
+        </form>
       </template>
       <template v-else>
-        <p v-if="game.turnNumber">
-          <strong data-testid="online-turn">{{ myTurn ? '輪到你' : '輪到對手' }}</strong>
-          <span class="hand">第 {{ game.turnNumber }} 手</span>
-        </p>
-        <p v-if="submittingMove" role="status">正在確認落子…</p>
-        <GameBoard ref="board" :cells="cells" :names="names" :disabled="busy || !myTurn"
-          :participant="myTurn ? pieceForSeat(me.assignedSeat) : null" @play="play" />
-        <section v-if="game.result" class="online-result" aria-label="對局結果" role="region">
-          <template v-if="game.result === 'connect_four'">
-            <h2>{{ winner?.id === me?.id ? '你贏了' : '對手獲勝' }}</h2>
-            <p>{{ winner?.nickname }}完成連四</p>
-          </template>
-          <h2 v-else-if="game.result === 'draw'">和局</h2>
+        <p>房碼 <strong data-testid="room-code">{{ room.roomCode }}</strong></p>
+        <section aria-label="房間玩家">
+          <ul class="online-members">
+            <li v-for="member in room.members" :key="member.id">{{ member.nickname }}</li>
+          </ul>
         </section>
+        <p v-if="room.members.length === 1" role="status">等待對手加入</p>
+        <template v-else-if="!game">
+          <h2>準備大廳</h2>
+          <p v-if="me?.ready" role="status">等待對手準備</p>
+          <button type="button" :disabled="busy || me?.ready" @click="ready">準備</button>
+        </template>
+          <section v-else-if="game.result" class="online-result" aria-label="對局結果" role="region">
+            <template v-if="game.result === 'connect_four'">
+              <h2>{{ winner?.id === me?.id ? '你贏了' : '對手獲勝' }}</h2>
+              <p>{{ winner?.nickname }}完成連四</p>
+            </template>
+            <h2 v-else-if="game.result === 'draw'">和局</h2>
+          </section>
       </template>
-    </template>
-    <button v-if="!room || game?.result" type="button" :disabled="busy"
-      @click="$emit('back')">返回選擇模式</button>
+      <button v-if="!room || game?.result" type="button" :disabled="busy"
+        @click="$emit('back')">返回選擇模式</button>
+    </div>
+    <div v-if="game" class="online-board">
+      <p v-if="game.turnNumber">
+        <strong data-testid="online-turn">{{ myTurn ? '輪到你' : '輪到對手' }}</strong>
+        <span class="hand">第 {{ game.turnNumber }} 手</span>
+      </p>
+      <p v-if="submittingMove" role="status">正在確認落子…</p>
+      <GameBoard ref="board" :cells="cells" :names="names" :disabled="busy || !myTurn"
+        :participant="myTurn ? pieceForSeat(me.assignedSeat) : null" @play="play" />
+    </div>
   </section>
 </template>
 
@@ -177,6 +179,12 @@ async function play(column) {
 .online-actions { display: flex; gap: .5rem; }
 .online-actions [aria-pressed="true"] { background: #e8eee2; border-color: #364636; }
 .online-members { display: flex; gap: 1rem; padding-inline-start: 0; list-style: none; }
+.online-match { display: grid; grid-template: "board details" / minmax(0, 1fr) minmax(12rem, 16rem); gap: 1.5rem; }
+.online-details { grid-area: details; }
+.online-board { grid-area: board; min-width: 0; }
+@media (max-width: 680px) {
+  .online-match { grid-template: "board" "details" / minmax(0, 1fr); gap: 1rem; }
+}
 .hand { margin-inline-start: .75rem; }
 .online-result { background: #e8eee2; border-radius: .5rem; margin-block: 1rem; padding: .75rem; }
 .online-result h2, .online-result p { margin: .25rem 0; }
