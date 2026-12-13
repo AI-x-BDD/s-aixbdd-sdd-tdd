@@ -11,8 +11,12 @@ import java.net.http.HttpResponse;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.util.Base64;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -35,6 +39,43 @@ class OnlineRoomHttpIT {
         application = environment.startHttp();
         origin = URI.create("http://127.0.0.1:" + application.getEnvironment().getProperty("local.server.port"));
         client = HttpClient.newHttpClient();
+    }
+
+    @Test
+    @DisplayName("BE-04 最後一席只有一位訪客能加入")
+    void onlyOneConcurrentGuestJoinsTheRemainingSeat() throws Exception {
+        // 準備
+        var room = createRoom(credential(), "小林");
+        String code = room.required("roomCode").asText();
+        var start = new CyclicBarrier(2);
+
+        // 執行
+        List<HttpResponse<String>> results;
+        try (var workers = Executors.newFixedThreadPool(2);
+                var firstClient = HttpClient.newHttpClient();
+                var secondClient = HttpClient.newHttpClient()) {
+            var first = workers.submit(() -> {
+                start.await(5, TimeUnit.SECONDS);
+                return post(firstClient, ROOMS + "/join", credential(),
+                        Map.of("roomCode", code, "nickname", "小周", "operationId", UUID.randomUUID()));
+            });
+            var second = workers.submit(() -> {
+                start.await(5, TimeUnit.SECONDS);
+                return post(secondClient, ROOMS + "/join", credential(),
+                        Map.of("roomCode", code, "nickname", "小張", "operationId", UUID.randomUUID()));
+            });
+            results = List.of(first.get(15, TimeUnit.SECONDS), second.get(15, TimeUnit.SECONDS));
+        }
+
+        // 驗證
+        assertThat(results).extracting(HttpResponse::statusCode).containsExactlyInAnyOrder(200, 409);
+        var accepted = results.stream().filter(response -> response.statusCode() == 200).findFirst().orElseThrow();
+        var rejected = results.stream().filter(response -> response.statusCode() == 409).findFirst().orElseThrow();
+        var joined = JSON.readTree(accepted.body()).required("room");
+        assertThat(joined.required("id")).isEqualTo(room.required("id"));
+        assertThat(joined.required("members").size()).isEqualTo(2);
+        assertThat(joined.at("/members/0")).isEqualTo(room.at("/members/0"));
+        assertThat(JSON.readTree(rejected.body()).required("code").asText()).isEqualTo("ROOM_FULL");
     }
 
     @AfterAll
@@ -129,13 +170,18 @@ class OnlineRoomHttpIT {
     }
 
     private static HttpResponse<String> post(String path, String credential, Map<String, Object> body) throws Exception {
+        return post(client, path, credential, body);
+    }
+
+    private static HttpResponse<String> post(HttpClient http, String path, String credential,
+            Map<String, Object> body) throws Exception {
         var request = HttpRequest.newBuilder(origin.resolve(path))
                 .timeout(Duration.ofSeconds(10))
                 .header("Authorization", "Bearer " + credential)
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(body)))
                 .build();
-        return client.send(request, HttpResponse.BodyHandlers.ofString());
+        return http.send(request, HttpResponse.BodyHandlers.ofString());
     }
 
     private static String credential() {
