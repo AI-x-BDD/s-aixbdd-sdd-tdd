@@ -8,6 +8,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Duration;
@@ -958,5 +959,34 @@ class OnlineRoomHttpIT {
         assertThat(JSON.readTree(left.body()).required("room").isNull()).isTrue();
         assertThat(joined.statusCode()).isEqualTo(404);
         assertThat(JSON.readTree(joined.body()).required("code").asText()).isEqualTo("ROOM_NOT_FOUND");
+    }
+
+    @Test
+    @DisplayName("BE-30 第三人無法讀寫房內訊息")
+    void outsiderCannotAccessRoomMessages() throws Exception {
+        // Arrange 準備已有訊息的雙席房
+        var pair = createPair();
+        var outsider = credential();
+        var roomId = UUID.fromString(pair.room().required("id").asText());
+        var hostToken = MessageDigest.getInstance("SHA-256").digest(Base64.getUrlDecoder().decode(pair.host()));
+        var store = new OnlineRoomStore(environment::connect);
+        store.sendMessage(roomId, hostToken, UUID.randomUUID(), hostToken, "你好", application.getBean(Clock.class).instant()).orElseThrow();
+
+        // Act 房外訪客嘗試同步與送出
+        var read = post(pair.path() + "/sync", outsider, Map.of());
+        var sent = post(pair.path() + "/messages", outsider,
+                Map.of("operationId", UUID.randomUUID(), "body", "我在外面"));
+        var memberView = sync(pair, pair.host());
+
+        // Assert 兩次拒絕均無房間資料，房內原訊息仍是唯一一則
+        for (var response : List.of(read, sent)) {
+            assertThat(response.statusCode()).isEqualTo(404);
+            var error = JSON.readTree(response.body());
+            assertThat(error.required("code").asText()).isEqualTo("ROOM_NOT_FOUND");
+            assertThat(error.size()).isEqualTo(2);
+            assertThat(error.required("message").asText()).doesNotContain("你好");
+        }
+        assertThat(memberView.required("messages")).singleElement()
+                .satisfies(message -> assertThat(message.required("body").asText()).isEqualTo("你好"));
     }
 }

@@ -784,7 +784,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
 
 ### 後端（B3、B7）
 
-- [ ] T121 [US3] /tdd 紅燈 BE-30 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「第三人無法讀寫房內訊息」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-013、FR-016、SC-005、US3 驗收情境 2）
+- [X] T121 [US3] /tdd 紅燈 BE-30 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「第三人無法讀寫房內訊息」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-013、FR-016、SC-005、US3 驗收情境 2）
   - **Must Read**
     - `testplan.md` → BE-30 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
     - `contracts/openapi.yaml` → `syncOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
