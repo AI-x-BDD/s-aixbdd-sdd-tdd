@@ -378,7 +378,7 @@ async function play(column) {
         <p v-else-if="!game.result && game.turnNumber">
           <strong data-testid="online-turn">{{ myTurn ? '輪到你' : '輪到對手' }}</strong>・<span>第 {{ game.turnNumber }} 手</span>
         </p>
-        <p v-if="moveError && !game.result" role="alert">{{ moveError }}</p>
+        <p v-if="moveError && !game.result && !reconnecting && room.status !== 'paused'" role="alert">{{ moveError }}</p>
         <p v-if="submittingMove" role="status">正在確認落子…</p>
       </div>
       <GameBoard ref="board" :cells="cells" :names="names" :disabled="busy || !!notice || reconnecting || animating || !myTurn"
@@ -411,10 +411,11 @@ dialog p { margin-top: 0; }
 .online-match { display: grid; grid-template: "board details" / minmax(0, 1fr) minmax(12rem, 16rem); gap: 1.5rem; }
 .online-details { grid-area: details; }
 .turn-status {
-  min-height: 5.5rem;
+  height: 5.5rem;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: safe center;
   gap: .25rem;
   overflow-wrap: anywhere;
 }
