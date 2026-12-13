@@ -8,12 +8,12 @@ try {
   // 儲存空間不可用時，沿用分頁內的選擇。
 }
 
-export function toggleSound() {
+export function toggleSound(createContext, save) {
   muted.value = !muted.value
   if (muted.value) silence()
-  else enableAudio()
+  else enableAudio(createContext)
   try {
-    localStorage.setItem(key, String(muted.value))
+    save(key, String(muted.value))
   } catch {
     // 私密模式可能限制寫入。
   }
@@ -22,17 +22,28 @@ export function toggleSound() {
 let context
 const active = new Set()
 
-export function enableAudio() {
+export function enableAudio(createContext) {
   if (muted.value) return
   try {
-    context ??= new AudioContext()
+    context ??= createContext()
     if (context.state === 'suspended') context.resume().catch(() => {})
   } catch {
     // 裝置可能拒絕建立音訊，仍讓操作繼續。
   }
 }
 
+let generation = 0
+
+export function beginDrop() {
+  const current = generation
+  const enabled = !muted.value
+  return (bottom, force) => {
+    if (enabled && current === generation) impact(bottom, force)
+  }
+}
+
 export function silence() {
+  generation++
   for (const source of active) source.stop()
   active.clear()
 }
@@ -71,7 +82,7 @@ export function slide(duration) {
   })
 }
 
-export function impact(bottom, force) {
+function impact(bottom, force) {
   // 短促的塑膠敲擊，疊子較高，空腔底部的低頻衰減較慢。
   const pitch = bottom ? 245 : 435
   const decay = bottom ? 32 : 52

@@ -1,7 +1,7 @@
 <script setup>
 import { computed, nextTick, onUnmounted, ref } from 'vue'
 
-import { slide, impact, silence } from '../dropAudio.js'
+import { slide, beginDrop, silence } from '../dropAudio.js'
 
 const props = defineProps({
   cells: { type: Array, required: true },
@@ -51,6 +51,7 @@ async function animateDrop({ row, column }) {
   if (!board.value) return
   const piece = board.value.querySelector(`[data-row="${row}"][data-column="${column}"] .piece`)
   const rise = piece.getBoundingClientRect().top - board.value.getBoundingClientRect().top + piece.offsetHeight
+  const impact = beginDrop()
   const force = Math.sqrt(row / props.cells.length)
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     impact(row === props.cells.length, force)

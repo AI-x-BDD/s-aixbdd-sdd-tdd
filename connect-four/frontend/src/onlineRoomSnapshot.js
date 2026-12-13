@@ -6,7 +6,11 @@ export function mergeOnlineRoomSnapshot(current, incoming) {
 
 export function newOnlineMove(previous, current) {
   const game = current?.game
-  if (!previous?.game || previous.status !== 'playing' || game?.id !== previous.game.id ||
-      game.moveCount !== previous.game.moveCount + 1 || !game.lastMove) return null
+  if (!game?.lastMove || !previous || previous.id !== current.id) return null
+  // 準備完成到第一次輪詢之間，對手可能已經落子。
+  const opening = previous.status === 'waiting' && current.status === 'playing' && game.moveCount === 1
+  const next = previous.status === 'playing' && previous.game?.id === game.id &&
+    game.moveCount === previous.game.moveCount + 1
+  if (!opening && !next) return null
   return { row: game.lastMove.rowNumber, column: game.lastMove.columnNumber }
 }

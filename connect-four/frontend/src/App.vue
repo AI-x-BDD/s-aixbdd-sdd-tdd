@@ -7,6 +7,9 @@ import { createGameApi } from './gameApi.js'
 
 import { enableAudio, muted, toggleSound } from './dropAudio.js'
 
+const createContext = () => new AudioContext()
+const savePreference = (key, value) => localStorage.setItem(key, value)
+
 const api = createGameApi(window.fetch.bind(window))
 const game = ref(null)
 const onlineEnabled = ['online', 'online-e2e'].includes(import.meta.env.MODE)
@@ -125,12 +128,12 @@ async function play(column) {
 </script>
 
 <template>
-  <main class="shell" @click.capture="enableAudio">
+  <main class="shell" @click.capture="enableAudio(createContext)">
     <header class="masthead">
       <span class="brand"><span aria-hidden="true" class="mark"></span>CONNECT FOUR</span>
       <div v-if="game || online" class="game-tools">
         <span class="mode">{{ online ? '線上雙人' : '訪客對局' }}</span>
-        <button type="button" class="sound" @click="toggleSound">
+        <button type="button" class="sound" @click="toggleSound(createContext, savePreference)">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 9h4l5-4v14l-5-4H3z" />

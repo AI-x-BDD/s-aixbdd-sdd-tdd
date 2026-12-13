@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onUnmounted, ref } from 'vue'
+import { computed, nextTick, onUnmounted, ref } from 'vue'
 import GameBoard from './GameBoard.vue'
 import OnlineChat from './OnlineChat.vue'
 import { pendingEntry, saveEntry, onlineCredential, savedOnlineRoom, rememberRoom, forgetRoom, onlineRequest, onlineCommand } from '../onlineGameApi.js'
@@ -110,11 +110,12 @@ async function presentRoom(incoming) {
   const previous = room.value
   room.value = mergeOnlineRoomSnapshot(previous, incoming)
   const move = !reconnecting.value && newOnlineMove(previous, room.value)
-  if (!move || !board.value) return
+  if (!move) return
   submittingMove.value = false
   animating.value = true
   try {
-    await board.value.animateDrop(move)
+    await nextTick()
+    await board.value?.animateDrop(move)
   } finally {
     animating.value = false
   }
