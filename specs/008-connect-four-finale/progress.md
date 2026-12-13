@@ -11,3 +11,4 @@
 - Step 5a　collect_coverage.py 核對 9/9，零 CRITICAL。review_base d8731fb7f3f465a62cfb4e963e84ddc885cf10aa。下一項 T001。
 - T001　UNIT-01 首跑兩斜線與交會紅燈，三個空集合案例首次通過。
 - T002　四方向集合通過七項測試，暫移下降斜線如期失敗，還原 SHA256 95bb4825 後重驗全過。
+- T003　UNIT-01 無需再重構，沿用原版七項單元驗證。

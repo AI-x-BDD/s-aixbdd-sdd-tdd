@@ -72,7 +72,7 @@ description: "Task list for 終局提醒 implementation"
     - `testplan.md` → UNIT-01 — Why：依具體步驟和輸出驗證
     - `ui/plan.md` → §3.3、§4、§5 — Why：沿用操作與狀態文字
 
-- [ ] T003 [US1] /tdd 重構 UNIT-01 檢查 `connect-four/frontend/src/winningCells.js` 與 `connect-four/frontend/test/winningCells.test.js` 的重複邏輯，保持測試通過（FR-002）
+- [X] T003 [US1] /tdd 重構 UNIT-01 檢查 `connect-four/frontend/src/winningCells.js` 與 `connect-four/frontend/test/winningCells.test.js` 的重複邏輯，保持測試通過（FR-002）
   - **Must Read**
     - `testplan.md` → UNIT-01 — Why：依具體步驟和輸出驗證
     - `ui/plan.md` → §3.3、§4、§5 — Why：沿用操作與狀態文字
