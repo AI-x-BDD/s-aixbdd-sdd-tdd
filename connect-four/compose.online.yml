@@ -1,0 +1,38 @@
+name: connect-four-online
+
+services:
+  mysql-dev:
+    image: mysql:8.4
+    profiles: [dev]
+    environment:
+      MYSQL_DATABASE: connect_four_dev
+      MYSQL_USER: connect_four
+      MYSQL_PASSWORD: ${CONNECT_FOUR_DEV_DB_PASSWORD:-connect_four_dev_local}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    ports:
+      - "127.0.0.1:3308:3306"
+    volumes:
+      - mysql-dev:/var/lib/mysql
+    healthcheck: &mysql-healthcheck
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql --protocol=TCP -h 127.0.0.1 -u \"$$MYSQL_USER\" \"$$MYSQL_DATABASE\" -Nse 'SELECT 1'"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  mysql-e2e:
+    image: mysql:8.4
+    profiles: [e2e]
+    environment:
+      MYSQL_DATABASE: connect_four_e2e
+      MYSQL_USER: connect_four
+      MYSQL_PASSWORD: ${CONNECT_FOUR_E2E_DB_PASSWORD:-connect_four_e2e_local}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    ports:
+      - "127.0.0.1:3309:3306"
+    volumes:
+      - mysql-e2e:/var/lib/mysql
+    healthcheck: *mysql-healthcheck
+
+volumes:
+  mysql-dev:
+  mysql-e2e:

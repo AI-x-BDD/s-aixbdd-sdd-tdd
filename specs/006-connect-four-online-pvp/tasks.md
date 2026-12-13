@@ -61,7 +61,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
   - **Must Read**
     - `research.md` → §1、§3、§5 — Why：依既有版本配置線上相依、測試 profile 與覆蓋率
 
-- [ ] T002 [非 TDD] 在 `connect-four/compose.online.yml` 定義開發與 E2E 中可分開啟動的 MySQL 8.4，查驗 3308、3309 與兩個資料卷；在 `connect-four/.gitignore` 確認忽略資料與測試輸出（research §3、§5）。原因：資料庫執行環境設定
+- [X] T002 [非 TDD] 在 `connect-four/compose.online.yml` 定義開發與 E2E 中可分開啟動的 MySQL 8.4，查驗 3308、3309 與兩個資料卷；在 `connect-four/.gitignore` 確認忽略資料與測試輸出（research §3、§5）。原因：資料庫執行環境設定
   - **Must Read**
     - `research.md` → §3、§5 — Why：MySQL 版本、專用埠和資料隔離
 
