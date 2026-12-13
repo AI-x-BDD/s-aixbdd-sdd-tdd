@@ -160,6 +160,8 @@ public class OnlineRoomService {
                     snapshot(played.room(), played.memberId(), played.game()));
         } catch (OnlineRoom.StaleTurn error) {
             throw new Rejected(409, "STALE_TURN", "棋盤已更新，請再選欄");
+        } catch (OperationMismatch error) {
+            throw new Rejected(409, "OPERATION_MISMATCH", "操作識別值已用於不同輸入。");
         } catch (SQLException error) {
             throw new IllegalStateException("無法儲存線上落子", error);
         }
