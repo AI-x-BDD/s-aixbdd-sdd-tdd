@@ -156,3 +156,29 @@ test('FE-04 關頁後從選單重新進入', async ({ page, context }) => {
   await expect(reopened.getByRole('button', { name: '與機器人對戰' })).toBeVisible()
   await expect(reopened.getByRole('button', { name: '雙人對戰' })).toBeVisible()
 })
+
+test('FE-05 滿盤無連四時顯示和局', async ({ page }) => {
+  // Arrange 準備
+  await openLocalGame(page)
+  const columns = [
+    6, 3, 3, 4, 5, 7, 1, 7, 7, 2, 2, 6, 5, 3, 5, 7, 7, 1, 7, 5, 2,
+    1, 5, 3, 6, 5, 1, 3, 2, 1, 1, 4, 6, 6, 6, 4, 3, 2, 4, 2, 4, 4,
+  ]
+
+  // Act 執行
+  for (const column of columns) {
+    await columnButton(page, column).click()
+  }
+
+  // Assert 驗證
+  const rows = ['ABABBAA', 'BBBAABA', 'AABABAB', 'BABBAAA', 'BAABABB', 'ABBBAAB']
+  await expect(emptyCells(page)).toHaveCount(0)
+  for (const [row, pieces] of rows.entries()) {
+    await expect(board(page).getByRole('row').nth(row).getByRole('gridcell')).toHaveCount(7)
+    for (const [column, participant] of [...pieces].entries()) {
+      const name = `第 ${row + 1} 列第 ${column + 1} 欄，玩家 ${participant}`
+      await expect(board(page).getByRole('gridcell', { name })).toBeVisible()
+    }
+  }
+  await expect(page.getByRole('region', { name: '對局結果' })).toContainText('和局')
+})
