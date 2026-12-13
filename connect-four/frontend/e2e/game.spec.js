@@ -20,7 +20,8 @@ async function expectPlayInstructions(page) {
 }
 
 for (const mode of ['雙人對戰', '與機器人對戰']) {
-  test(`QA-03 ${mode} 的桌面與手機版面`, async ({ page }) => {
+  const layoutCase = mode === '雙人對戰' ? 'FE-01' : 'FE-06'
+  test(`${layoutCase} QA-03 ${mode} 的桌面與手機版面`, async ({ page }) => {
     await page.goto('/')
     await page.getByRole('button', { name: mode }).click()
     await expect(board(page)).toBeVisible()

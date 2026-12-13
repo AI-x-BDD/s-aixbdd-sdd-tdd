@@ -920,7 +920,7 @@ description: "四子棋線上雙人對戰實作任務清單"
 
 **Purpose**: 處理 `convergence.md` 第 2 輪的附加任務（G14、G15、G16、G17、G18、G19、G20、G21、G22、G23、G24、G25）
 
-- [ ] T132 [非 TDD] 依模式標示版面測試案例編號。修改 `connect-four/frontend/e2e/game.spec.js`（FR-004、G14）。原因：convergence 缺口
+- [X] T132 [非 TDD] 依模式標示版面測試案例編號。修改 `connect-four/frontend/e2e/game.spec.js`（FR-004、G14）。原因：convergence 缺口
   - **Must Read**
     - `convergence.md` → G14 — Why：game.spec.js 的處理位置與剩餘工作，依模式標示版面測試案例編號
     - `ui/plan.md` → §2 — Why：核對該項上游規則與驗收範圍
