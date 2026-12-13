@@ -62,7 +62,7 @@ description: "Task list for 終局提醒 implementation"
 
 ### 前端（F1）
 
-- [ ] T001 [US1] /tdd 紅燈 UNIT-01 在 `connect-four/frontend/test/winningCells.test.js` 驗證查詢四方向連線及多線交會的格子，確認行為缺口（FR-002）
+- [X] T001 [US1] /tdd 紅燈 UNIT-01 在 `connect-four/frontend/test/winningCells.test.js` 驗證查詢四方向連線及多線交會的格子，確認行為缺口（FR-002）
   - **Must Read**
     - `testplan.md` → UNIT-01 — Why：依具體步驟和輸出驗證
     - `ui/plan.md` → §3.3、§4、§5 — Why：沿用操作與狀態文字

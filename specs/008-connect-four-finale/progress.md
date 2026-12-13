@@ -8,3 +8,5 @@
 - Step 3　plan.md 與 spec.md 以 grep -oE '(FR|NFR|SC)-[0-9]+'、sort -u 再逐項 grep 雙向核對，9/9。Wave 1 委派 F1、F2，使用既有桌遊色系。
 - Step 4　V1 Step 4 逐項自查，見 decisions.md。check_testplan.py --spec spec.md --testplan testplan.md 退出 0，findings 空。代理確認，未經使用者驗證。
 - Step 5　check_tasks.py --spec-dir 008 tasks.md 退出 0。10 項任務，無 issues、warnings。隔離 mysql-e2e 已由 Compose 啟動並回報健康。接續 5a。
+- Step 5a　collect_coverage.py 核對 9/9，零 CRITICAL。review_base d8731fb7f3f465a62cfb4e963e84ddc885cf10aa。下一項 T001。
+- T001　UNIT-01 首跑兩斜線與交會紅燈，三個空集合案例首次通過。
