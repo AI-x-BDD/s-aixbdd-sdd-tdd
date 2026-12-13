@@ -955,7 +955,7 @@ description: "四子棋線上雙人對戰實作任務清單"
     - `convergence.md` → G20 — Why：App.vue 的處理位置與剩餘工作，依明確拒絕原因保留輸入並提供恢復操作
     - `ui/plan.md` → §3.3、§4、§5 — Why：核對該項上游規則與驗收範圍
     - `spec.md` → FR-011、FR-016 — Why：確認適用行為
-- [ ] T139 [非 TDD] 標示雙席身分、準備狀態與先後手。修改 `connect-four/frontend/src/components/OnlineRoom.vue`、`connect-four/frontend/e2e/online/online-game.spec.js`（FR-003、FR-004、G21）。原因：convergence 缺口
+- [X] T139 [非 TDD] 標示雙席身分、準備狀態與先後手。修改 `connect-four/frontend/src/components/OnlineRoom.vue`、`connect-four/frontend/e2e/online/online-game.spec.js`（FR-003、FR-004、G21）。原因：convergence 缺口
   - **Must Read**
     - `convergence.md` → G21 — Why：OnlineRoom.vue 的處理位置與剩餘工作，標示雙席身分、準備狀態與先後手
     - `ui/plan.md` → §4 — Why：核對該項上游規則與驗收範圍

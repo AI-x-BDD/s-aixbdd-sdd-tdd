@@ -41,6 +41,10 @@ const me = computed(() => room.value?.members.find((member) => member.id === roo
 const first = computed(() => room.value?.members.find((member) => member.id === game.value?.firstMemberId))
 const second = computed(() => room.value?.members.find((member) => member.id !== game.value?.firstMemberId))
 const myTurn = computed(() => room.value?.status === 'playing' && game.value?.currentMemberId === me.value?.id)
+const seats = computed(() => ['a', 'b'].map(id => ({
+  label: id.toUpperCase() + ' 席',
+  member: room.value.members.find(member => member.assignedSeat === id),
+})))
 const names = computed(() => ({ FIRST: first.value?.nickname, SECOND: second.value?.nickname }))
 const winner = computed(() => room.value?.members.find((member) => member.id === game.value?.winnerMemberId))
 
@@ -288,7 +292,15 @@ async function play(column) {
         <p>房碼 <strong data-testid="room-code">{{ room.roomCode }}</strong></p>
         <section aria-label="房間玩家">
           <ul class="online-members">
-            <li v-for="member in room.members" :key="member.id">{{ member.nickname }}</li>
+            <li v-for="{ label, member } in seats" :key="label" :class="{ own: member && member.id === me.id }">
+              <small>{{ label }}</small>
+              <template v-if="member">
+                <strong>{{ member.nickname }}</strong><span v-if="member.id === me.id">（你）</span>
+                <p v-if="game">{{ member.id === game.firstMemberId ? '先手' : '後手' }}</p>
+                <p v-else>{{ member.ready ? '已準備' : '未準備' }}</p>
+              </template>
+              <span v-else>空位</span>
+            </li>
           </ul>
         </section>
         <p v-if="room.members.length === 1" role="status">等待對手加入</p>
@@ -360,7 +372,11 @@ dialog p { margin-top: 0; }
 }
 .online-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .online-actions [aria-pressed="true"] { background: #e8eee2; border-color: #364636; }
-.online-members { display: flex; gap: 1rem; padding-inline-start: 0; list-style: none; }
+.online-members { display: grid; gap: .5rem; padding: 0; list-style: none; }
+.online-members li { padding: .65rem .85rem; background: #f9f6ed; border: 1px solid #d7d0c0; border-radius: .75rem; overflow-wrap: anywhere; }
+.online-members .own { border-color: #ad8068; background: #f2e7d9; }
+.online-members small { margin-right: .6rem; color: #5d6456; }
+.online-members p { margin: .25rem 0 0; font-size: .9rem; }
 .online-match { display: grid; grid-template: "board details" / minmax(0, 1fr) minmax(12rem, 16rem); gap: 1.5rem; }
 .online-details { grid-area: details; }
 .online-board { grid-area: board; min-width: 0; }

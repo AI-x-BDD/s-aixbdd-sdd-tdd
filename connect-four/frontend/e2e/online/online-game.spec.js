@@ -390,3 +390,27 @@ test('FE-04 訊息衝突同步後保留草稿', async ({ page }) => {
   await expect(page.getByText('操作內容已變更')).toHaveCount(0)
   await expect(draft).toHaveValue('好棋')
 })
+
+test('FE-01 同名玩家能辨認空席、準備、補位及先後手', async ({ browser, baseURL }) => {
+  await twoPlayers(browser, baseURL, async (host, guest) => {
+    const code = await create(host)
+    const members = page => page.getByRole('region', { name: '房間玩家' })
+    await expect(members(host)).toContainText('B 席空位', { timeout: 2000 })
+    await guest.getByText('線上雙人', { exact: true }).click()
+    await guest.getByText('加入', { exact: true }).click()
+    await guest.getByLabel('暱稱').fill('小林')
+    await guest.getByLabel('房碼').fill(code)
+    await guest.getByText('加入房間', { exact: true }).click()
+    await guest.getByRole('button', { name: '準備', exact: true }).click()
+    await expect(members(host)).toContainText('B 席小林已準備')
+    await expect(members(guest)).toContainText('B 席小林（你）已準備')
+    await host.getByText('離開房間').click()
+    await expect(members(guest)).toContainText('A 席空位')
+    await expect(members(guest)).toContainText('B 席小林（你）未準備')
+    await join(host, code)
+    const [first, second] = await start(host, guest)
+    for (const [page, order] of [[first, '先手'], [second, '後手']]) {
+      await expect(members(page).getByRole('listitem').filter({ hasText: '（你）' })).toContainText(order)
+    }
+  })
+})
