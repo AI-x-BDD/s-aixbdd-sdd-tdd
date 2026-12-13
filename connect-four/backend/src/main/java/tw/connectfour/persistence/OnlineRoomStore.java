@@ -736,4 +736,8 @@ public final class OnlineRoomStore {
         }
         return game;
     }
+
+    public Optional<SavedGame> savedGame(UUID roomId) throws SQLException {
+        throw new UnsupportedOperationException();
+    }
 }

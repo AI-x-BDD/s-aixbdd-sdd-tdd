@@ -662,7 +662,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
   - **Must Read**
     - `testplan.md` → BE-25 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
 
-- [ ] T103 [US2] /tdd 紅燈 BE-26 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「先到期而對手短暫離線時等待」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-010、US2 驗收情境 4）
+- [X] T103 [US2] /tdd 紅燈 BE-26 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「先到期而對手短暫離線時等待」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-010、US2 驗收情境 4）
   - **Must Read**
     - `testplan.md` → BE-26 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
     - `contracts/openapi.yaml` → `syncOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意

@@ -9,6 +9,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.security.SecureRandom;
+import java.time.Clock;
 import java.time.Duration;
 import java.util.Base64;
 import java.util.List;
@@ -24,6 +25,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.context.ConfigurableApplicationContext;
+
+import tw.connectfour.persistence.OnlineRoomStore;
 
 class OnlineRoomHttpIT {
     private static final ObjectMapper JSON = new ObjectMapper();
@@ -812,5 +815,30 @@ class OnlineRoomHttpIT {
             assertThat(room.at("/game/winnerMemberId").isNull()).isTrue();
             assertThat(room.at("/game/board")).isEqualTo(board);
         }
+    }
+
+    @Test
+    @DisplayName("BE-26 先到期而對手短暫離線時等待")
+    void waitForSecondDeadline() throws Exception {
+        // Arrange
+        var pair = withFirstMove().pair();
+        var store = new OnlineRoomStore(environment::connect);
+        var clock = application.getBean(Clock.class);
+        environment.advance(Duration.ofSeconds(10));
+        var board = sync(pair, pair.guest()).at("/game/board");
+
+        // Act
+        environment.advance(Duration.ofSeconds(20));
+        store.assessRooms(clock);
+        var waiting = store.savedGame(UUID.fromString(pair.room().required("id").asText())).orElseThrow();
+        environment.advance(Duration.ofSeconds(5));
+        var returned = sync(pair, pair.guest());
+
+        // Assert
+        assertThat(waiting.result()).isNull();
+        assertThat(waiting.winner()).isNull();
+        assertThat(returned.at("/game/result").asText()).isEqualTo("timeout");
+        assertThat(returned.at("/game/winnerMemberId")).isEqualTo(pair.room().at("/members/1/id"));
+        assertThat(returned.at("/game/board")).isEqualTo(board);
     }
 }
