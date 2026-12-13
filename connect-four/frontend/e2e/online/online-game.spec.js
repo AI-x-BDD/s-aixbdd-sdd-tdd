@@ -605,6 +605,8 @@ for (const width of [1280, 390]) {
       await expect(turn(first)).toHaveText('輪到對手')
       expect(await first.getByRole('grid').evaluate(grid => grid.getAnimations({ subtree: true }).length)).toBe(0)
       expect(await first.evaluate(() => window.drops.hits)).toEqual([])
+      expect(await top(first)).toBe(before)
+      expect(await Promise.all(players.map(seatsOf))).toEqual(seats)
     })
   })
 }

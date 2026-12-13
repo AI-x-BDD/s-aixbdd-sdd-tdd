@@ -46,25 +46,25 @@ async function playEffect(target, frames, duration, easing = 'linear') {
   }
 }
 
-async function animateDrop({ row, column }) {
+async function animateDrop({ row, column }, random = Math.random) {
   await nextTick()
   if (!board.value) return
   const piece = board.value.querySelector(`[data-row="${row}"][data-column="${column}"] .piece`)
-  const rise = piece.getBoundingClientRect().top - board.value.getBoundingClientRect().top + piece.offsetHeight
   const impact = beginDrop()
   const force = Math.sqrt(row / props.cells.length)
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    impact(row === props.cells.length, force)
-    return
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (!reduced) {
+    const rise = piece.getBoundingClientRect().top - board.value.getBoundingClientRect().top + piece.offsetHeight
+    slide(.24 * force, random)
+    await playEffect(piece, [
+      { transform: `translateY(-${rise}px)` },
+      { transform: 'translateY(0)' },
+    ], 240 * force, 'cubic-bezier(.38,.04,.78,.65)')
+    if (!board.value) return
   }
-  slide(.24 * force)
-  await playEffect(piece, [
-    { transform: `translateY(-${rise}px)` },
-    { transform: 'translateY(0)' },
-  ], 240 * force, 'cubic-bezier(.38,.04,.78,.65)')
-  if (!board.value) return
 
   impact(row === props.cells.length, force)
+  if (reduced) return
   const tilt = (column - 4) / 3 * .4
   const shake = amplitude => ({
     transform: `translateY(${5 * force * amplitude}px) rotate(${tilt * force * amplitude}deg)`,

@@ -43,9 +43,28 @@ test('FE-02 疊子與靜音偏好：由撞底到疊子，靜音後重整再開�
   // Act 3
   await button(page, '開啟音效').press('Space')
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await drop(page, 7)
+  await page.evaluate(() => {
+    const grid = document.querySelector('[role=grid]')
+    window.firstFrame = new Promise(resolve => {
+      function frame() {
+        const piece = grid.querySelector('[data-row="6"][data-column="7"] .piece')
+        if (!piece) return requestAnimationFrame(frame)
+        const cell = piece.parentElement.getBoundingClientRect()
+        const box = piece.getBoundingClientRect()
+        resolve({
+          offset: box.y + box.height / 2 - cell.y - cell.height / 2,
+          animations: grid.getAnimations({ subtree: true }).length,
+        })
+      }
+      requestAnimationFrame(frame)
+    })
+  })
+  await button(page, '第 7 欄').click()
 
   // Assert 3
+  const frame = await page.evaluate(() => window.firstFrame)
+  expect(Math.abs(frame.offset)).toBeLessThan(1)
+  expect(frame.animations).toBe(0)
   await expect(page.getByRole('gridcell', { name: /玩家 B/ })).toHaveCount(1)
   const immediate = await page.evaluate(() => window.notes)
   expect(immediate).toHaveLength(1)

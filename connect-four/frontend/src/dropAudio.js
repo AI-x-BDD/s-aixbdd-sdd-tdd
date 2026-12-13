@@ -75,11 +75,11 @@ function render(duration, sample) {
 
 const wave = cycles => Math.sin(2 * Math.PI * cycles)
 
-export function slide(duration) {
+export function slide(duration, random) {
   // 淡入淡出的下滑聲，加入少許滑軌摩擦。
   let air = 0
   play(duration, t => {
-    air = air * .88 + (Math.random() - .5) * .12
+    air = air * .88 + (random() - .5) * .12
     const envelope = Math.sin(Math.PI * t / duration) ** 2
     return envelope * (.022 * wave(660 * t - 190 * t * t / duration) + .14 * air)
   })
