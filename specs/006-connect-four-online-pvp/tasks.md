@@ -778,7 +778,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
     - `data/data-model.dbml` → `online_messages.body` — Why：在遷移或寫入實作欄位驗證及狀態約束
     - `research.md` → §3 — Why：依同房鎖與操作收據交易設計寫入
 
-- [ ] T120 [US3] /tdd 重構 DB-04 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomStoreIT.java` 與 `connect-four/backend/src/main/resources/db/migration/V3__online_messages.sql`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 的本案變更，維持所有測試通過（FR-015、FR-016、US3 驗收情境 1、3）
+- [X] T120 [US3] /tdd 重構 DB-04 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomStoreIT.java` 與 `connect-four/backend/src/main/resources/db/migration/V3__online_messages.sql`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 的本案變更，維持所有測試通過（FR-015、FR-016、US3 驗收情境 1、3）
   - **Must Read**
     - `testplan.md` → DB-04 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
 
