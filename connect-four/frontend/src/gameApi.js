@@ -10,12 +10,16 @@ export function createGameApi(fetcher) {
     return body
   }
 
-  function createGame(mode) {
-    return request('/api/games', {
+  function postJson(path, payload) {
+    return request(path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mode }),
+      body: JSON.stringify(payload),
     })
+  }
+
+  function createGame(mode) {
+    return postJson('/api/games', { mode })
   }
 
   function getGame(gameId) {
@@ -23,11 +27,7 @@ export function createGameApi(fetcher) {
   }
 
   function playMove(gameId, column, expectedTurnNumber) {
-    return request(`/api/games/${gameId}/moves`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ column, expectedTurnNumber }),
-    })
+    return postJson(`/api/games/${gameId}/moves`, { column, expectedTurnNumber })
   }
 
   return { createGame, getGame, playMove }
