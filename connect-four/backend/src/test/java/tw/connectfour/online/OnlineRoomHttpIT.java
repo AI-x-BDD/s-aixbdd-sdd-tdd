@@ -847,9 +847,8 @@ class OnlineRoomHttpIT {
     void oneResultForWinAndResignation() throws Exception {
         for (String order : List.of("move", "leave", "concurrent")) {
             // Arrange
-            var started = startPair();
+            var started = oneMoveFromVerticalWin();
             var pair = started.pair();
-            playPrefix(started, "1,2,1,2,1,2,1".split(","));
             var before = sync(pair, pair.host()).at("/game/board");
             HttpAction win = http -> move(http, started, pair.host(), 7, 1, UUID.randomUUID());
             HttpAction leave = http -> post(http, pair.path() + "/leave", pair.guest(),
@@ -892,9 +891,8 @@ class OnlineRoomHttpIT {
     void winningMoveAndTimeoutKeepFirstResult() throws Exception {
         for (String order : List.of("move", "timeout", "deadline")) {
             // Arrange
-            var started = startPair();
+            var started = oneMoveFromVerticalWin();
             var pair = started.pair();
-            playPrefix(started, "1,2,1,2,1,2,1".split(","));
             var before = sync(pair, pair.host()).at("/game/board");
             boolean moveFirst = order.equals("move");
 
@@ -934,5 +932,11 @@ class OnlineRoomHttpIT {
                 assertRejectedWithUnchangedGame(response, 409, "GAME_UNAVAILABLE", pair, game);
             }
         }
+    }
+
+    private static StartedPair oneMoveFromVerticalWin() throws Exception {
+        var started = startPair();
+        playPrefix(started, "1,2,1,2,1,2,1".split(","));
+        return started;
     }
 }
