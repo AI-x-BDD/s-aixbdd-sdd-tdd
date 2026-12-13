@@ -34,8 +34,8 @@ public final class OnlineRoomStore {
     public record Member(UUID id, String nickname, Seat seat, boolean ready) {}
 
     public record Room(UUID id, String code, long revision, String status, List<Member> members) {}
-    public record GameStart(UUID id, UUID firstMemberId, List<Move> moves) {
-        GameStart(UUID id, UUID firstMemberId) {
+    public record SavedGame(UUID id, UUID firstMemberId, List<Move> moves) {
+        SavedGame(UUID id, UUID firstMemberId) {
             this(id, firstMemberId, List.of());
         }
 
@@ -50,7 +50,7 @@ public final class OnlineRoomStore {
         }
     }
     public record ReceiptData(String outcomeCode, UUID gameId) {}
-    public record Membership(Room room, UUID memberId, GameStart game, ReceiptData receipt) {}
+    public record Membership(Room room, UUID memberId, SavedGame game, ReceiptData receipt) {}
     public record Played(Room room, UUID memberId, OnlineRoom.GameSnapshot game, OnlineRoom.Move move) {}
 
     private record LockedRoom(String code, long revision, String status) {}
@@ -232,15 +232,15 @@ public final class OnlineRoomStore {
             if (prior.isPresent()) {
                 return Optional.of(new Membership(
                         new Room(roomId, locked.code(), locked.revision(), locked.status(), members(connection, roomId)),
-                        member, gameStart(connection, roomId).orElse(null), prior.orElseThrow()));
+                        member, savedGame(connection, roomId).orElse(null), prior.orElseThrow()));
             }
             boolean changed = markReady(connection, member);
             var members = members(connection, roomId);
-            var game = gameStart(connection, roomId).orElse(null);
+            var game = savedGame(connection, roomId).orElse(null);
             String status = locked.status();
             var receipt = new ReceiptData("READY", null);
             if (status.equals("waiting") && members.size() == 2 && members.stream().allMatch(Member::ready)) {
-                game = new GameStart(UUID.randomUUID(), members.get(firstSeat.getAsInt()).id());
+                game = new SavedGame(UUID.randomUUID(), members.get(firstSeat.getAsInt()).id());
                 insertGame(connection, roomId, game.id(), game.firstMemberId(), now);
                 try (var activate = connection.prepareStatement("UPDATE online_rooms SET status = 'playing' WHERE id = ?")) {
                     activate.setString(1, roomId.toString());
@@ -308,7 +308,7 @@ public final class OnlineRoomStore {
         }
     }
 
-    private Optional<GameStart> gameStart(Connection connection, UUID roomId) throws SQLException {
+    private Optional<SavedGame> savedGame(Connection connection, UUID roomId) throws SQLException {
         try (var query = connection.prepareStatement("SELECT id, first_member_id FROM online_games WHERE room_id = ?")) {
             query.setString(1, roomId.toString());
             try (var row = query.executeQuery()) {
@@ -316,7 +316,7 @@ public final class OnlineRoomStore {
                     return Optional.empty();
                 }
                 UUID id = UUID.fromString(row.getString("id"));
-                return Optional.of(new GameStart(id, UUID.fromString(row.getString("first_member_id")),
+                return Optional.of(new SavedGame(id, UUID.fromString(row.getString("first_member_id")),
                         moves(connection, id)));
             }
         }
@@ -333,7 +333,7 @@ public final class OnlineRoomStore {
             if (member.isEmpty()) {
                 return Optional.empty();
             }
-            var start = gameStart(connection, roomId).filter(data -> data.id().equals(gameId))
+            var start = savedGame(connection, roomId).filter(data -> data.id().equals(gameId))
                     .orElseThrow(OnlineRoom.GameUnavailable::new);
             var members = members(connection, roomId);
             var game = start.restore(members);
@@ -382,7 +382,7 @@ public final class OnlineRoomStore {
             }
             var row = locked.orElseThrow();
             var room = new Room(roomId, row.code(), row.revision(), row.status(), members(connection, roomId));
-            return Optional.of(new Membership(room, member, gameStart(connection, roomId).orElse(null), null));
+            return Optional.of(new Membership(room, member, savedGame(connection, roomId).orElse(null), null));
         });
     }
 
