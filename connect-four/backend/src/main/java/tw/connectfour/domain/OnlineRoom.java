@@ -103,11 +103,18 @@ public final class OnlineRoom {
     }
 
     public RoomState checkIn(UUID member, Instant firstSeen, Instant secondSeen, Instant now) {
-        if (expired(firstSeen, now) && expired(secondSeen, now)) {
+        boolean firstExpired = expired(firstSeen, now);
+        boolean secondExpired = expired(secondSeen, now);
+        if (firstExpired && secondExpired) {
             finish("voided", null);
-            return new RoomState("finished", snapshot());
+        } else if (firstExpired && (second.id().equals(member) || !away(secondSeen, now))) {
+            finish("timeout", second.id());
+        } else if (secondExpired && (first.id().equals(member) || !away(firstSeen, now))) {
+            finish("timeout", first.id());
+        } else {
+            return evaluate(firstSeen, secondSeen, now);
         }
-        return evaluate(firstSeen, secondSeen, now);
+        return new RoomState("finished", snapshot());
     }
 
     public static boolean away(Instant seen, Instant now) {

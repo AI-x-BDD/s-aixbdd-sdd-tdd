@@ -668,6 +668,9 @@ public final class OnlineRoomStore {
         if (active && seats.stream().anyMatch(seat -> OnlineRoom.expired(seat.lastSeenAt(), now))) {
             var game = evaluateDeadline(connection, roomId, seats, member, now);
             if (game.snapshot().result() != null) {
+                if (game.snapshot().winnerMemberId() != null && game.snapshot().winnerMemberId().equals(member)) {
+                    checkIn(connection, member, now);
+                }
                 finishGame(connection, roomId, game.snapshot(), now);
                 incrementRevision(connection, roomId);
                 return new LockedRoom(row.code(), row.revision() + 1, "finished");
@@ -725,19 +728,15 @@ public final class OnlineRoomStore {
 
     private OnlineRoom evaluateDeadline(Connection connection, UUID roomId, List<Member> seats,
             UUID member, Instant now) throws SQLException {
-        var online = seats.stream().filter(seat -> !OnlineRoom.away(seat.lastSeenAt(), now)).findFirst();
         var saved = savedGame(connection, roomId).orElseThrow();
         var game = saved.restore(seats);
         var first = seats.get(0).id().equals(saved.firstMemberId()) ? seats.get(0) : seats.get(1);
         var second = first == seats.get(0) ? seats.get(1) : seats.get(0);
         game.checkIn(member, first.lastSeenAt(), second.lastSeenAt(), now);
-        if (online.isPresent()) {
-            game.finish("timeout", online.get().id());
-        }
         return game;
     }
 
     public Optional<SavedGame> savedGame(UUID roomId) throws SQLException {
-        throw new UnsupportedOperationException();
+        return write(connection -> savedGame(connection, roomId));
     }
 }
