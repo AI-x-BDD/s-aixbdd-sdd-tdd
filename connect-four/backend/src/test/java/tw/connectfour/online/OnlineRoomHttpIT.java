@@ -939,4 +939,24 @@ class OnlineRoomHttpIT {
         playPrefix(started, "1,2,1,2,1,2,1".split(","));
         return started;
     }
+
+    @Test
+    @DisplayName("BE-29 最後一人離房使房碼失效")
+    void lastDepartureClosesRoom() throws Exception {
+        // Arrange
+        var host = credential();
+        var room = createRoom(host, "小林");
+
+        // Act
+        var left = post(ROOMS + "/" + room.required("id").asText() + "/leave", host,
+                Map.of("operationId", UUID.randomUUID()));
+        var joined = post(ROOMS + "/join", credential(), Map.of("nickname", "小周",
+                "roomCode", room.required("roomCode").asText(), "operationId", UUID.randomUUID()));
+
+        // Assert
+        assertThat(left.statusCode()).isEqualTo(200);
+        assertThat(JSON.readTree(left.body()).required("room").isNull()).isTrue();
+        assertThat(joined.statusCode()).isEqualTo(404);
+        assertThat(JSON.readTree(joined.body()).required("code").asText()).isEqualTo("ROOM_NOT_FOUND");
+    }
 }

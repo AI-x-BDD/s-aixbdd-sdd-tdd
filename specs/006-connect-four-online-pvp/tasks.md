@@ -718,7 +718,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
   - **Must Read**
     - `testplan.md` → BE-28 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
 
-- [ ] T112 [US2] /tdd 紅燈 BE-29 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「最後一人離房使房碼失效」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-002、FR-007、US2 驗收情境 1）
+- [X] T112 [US2] /tdd 紅燈 BE-29 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「最後一人離房使房碼失效」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-002、FR-007、US2 驗收情境 1）
   - **Must Read**
     - `testplan.md` → BE-29 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
     - `contracts/openapi.yaml` → `leaveOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
