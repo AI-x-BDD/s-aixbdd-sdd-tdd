@@ -685,7 +685,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
     - `contracts/openapi.yaml` → `playOnlineMove` — Why：採用該操作的請求、結果與拒絕語意
     - `contracts/openapi.yaml` → `leaveOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
 
-- [ ] T107 [US2] /tdd 綠燈 BE-27 在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 把終局與認輸置於同房交易，同局只能確定一個結果（POST /api/online/rooms/{roomId}/moves `playOnlineMove`、POST /api/online/rooms/{roomId}/leave `leaveOnlineRoom`），依案例驗證綠燈（FR-008、FR-016、US2 驗收情境 6）
+- [X] T107 [US2] /tdd 綠燈 BE-27 在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 把終局與認輸置於同房交易，同局只能確定一個結果（POST /api/online/rooms/{roomId}/moves `playOnlineMove`、POST /api/online/rooms/{roomId}/leave `leaveOnlineRoom`），依案例驗證綠燈（FR-008、FR-016、US2 驗收情境 6）
   - **Must Read**
     - `testplan.md` → BE-27 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
     - `contracts/openapi.yaml` → `playOnlineMove` — Why：採用該操作的請求、結果與拒絕語意

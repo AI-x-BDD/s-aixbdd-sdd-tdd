@@ -176,7 +176,7 @@ public class OnlineRoomService {
         }
         try {
             byte[] requestHash = hash(("leave_room:" + roomId).getBytes(StandardCharsets.UTF_8));
-            var left = store.leave(roomId, tokenHash, operationId, requestHash, clock.instant())
+            var left = store.leave(roomId, tokenHash, operationId, requestHash, clock)
                     .orElseThrow(this::roomNotFound);
             var receipt = left.receipt();
             return new CommandResponse(new Receipt(operationId, "leave_room", roomId, receipt.outcomeCode(),

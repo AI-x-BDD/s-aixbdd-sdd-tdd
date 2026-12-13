@@ -608,7 +608,7 @@ public final class OnlineRoomStore {
     }
 
     public Optional<Membership> leave(UUID roomId, byte[] tokenHash, UUID operationId, byte[] requestHash,
-            Instant now) throws SQLException {
+            Clock clock) throws SQLException {
         return write(connection -> {
             var locked = lockedRoom(connection, roomId);
             var prior = readReceipt(connection, tokenHash, operationId, requestHash);
@@ -621,20 +621,28 @@ public final class OnlineRoomStore {
             if (prior.isPresent()) {
                 receipt = prior.get();
             } else {
+                var now = clock.instant();
                 if (row.status().equals("waiting")) {
                     releaseSeat(connection, roomId, member.get(), now);
+                    incrementRevision(connection, roomId);
                     receipt = new ReceiptData("ROOM_LEFT", null);
                 } else {
-                    receipt = resign(connection, roomId, member.get(), now);
+                    row = assess(connection, roomId, row, now, member.get());
+                    if (row.status().equals("finished")) {
+                        var saved = savedGame(connection, roomId).orElseThrow();
+                        receipt = new ReceiptData("GAME_FINISHED", saved.id(), null, saved.result(), saved.winner());
+                    } else {
+                        receipt = resign(connection, roomId, member.get(), now);
+                        incrementRevision(connection, roomId);
+                        row = new LockedRoom(row.code(), row.revision() + 1, "finished");
+                    }
                 }
-                incrementRevision(connection, roomId);
                 saveReceipt(connection, tokenHash, operationId, requestHash, roomId, "leave_room", receipt, now);
             }
             if (receipt.gameId() == null) {
                 return Optional.of(new Membership(null, null, null, receipt));
             }
-            var room = new Room(roomId, row.code(), row.revision() + (prior.isPresent() ? 0 : 1),
-                    "finished", members(connection, roomId));
+            var room = new Room(roomId, row.code(), row.revision(), row.status(), members(connection, roomId));
             return Optional.of(new Membership(room, member.get(), savedGame(connection, roomId).orElseThrow(), receipt));
         });
     }
