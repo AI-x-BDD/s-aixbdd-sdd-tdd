@@ -184,6 +184,48 @@ class OnlineRoomHttpIT {
         assertThat(room.at("/members/1/id")).isEqualTo(pair.room().at("/members/1/id"));
     }
 
+    @Test
+    @DisplayName("BE-06 雙方準備後只開一局")
+    void repeatedReadinessReturnsTheSameStartedGame() throws Exception {
+        // 準備
+        var pair = createPair();
+        JsonNode hostReady = ready(pair, pair.host(), UUID.randomUUID());
+        UUID guestOperation = UUID.randomUUID();
+
+        // 執行
+        JsonNode started = ready(pair, pair.guest(), guestOperation);
+        JsonNode repeated = ready(pair, pair.guest(), guestOperation);
+
+        // 驗證
+        JsonNode room = started.required("room");
+        assertThat(room.required("status").asText()).isEqualTo("playing");
+        JsonNode game = room.required("game");
+        assertThat(game.isObject()).isTrue();
+        assertThat(game.required("board").size()).isEqualTo(6);
+        for (JsonNode row : game.required("board")) {
+            assertThat(row.size()).isEqualTo(7);
+            for (JsonNode cell : row) {
+                assertThat(cell.isNull()).isTrue();
+            }
+        }
+        assertThat(game.required("turnNumber").asInt()).isEqualTo(1);
+        assertThat(game.required("currentMemberId")).isEqualTo(pair.room().at("/members/0/id"));
+        assertThat(repeated.required("receipt")).isEqualTo(started.required("receipt"));
+        assertThat(repeated.at("/room/game")).isEqualTo(game);
+        var hostReplay = ready(pair, pair.host(),
+                UUID.fromString(hostReady.at("/receipt/operationId").asText()));
+        assertThat(hostReplay.at("/room/game")).isEqualTo(game);
+        assertThat(hostReplay.required("receipt")).isEqualTo(hostReady.required("receipt"));
+        assertThat(room.at("/members/0/id")).isEqualTo(pair.room().at("/members/0/id"));
+        assertThat(room.at("/members/1/id")).isEqualTo(pair.room().at("/members/1/id"));
+    }
+
+    private static JsonNode ready(Pair pair, String credential, UUID operation) throws Exception {
+        var response = post(pair.path() + "/ready", credential, Map.of("operationId", operation));
+        assertThat(response.statusCode()).isEqualTo(200);
+        return JSON.readTree(response.body());
+    }
+
     private record Pair(JsonNode room, String host, String guest) {
         String path() {
             return ROOMS + "/" + room.required("id").asText();
