@@ -1,5 +1,6 @@
 <script setup>
 import { computed, nextTick, onUnmounted, ref } from 'vue'
+import FinaleNotice from './FinaleNotice.vue'
 import GameBoard from './GameBoard.vue'
 import OnlineChat from './OnlineChat.vue'
 import { pendingEntry, saveEntry, onlineCredential, savedOnlineRoom, rememberRoom, forgetRoom, onlineRequest, onlineCommand } from '../onlineGameApi.js'
@@ -34,6 +35,7 @@ const reconnecting = ref(!!roomId.value)
 const submittingMove = ref(false)
 const moveError = ref('')
 const board = ref(null)
+const finale = ref(null)
 const confirmation = ref(null)
 const error = ref('')
 const chatError = ref('')
@@ -106,19 +108,47 @@ function useNewIdentity() {
 
 const animating = ref(false)
 
+const markedWinner = computed(() => {
+  if (animating.value || game.value?.result !== 'connect_four' || !winner.value) return null
+  return pieceForSeat(winner.value.assignedSeat)
+})
+
+function announceResult() {
+  const result = game.value.result
+  if (result === 'draw') return finale.value.show('和局', '棋盤已滿', false)
+  if (!winner.value) return finale.value.show('對局作廢', '雙方重連逾時', false)
+
+  const won = winner.value.id === me.value.id
+  const name = Array.from(winner.value.nickname)
+  const short = name.length > 12 ? name.slice(0, 12).join('') + '…' : winner.value.nickname
+  const seat = winner.value.assignedSeat.toUpperCase()
+  const reason = {
+    connect_four: '完成連四',
+    resignation: won ? '對手認輸' : '你已認輸',
+    timeout: won ? '對手重連逾時' : '你重連逾時',
+  }[result]
+  const detail = result === 'connect_four'
+    ? `${short}（${seat} 席）${reason}`
+    : `${short}（${seat} 席）獲勝・${reason}`
+  finale.value.show(won ? '你贏了！' : '對手獲勝！', detail, won)
+}
+
 async function presentRoom(incoming) {
   const previous = room.value
   room.value = mergeOnlineRoomSnapshot(previous, incoming)
   const move = !reconnecting.value && newOnlineMove(previous, room.value)
-  if (!move) return
-  submittingMove.value = false
-  animating.value = true
-  try {
-    await nextTick()
-    await board.value?.animateDrop(move)
-  } finally {
-    animating.value = false
+  const ended = previous && !previous.game?.result && game.value?.result
+  if (move) {
+    submittingMove.value = false
+    animating.value = true
+    try {
+      await nextTick()
+      await board.value?.animateDrop(move)
+    } finally {
+      animating.value = false
+    }
   }
+  if (ended && !disposed) announceResult()
 }
 
 async function syncRoom() {
@@ -262,6 +292,7 @@ async function play(column) {
 </script>
 
 <template>
+  <FinaleNotice ref="finale" />
   <section :class="game ? 'online-match' : 'mode-menu'">
     <div class="online-details">
       <h1>線上雙人</h1>
@@ -321,9 +352,10 @@ async function play(column) {
         <p>房碼 <strong data-testid="room-code">{{ room.roomCode }}</strong></p>
         <section aria-label="房間玩家">
           <ul class="online-members">
-            <li v-for="{ label, member } in seats" :key="label" :class="{ own: member && member.id === me.id }">
+            <li v-for="{ label, member } in seats" :key="label" :class="{ own: member && member.id === me.id, victor: member && member.id === winner?.id && !animating }">
               <small>{{ label }}</small>
               <template v-if="member">
+                <span v-if="member.id === winner?.id && !animating" class="winner-tag">勝方</span>
                 <strong>{{ member.nickname }}</strong><span v-if="member.id === me.id">（你）</span>
                 <p v-if="game">{{ member.id === game.firstMemberId ? '先手' : '後手' }}</p>
                 <p v-else>{{ member.ready ? '已準備' : '未準備' }}</p>
@@ -382,7 +414,7 @@ async function play(column) {
         <p v-if="moveError && !game.result && !reconnecting && room.status !== 'paused'" role="alert">{{ moveError }}</p>
         <p v-if="submittingMove" role="status">正在確認落子…</p>
       </div>
-      <GameBoard ref="board" :cells="cells" :names="names" :disabled="busy || !!notice || reconnecting || animating || !myTurn"
+      <GameBoard ref="board" :winner="markedWinner" :cells="cells" :names="names" :disabled="busy || !!notice || reconnecting || animating || !myTurn"
         :participant="myTurn ? pieceForSeat(me.assignedSeat) : null" @play="play" />
     </div>
   </section>
@@ -407,6 +439,7 @@ dialog p { margin-top: 0; }
 .online-members { display: grid; gap: .5rem; padding: 0; list-style: none; }
 .online-members li { padding: .65rem .85rem; background: #f9f6ed; border: 1px solid #d7d0c0; border-radius: .75rem; overflow-wrap: anywhere; }
 .online-members .own { border-color: #ad8068; background: #f2e7d9; }
+.online-members .winner-tag { float: right; margin-left: .35rem; }
 .online-members small { margin-right: .6rem; color: #5d6456; }
 .online-members p { margin: .25rem 0 0; font-size: .9rem; }
 .online-match { display: grid; grid-template: "board details" / minmax(0, 1fr) minmax(12rem, 16rem); gap: 1.5rem; }

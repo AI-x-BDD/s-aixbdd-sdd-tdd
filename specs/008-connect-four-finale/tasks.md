@@ -113,7 +113,7 @@ description: "Task list for 終局提醒 implementation"
     - `testplan.md` → FE-02 — Why：依具體步驟和輸出驗證
     - `ui/plan.md` → §3.3、§4、§5 — Why：沿用操作與狀態文字
 
-- [ ] T009 [US2] /tdd 綠燈 FE-02 在 `connect-four/frontend/src/components/OnlineRoom.vue` 實作雙頁結果、身分與席位及還原不重播，核對原首手認輸的兩段落子聲與新增結局音，跑測試組並查核意圖（FR-004、FR-005、SC-001、SC-002、SC-003）
+- [X] T009 [US2] /tdd 綠燈 FE-02 在 `connect-four/frontend/src/components/OnlineRoom.vue` 實作雙頁結果、身分與席位及還原不重播，核對原首手認輸的兩段落子聲與新增結局音，跑測試組並查核意圖（FR-004、FR-005、SC-001、SC-002、SC-003）
   - **Must Read**
     - `testplan.md` → FE-02 — Why：依具體步驟和輸出驗證
     - `ui/plan.md` → §3.3、§4、§5 — Why：沿用操作與狀態文字
