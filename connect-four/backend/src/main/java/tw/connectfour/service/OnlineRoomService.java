@@ -34,13 +34,18 @@ public class OnlineRoomService {
     public record CommandResponse(Receipt receipt, RoomSnapshot room) {}
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Receipt(UUID operationId, String operationKind, UUID roomId, String outcomeCode, UUID memberId,
-            UUID gameId, OnlineRoom.Move move, String result, UUID winnerMemberId) {
+            UUID gameId, OnlineRoom.Move move, String result, UUID winnerMemberId, Long messageNumber) {
+        Receipt(UUID operationId, String operationKind, UUID roomId, String outcomeCode, UUID memberId,
+                UUID gameId, OnlineRoom.Move move, String result, UUID winnerMemberId) {
+            this(operationId, operationKind, roomId, outcomeCode, memberId, gameId, move, result, winnerMemberId, null);
+        }
+
         Receipt(UUID operationId, String operationKind, UUID roomId, String outcomeCode, UUID memberId) {
             this(operationId, operationKind, roomId, outcomeCode, memberId, null, null, null, null);
         }
     }
     public record RoomSnapshot(UUID id, String roomCode, long revision, String status, UUID youMemberId,
-            List<RoomMember> members, GameSnapshot game, List<Object> messages) {}
+            List<RoomMember> members, GameSnapshot game, List<OnlineRoomStore.Message> messages) {}
     public record RoomMember(UUID id, String nickname, String assignedSeat, boolean ready, String presence) {}
 
     public static final class Rejected extends RuntimeException {
@@ -196,6 +201,25 @@ public class OnlineRoomService {
         }
     }
 
+    public CommandResponse sendMessage(String authorization, UUID roomId, UUID operationId, String body) {
+        byte[] tokenHash = identify(authorization);
+        if (operationId == null) {
+            throw new Rejected(400, "INVALID_REQUEST", "請檢查操作識別值。");
+        }
+        try {
+            byte[] requestHash = hash(("send_message:" + roomId + ":" + body).getBytes(StandardCharsets.UTF_8));
+            var sent = store.sendMessageSnapshot(roomId, tokenHash, operationId, requestHash, body, clock.instant())
+                    .orElseThrow(this::roomNotFound);
+            var receipt = new Receipt(operationId, "send_message", roomId, sent.receipt().outcomeCode(),
+                    null, null, null, null, null, sent.receipt().messageNumber());
+            return new CommandResponse(receipt, snapshot(sent));
+        } catch (OperationMismatch error) {
+            throw operationMismatch();
+        } catch (SQLException error) {
+            throw new IllegalStateException("無法儲存房內訊息", error);
+        }
+    }
+
     public RoomSnapshot sync(String authorization, UUID roomId) {
         byte[] tokenHash = identify(authorization);
         try {
@@ -224,7 +248,7 @@ public class OnlineRoomService {
                         OnlineRoom.expired(member.lastSeenAt(), now) ? "timed_out" :
                         OnlineRoom.away(member.lastSeenAt(), now) ? "temporarily_away" : "online"))
                 .toList();
-        return new RoomSnapshot(room.id(), room.code(), room.revision(), room.status(), memberId, members, game, List.of());
+        return new RoomSnapshot(room.id(), room.code(), room.revision(), room.status(), memberId, members, game, room.messages());
     }
 
     private boolean validNickname(String nickname) {

@@ -26,6 +26,7 @@ import tw.connectfour.service.OnlineRoomService.RoomSnapshot;
 class OnlineRoomController {
     record CreateRequest(UUID operationId, String nickname) {}
     record JoinRequest(UUID operationId, String roomCode, String nickname) {}
+    record MessageRequest(UUID operationId, String body) {}
     record OperationRequest(UUID operationId) {}
     record MoveRequest(UUID operationId, UUID gameId, JsonNode expectedTurnNumber, JsonNode columnNumber) {}
     static final class InvalidColumn extends IllegalArgumentException {}
@@ -74,6 +75,14 @@ class OnlineRoomController {
             @RequestHeader(value = "Authorization", required = false) String authorization,
             @PathVariable UUID roomId) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(rooms.sync(authorization, roomId));
+    }
+
+    @PostMapping("/{roomId}/messages")
+    ResponseEntity<CommandResponse> sendOnlineMessage(
+            @RequestHeader(value = "Authorization", required = false) String authorization,
+            @PathVariable UUID roomId, @RequestBody MessageRequest request) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(rooms.sendMessage(authorization, roomId, request.operationId(), request.body()));
     }
 
     @PostMapping("/{roomId}/moves")

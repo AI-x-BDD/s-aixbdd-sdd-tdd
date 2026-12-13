@@ -790,7 +790,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
     - `contracts/openapi.yaml` → `syncOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
     - `contracts/openapi.yaml` → `sendOnlineMessage` — Why：採用該操作的請求、結果與拒絕語意
 
-- [ ] T122 [US3] /tdd 綠燈 BE-30 在 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomErrorHandler.java` 房外讀取或送出房內訊息時回覆 ROOM_NOT_FOUND（POST /api/online/rooms/{roomId}/sync `syncOnlineRoom`、POST /api/online/rooms/{roomId}/messages `sendOnlineMessage`），依案例驗證綠燈（FR-013、FR-016、SC-005、US3 驗收情境 2）
+- [X] T122 [US3] /tdd 綠燈 BE-30 在 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomErrorHandler.java` 房外讀取或送出房內訊息時回覆 ROOM_NOT_FOUND（POST /api/online/rooms/{roomId}/sync `syncOnlineRoom`、POST /api/online/rooms/{roomId}/messages `sendOnlineMessage`），依案例驗證綠燈（FR-013、FR-016、SC-005、US3 驗收情境 2）
   - **Must Read**
     - `testplan.md` → BE-30 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
     - `contracts/openapi.yaml` → `syncOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
