@@ -771,7 +771,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
   - **Must Read**
     - `testplan.md` → DB-04 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
 
-- [ ] T119 [US3] /tdd 綠燈 DB-04 在 `connect-four/backend/src/main/resources/db/migration/V3__online_messages.sql`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 建立房內訊息遷移與公開儲存方法，透過操作收據防止同一操作追加兩則，依案例驗證綠燈（FR-015、FR-016、US3 驗收情境 1、3）
+- [X] T119 [US3] /tdd 綠燈 DB-04 在 `connect-four/backend/src/main/resources/db/migration/V3__online_messages.sql`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 建立房內訊息遷移與公開儲存方法，透過操作收據防止同一操作追加兩則，依案例驗證綠燈（FR-015、FR-016、US3 驗收情境 1、3）
   - **Must Read**
     - `testplan.md` → DB-04 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
     - `data/data-model.dbml` → Table online_messages — Why：依表用途、關聯與索引處理資料

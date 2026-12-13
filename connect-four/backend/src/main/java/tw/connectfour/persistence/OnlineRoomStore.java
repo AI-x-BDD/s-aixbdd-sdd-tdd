@@ -55,7 +55,12 @@ public final class OnlineRoomStore {
         }
     }
     public record ReceiptData(String outcomeCode, UUID gameId, OnlineRoom.Move move, String result, UUID winnerMemberId,
-            UUID roomId, UUID memberId) {
+            UUID roomId, UUID memberId, Long messageNumber) {
+        ReceiptData(String outcomeCode, UUID gameId, OnlineRoom.Move move, String result, UUID winnerMemberId,
+                UUID roomId, UUID memberId) {
+            this(outcomeCode, gameId, move, result, winnerMemberId, roomId, memberId, null);
+        }
+
         ReceiptData(String outcomeCode, UUID gameId) {
             this(outcomeCode, gameId, null, null, null, null, null);
         }
@@ -70,15 +75,83 @@ public final class OnlineRoomStore {
 
     private record LockedRoom(String code, long revision, String status) {}
 
-    public record Message(UUID id, UUID memberId, String nickname, String body, Instant sentAt) {}
+    public record Message(long number, UUID memberId, String nickname, String body, Instant sentAt) {}
 
     public Optional<Message> sendMessage(UUID roomId, byte[] tokenHash, UUID operationId, byte[] requestHash,
             String body, Instant now) throws SQLException {
-        throw new UnsupportedOperationException();
+        return write(connection -> {
+            if (lockedRoom(connection, roomId).isEmpty()) {
+                return Optional.empty();
+            }
+            var member = activeMemberId(connection, roomId, tokenHash);
+            if (member.isEmpty()) {
+                return Optional.empty();
+            }
+            var prior = readReceipt(connection, tokenHash, operationId, requestHash);
+            if (prior.isPresent()) {
+                return readMessages(connection, roomId, prior.get().messageNumber()).stream().findFirst();
+            }
+            long number = appendMessage(connection, roomId, member.get(), body, now);
+            var receipt = new ReceiptData("MESSAGE_SENT", null, null, null, null, roomId, null, number);
+            saveReceipt(connection, tokenHash, operationId, requestHash, roomId, "send_message", receipt, now);
+            incrementRevision(connection, roomId);
+            return readMessages(connection, roomId, number).stream().findFirst();
+        });
+    }
+
+    private long appendMessage(Connection connection, UUID roomId, UUID memberId, String body, Instant now)
+            throws SQLException {
+        long number;
+        try (var query = connection.prepareStatement(
+                "SELECT COALESCE(MAX(message_number), 0) + 1 FROM online_messages WHERE room_id = ?")) {
+            query.setString(1, roomId.toString());
+            try (var row = query.executeQuery()) {
+                row.next();
+                number = row.getLong(1);
+            }
+        }
+        try (var insert = connection.prepareStatement("""
+                INSERT INTO online_messages (room_id, message_number, sender_member_id, body, sent_at)
+                VALUES (?, ?, ?, ?, ?)
+                """)) {
+            insert.setString(1, roomId.toString());
+            insert.setLong(2, number);
+            insert.setString(3, memberId.toString());
+            insert.setString(4, body);
+            insert.setObject(5, LocalDateTime.ofInstant(now, ZoneOffset.UTC));
+            insert.executeUpdate();
+        }
+        return number;
     }
 
     public List<Message> messages(UUID roomId) throws SQLException {
-        throw new UnsupportedOperationException();
+        try (var connection = connections.open()) {
+            return readMessages(connection, roomId, null);
+        }
+    }
+
+    private List<Message> readMessages(Connection connection, UUID roomId, Long number) throws SQLException {
+        String sql = """
+                SELECT message_number, sender_member_id, nickname, body, sent_at
+                FROM online_messages
+                JOIN online_room_members ON online_room_members.id = sender_member_id
+                WHERE online_messages.room_id = ?
+                """ + (number == null ? "" : " AND message_number = ?") + " ORDER BY message_number";
+        try (var query = connection.prepareStatement(sql)) {
+            query.setString(1, roomId.toString());
+            if (number != null) {
+                query.setLong(2, number);
+            }
+            try (var rows = query.executeQuery()) {
+                List<Message> messages = new ArrayList<>();
+                while (rows.next()) {
+                    messages.add(new Message(rows.getLong("message_number"), UUID.fromString(rows.getString("sender_member_id")),
+                            rows.getString("nickname"), rows.getString("body"),
+                            rows.getObject("sent_at", LocalDateTime.class).toInstant(ZoneOffset.UTC)));
+                }
+                return List.copyOf(messages);
+            }
+        }
     }
 
     public record Move(UUID gameId, int turn, int column) {}
@@ -364,6 +437,7 @@ public final class OnlineRoomStore {
                     JSON_EXTRACT(outcome_data, '$.row') AS move_row,
                     JSON_UNQUOTE(JSON_EXTRACT(outcome_data, '$.result')) AS game_result,
                     JSON_UNQUOTE(JSON_EXTRACT(outcome_data, '$.winnerMemberId')) AS winner_id,
+                    JSON_EXTRACT(outcome_data, '$.messageNumber') AS message_number,
                     JSON_UNQUOTE(JSON_EXTRACT(outcome_data, '$.memberId')) AS member_id
                 FROM online_operation_receipts WHERE actor_token_hash = ? AND operation_id = ?
                 """)) {
@@ -386,7 +460,7 @@ public final class OnlineRoomStore {
                 return Optional.of(new ReceiptData(row.getString("outcome_code"),
                         gameId == null ? null : UUID.fromString(gameId), move, row.getString("game_result"),
                         winner == null ? null : UUID.fromString(winner),
-                        roomId == null ? null : UUID.fromString(roomId), member == null ? null : UUID.fromString(member)));
+                        roomId == null ? null : UUID.fromString(roomId), member == null ? null : UUID.fromString(member), row.getObject("message_number", Long.class)));
             }
         }
     }
@@ -411,6 +485,9 @@ public final class OnlineRoomStore {
     }
 
     private String receiptDataJson(ReceiptData receipt) {
+        if (receipt.messageNumber() != null) {
+            return "{\"messageNumber\":" + receipt.messageNumber() + "}";
+        }
         if (receipt.memberId() != null) {
             return "{\"memberId\":\"" + receipt.memberId() + "\"}";
         }
