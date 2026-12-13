@@ -635,7 +635,7 @@ description: "Task list for 四子棋 MVP implementation"
     - `testplan.md` → Fixture「機器人 HTTP 空局」 — Why：依公開邊界建立本案例的獨立資料
     - `testplan.md` → 測試組「後端測試」 — Why：執行本案例與同端點回歸的命令
 
-- [ ] T086 [US1] /tdd 綠燈 BE-22 在 `connect-four/backend/src/main/java/tw/connectfour/controller/GameController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/GameService.java` 使「機器人對局玩家勝利後不加手」通過。playMove（POST /api/games/{gameId}/moves） → 200，moves 恰為 FIRST（列 6、欄 7、第 7 手），game.result = WIN，game.winner = FIRST，game.nextParticipant 與 game.turnNumber 都是 null。執行案例與回歸（FR-002、FR-008、US1-6）。
+- [X] T086 [US1] /tdd 綠燈 BE-22 在 `connect-four/backend/src/main/java/tw/connectfour/controller/GameController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/GameService.java` 使「機器人對局玩家勝利後不加手」通過。playMove（POST /api/games/{gameId}/moves） → 200，moves 恰為 FIRST（列 6、欄 7、第 7 手），game.result = WIN，game.winner = FIRST，game.nextParticipant 與 game.turnNumber 都是 null。執行案例與回歸（FR-002、FR-008、US1-6）。
   - **Must Read**
     - `testplan.md` → BE-22 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `testplan.md` → Fixture「機器人 HTTP 空局」 — Why：依公開邊界建立本案例的獨立資料
