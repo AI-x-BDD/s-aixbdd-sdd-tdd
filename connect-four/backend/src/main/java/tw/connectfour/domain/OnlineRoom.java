@@ -98,15 +98,23 @@ public final class OnlineRoom {
     public record RoomState(String status, GameSnapshot game) {}
 
     public RoomState evaluate(Instant firstSeen, Instant secondSeen, Instant now) {
-        boolean away = !now.isBefore(firstSeen.plusSeconds(5)) || !now.isBefore(secondSeen.plusSeconds(5));
+        boolean away = away(firstSeen, now) || away(secondSeen, now);
         return new RoomState(away ? "paused" : "playing", snapshot());
     }
 
     public RoomState checkIn(UUID member, Instant firstSeen, Instant secondSeen, Instant now) {
-        if (!now.isBefore(firstSeen.plusSeconds(30)) && !now.isBefore(secondSeen.plusSeconds(30))) {
+        if (expired(firstSeen, now) && expired(secondSeen, now)) {
             finish("voided", null);
             return new RoomState("finished", snapshot());
         }
         return evaluate(firstSeen, secondSeen, now);
+    }
+
+    public static boolean away(Instant seen, Instant now) {
+        return !now.isBefore(seen.plusSeconds(5));
+    }
+
+    public static boolean expired(Instant seen, Instant now) {
+        return !now.isBefore(seen.plusSeconds(30));
     }
 }

@@ -586,7 +586,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
     - `contracts/openapi.yaml` → `syncOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
     - `research.md` → §4 — Why：依時鐘與交易內的裁定順序處理報到和終局
 
-- [ ] T090 [US2] /tdd 重構 DO-02 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomTest.java` 與 `connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 的本案變更，維持所有測試通過（FR-010、US2 驗收情境 4、6）
+- [X] T090 [US2] /tdd 重構 DO-02 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomTest.java` 與 `connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 的本案變更，維持所有測試通過（FR-010、US2 驗收情境 4、6）
   - **Must Read**
     - `testplan.md` → DO-02 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
 
