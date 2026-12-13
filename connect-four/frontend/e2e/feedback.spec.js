@@ -81,3 +81,27 @@ test('FE-02 由撞底到疊子，靜音後重整再開啟音效', async ({ page 
   expect(immediate).toHaveLength(1)
   expect(immediate[0].peak).toBeCloseTo(bottom.peak, 2)
 })
+
+for (const stage of ['建立音訊', '播放']) {
+  test(`FE-03 裝置拒絕${stage}仍正常換手`, async ({ page }) => {
+    // Arrange
+    const errors = []
+    page.on('pageerror', error => errors.push(error.message))
+    await page.addInitScript(stage => {
+      function refuse() { throw new DOMException('音效不可用', 'NotAllowedError') }
+      if (stage === '建立音訊') window.AudioContext = refuse
+      else AudioBufferSourceNode.prototype.start = refuse
+    }, stage)
+    await page.goto('/')
+
+    // Act
+    await button(page, '雙人對戰').click()
+    await drop(page, 4)
+
+    // Assert
+    await expect(page.getByText('第 2 手', { exact: true })).toBeVisible({ timeout: 1500 })
+    await expect(page.getByRole('gridcell', { name: '第 6 列第 4 欄，玩家 A' })).toBeVisible()
+    await expect(page.getByRole('gridcell', { name: /空位$/ })).toHaveCount(41)
+    expect(errors).toEqual([])
+  })
+}

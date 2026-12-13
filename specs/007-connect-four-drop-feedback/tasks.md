@@ -104,7 +104,7 @@ description: "Task list for 落子手感 implementation"
 
 ### 前端（F2）
 
-- [ ] T007 [US2] /tdd 紅燈 FE-03 在 `connect-four/frontend/e2e/feedback.spec.js` 驗證處理裝置拒絕播放，確認行為缺口（FR-005）
+- [X] T007 [US2] /tdd 紅燈 FE-03 在 `connect-four/frontend/e2e/feedback.spec.js` 驗證處理裝置拒絕播放，確認行為缺口（FR-005）
   - **Must Read**
     - `testplan.md` → FE-03 — Why：依具體步驟和輸出驗證
     - `ui/plan.md` → §3.3、§4、§5 — Why：沿用操作與狀態文字
