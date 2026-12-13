@@ -1,0 +1,10 @@
+# 008 終局提醒執行紀錄
+
+2026-12-13，工作目錄 wsa-tdd。命令成功時退出 0，預期紅燈另記。
+
+- Step 0　依使用者要求套用 V2 流程至獨立 008。git status -sb、git rev-parse HEAD、lsof、docker ps、curl 確認 650de7d537d89fa8c0e0885b0f12a84157344ad6 起始。5191/8191、5193/8193、3308 已運行，5193 健康 UP。測試用 5192/8192、5194/8194 及獨立 MySQL 3309。原 README 及兩個後端檔 diff SHA1 7cd0892519747c8e6d8e4d9b07b4b8c8ec91f87a，未追蹤 V2 保留。依 shared.md 及 implement/code.md 使用繁中與 Vue script setup。
+- Step 1　create_spec_dir.py --short-name connect-four-finale 建立 008，無重號。代理 Clarify 見 decisions.md。接續技術研究。
+- Step 2　核對 Vue 生命週期、Chatzam 勝局圈選、007 音效和各模式終局資料。見 research.md。
+- Step 3　plan.md 與 spec.md 以 grep -oE '(FR|NFR|SC)-[0-9]+'、sort -u 再逐項 grep 雙向核對，9/9。Wave 1 委派 F1、F2，使用既有桌遊色系。
+- Step 4　V1 Step 4 逐項自查，見 decisions.md。check_testplan.py --spec spec.md --testplan testplan.md 退出 0，findings 空。代理確認，未經使用者驗證。
+- Step 5　check_tasks.py --spec-dir 008 tasks.md 退出 0。10 項任務，無 issues、warnings。隔離 mysql-e2e 已由 Compose 啟動並回報健康。接續 5a。

@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>四子棋</title>
+<style>
+:root { --bg:#faf8f2; --surface:#f9f6ed; --ink:#282d24; --first:#f27a5b; --second:#e6d2aa; --gold:#a8661b; --light:#ffe9a3; --line:#282d2438; --shadow:0 12px 45px #282d2433; --radius:18px; }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { margin:0; background:var(--bg); color:var(--ink); font: 1rem/1.5 system-ui,sans-serif; }
+main { width:min(100% - 32px,1040px); margin:24px auto 80px; }
+header { display:flex; justify-content:space-between; align-items:center; gap:12px; border-bottom:1px solid var(--line); padding-bottom:12px; }
+header strong { letter-spacing:.12em; font-size:.77rem; }
+h1 { margin:14px 0 2px; }
+button,input { font:inherit; }
+button { color:inherit; background:var(--surface); border:1px solid var(--line); padding:7px 12px; border-radius:9px; cursor:pointer; }
+button:disabled { cursor:default; }
+button:focus-visible,input:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
+.layout { display:grid; grid-template-columns:minmax(0,2.5fr) minmax(0,1fr); gap:22px; margin-top:16px; }
+#board { background:var(--ink); border-radius:var(--radius); padding:clamp(8px,2vw,18px); display:grid; gap:6px; }
+.row,.columns { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; }
+.columns button { padding:2px; }
+.cell { display:grid; place-items:center; aspect-ratio:1; border-radius:50%; background:#282d2466; box-shadow: inset 0 8px 10px #0007; }
+.piece { width:90%; height:90%; border-radius:50%; background:var(--first); box-shadow:inset 0 0 0 3px #ffffff33; }
+.piece.second { background:var(--second); }
+.piece.ring { box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 5px var(--light); }
+.piece.fall { animation:drop 240ms cubic-bezier(.38,.04,.78,.65); }
+@keyframes drop { from { transform:translateY(-120%); } }
+#status { min-height:2.2rem; margin:0; }
+.player, #persistent, #chat { padding:12px; background:var(--surface); border:1px solid var(--line); border-radius:12px; margin:0 0 8px; overflow-wrap:anywhere; }
+.player.victor { outline:3px solid var(--gold); outline-offset:-3px; background:color-mix(in srgb,var(--surface) 82%, var(--light)); }
+.badge { color:var(--ink); font-size:.8rem; margin-left:8px; background:var(--light); padding:2px 8px; border-radius:999px; }
+#persistent h2, #persistent p { margin:0; }
+#chat input { width:100%; min-width:0; padding:4px; }
+#notice { position:fixed; z-index:10; top:clamp(118px, 23vh, 190px); left:50%; translate:-50% 0; width:min(360px,calc(100vw - 32px)); padding:15px 40px 17px; text-align:center; background:var(--surface); border:1px solid var(--gold); box-shadow:var(--shadow); border-radius:var(--radius); pointer-events:none; animation:pop 370ms cubic-bezier(.16,1,.3,1) both; }
+@keyframes pop { 0% { opacity:0; scale:.87; transform:translateY(12px); } 60% { opacity:1; scale:1.025; } 100% { opacity:1; scale:1; transform:translateY(0); } }
+#notice h2 { margin:2px 0; font-size:1.65rem; line-height:1.15; overflow-wrap:anywhere; }
+#notice p { margin:4px 0 0; }
+#close { position:absolute; right:8px; top:6px; padding:2px 8px; pointer-events:auto; border-color:transparent; }
+#cup { font-size:1.5rem; color:var(--gold); }
+#cup::before,#cup::after { content:'✦'; vertical-align:middle; font-size:.8em; margin-inline:9px; }
+#notice.neutral #cup { display:none; }
+.reduced #notice { animation:none; }
+@media (prefers-reduced-motion:reduce) { #notice,.piece.fall { animation:none; } }
+.proto-panel { position:fixed;right:16px;bottom:16px;z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:8px;font-size:13px; }
+.proto-toggle { border:0;border-radius:999px;background:var(--ink);color:var(--bg);box-shadow:var(--shadow); }
+.proto-body { width:220px;max-height:60vh;overflow:auto;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow); }
+.proto-body p { margin:0 0 6px; }
+.proto-body label { display:flex;gap:8px;padding:3px 0;cursor:pointer; }
+@media(max-width:640px) { .layout { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <header><strong>CONNECT FOUR</strong><button type="button" id="sound">靜音</button></header>
+  <h1>四子棋</h1>
+  <p id="status" role="status"></p>
+  <div class="layout">
+    <section aria-label="棋盤">
+      <div class="columns" id="columns"></div>
+      <div id="board" role="grid" aria-label="四子棋棋盤"></div>
+    </section>
+    <aside aria-label="對局資訊">
+      <div class="player" id="player-a"></div>
+      <div class="player" id="player-b"></div>
+      <section id="persistent" aria-label="對局結果" hidden><h2></h2><p></p></section>
+      <button type="button" id="reset" hidden>再玩一局</button>
+      <section id="chat" aria-label="聊天室" hidden>
+        <p id="message"></p>
+        <form id="chat-form"><input id="draft" aria-label="訊息" maxlength="100"><button>送出</button></form>
+      </section>
+    </aside>
+  </div>
+  <section id="notice" aria-label="終局提示" hidden>
+    <button type="button" id="close" aria-label="關閉終局提示">×</button>
+    <div id="cup" aria-hidden="true">🏆</div>
+    <div role="status"><h2></h2><p></p></div>
+  </section>
+</main>
+<aside class="proto-panel" aria-label="雛形狀態">
+  <div class="proto-body" hidden></div>
+  <button class="proto-toggle" type="button" aria-expanded="false"></button>
+</aside>
+<script>
+  const $ = selector => document.querySelector(selector);
+  let timers = [];
+  const board = $('#board'), notice = $('#notice'), result = $('#persistent');
+  const home = ['玩家 A', '玩家 B'], network = ['林沐', '陳澄'];
+  const winCells = [[5,0],[4,0],[3,0],[2,0]];
+  let audioContext, cells, marked, ended, muted = false, online, names, falling, waiting;
+
+  function sound(bright) {
+    if (muted || audioContext?.state !== 'running') return;
+    const beats = bright ? [392,494,587] : [392,330];
+    beats.forEach((pitch,index) => {
+      const at = audioContext.currentTime + .095 * index;
+      const note = audioContext.createOscillator(), level = audioContext.createGain();
+      note.frequency.value = pitch;
+      level.gain.setValueAtTime(0, at);
+      level.gain.linearRampToValueAtTime(.14, at + .014);
+      level.gain.exponentialRampToValueAtTime(.001, at + .2);
+      note.connect(level).connect(audioContext.destination);
+      note.start(at);
+      note.stop(at + .21);
+    });
+  }
+
+  function enableAudio() {
+    try {
+      audioContext ??= new AudioContext();
+      void audioContext.resume().catch(() => {});
+    } catch {}
+  }
+
+  function reset(mode = 'local') {
+    names = mode === 'online' ? network : mode === 'robot' ? ['你','機器人'] : home;
+    online = mode === 'online';
+    cells = Array.from({length:6}, () => Array(7).fill(null));
+    marked = [];
+    ended = waiting = false;
+    falling = null;
+    notice.hidden = result.hidden = $('#reset').hidden = true;
+    $('#chat').hidden = !online;
+    $('#message').textContent = '陳澄：好棋！';
+    $('#draft').value = '';
+    $('#status').textContent = '輪到' + names[0];
+    document.body.classList.remove('reduced');
+    players();
+    render();
+  }
+
+  function players(winner) {
+    names.forEach((name,index) => {
+      const side = $(index === 0 ? '#player-a' : '#player-b');
+      const label = online ? name + '（' + ['A','B'][index] + ' 席）' : name;
+      side.classList.toggle('victor', index === winner);
+      side.textContent = label;
+      if (index === winner) {
+        const badge = document.createElement('strong');
+        badge.className = 'badge';
+        badge.textContent = '勝方';
+        side.append(badge);
+      }
+    });
+  }
+
+  function render() {
+    board.replaceChildren();
+    cells.forEach((row,r) => {
+      const rowNode = document.createElement('div');
+      rowNode.className = 'row';
+      rowNode.setAttribute('role','row');
+      row.forEach((owner,c) => {
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        cell.setAttribute('role','gridcell');
+        cell.setAttribute('aria-label', '第 ' + (r+1) + ' 列第 ' + (c+1) + ' 欄，' + (owner === null ? '空位' : names[owner]));
+        if (owner !== null) {
+          const disc = document.createElement('span');
+          disc.className = 'piece' + (owner ? ' second' : '');
+          disc.classList.toggle('ring', marked.some(([y,x]) => y === r && x === c));
+          disc.classList.toggle('fall', falling?.[0] === r && falling?.[1] === c);
+          cell.append(disc);
+        }
+        rowNode.append(cell);
+      });
+      board.append(rowNode);
+    });
+    [...$('#columns').children].forEach((button,index) => { button.disabled = ended || waiting || index !== 0; });
+  }
+
+  function finish({head, detail = '', winner, rings = [], replay = true, bright = false}) {
+    ended = true;
+    waiting = false;
+    marked = rings;
+    for (const [r,c] of rings) cells[r][c] = winner;
+    players(winner);
+    render();
+    $('#status').textContent = '對局結束';
+    result.querySelector('h2').textContent = head.replace('！','');
+    result.querySelector('p').textContent = detail;
+    $('#reset').textContent = online ? '返回選擇模式' : '再玩一局';
+    result.hidden = $('#reset').hidden = false;
+    if (!replay) return;
+    notice.classList.toggle('neutral', !bright);
+    notice.querySelector('h2').textContent = head;
+    notice.querySelector('p').textContent = detail;
+    notice.hidden = false;
+    sound(bright);
+    timers.push(setTimeout(close,4000));
+  }
+
+  function close() {
+    if (document.activeElement === $('#close')) $('#reset').focus();
+    notice.hidden = true;
+  }
+
+  function prepare() {
+    reset();
+    winCells.slice(0,3).forEach(([r,c]) => { cells[r][c] = 0; cells[r][c+1] = 1; });
+    render();
+  }
+
+  function drop() {
+    enableAudio();
+    waiting = true;
+    falling = [2,0];
+    cells[2][0] = 0;
+    render();
+    markState('drop');
+    timers.push(setTimeout(() => {
+      falling = null;
+      finish({head:'玩家 A 贏了！', detail:'完成連四', winner:0, rings:winCells, bright:true});
+      markState('local');
+    }, 400));
+  }
+
+  for (let col = 0; col < 7; col++) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = col + 1;
+    button.setAttribute('aria-label','第 ' + (col+1) + ' 欄');
+    button.addEventListener('click',drop);
+    $('#columns').append(button);
+  }
+
+  $('#close').addEventListener('click',close);
+  document.addEventListener('keydown',event => { if (event.key === 'Escape' && !notice.hidden) close(); });
+  $('#sound').addEventListener('click',() => {
+    muted = !muted;
+    $('#sound').textContent = muted ? '開啟音效' : '靜音';
+    if (!muted) enableAudio();
+  });
+  $('#reset').addEventListener('click',() => applyState('empty'));
+  $('#chat-form').addEventListener('submit',event => {
+    event.preventDefault();
+    if ($('#draft').value.trim()) $('#message').textContent = '你：' + $('#draft').value.trim();
+    $('#draft').value = '';
+  });
+
+  function loadBoard(rows) {
+    cells = rows.map(row => [...row].map(disc => disc === 'A' ? 0 : 1));
+  }
+
+  function onlineWin(bright, replay = true) {
+    finish({head:bright ? '你贏了！' : '對手獲勝！', detail:'林沐（A 席）完成連四', winner:0, rings:winCells, bright, replay});
+  }
+
+  const STATES = [
+    { key:'active', label:'對局中', apply:prepare },
+    { key:'empty', label:'空盤', apply:reset },
+    { key:'drop', label:'最後一手', apply() { prepare(); drop(); } },
+    { key:'local', label:'同機連四', apply() { reset(); finish({head:'玩家 A 贏了！', detail:'完成連四', winner:0, rings:winCells, bright:true}); } },
+    { key:'robot-win', label:'人機勝利', apply() { reset('robot'); finish({head:'你贏了！', detail:'完成連四', winner:0, rings:winCells, bright:true}); } },
+    { key:'robot-loss', label:'人機落敗', apply() { reset('robot'); finish({head:'機器人獲勝！', detail:'完成連四', winner:1, rings:winCells}); } },
+    { key:'draw', label:'和局', apply() { reset(); loadBoard(['ABABBAA', 'BBBAABA', 'AABABAB', 'BABBAAA', 'BAABABB', 'ABBBAAB']); finish({head:'和局'}); } },
+    { key:'online-win', label:'線上勝方', apply() { reset('online'); onlineWin(true); } },
+    { key:'online-loss', label:'線上敗方', apply() { reset('online'); onlineWin(false); } },
+    { key:'resign', label:'對手認輸', apply() { reset('online'); finish({head:'你贏了！', detail:'對手認輸', winner:0, bright:true}); } },
+    { key:'timeout', label:'逾時', apply() { reset('online'); finish({head:'對手獲勝！', detail:'你重連逾時', winner:0}); } },
+    { key:'void', label:'作廢', apply() { reset('online'); finish({head:'對局作廢'}); } },
+    { key:'restored', label:'還原舊終局', apply() { reset('online'); onlineWin(true,false); } },
+    { key:'muted', label:'靜音終局', apply() { reset(); muted = true; $('#sound').textContent = '開啟音效'; finish({head:'玩家 A 贏了！', winner:0, rings:winCells, bright:true}); } },
+    { key:'reduced', label:'減少動態', apply() { reset(); document.body.classList.add('reduced'); finish({head:'玩家 A 贏了！', winner:0, rings:winCells, bright:true}); } },
+    { key:'cross', label:'交叉連線', apply() { reset(); finish({head:'玩家 A 贏了！', winner:0, rings:[[5,0],[5,1],[5,2],[5,3],[4,3],[3,3],[2,3]], bright:true}); } },
+    { key:'long', label:'長暱稱', apply() { reset('online'); names = ['喜歡在星期六午後和朋友一起輪流玩四子棋的林沐同學',network[1]]; finish({head:'你贏了！', detail:'喜歡在星期六午後…（A 席）完成連四', winner:0, rings:winCells, bright:true}); } },
+    { key:'same', label:'同名', apply() { reset('online'); names = [network[0],network[0]]; onlineWin(true); } },
+    { key:'last', label:'末格連四', apply() { reset(); loadBoard(['AAABBBB', 'BABBBAA', 'ABAAABA', 'ABBBABA', 'ABAABBB', 'BABBAAA']); finish({head:'玩家 B 贏了！', winner:1, rings:[[0,3],[0,4],[0,5],[0,6]], bright:true}); } },
+    { key:'recover', label:'重連取回結果', apply() { reset('online'); waiting = true; $('#status').textContent = '重新連線中…'; render(); timers.push(setTimeout(() => { onlineWin(true,false); markState('restored'); },550)); } },
+  ];
+
+  const protoBody = $('.proto-body');
+  const protoToggle = $('.proto-toggle');
+  protoBody.innerHTML = '<p>切換畫面狀態</p>' + STATES.map(s =>
+    `<label><input type="radio" name="proto-state" value="${s.key}">${s.label}</label>`).join('');
+  protoToggle.addEventListener('click', () => {
+    protoBody.hidden = !protoBody.hidden;
+    protoToggle.setAttribute('aria-expanded', String(!protoBody.hidden));
+  });
+  protoBody.addEventListener('change', event => {
+    if (!muted) enableAudio();
+    applyState(event.target.value);
+  });
+
+  function markState(key) {
+    protoBody.querySelector(`input[value="${key}"]`).checked = true;
+    protoToggle.textContent = '雛形狀態：' + STATES.find(s => s.key === key).label;
+  }
+
+  function applyState(key) {
+    timers.forEach(clearTimeout);
+    timers = [];
+    STATES.find(s => s.key === key).apply();
+    markState(key);
+  }
+
+  applyState('active');
+</script>
+</body>
+</html>
