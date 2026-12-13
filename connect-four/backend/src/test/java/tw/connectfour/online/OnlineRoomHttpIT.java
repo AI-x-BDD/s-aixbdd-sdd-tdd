@@ -433,6 +433,33 @@ class OnlineRoomHttpIT {
         assertOnlyLastCellChanged(before, game);
     }
 
+    @Test
+    @DisplayName("BE-16 最後一手連四先判勝")
+    void lastAvailableCellStillWinsWhenItConnectsFour() throws Exception {
+        // 準備
+        var started = startPair();
+        var pair = started.pair();
+        String[] moves = ("7,3,3,3,5,5,2,2,6,2,5,1,5,4,1,2,2,6,4,4,4,"
+                + "7,7,6,1,4,2,4,3,3,3,5,1,5,7,1,1,6,7,7,6,6").split(",");
+        playPrefix(started, moves);
+        var before = sync(pair, pair.host()).at("/game/board");
+
+        // 執行
+        var response = move(started, pair.guest(), 42, 6, UUID.randomUUID());
+
+        // 驗證
+        assertThat(response.statusCode()).isEqualTo(200);
+        var room = JSON.readTree(response.body()).required("room");
+        var game = room.required("game");
+        assertThat(room.required("status").asText()).isEqualTo("finished");
+        assertThat(game.required("result").asText()).isEqualTo("connect_four");
+        assertThat(game.required("winnerMemberId")).isEqualTo(pair.room().at("/members/1/id"));
+        assertThat(game.required("moveCount").asInt()).isEqualTo(42);
+        assertThat(sync(pair, pair.host()).required("game")).isEqualTo(game);
+        assertThat(sync(pair, pair.guest()).required("game")).isEqualTo(game);
+        assertOnlyLastCellChanged(before, game);
+    }
+
     private static void playPrefix(StartedPair started, String[] moves) throws Exception {
         for (int i = 0; i < moves.length - 1; i++) {
             String player = i % 2 == 0 ? started.pair().host() : started.pair().guest();
