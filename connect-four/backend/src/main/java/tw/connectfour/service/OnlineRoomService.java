@@ -1,5 +1,7 @@
 package tw.connectfour.service;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
@@ -9,6 +11,7 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.function.IntSupplier;
 
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
@@ -17,6 +20,9 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.stereotype.Service;
 
 import tw.connectfour.persistence.OnlineRoomStore;
+import tw.connectfour.domain.OnlineRoom;
+import tw.connectfour.domain.OnlineRoom.GameSnapshot;
+import tw.connectfour.persistence.OnlineRoomStore.OperationMismatch;
 import tw.connectfour.persistence.OnlineRoomStore.Room;
 import tw.connectfour.persistence.OnlineRoomStore.RoomCodeTaken;
 import tw.connectfour.persistence.OnlineRoomStore.SeatUnavailable;
@@ -25,9 +31,15 @@ import tw.connectfour.persistence.OnlineRoomStore.SeatUnavailable;
 @Service
 public class OnlineRoomService {
     public record CommandResponse(Receipt receipt, RoomSnapshot room) {}
-    public record Receipt(UUID operationId, String operationKind, UUID roomId, String outcomeCode, UUID memberId) {}
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record Receipt(UUID operationId, String operationKind, UUID roomId, String outcomeCode, UUID memberId,
+            UUID gameId) {
+        Receipt(UUID operationId, String operationKind, UUID roomId, String outcomeCode, UUID memberId) {
+            this(operationId, operationKind, roomId, outcomeCode, memberId, null);
+        }
+    }
     public record RoomSnapshot(UUID id, String roomCode, long revision, String status, UUID youMemberId,
-            List<RoomMember> members, Object game, List<Object> messages) {}
+            List<RoomMember> members, GameSnapshot game, List<Object> messages) {}
     public record RoomMember(UUID id, String nickname, String assignedSeat, boolean ready, String presence) {}
 
     public static final class Rejected extends RuntimeException {
@@ -48,14 +60,16 @@ public class OnlineRoomService {
     private final SecureRandom random = new SecureRandom();
     private final Clock clock;
     private final OnlineRoomStore store;
+    private final IntSupplier firstSeat;
 
     public OnlineRoomService(@Value("${spring.datasource.url}") String url,
             @Value("${spring.datasource.username}") String username,
             @Value("${spring.datasource.password}") String password,
-            ObjectProvider<Clock> clock) {
+            ObjectProvider<Clock> clock, ObjectProvider<IntSupplier> firstSeat) {
         var dataSource = new DriverManagerDataSource(url, username, password);
         store = new OnlineRoomStore(dataSource::getConnection);
         this.clock = clock.getIfAvailable(Clock::systemUTC);
+        this.firstSeat = firstSeat.getIfAvailable(() -> () -> random.nextInt(2));
     }
 
     public CommandResponse create(String authorization, UUID operationId, String nickname) {
@@ -112,20 +126,31 @@ public class OnlineRoomService {
             throw new Rejected(400, "INVALID_REQUEST", "請檢查操作識別值。");
         }
         try {
-            var membership = store.ready(roomId, tokenHash).orElseThrow(this::roomNotFound);
-            return new CommandResponse(new Receipt(operationId, "ready", roomId, "READY", null),
-                    snapshot(membership.room(), membership.memberId()));
+            byte[] requestHash = hash(("ready:" + roomId).getBytes(StandardCharsets.UTF_8));
+            var membership = store.ready(roomId, tokenHash, operationId, requestHash, clock.instant(), firstSeat)
+                    .orElseThrow(this::roomNotFound);
+            var receipt = membership.receipt();
+            var start = membership.game();
+            var game = start == null ? null : OnlineRoom.emptyGame(start.id(), start.firstMemberId());
+            return new CommandResponse(new Receipt(operationId, "ready", roomId, receipt.outcomeCode(), null,
+                    receipt.gameId()), snapshot(membership.room(), membership.memberId(), game));
+        } catch (OperationMismatch error) {
+            throw new Rejected(409, "OPERATION_MISMATCH", "操作識別值已用於不同輸入。");
         } catch (SQLException error) {
             throw new IllegalStateException("無法記錄準備狀態", error);
         }
     }
 
     private RoomSnapshot snapshot(Room room, UUID memberId) {
+        return snapshot(room, memberId, null);
+    }
+
+    private RoomSnapshot snapshot(Room room, UUID memberId, GameSnapshot game) {
         var members = room.members().stream()
                 .map(member -> new RoomMember(member.id(), member.nickname(),
                         member.seat().name().toLowerCase(Locale.ROOT), member.ready(), "online"))
                 .toList();
-        return new RoomSnapshot(room.id(), room.code(), room.revision(), room.status(), memberId, members, null, List.of());
+        return new RoomSnapshot(room.id(), room.code(), room.revision(), room.status(), memberId, members, game, List.of());
     }
 
     private boolean validNickname(String nickname) {
@@ -157,8 +182,12 @@ public class OnlineRoomService {
         if (decoded.length != 32) {
             throw missingCredential();
         }
+        return hash(decoded);
+    }
+
+    private byte[] hash(byte[] bytes) {
         try {
-            return MessageDigest.getInstance("SHA-256").digest(decoded);
+            return MessageDigest.getInstance("SHA-256").digest(bytes);
         } catch (NoSuchAlgorithmException error) {
             throw new IllegalStateException(error);
         }
