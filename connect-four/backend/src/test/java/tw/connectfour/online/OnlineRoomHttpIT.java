@@ -841,4 +841,49 @@ class OnlineRoomHttpIT {
         assertThat(returned.at("/game/winnerMemberId")).isEqualTo(pair.room().at("/members/1/id"));
         assertThat(returned.at("/game/board")).isEqualTo(board);
     }
+
+    @Test
+    @DisplayName("BE-27 終局與認輸競爭只確定一次")
+    void oneResultForWinAndResignation() throws Exception {
+        for (String order : List.of("move", "leave", "concurrent")) {
+            // Arrange
+            var started = startPair();
+            var pair = started.pair();
+            playPrefix(started, "1,2,1,2,1,2,1".split(","));
+            var before = sync(pair, pair.host()).at("/game/board");
+            HttpAction win = http -> move(http, started, pair.host(), 7, 1, UUID.randomUUID());
+            HttpAction leave = http -> post(http, pair.path() + "/leave", pair.guest(),
+                    Map.of("operationId", UUID.randomUUID()));
+
+            // Act
+            var replies = switch (order) {
+                case "move" -> List.of(win.run(client), leave.run(client));
+                case "leave" -> {
+                    var left = leave.run(client);
+                    yield List.of(win.run(client), left);
+                }
+                default -> concurrent(win, leave);
+            };
+
+            // Assert
+            assertThat(replies.get(1).statusCode()).isEqualTo(200);
+            boolean won = replies.get(0).statusCode() == 200;
+            if (!order.equals("concurrent")) {
+                assertThat(won).isEqualTo(order.equals("move"));
+            }
+            var game = sync(pair, pair.host()).required("game");
+            assertThat(game.required("result").asText()).isEqualTo(won ? "connect_four" : "resignation");
+            assertThat(game.required("winnerMemberId")).isEqualTo(pair.room().at("/members/0/id"));
+            assertThat(game.required("moveCount").asInt()).isEqualTo(won ? 7 : 6);
+            assertThat(JSON.readTree(replies.get(1).body()).at("/room/game")).isEqualTo(game);
+            assertThat(JSON.readTree(replies.get(1).body()).at("/receipt/result")).isEqualTo(game.required("result"));
+            if (won) {
+                assertOnlyLastCellChanged(before, game);
+                assertThat(JSON.readTree(replies.get(0).body()).at("/room/game")).isEqualTo(game);
+            } else {
+                assertThat(game.required("board")).isEqualTo(before);
+                assertRejectedWithUnchangedGame(replies.get(0), 409, "GAME_UNAVAILABLE", pair, game);
+            }
+        }
+    }
 }
