@@ -7,16 +7,16 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import tw.connectfour.service.OnlineRoomService;
 import tw.connectfour.domain.Board;
 import tw.connectfour.domain.Game;
+import tw.connectfour.service.OnlineRoomService;
 import tw.connectfour.service.OnlineRoomService.CommandResponse;
 import tw.connectfour.service.OnlineRoomService.RoomSnapshot;
 
