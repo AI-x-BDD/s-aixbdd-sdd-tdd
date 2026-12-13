@@ -161,7 +161,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
   - **Must Read**
     - `testplan.md` → BE-01 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
 
-- [ ] T015 [US1] /tdd 紅燈 BE-02 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「用房碼加入朋友的房間」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-001、US1 驗收情境 1）
+- [X] T015 [US1] /tdd 紅燈 BE-02 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「用房碼加入朋友的房間」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-001、US1 驗收情境 1）
   - **Must Read**
     - `testplan.md` → BE-02 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
     - `contracts/openapi.yaml` → `joinOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意

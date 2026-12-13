@@ -2,6 +2,7 @@ package tw.connectfour.online;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -76,6 +77,37 @@ class OnlineRoomHttpIT {
         assertThat(room.at("/members/0/id")).isEqualTo(room.required("youMemberId"));
         assertThat(result.at("/receipt/operationId").asText()).isEqualTo(operation.toString());
         assertThat(result.at("/receipt/outcomeCode").asText()).isEqualTo("ROOM_CREATED");
+    }
+
+    @Test
+    @DisplayName("BE-02 用房碼加入朋友的房間")
+    void joinsExactlyTheInvitedRoom() throws Exception {
+        // 準備
+        JsonNode original = createRoom(credential(), "小林");
+        String roomCode = original.required("roomCode").asText();
+
+        // 執行
+        var response = post(ROOMS + "/join", credential(),
+                Map.of("roomCode", roomCode, "nickname", "小周", "operationId", UUID.randomUUID()));
+
+        // 驗證
+        assertThat(response.statusCode()).isEqualTo(200);
+        var result = JSON.readTree(response.body());
+        var room = result.required("room");
+        assertThat(room.required("id")).isEqualTo(original.required("id"));
+        assertThat(room.required("roomCode").asText()).isEqualTo(roomCode);
+        assertThat(room.required("members").size()).isEqualTo(2);
+        assertThat(room.at("/members/0")).isEqualTo(original.at("/members/0"));
+        assertThat(room.at("/members/1/nickname").asText()).isEqualTo("小周");
+        assertThat(room.at("/members/1/assignedSeat").asText()).isEqualTo("b");
+        assertThat(room.at("/members/1/id")).isEqualTo(room.required("youMemberId"));
+        assertThat(result.at("/receipt/outcomeCode").asText()).isEqualTo("ROOM_JOINED");
+    }
+
+    private static JsonNode createRoom(String credential, String nickname) throws Exception {
+        var response = post(ROOMS, credential, Map.of("nickname", nickname, "operationId", UUID.randomUUID()));
+        assertThat(response.statusCode()).isEqualTo(201);
+        return JSON.readTree(response.body()).required("room");
     }
 
     private static HttpResponse<String> post(String path, String credential, Map<String, Object> body) throws Exception {
