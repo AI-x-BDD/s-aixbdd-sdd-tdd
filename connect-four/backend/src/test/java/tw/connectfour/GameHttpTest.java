@@ -180,6 +180,52 @@ class GameHttpTest {
         assertThat(readGame(path)).isEqualTo(before);
     }
 
+    @Test
+    @DisplayName("BE-21 機器人模式同一回應含兩手")
+    void returnsPlayerAndRobotMovesInOneResponse() {
+        // Arrange 準備
+        var created = createGame("ROBOT");
+        assertThat(created.getStatusCode().value()).isEqualTo(201);
+        var path = "/api/games/" + created.getBody().required("gameId").asText();
+
+        // Act 執行
+        var response = playMove(path, 4, 1);
+
+        // Assert 驗證
+        assertThat(response.getStatusCode().value()).isEqualTo(200);
+        var body = response.getBody();
+        var moves = body.required("moves");
+        var snapshot = body.required("game");
+        assertThat(moves).hasSize(2);
+        assertMove(moves.required(0), "FIRST", 4, 6, 1);
+        assertMove(moves.required(1), "SECOND", 4, 5, 2);
+        assertThat(snapshot.required("mode").asText()).isEqualTo("ROBOT");
+        assertThat(snapshot.required("nextParticipant").asText()).isEqualTo("FIRST");
+        assertThat(snapshot.required("turnNumber").asInt()).isEqualTo(3);
+        var cells = snapshot.required("board");
+        assertThat(cells).hasSize(6);
+        for (int row = 0; row < 6; row++) {
+            assertThat(cells.required(row)).hasSize(7);
+            for (int column = 0; column < 7; column++) {
+                var cell = cells.required(row).required(column);
+                if (column == 3 && row == 5) {
+                    assertThat(cell.asText()).isEqualTo("FIRST");
+                } else if (column == 3 && row == 4) {
+                    assertThat(cell.asText()).isEqualTo("SECOND");
+                } else {
+                    assertThat(cell.isNull()).isTrue();
+                }
+            }
+        }
+    }
+
+    private void assertMove(JsonNode move, String participant, int column, int row, int turn) {
+        assertThat(move.required("participant").asText()).isEqualTo(participant);
+        assertThat(move.required("column").asInt()).isEqualTo(column);
+        assertThat(move.required("row").asInt()).isEqualTo(row);
+        assertThat(move.required("turnNumber").asInt()).isEqualTo(turn);
+    }
+
     private ResponseEntity<JsonNode> createGame(String mode) {
         return client.postForEntity("/api/games", Map.of("mode", mode), JsonNode.class);
     }

@@ -610,7 +610,7 @@ description: "Task list for 四子棋 MVP implementation"
     - `testplan.md` → BE-20 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `testplan.md` → 測試組「後端測試」 — Why：執行本案例與同端點回歸的命令
 
-- [ ] T082 [US1] /tdd 紅燈 BE-21 在 `connect-four/backend/src/test/java/tw/connectfour/GameHttpTest.java` 加入「機器人模式同一回應含兩手」的失敗測試，依案例觀測通道確認失敗原因（FR-001、FR-002、FR-004、US1-1、US1-4、US1-6）。
+- [X] T082 [US1] /tdd 紅燈 BE-21 在 `connect-four/backend/src/test/java/tw/connectfour/GameHttpTest.java` 加入「機器人模式同一回應含兩手」的失敗測試，依案例觀測通道確認失敗原因（FR-001、FR-002、FR-004、US1-1、US1-4、US1-6）。
   - **Must Read**
     - `testplan.md` → BE-21 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `testplan.md` → 測試組「後端測試」 — Why：執行本案例與同端點回歸的命令
