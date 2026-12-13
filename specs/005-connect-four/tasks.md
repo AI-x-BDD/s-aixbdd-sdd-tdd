@@ -403,7 +403,7 @@ description: "Task list for 四子棋 MVP implementation"
     - `research.md` → §4 — Why：HTTP 請求與回傳邊界
     - `testplan.md` → 測試組「後端測試」 — Why：執行本案例與同端點回歸的命令
 
-- [ ] T054 [US2] /tdd 重構 BE-16 檢視 `connect-four/backend/src/test/java/tw/connectfour/GameHttpTest.java` 與 `connect-four/backend/src/main/java/tw/connectfour/controller/GameController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/GameService.java` 本循環改動。去除此循環確實新增的重複，維持「HTTP 拒絕結束後落子」可觀察行為，重跑測試（FR-008、US2-12）。
+- [X] T054 [US2] /tdd 重構 BE-16 檢視 `connect-four/backend/src/test/java/tw/connectfour/GameHttpTest.java` 與 `connect-four/backend/src/main/java/tw/connectfour/controller/GameController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/GameService.java` 本循環改動。去除此循環確實新增的重複，維持「HTTP 拒絕結束後落子」可觀察行為，重跑測試（FR-008、US2-12）。
   - **Must Read**
     - `testplan.md` → BE-16 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `testplan.md` → Fixture「雙人 HTTP 空局」 — Why：依公開邊界建立本案例的獨立資料

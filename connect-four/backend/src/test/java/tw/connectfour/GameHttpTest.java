@@ -116,9 +116,13 @@ class GameHttpTest {
         var rejected = playMove(path, 1, 7);
 
         // Assert 驗證
-        assertThat(rejected.getStatusCode().value()).isEqualTo(409);
-        assertThat(rejected.getBody().required("code").asText()).isEqualTo("COLUMN_FULL");
+        assertConflict(rejected, "COLUMN_FULL");
         assertThat(readGame(path)).isEqualTo(before);
+    }
+
+    private void assertConflict(ResponseEntity<JsonNode> response, String code) {
+        assertThat(response.getStatusCode().value()).isEqualTo(409);
+        assertThat(response.getBody().required("code").asText()).isEqualTo(code);
     }
 
     private String createLocalGamePath() {
@@ -151,8 +155,7 @@ class GameHttpTest {
         var rejected = playMove(path, 4, 1);
 
         // Assert 驗證
-        assertThat(rejected.getStatusCode().value()).isEqualTo(409);
-        assertThat(rejected.getBody().required("code").asText()).isEqualTo("STALE_TURN");
+        assertConflict(rejected, "STALE_TURN");
         assertThat(readGame(path)).isEqualTo(before);
     }
 
@@ -171,8 +174,7 @@ class GameHttpTest {
         var rejected = playMove(path, 3, 8);
 
         // Assert 驗證
-        assertThat(rejected.getStatusCode().value()).isEqualTo(409);
-        assertThat(rejected.getBody().required("code").asText()).isEqualTo("GAME_FINISHED");
+        assertConflict(rejected, "GAME_FINISHED");
         assertThat(before.required("result").asText()).isEqualTo("WIN");
         assertThat(before.required("winner").asText()).isEqualTo("FIRST");
         assertThat(readGame(path)).isEqualTo(before);
