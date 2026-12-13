@@ -101,3 +101,38 @@ test('FE-01 兩頁從開房完成直連四', async ({ browser, baseURL }) => {
     })
   })
 })
+
+test('NF-01 落子與回合的雙頁同步時限', async ({ browser, baseURL }, testInfo) => {
+  await twoPlayers(browser, baseURL, async (host, guest) => {
+    const code = await create(host)
+    await join(guest, code)
+    await Promise.all([checkRoom(host, code), checkRoom(guest, code)])
+    const [first, second] = await start(host, guest)
+    for (const page of [first, second]) {
+      expect(await page.evaluate(() => document.visibilityState)).toBe('visible')
+    }
+    const occupancy = new Map()
+    const timings = []
+    for (const [index, number] of [1, 2, 3, 4, 5, 6, 7, 4, 3, 2].entries()) {
+      const [actor, opponent] = index % 2 === 0 ? [first, second] : [second, first]
+      const row = 6 - (occupancy.get(number) ?? 0)
+      occupancy.set(number, 7 - row)
+      const name = actor === host ? '小林' : '小周'
+      const cell = (page) => page.getByRole('gridcell', { name: `第 ${row} 列第 ${number} 欄，${name}` })
+      const senderObserved = expect(cell(actor)).toBeVisible().then(() => performance.now())
+      const opponentObserved = Promise.all([
+        expect(cell(opponent)).toBeVisible(),
+        expect(turn(opponent)).toHaveText('輪到你'),
+      ]).then(() => performance.now())
+      const [confirmed, synchronized] = await Promise.all([
+        senderObserved, opponentObserved, column(actor, number).click(),
+      ])
+      timings.push({ turn: index + 1, milliseconds: Math.ceil(Math.max(0, synchronized - confirmed)) })
+    }
+    const report = { timings, passed: timings.every(({ milliseconds }) => milliseconds <= 2_000) }
+    await testInfo.attach('雙頁同步量測', { body: JSON.stringify(report), contentType: 'application/json' })
+    console.log(`NF-01 ${JSON.stringify(report)}`)
+    expect(timings).toHaveLength(10)
+    expect(report.passed).toBe(true)
+  })
+})

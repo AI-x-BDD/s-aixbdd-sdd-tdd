@@ -485,7 +485,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
 
 ### NFR 驗證（F3）
 
-- [ ] T075 [US1] [非 TDD] NF-01 在 `connect-four/frontend/e2e/online/online-game.spec.js` 用兩個頁面量測 10 次落子至對手更新，保存每筆耗時及是否全數達門檻（NFR-001、SC-002、US1 驗收情境 4）。原因：雙頁延遲量測
+- [X] T075 [US1] [非 TDD] NF-01 在 `connect-four/frontend/e2e/online/online-game.spec.js` 用兩個頁面量測 10 次落子至對手更新，保存每筆耗時及是否全數達門檻（NFR-001、SC-002、US1 驗收情境 4）。原因：雙頁延遲量測
   - **Must Read**
     - `testplan.md` → NF-01 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
     - `ui/plan.md` → §4 — Why：確認實際盤面和回合出現的時點
