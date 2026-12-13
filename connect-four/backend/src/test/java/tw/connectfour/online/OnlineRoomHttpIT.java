@@ -687,9 +687,8 @@ class OnlineRoomHttpIT {
     @DisplayName("BE-21 對戰中離開判認輸")
     void resignationEndsGame() throws Exception {
         // Arrange
-        var started = startPair();
+        var started = withFirstMove();
         var pair = started.pair();
-        assertThat(move(started, pair.host(), 1, 4, UUID.randomUUID()).statusCode()).isEqualTo(200);
         var board = sync(pair, pair.host()).at("/game/board");
 
         // Act
@@ -713,9 +712,8 @@ class OnlineRoomHttpIT {
     @DisplayName("BE-22 暫離後禁止落子")
     void pausedRoomRejectsMoves() throws Exception {
         // Arrange
-        var started = startPair();
+        var started = withFirstMove();
         var pair = started.pair();
-        assertThat(move(started, pair.host(), 1, 4, UUID.randomUUID()).statusCode()).isEqualTo(200);
         environment.advance(Duration.ofSeconds(4));
         var before = sync(pair, pair.guest()).required("game");
 
@@ -732,5 +730,12 @@ class OnlineRoomHttpIT {
         assertThat(paused.at("/game/turnNumber").asInt()).isEqualTo(2);
         assertThat(paused.at("/game/currentMemberId")).isEqualTo(pair.room().at("/members/1/id"));
         assertThat(sync(pair, pair.guest()).required("game")).isEqualTo(before);
+    }
+
+    private static StartedPair withFirstMove() throws Exception {
+        var started = startPair();
+        var pair = started.pair();
+        assertThat(move(started, pair.host(), 1, 4, UUID.randomUUID()).statusCode()).isEqualTo(200);
+        return started;
     }
 }
