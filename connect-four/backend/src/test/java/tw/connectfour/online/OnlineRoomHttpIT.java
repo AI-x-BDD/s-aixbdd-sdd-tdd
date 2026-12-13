@@ -501,6 +501,23 @@ class OnlineRoomHttpIT {
         assertThat(snapshot.at("/members/0/nickname").asText()).isEqualTo("小林");
     }
 
+    @Test
+    @DisplayName("BE-19 相同操作識別值不得更改落子內容")
+    void reusingAnOperationIdWithAnotherColumnIsRejected() throws Exception {
+        // 準備
+        var started = startPair();
+        var pair = started.pair();
+        UUID operation = UUID.randomUUID();
+        assertThat(move(started, pair.host(), 1, 4, operation).statusCode()).isEqualTo(200);
+        var before = sync(pair, pair.host()).required("game");
+
+        // 執行
+        var response = move(started, pair.host(), 1, 5, operation);
+
+        // 驗證
+        assertRejectedWithUnchangedGame(response, 409, "OPERATION_MISMATCH", pair, before);
+    }
+
     private static void playPrefix(StartedPair started, String[] moves) throws Exception {
         for (int i = 0; i < moves.length - 1; i++) {
             String player = i % 2 == 0 ? started.pair().host() : started.pair().guest();
