@@ -1,5 +1,6 @@
 package tw.connectfour.domain;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -92,5 +93,11 @@ public final class OnlineRoom {
 
     private Side side(Participant participant) {
         return participant == Participant.FIRST ? first : second;
+    }
+
+    public record RoomState(String status, GameSnapshot game) {}
+
+    public RoomState evaluate(Instant firstSeen, Instant secondSeen, Instant now) {
+        throw new UnsupportedOperationException();
     }
 }
