@@ -134,7 +134,7 @@ class OnlineRoomStoreIT {
     @Test
     @DisplayName("DB-03 重啟後保留已提交的落子")
     void restartRetainsCommittedMove() throws Exception {
-        // Arrange
+        // Arrange 準備測試情境
         var service = application.getBean(OnlineRoomService.class);
         String host = "Bearer " + "A".repeat(43);
         String guest = "Bearer " + "B".repeat(43);
@@ -144,7 +144,7 @@ class OnlineRoomStoreIT {
         var game = service.ready(guest, room.id(), UUID.randomUUID()).room().game();
         service.play(host, room.id(), UUID.randomUUID(), game.id(), 1, 4);
 
-        // Act
+        // Act 執行操作
         application.close();
         environment.advance(Duration.ofSeconds(2));
         application = environment.startHttp();
@@ -154,7 +154,7 @@ class OnlineRoomStoreIT {
         var first = restarted.sync(host, room.id());
         var second = restarted.sync(guest, room.id());
 
-        // Assert
+        // Assert 驗證結果
         assertThat(store.moves(game.id())).containsExactly(new Move(game.id(), 1, 4));
         assertThat(first.youMemberId()).isEqualTo(room.youMemberId());
         assertThat(second.youMemberId()).isEqualTo(joined.youMemberId());

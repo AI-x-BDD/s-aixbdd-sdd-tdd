@@ -669,14 +669,14 @@ class OnlineRoomHttpIT {
     @Test
     @DisplayName("BE-20 開局前離開釋出座位")
     void leavingClearsReadiness() throws Exception {
-        // Arrange
+        // Arrange 準備測試情境
         var pair = createPair();
         ready(pair, pair.host(), UUID.randomUUID());
 
-        // Act
+        // Act 執行操作
         var response = post(pair.path() + "/leave", pair.guest(), Map.of("operationId", UUID.randomUUID()));
 
-        // Assert
+        // Assert 驗證結果
         assertThat(response.statusCode()).isEqualTo(200);
         var reply = JSON.readTree(response.body());
         assertThat(reply.at("/receipt/outcomeCode").asText()).isEqualTo("ROOM_LEFT");
@@ -693,18 +693,18 @@ class OnlineRoomHttpIT {
     @ValueSource(booleans = {false, true})
     @DisplayName("BE-21 對戰中離開判認輸")
     void resignationEndsGame(boolean hostResigns) throws Exception {
-        // Arrange
+        // Arrange 準備測試情境
         var started = withFirstMove();
         var pair = started.pair();
         var resigning = hostResigns ? pair.host() : pair.guest();
         var winner = pair.room().at(hostResigns ? "/members/1/id" : "/members/0/id");
         var board = sync(pair, pair.host()).at("/game/board");
 
-        // Act
+        // Act 執行操作
         var left = post(pair.path() + "/leave", resigning, Map.of("operationId", UUID.randomUUID()));
         var rejected = move(started, resigning, 2, 3, UUID.randomUUID());
 
-        // Assert
+        // Assert 驗證結果
         assertThat(left.statusCode()).isEqualTo(200);
         var reply = JSON.readTree(left.body());
         var game = reply.at("/room/game");
@@ -720,18 +720,18 @@ class OnlineRoomHttpIT {
     @Test
     @DisplayName("BE-22 暫離後禁止落子")
     void pausedRoomRejectsMoves() throws Exception {
-        // Arrange
+        // Arrange 準備測試情境
         var started = withFirstMove();
         var pair = started.pair();
         environment.advance(Duration.ofSeconds(4));
         var before = sync(pair, pair.guest()).required("game");
 
-        // Act
+        // Act 執行操作
         environment.advance(Duration.ofSeconds(1));
         var paused = sync(pair, pair.guest());
         var rejected = move(started, pair.guest(), 2, 3, UUID.randomUUID());
 
-        // Assert
+        // Assert 驗證結果
         assertThat(rejected.statusCode()).isEqualTo(409);
         assertThat(JSON.readTree(rejected.body()).required("code").asText()).isEqualTo("GAME_PAUSED");
         assertThat(paused.required("status").asText()).isEqualTo("paused");
@@ -751,18 +751,18 @@ class OnlineRoomHttpIT {
     @Test
     @DisplayName("BE-23 到期前返回原席並可繼續")
     void returnBeforeDeadline() throws Exception {
-        // Arrange
+        // Arrange 準備測試情境
         var pair = withFirstMove().pair();
         var original = sync(pair, pair.host());
         keepOnlineFor28Seconds(pair, pair.guest());
         assertThat(sync(pair, pair.guest()).required("status").asText()).isEqualTo("paused");
 
-        // Act
+        // Act 執行操作
         environment.advance(Duration.ofMillis(1999));
         var returned = sync(pair, pair.host());
         var opponent = sync(pair, pair.guest());
 
-        // Assert
+        // Assert 驗證結果
         assertThat(returned.required("youMemberId")).isEqualTo(original.required("youMemberId"));
         for (var room : List.of(returned, opponent)) {
             assertThat(room.required("status").asText()).isEqualTo("playing");
@@ -777,7 +777,7 @@ class OnlineRoomHttpIT {
     @ValueSource(booleans = {true, false})
     @DisplayName("BE-24 恰好 30 秒返回已逾時")
     void deadlineCannotBeReset(boolean hostExpires) throws Exception {
-        // Arrange
+        // Arrange 準備測試情境
         var pair = withFirstMove().pair();
         var survivor = hostExpires ? pair.guest() : pair.host();
         var winner = pair.room().at(hostExpires ? "/members/1/id" : "/members/0/id");
@@ -785,12 +785,12 @@ class OnlineRoomHttpIT {
         var board = sync(pair, expired).at("/game/board");
         keepOnlineFor28Seconds(pair, survivor);
 
-        // Act
+        // Act 執行操作
         environment.advance(Duration.ofSeconds(2));
         var returned = sync(pair, expired);
         var opponent = sync(pair, survivor);
 
-        // Assert
+        // Assert 驗證結果
         for (var room : List.of(returned, opponent)) {
             assertThat(room.at("/game/result").asText()).isEqualTo("timeout");
             assertThat(room.at("/game/winnerMemberId")).isEqualTo(winner);
@@ -809,16 +809,16 @@ class OnlineRoomHttpIT {
     @Test
     @DisplayName("BE-25 兩個期限都滿時作廢")
     void bothDeadlinesVoidGame() throws Exception {
-        // Arrange
+        // Arrange 準備測試情境
         var pair = withFirstMove().pair();
         var board = sync(pair, pair.guest()).at("/game/board");
 
-        // Act
+        // Act 執行操作
         environment.advance(Duration.ofSeconds(30));
         var returned = sync(pair, pair.host());
         var opponent = sync(pair, pair.guest());
 
-        // Assert
+        // Assert 驗證結果
         for (var room : List.of(returned, opponent)) {
             assertThat(room.at("/game/result").asText()).isEqualTo("voided");
             assertThat(room.required("status").asText()).isEqualTo("finished");
@@ -831,7 +831,7 @@ class OnlineRoomHttpIT {
     @ValueSource(booleans = {true, false})
     @DisplayName("BE-26 先到期而對手短暫離線時等待")
     void waitForSecondDeadline(boolean hostExpires) throws Exception {
-        // Arrange
+        // Arrange 準備測試情境
         var pair = withFirstMove().pair();
         var survivor = hostExpires ? pair.guest() : pair.host();
         var winner = pair.room().at(hostExpires ? "/members/1/id" : "/members/0/id");
@@ -840,14 +840,14 @@ class OnlineRoomHttpIT {
         environment.advance(Duration.ofSeconds(10));
         var board = sync(pair, survivor).at("/game/board");
 
-        // Act
+        // Act 執行操作
         environment.advance(Duration.ofSeconds(20));
         store.assessRooms(clock);
         var waiting = store.savedGame(UUID.fromString(pair.room().required("id").asText())).orElseThrow();
         environment.advance(Duration.ofSeconds(5));
         var returned = sync(pair, survivor);
 
-        // Assert
+        // Assert 驗證結果
         assertThat(waiting.result()).isNull();
         assertThat(waiting.winner()).isNull();
         assertThat(returned.at("/game/result").asText()).isEqualTo("timeout");
@@ -859,7 +859,7 @@ class OnlineRoomHttpIT {
     @DisplayName("BE-27 終局與認輸競爭只確定一次")
     void oneResultForWinAndResignation() throws Exception {
         for (String order : List.of("move", "leave", "concurrent")) {
-            // Arrange
+            // Arrange 準備測試情境
             var started = oneMoveFromVerticalWin();
             var pair = started.pair();
             var before = sync(pair, pair.host()).at("/game/board");
@@ -867,7 +867,7 @@ class OnlineRoomHttpIT {
             HttpAction leave = http -> post(http, pair.path() + "/leave", pair.guest(),
                     Map.of("operationId", UUID.randomUUID()));
 
-            // Act
+            // Act 執行操作
             var replies = switch (order) {
                 case "move" -> List.of(win.run(client), leave.run(client));
                 case "leave" -> {
@@ -877,7 +877,7 @@ class OnlineRoomHttpIT {
                 default -> concurrent(win, leave);
             };
 
-            // Assert
+            // Assert 驗證結果
             assertThat(replies.get(1).statusCode()).isEqualTo(200);
             boolean won = replies.get(0).statusCode() == 200;
             if (!order.equals("concurrent")) {
@@ -903,13 +903,13 @@ class OnlineRoomHttpIT {
     @DisplayName("BE-28 最後一手撞上逾時仍只有單一結局")
     void winningMoveAndTimeoutKeepFirstResult() throws Exception {
         for (String order : List.of("move", "timeout", "deadline")) {
-            // Arrange
+            // Arrange 準備測試情境
             var started = oneMoveFromVerticalWin();
             var pair = started.pair();
             var before = sync(pair, pair.host()).at("/game/board");
             boolean moveFirst = order.equals("move");
 
-            // Act
+            // Act 執行操作
             HttpResponse<String> response = null;
             if (moveFirst) {
                 response = move(started, pair.host(), 7, 1, UUID.randomUUID());
@@ -927,7 +927,7 @@ class OnlineRoomHttpIT {
                     .savedGame(UUID.fromString(pair.room().required("id").asText())).orElseThrow();
             var game = sync(pair, pair.host()).required("game");
 
-            // Assert
+            // Assert 驗證結果
             assertThat(stored.result()).isEqualTo(moveFirst ? "connect_four" : "timeout");
             assertThat(game.required("result").asText()).isEqualTo(stored.result());
             assertThat(game.required("winnerMemberId")).isEqualTo(pair.room().at("/members/0/id"));
@@ -956,17 +956,17 @@ class OnlineRoomHttpIT {
     @Test
     @DisplayName("BE-29 最後一人離房使房碼失效")
     void lastDepartureClosesRoom() throws Exception {
-        // Arrange
+        // Arrange 準備測試情境
         var host = credential();
         var room = createRoom(host, "小林");
 
-        // Act
+        // Act 執行操作
         var left = post(ROOMS + "/" + room.required("id").asText() + "/leave", host,
                 Map.of("operationId", UUID.randomUUID()));
         var joined = post(ROOMS + "/join", credential(), Map.of("nickname", "小周",
                 "roomCode", room.required("roomCode").asText(), "operationId", UUID.randomUUID()));
 
-        // Assert
+        // Assert 驗證結果
         assertThat(left.statusCode()).isEqualTo(200);
         assertThat(JSON.readTree(left.body()).required("room").isNull()).isTrue();
         assertThat(joined.statusCode()).isEqualTo(404);

@@ -171,7 +171,7 @@ test('NF-01 落子與回合的雙頁同步時限', async ({ browser, baseURL }, 
 
 test('FE-03 同一棋局經短暫斷線恢復後可認輸', async ({ browser, baseURL }) => {
   await twoPlayers(browser, baseURL, async (host, guest) => {
-    // Arrange
+    // Arrange 準備測試情境
     const code = await create(host)
     await join(guest, code)
     await Promise.all([checkRoom(host, code), checkRoom(guest, code)])
@@ -181,10 +181,10 @@ test('FE-03 同一棋局經短暫斷線恢復後可認輸', async ({ browser, ba
     await column(first, 4).click()
     await expectTurn(second, first)
 
-    // Act 1
+    // Act 1 執行操作
     await guest.context().setOffline(true)
 
-    // Assert 1
+    // Assert 1 驗證結果
     for (const [page, reason] of [[host, '等待對手重連'], [guest, '重新連線中…']]) {
       const pause = page.getByRole('status').filter({ hasText: '對局暫停' })
       await expect(pause).toContainText('對局暫停・第 2 手', { timeout: 10_000 })
@@ -199,11 +199,11 @@ test('FE-03 同一棋局經短暫斷線恢復後可認輸', async ({ browser, ba
       await test.info().attach(reason, { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' })
     }
 
-    // Act 2
+    // Act 2 執行操作
     await guest.context().setOffline(false)
     await guest.reload()
 
-    // Assert 2
+    // Assert 2 驗證結果
     for (const page of [host, guest]) {
       await checkRoom(page, code)
       await expect(empty(page)).toHaveCount(41)
@@ -213,12 +213,12 @@ test('FE-03 同一棋局經短暫斷線恢復後可認輸', async ({ browser, ba
     }
     await expectTurn(second, first)
 
-    // Act 3
+    // Act 3 執行操作
     await guest.getByRole('button', { name: '離開對局' }).click({ timeout: 3_000 })
     await expect(guest.getByRole('dialog')).toContainText('離開這局會視為認輸。')
     await guest.getByRole('button', { name: '確認離開' }).click()
 
-    // Assert 3
+    // Assert 3 驗證結果
     const result = host.getByRole('region', { name: '對局結果' })
     await expect(result).toContainText('你贏了')
     await expect(result).toContainText('對手認輸')

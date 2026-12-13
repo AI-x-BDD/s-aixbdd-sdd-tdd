@@ -925,7 +925,7 @@ description: "四子棋線上雙人對戰實作任務清單"
     - `convergence.md` → G14 — Why：game.spec.js 的處理位置與剩餘工作，依模式標示版面測試案例編號
     - `ui/plan.md` → §2 — Why：核對該項上游規則與驗收範圍
     - `spec.md` → FR-004 — Why：確認適用行為
-- [ ] T133 [非 TDD] 補齊線上測試的繁中情境註解。修改 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java`、`connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomStoreIT.java`、`connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomTest.java`、`connect-four/frontend/e2e/online/online-game.spec.js`（FR-016、G15）。原因：convergence 缺口
+- [X] T133 [非 TDD] 補齊線上測試的繁中情境註解。修改 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java`、`connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomStoreIT.java`、`connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomTest.java`、`connect-four/frontend/e2e/online/online-game.spec.js`（FR-016、G15）。原因：convergence 缺口
   - **Must Read**
     - `convergence.md` → G15 — Why：OnlineRoomHttpIT.java 的處理位置與剩餘工作，補齊線上測試的繁中情境註解
     - `testplan.md` → BE-20、DB-03、DO-01、FE-03 — Why：核對該項上游規則與驗收範圍

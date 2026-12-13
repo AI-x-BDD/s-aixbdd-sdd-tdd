@@ -22,15 +22,15 @@ class OnlineRoomTest {
     @Test
     @DisplayName("DO-01 線上房間用可控制時鐘判定暫離")
     void pauseStartsAtFiveSeconds() throws Exception {
-        // Arrange
+        // Arrange 準備測試情境
         var before = emptyGame();
         var boundary = emptyGame();
 
-        // Act
+        // Act 執行操作
         var playing = before.evaluate(START.plusMillis(4999), START, START.plusMillis(4999));
         var paused = boundary.evaluate(START.plusSeconds(5), START, START.plusSeconds(5));
 
-        // Assert
+        // Assert 驗證結果
         assertThat(playing.status()).isEqualTo("playing");
         assertThat(paused.status()).isEqualTo("paused");
         for (var state : List.of(playing, paused)) {
@@ -43,13 +43,13 @@ class OnlineRoomTest {
     @Test
     @DisplayName("DO-02 線上房間用可控制時鐘裁定雙方逾時")
     void lateCheckInCannotWin() throws Exception {
-        // Arrange
+        // Arrange 準備測試情境
         var room = emptyGame();
 
-        // Act
+        // Act 執行操作
         var state = room.checkIn(host.id(), START, START, START.plusSeconds(30));
 
-        // Assert
+        // Assert 驗證結果
         assertThat(state.game().result()).isEqualTo("voided");
         assertThat(state.game().winnerMemberId()).isNull();
         assertThat(state.game().moveCount()).isZero();
