@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { observeDrops } from './observeDrops.js'
+import { observeDrops, observeFirstFrame } from './observeDrops.js'
 import { listen } from './listen.js'
 
 const button = (page, name) => page.getByRole('button', { name, exact: true })
@@ -43,22 +43,7 @@ test('FE-02 疊子與靜音偏好：由撞底到疊子，靜音後重整再開�
   // Act 3
   await button(page, '開啟音效').press('Space')
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.evaluate(() => {
-    const grid = document.querySelector('[role=grid]')
-    window.firstFrame = new Promise(resolve => {
-      function frame() {
-        const piece = grid.querySelector('[data-row="6"][data-column="7"] .piece')
-        if (!piece) return requestAnimationFrame(frame)
-        const cell = piece.parentElement.getBoundingClientRect()
-        const box = piece.getBoundingClientRect()
-        resolve({
-          offset: box.y + box.height / 2 - cell.y - cell.height / 2,
-          animations: grid.getAnimations({ subtree: true }).length,
-        })
-      }
-      requestAnimationFrame(frame)
-    })
-  })
+  await observeFirstFrame(page, 7)
   await button(page, '第 7 欄').click()
 
   // Assert 3

@@ -1,5 +1,5 @@
 import { chromium, expect, test } from '@playwright/test'
-import { observeDrops } from '../observeDrops.js'
+import { observeDrops, observeFirstFrame } from '../observeDrops.js'
 import { listen } from '../listen.js'
 
 const columns = (page) => page.getByRole('button', { name: /^第 [1-7] 欄$/ })
@@ -598,9 +598,13 @@ for (const width of [1280, 390]) {
       // Act 4：減少動態
       await first.emulateMedia({ reducedMotion: 'reduce' })
       await observeDrops(first)
+      await observeFirstFrame(first, 2)
       await column(first, 2).click()
 
       // Assert 4
+      const landing = await first.evaluate(() => window.firstFrame)
+      expect(Math.abs(landing.offset)).toBeLessThan(1)
+      expect(landing.animations).toBe(0)
       await expect(empty(first)).toHaveCount(37)
       await expect(turn(first)).toHaveText('輪到對手')
       expect(await first.getByRole('grid').evaluate(grid => grid.getAnimations({ subtree: true }).length)).toBe(0)

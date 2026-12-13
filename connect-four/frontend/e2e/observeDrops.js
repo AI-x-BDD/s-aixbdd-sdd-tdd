@@ -47,3 +47,22 @@ export async function observeDrops(page) {
     requestAnimationFrame(sample)
   })
 }
+
+export async function observeFirstFrame(page, column) {
+  await page.evaluate(column => {
+    const grid = document.querySelector('[role=grid]')
+    window.firstFrame = new Promise(resolve => {
+      function frame() {
+        const piece = grid.querySelector(`[data-row="6"][data-column="${column}"] .piece`)
+        if (!piece) return requestAnimationFrame(frame)
+        const cell = piece.parentElement.getBoundingClientRect()
+        const box = piece.getBoundingClientRect()
+        resolve({
+          offset: box.y + box.height / 2 - cell.y - cell.height / 2,
+          animations: grid.getAnimations({ subtree: true }).length,
+        })
+      }
+      requestAnimationFrame(frame)
+    })
+  }, column)
+}
