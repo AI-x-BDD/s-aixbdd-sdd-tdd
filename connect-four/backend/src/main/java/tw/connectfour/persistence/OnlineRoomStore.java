@@ -49,7 +49,11 @@ public final class OnlineRoomStore {
             return new OnlineRoom.Side(member.id(), member.seat().name().toLowerCase(Locale.ROOT));
         }
     }
-    public record ReceiptData(String outcomeCode, UUID gameId) {}
+    public record ReceiptData(String outcomeCode, UUID gameId, OnlineRoom.Move move) {
+        ReceiptData(String outcomeCode, UUID gameId) {
+            this(outcomeCode, gameId, null);
+        }
+    }
     public record Membership(Room room, UUID memberId, SavedGame game, ReceiptData receipt) {}
     public record Played(Room room, UUID memberId, OnlineRoom.GameSnapshot game, OnlineRoom.Move move) {}
 
@@ -253,7 +257,7 @@ public final class OnlineRoomStore {
             if (changed) {
                 incrementRevision(connection, roomId);
             }
-            saveReadyReceipt(connection, tokenHash, operationId, requestHash, roomId, receipt, now);
+            saveReceipt(connection, tokenHash, operationId, requestHash, roomId, "ready", receipt, now);
             return Optional.of(new Membership(new Room(roomId, locked.code(), locked.revision() + (changed ? 1 : 0),
                     status, members), member, game, receipt));
         });
@@ -271,7 +275,12 @@ public final class OnlineRoomStore {
     private Optional<ReceiptData> readReceipt(Connection connection, byte[] tokenHash, UUID operationId,
             byte[] requestHash) throws SQLException {
         try (var query = connection.prepareStatement("""
-                SELECT request_hash, outcome_code, JSON_UNQUOTE(JSON_EXTRACT(outcome_data, '$.gameId')) AS game_id
+                SELECT request_hash, outcome_code,
+                    JSON_UNQUOTE(JSON_EXTRACT(outcome_data, '$.gameId')) AS game_id,
+                    JSON_UNQUOTE(JSON_EXTRACT(outcome_data, '$.seat')) AS seat,
+                    JSON_EXTRACT(outcome_data, '$.turn') AS turn_number,
+                    JSON_EXTRACT(outcome_data, '$.column') AS column_number,
+                    JSON_EXTRACT(outcome_data, '$.row') AS move_row
                 FROM online_operation_receipts WHERE actor_token_hash = ? AND operation_id = ?
                 """)) {
             query.setBytes(1, tokenHash);
@@ -284,28 +293,44 @@ public final class OnlineRoomStore {
                     throw new OperationMismatch();
                 }
                 String gameId = row.getString("game_id");
+                String seat = row.getString("seat");
+                var move = seat == null ? null : new OnlineRoom.Move(row.getInt("turn_number"),
+                        row.getInt("column_number"), row.getInt("move_row"), seat);
                 return Optional.of(new ReceiptData(row.getString("outcome_code"),
-                        gameId == null ? null : UUID.fromString(gameId)));
+                        gameId == null ? null : UUID.fromString(gameId), move));
             }
         }
     }
 
-    private void saveReadyReceipt(Connection connection, byte[] tokenHash, UUID operationId, byte[] requestHash,
-            UUID roomId, ReceiptData receipt, Instant now) throws SQLException {
+    private void saveReceipt(Connection connection, byte[] tokenHash, UUID operationId, byte[] requestHash,
+            UUID roomId, String kind, ReceiptData receipt, Instant now) throws SQLException {
         try (var insert = connection.prepareStatement("""
                 INSERT INTO online_operation_receipts
                     (actor_token_hash, operation_id, operation_kind, request_hash, room_id, outcome_code, outcome_data, recorded_at)
-                VALUES (?, ?, 'ready', ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """)) {
             insert.setBytes(1, tokenHash);
             insert.setString(2, operationId.toString());
-            insert.setBytes(3, requestHash);
-            insert.setString(4, roomId.toString());
-            insert.setString(5, receipt.outcomeCode());
-            insert.setString(6, receipt.gameId() == null ? null : "{\"gameId\":\"" + receipt.gameId() + "\"}");
-            insert.setObject(7, LocalDateTime.ofInstant(now, ZoneOffset.UTC));
+            insert.setString(3, kind);
+            insert.setBytes(4, requestHash);
+            insert.setString(5, roomId.toString());
+            insert.setString(6, receipt.outcomeCode());
+            insert.setString(7, receiptDataJson(receipt));
+            insert.setObject(8, LocalDateTime.ofInstant(now, ZoneOffset.UTC));
             insert.executeUpdate();
         }
+    }
+
+    private String receiptDataJson(ReceiptData receipt) {
+        if (receipt.gameId() == null) {
+            return null;
+        }
+        var move = receipt.move();
+        if (move == null) {
+            return "{\"gameId\":\"" + receipt.gameId() + "\"}";
+        }
+        return "{\"gameId\":\"%s\",\"seat\":\"%s\",\"turn\":%d,\"column\":%d,\"row\":%d}"
+                .formatted(receipt.gameId(), move.assignedSeat(), move.turnNumber(), move.columnNumber(), move.rowNumber());
     }
 
     private Optional<SavedGame> savedGame(Connection connection, UUID roomId) throws SQLException {
@@ -322,8 +347,8 @@ public final class OnlineRoomStore {
         }
     }
 
-    public Optional<Played> play(UUID roomId, byte[] tokenHash, UUID gameId, int turn, int column)
-            throws SQLException {
+    public Optional<Played> play(UUID roomId, byte[] tokenHash, UUID operationId, byte[] requestHash,
+            UUID gameId, int turn, int column, Instant now) throws SQLException {
         return write(connection -> {
             var locked = lockedRoom(connection, roomId);
             if (locked.isEmpty()) {
@@ -338,10 +363,17 @@ public final class OnlineRoomStore {
             var members = members(connection, roomId);
             var game = start.restore(members);
             UUID memberId = member.orElseThrow();
+            var row = locked.orElseThrow();
+            var previous = readReceipt(connection, tokenHash, operationId, requestHash);
+            if (previous.isPresent()) {
+                return Optional.of(new Played(new Room(roomId, row.code(), row.revision(), row.status(), members),
+                        memberId, game.snapshot(), previous.orElseThrow().move()));
+            }
             var step = game.play(memberId, turn, column);
             insertMove(connection, gameId, turn, column);
             incrementRevision(connection, roomId);
-            var row = locked.orElseThrow();
+            saveReceipt(connection, tokenHash, operationId, requestHash, roomId, "play_move",
+                    new ReceiptData("MOVE_ACCEPTED", gameId, step), now);
             return Optional.of(new Played(new Room(roomId, row.code(), row.revision() + 1, row.status(), members),
                     memberId, game.snapshot(), step));
         });

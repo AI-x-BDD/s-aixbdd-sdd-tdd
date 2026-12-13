@@ -146,7 +146,10 @@ public class OnlineRoomService {
             throw new Rejected(400, "INVALID_REQUEST", "請檢查落子資料。");
         }
         try {
-            var played = store.play(roomId, tokenHash, gameId, turn, column).orElseThrow(this::roomNotFound);
+            byte[] requestHash = hash(("play_move:" + roomId + ":" + gameId + ":" + turn + ":" + column)
+                    .getBytes(StandardCharsets.UTF_8));
+            var played = store.play(roomId, tokenHash, operationId, requestHash, gameId, turn, column, clock.instant())
+                    .orElseThrow(this::roomNotFound);
             return new CommandResponse(new Receipt(operationId, "play_move", roomId, "MOVE_ACCEPTED",
                     null, gameId, played.move()), snapshot(played.room(), played.memberId(), played.game()));
         } catch (OnlineRoom.StaleTurn error) {
