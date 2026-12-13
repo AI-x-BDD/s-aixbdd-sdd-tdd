@@ -1,5 +1,6 @@
 package tw.connectfour.domain;
 
+import java.util.Arrays;
 import java.util.OptionalInt;
 
 public final class RobotStrategy {
@@ -11,7 +12,10 @@ public final class RobotStrategy {
             return win.getAsInt();
         }
         var opponent = robot == Participant.FIRST ? Participant.SECOND : Participant.FIRST;
-        return winningColumn(board, opponent).orElseThrow();
+        return winningColumn(board, opponent).orElseGet(() -> Arrays.stream(COLUMN_ORDER)
+                .filter(column -> !board.isColumnFull(column))
+                .findFirst()
+                .orElseThrow());
     }
 
     private OptionalInt winningColumn(Board board, Participant participant) {
