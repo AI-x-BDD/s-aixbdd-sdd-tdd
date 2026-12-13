@@ -144,6 +144,7 @@ async function play(column) {
     <section v-else class="game-layout">
       <div class="play-area">
         <h1>{{ mode.title }}</h1>
+        <p class="game-hint">選一欄落子，連成四顆就贏。</p>
         <GameBoard
           ref="board"
           :cells="displayedBoard ?? game.board"
@@ -167,6 +168,7 @@ async function play(column) {
           <div>
             <h2>{{ name }}</h2>
             <p v-if="activeParticipant === participant">第 {{ currentTurn }} 手</p>
+            <p v-if="game.mode === 'ROBOT' && participant === 'FIRST' && activeParticipant === participant">輪到你下</p>
             <p v-if="robotTurn !== null && participant === 'SECOND'" role="status">思考中…</p>
           </div>
         </section>
@@ -174,7 +176,13 @@ async function play(column) {
           <h2 role="status">{{ resultText }}</h2>
           <button type="button" :disabled="!!busy" @click="startGame(game.mode)">再玩一局</button>
         </section>
-        <button v-if="game.result === 'IN_PROGRESS'" type="button" :disabled="!!busy" @click="startGame(game.mode)">重新開始</button>
+        <template v-else>
+          <section class="landing-help">
+            <h2>落點預覽</h2>
+            <p>棋子會落在該欄最下方的空格。</p>
+          </section>
+          <button type="button" :disabled="!!busy" @click="startGame(game.mode)">重新開始</button>
+        </template>
         <button type="button" class="mode-return" :disabled="!!busy" @click="showModes">選擇模式</button>
       </aside>
     </section>
@@ -213,6 +221,7 @@ button:not(:disabled):hover { background: #f2e7d9; }
 .game-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(12rem, 17rem); gap: clamp(1rem, 4vw, 3rem); align-items: start; margin-top: 2rem; }
 h1 { font-family: 'Songti TC', 'PMingLiU', Georgia, serif; font-size: clamp(2rem, 5vw, 3.8rem); margin: 0 0 1rem; }
 h2 { font-size: 1.05rem; margin: 0; }
+.game-hint { margin: -.5rem 0 0; color: #5d6456; }
 .side-panel { display: grid; gap: .75rem; }
 .player-card { display: flex; align-items: center; gap: .75rem; min-height: 4.75rem; padding: 1rem; background: #f9f6ed; border: 1px solid #d7d0c0; border-radius: .85rem; }
 .player-card[aria-current="true"] { background: #f2e7d9; border-color: #ad8068; }
@@ -220,6 +229,8 @@ h2 { font-size: 1.05rem; margin: 0; }
 .player-dot { width: 1.4rem; aspect-ratio: 1; border-radius: 50%; border: 1px solid #282d2444; }
 .player-dot.first { background: #f27a5b; }
 .player-dot.second { background: #e6d2aa; }
+.landing-help { padding: .75rem 0; border-top: 1px solid #d7d0c0; }
+.landing-help p { margin: .35rem 0 0; color: #5d6456; }
 .result-card {
   padding: 1rem;
   background: #ece6d6;

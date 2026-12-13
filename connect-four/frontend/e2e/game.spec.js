@@ -14,6 +14,11 @@ async function captureResult(page, filename) {
   }
 }
 
+async function expectPlayInstructions(page) {
+  await expect(page.getByText('選一欄落子，連成四顆就贏。', { exact: true })).toBeVisible()
+  await expect(page.getByText('棋子會落在該欄最下方的空格。', { exact: true })).toBeVisible()
+}
+
 async function openLocalGame(page) {
   await page.goto('/')
   await page.getByRole('button', { name: '雙人對戰' }).click()
@@ -35,6 +40,7 @@ test('FE-01 雙人完整對局並再玩', async ({ page }) => {
 
   // Assert 1 盤面與玩家
   await expect(page.getByRole('heading', { name: '雙人對局' })).toBeVisible()
+  await expectPlayInstructions(page)
   await expect(emptyCells(page)).toHaveCount(42)
   await expect(player(page, '玩家 A')).toHaveAttribute('aria-current', 'true')
   await expect(player(page, '玩家 B')).toBeVisible()
@@ -297,6 +303,7 @@ test('FE-06 機器人完整對局並再玩', async ({ page }) => {
 
   // Assert 1 空盤與先手
   await expect(page.getByRole('heading', { name: '單人對局' })).toBeVisible()
+  await expectPlayInstructions(page)
   await expect(you.getByText('第 1 手')).toBeVisible()
   await expect(robot).toBeVisible()
   await expect(emptyCells(page)).toHaveCount(42)
@@ -321,6 +328,7 @@ test('FE-06 機器人完整對局並再玩', async ({ page }) => {
 
   // Assert 4 機器人堵第 3 欄
   await expect(you.getByText('第 7 手')).toBeVisible()
+  await expect(you.getByText('輪到你下', { exact: true })).toBeVisible()
   await expectPieces([6, 5, '你'], [6, 3, '機器人'])
 
   // Act 5 玩家在第 7 欄連四

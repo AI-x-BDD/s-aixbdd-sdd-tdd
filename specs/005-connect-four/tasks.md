@@ -804,7 +804,7 @@ description: "Task list for 四子棋 MVP implementation"
     - `spec.md` → FR-004 — Why：滿欄需拒絕落子，保留目前盤面和回合
     - `spec.md` → FR-007 — Why：預覽只適用有空位的欄
     - `ui/plan.md` → §3.3 使用者操作、§4 滿欄 — Why：預覽標示和滿欄訊息
-- [ ] T099 [非 TDD] 在 `connect-four/frontend/src/App.vue` 補玩法與落點說明，並在機器人模式的當前訪客卡顯示「輪到你下」。在 `connect-four/frontend/e2e/game.spec.js` 驗證兩種模式的玩法與落點說明，以及機器人堵第 3 欄後的訪客卡提示（FR-002、FR-007、G2）。原因：convergence 缺口
+- [X] T099 [非 TDD] 在 `connect-four/frontend/src/App.vue` 補玩法與落點說明，並在機器人模式的當前訪客卡顯示「輪到你下」。在 `connect-four/frontend/e2e/game.spec.js` 驗證兩種模式的玩法與落點說明，以及機器人堵第 3 欄後的訪客卡提示（FR-002、FR-007、G2）。原因：convergence 缺口
   - **Must Read**
     - `convergence.md` → G2 — Why：缺少的提示位於 `App.vue` 的對局區及玩家卡
     - `spec.md` → Out of Scope — Why：首版只顯示一句玩法提示
