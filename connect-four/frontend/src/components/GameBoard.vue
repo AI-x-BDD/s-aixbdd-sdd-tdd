@@ -19,7 +19,7 @@ const landingRow = computed(() => {
   return props.cells.findLastIndex((row) => row[column - 1] === null)
 })
 
-function followPointer(column) {
+function selectPointerColumn(column) {
   focusedColumn.value = null
   hoveredColumn.value = column
 }
@@ -81,7 +81,7 @@ defineExpose({ animateDrop })
         :disabled="disabled"
         :class="{ preview: activeColumn === column && landingRow >= 0 }"
         @pointerenter="hoveredColumn = column"
-        @pointermove="followPointer(column)"
+        @pointerdown="selectPointerColumn(column)"
         @pointerleave="hoveredColumn = null"
         @focus="focusedColumn = column"
         @blur="focusedColumn = null"

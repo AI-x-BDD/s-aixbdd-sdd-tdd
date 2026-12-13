@@ -140,6 +140,9 @@ test('FE-02 選欄預覽並垂直落子', async ({ page }) => {
   }
   await expect(column).toBeFocused()
   await expectPreview()
+  await columnButton(page, 5).hover()
+  await expect(column).toBeFocused()
+  await expectPreview()
 
   const target = await ring.boundingBox()
   await page.evaluate(() => {
@@ -173,6 +176,25 @@ test('FE-02 選欄預覽並垂直落子', async ({ page }) => {
   const settled = await occupant.locator('.piece').boundingBox()
   expect(settled.x + settled.width / 2).toBeCloseTo(target.x + target.width / 2, 0)
   expect(settled.y + settled.height / 2).toBeCloseTo(target.y + target.height / 2, 0)
+
+  // Act 焦點留在第 4 欄時，用滑鼠點第 5 欄
+  await column.focus()
+  await columnButton(page, 5).click()
+  await expect(player(page, '玩家 A').getByText('第 3 手')).toBeVisible()
+  await expect(board(page).getByRole('gridcell', {
+    name: '第 6 列第 5 欄，玩家 B',
+  })).toBeVisible()
+
+  // Act 用空白鍵確認焦點欄
+  const sixthColumn = columnButton(page, 6)
+  await sixthColumn.focus()
+  await columnButton(page, 7).hover()
+  await expect(board(page).getByRole('gridcell', { name: '第 6 列第 6 欄，空位' })
+    .getByRole('img', { name: '落點預覽' })).toBeVisible()
+  await page.keyboard.press('Space')
+  await expect(board(page).getByRole('gridcell', {
+    name: '第 6 列第 6 欄，玩家 A',
+  })).toBeVisible()
 })
 
 test('FE-03 進行中重新開始', async ({ page }) => {
