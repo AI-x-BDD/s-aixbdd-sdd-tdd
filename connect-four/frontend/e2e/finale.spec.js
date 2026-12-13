@@ -1,9 +1,8 @@
 import { expect, test } from '@playwright/test'
+import { endingCard as notice, winningRings as rings, expectStaticBoard } from './finaleChecks.js'
 import { listen } from './listen.js'
 
 const button = (page, name) => page.getByRole('button', { name, exact: true })
-const notice = page => page.getByRole('status', { name: '終局提示' })
-const rings = page => page.getByRole('gridcell').and(page.locator('[aria-description="致勝連線"]'))
 const badge = page => page.getByText('勝方', { exact: true })
 const column = (page, number) => button(page, `第 ${number} 欄`)
 
@@ -136,7 +135,7 @@ for (const [sequence, title] of [[[4, 6, 5, 7], '你贏了！'], [[1, 1, 2, 2], 
     // Assert 1
     await expectWinner(page, title)
     expect(await page.evaluate(() => window.motion)).toEqual({ grid: false, popup: false })
-    expect(await page.getByRole('grid').evaluate(grid => grid.getAnimations({ subtree: true }).length)).toBe(0)
+    await expectStaticBoard(page)
     expect(await page.evaluate(() => window.notes.filter(note => note.duration > .4).length)).toBe(1)
   })
 }

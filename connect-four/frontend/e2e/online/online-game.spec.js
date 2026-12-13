@@ -1,5 +1,6 @@
 import { chromium, expect, test } from '@playwright/test'
 import { observeDrops, observeFirstFrame } from '../observeDrops.js'
+import { endingCard, winningRings, expectStaticBoard } from '../finaleChecks.js'
 import { listen } from '../listen.js'
 
 const columns = (page) => page.getByRole('button', { name: /^第 [1-7] 欄$/ })
@@ -774,8 +775,6 @@ test('FE-01 雙頁確認、撞擊與復原：重整不補播，允許播放時�
   }
 })
 
-const endingCard = page => page.getByRole('status', { name: '終局提示' })
-const winningRings = page => page.getByRole('gridcell').and(page.locator('[aria-description="致勝連線"]'))
 const winningSeat = page => page.getByRole('region', { name: '房間玩家' }).getByRole('listitem')
   .filter({ hasText: '勝方' })
 
@@ -846,7 +845,7 @@ test('FE-02 雙方確認同一勝方：關閉後及重整不重播', async ({ br
     for (const page of players) {
       await expectOutcome(page)
       await expect(winningRings(page)).toHaveCount(4)
-      expect(await page.getByRole('grid').evaluate(grid => grid.getAnimations({ subtree: true }).length)).toBe(0)
+      await expectStaticBoard(page)
       await expect(endingCard(page)).toHaveCount(0)
       expect(await page.evaluate(() => window.notes.length)).toBe(0)
     }
