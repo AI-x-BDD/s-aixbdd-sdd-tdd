@@ -214,6 +214,7 @@ public class OnlineRoomService {
         var members = room.members().stream()
                 .map(member -> new RoomMember(member.id(), member.nickname(),
                         member.seat().name().toLowerCase(Locale.ROOT), member.ready(),
+                        OnlineRoom.expired(member.lastSeenAt(), now) ? "timed_out" :
                         OnlineRoom.away(member.lastSeenAt(), now) ? "temporarily_away" : "online"))
                 .toList();
         return new RoomSnapshot(room.id(), room.code(), room.revision(), room.status(), memberId, members, game, List.of());

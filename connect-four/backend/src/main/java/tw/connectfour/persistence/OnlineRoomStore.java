@@ -665,8 +665,18 @@ public final class OnlineRoomStore {
     private LockedRoom assess(Connection connection, UUID roomId, LockedRoom row, Instant now, UUID member) throws SQLException {
         var seats = members(connection, roomId);
         boolean active = row.status().equals("playing") || row.status().equals("paused");
-        if (member != null && (!active || seats.stream().anyMatch(seat ->
-                seat.id().equals(member) && !OnlineRoom.expired(seat.lastSeenAt(), now)))) {
+        if (active && seats.stream().anyMatch(seat -> OnlineRoom.expired(seat.lastSeenAt(), now))) {
+            var online = seats.stream().filter(seat -> !OnlineRoom.away(seat.lastSeenAt(), now)).findFirst();
+            if (online.isPresent()) {
+                var game = savedGame(connection, roomId).orElseThrow().restore(seats);
+                game.finish("timeout", online.get().id());
+                finishGame(connection, roomId, game.snapshot(), now);
+                incrementRevision(connection, roomId);
+                return new LockedRoom(row.code(), row.revision() + 1, "finished");
+            }
+        }
+        if (member != null && (row.status().equals("waiting") || (active && seats.stream().anyMatch(seat ->
+                seat.id().equals(member) && !OnlineRoom.expired(seat.lastSeenAt(), now))))) {
             checkIn(connection, member, now);
             seats = members(connection, roomId);
         }
