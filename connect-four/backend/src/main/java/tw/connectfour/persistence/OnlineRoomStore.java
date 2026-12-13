@@ -16,6 +16,13 @@ public final class OnlineRoomStore {
         Connection open() throws SQLException;
     }
 
+    @FunctionalInterface
+    private interface Write<T> {
+        T apply(Connection connection) throws SQLException;
+    }
+
+    private static final int DUPLICATE_KEY = 1062;
+
     public enum Seat {
         A, B
     }
@@ -30,35 +37,46 @@ public final class OnlineRoomStore {
 
     public void createRoom(UUID roomId, String roomCode, UUID hostId, String nickname,
             byte[] tokenHash, Instant now) throws SQLException {
-        try (var connection = connections.open()) {
-            connection.setAutoCommit(false);
+        write(connection -> {
             try (var insert = connection.prepareStatement(
                     "INSERT INTO online_rooms (id, room_code, created_at) VALUES (?, ?, ?)")) {
                 insert.setString(1, roomId.toString());
                 insert.setString(2, roomCode);
                 insert.setObject(3, LocalDateTime.ofInstant(now, ZoneOffset.UTC));
                 insert.executeUpdate();
-                insertMember(connection, roomId, hostId, nickname, Seat.A, tokenHash, now);
-                connection.commit();
-            } catch (SQLException error) {
-                connection.rollback();
-                throw error;
             }
-        }
+            insertMember(connection, roomId, hostId, nickname, Seat.A, tokenHash, now);
+            return null;
+        });
     }
 
     public boolean addMember(UUID roomId, UUID memberId, String nickname, Seat seat,
             byte[] tokenHash, Instant now) throws SQLException {
+        try {
+            return write(connection -> {
+                insertMember(connection, roomId, memberId, nickname, seat, tokenHash, now);
+                return true;
+            });
+        } catch (SQLException error) {
+            if (error.getErrorCode() == DUPLICATE_KEY) {
+                return false;
+            }
+            throw error;
+        }
+    }
+
+    private <T> T write(Write<T> operation) throws SQLException {
         try (var connection = connections.open()) {
             connection.setAutoCommit(false);
             try {
-                insertMember(connection, roomId, memberId, nickname, seat, tokenHash, now);
+                T result = operation.apply(connection);
                 connection.commit();
-                return true;
-            } catch (SQLException error) {
-                connection.rollback();
-                if (error.getErrorCode() == 1062) {
-                    return false;
+                return result;
+            } catch (SQLException | RuntimeException error) {
+                try {
+                    connection.rollback();
+                } catch (SQLException rollbackError) {
+                    error.addSuppressed(rollbackError);
                 }
                 throw error;
             }
