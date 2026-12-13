@@ -2,7 +2,7 @@
 
 - **spec 目錄**：`specs/006-connect-four-online-pvp/`
 - **程式目錄**：`connect-four/`
-- **輪次**：3
+- **輪次**：4
 
 ## 第 1 輪
 
@@ -154,6 +154,46 @@
 - G23：OnlineRoomStore.java:111、426 在交易鎖內依原報到時間評估。OnlineRoomHttpIT.java:785 檢查兩條操作的暫停及逾時。
 - G24：OnlineRoom.vue:229-245、373 將落子拒絕移至盤上。online-game.spec.js:439 驗證窄畫面位置與下一手清除。
 - G25：`connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java:187-217` 使用獨立 MySQL 與服務，驗證 404 前後兩表皆空。
+
+### 缺口
+
+| ID | 缺口類型 | 嚴重度 | 來源 | 證據 | 剩餘工作 | 處理 |
+|---|---|---|---|---|---|---|
+
+### 下一步
+
+本輪不執行 `tasks` 附加模式，無須再次執行 `converge`。
+
+## 第 4 輪
+
+- **日期**：2026-12-13
+- **評估狀態**：HEAD `416d14b`，工作目錄乾淨。沿用首輪 review_base。靜態對照，未執行測試。
+- **結果**：已收斂（附加任務 0、上游缺口 0、不處理 0）
+
+### 檢查範圍
+
+| 項目 | 數量 | 說明 |
+|---|---|---|
+| 功能需求 | 16 | FR-001～016，含 Step 7 更新及 Step 8 D 類移交 |
+| 非功能需求 | 1 | NFR-001，NF-01 有 10 手雙頁量測與 2 秒判定 |
+| 成功標準 | 5 | SC-001～005，無排除。對照 FE-01、NF-01、BE-12、DB-03、BE-23、FE-03、BE-30、FE-04 |
+| User Story 情境 | 15 | US1 6、US2 6、US3 3 |
+| Edge Case | 5 | 搶席或同手、舊快照、末格連四、30 秒邊界、回應遺失重送 |
+| 系統介面 | 16 | D1～D4、B1～B7、F1～F5。七個線上 POST 與七張資料表均可對應，原模式與健康探針沿用既有入口 |
+| 技術決定 | 5 | research.md §1～5 及 techstack.md。比對部署、身分與同步、交易、時鐘與排程、測試隔離 |
+| 憲法規則 | 5 | .agents/constitution/shared.md Rule 1、skills/implement/code.md Rule 1～4，兩檔皆已讀。Java 分層及 Vue script setup 符合。缺 notification/，本輪無通知介面 |
+| 任務 | 143 | T001～T143 依來源與實作逐項比對，沿用第一輪對照索引。包含 Phase 7。 |
+| 待確認 | 1 | Notes 待確認 1 已由 ui/plan.md §4、§5 與使用者核准決定補齊 |
+| 前一輪缺口 | 0 | 見下列重新確認及本輪缺口表 |
+
+程式範圍：和第 1 輪相同。搜尋關鍵字與歸屬同第一輪，新增 0 檔。
+
+前一輪缺口的重新確認：
+
+- 第 3 輪無遺留缺口。重新比對 G14～G25 的實作、143 個任務與 Step 10 修正。
+- `connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java:100-110` 集中開局與暫停判定，Board.java:11、Game.java:6 負責欄位及手數界線。
+- `connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java:585-610` 保留拒絕回執，793-802 延後已逾時者離房的裁定。對照 OnlineRoomHttpIT.java:440、925。
+- `connect-four/frontend/src/components/OnlineRoom.vue:172-183` 在無明確拒絕時保留聊天操作碼。對照 online-game.spec.js:459 的 502 回應遺失重送。
 
 ### 缺口
 
