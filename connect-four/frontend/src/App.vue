@@ -1,10 +1,13 @@
 <script setup>
 import { computed, ref } from 'vue'
 import GameBoard from './components/GameBoard.vue'
+import OnlineRoom from './components/OnlineRoom.vue'
 import { createGameApi } from './gameApi.js'
 
 const api = createGameApi(window.fetch.bind(window))
 const game = ref(null)
+const online = ref(false)
+const onlineEnabled = ['online', 'online-e2e'].includes(import.meta.env.MODE)
 const board = ref(null)
 const displayedBoard = ref(null)
 const robotTurn = ref(null)
@@ -122,10 +125,12 @@ async function play(column) {
   <main class="shell">
     <header class="masthead">
       <span class="brand"><span aria-hidden="true" class="mark"></span>CONNECT FOUR</span>
-      <span v-if="game" class="mode">{{ mode.label }}</span>
+      <span v-if="online" class="mode">線上雙人</span>
+      <span v-else-if="game" class="mode">{{ mode.label }}</span>
     </header>
 
-    <section v-if="!game" class="mode-menu">
+    <OnlineRoom v-if="online" @back="online = false" />
+    <section v-else-if="!game" class="mode-menu">
       <h1>四子棋</h1>
       <h2>選擇模式</h2>
       <p v-if="errorMessage" class="error" role="alert">{{ errorMessage }}</p>
@@ -138,6 +143,7 @@ async function play(column) {
           :disabled="!!busy"
           @click="startGame(key)"
         >{{ option.label }}</button>
+        <button v-if="onlineEnabled" type="button" :disabled="!!busy" @click="online = true">線上雙人</button>
       </div>
     </section>
 

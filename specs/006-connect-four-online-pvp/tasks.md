@@ -455,7 +455,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
     - `testplan.md` → FE-01 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
     - `ui/plan.md` → §3.3、§4、§5 — Why：使用操作名稱、狀態和回饋文字
 
-- [ ] T070 [US1] /tdd 綠燈 FE-01 在 `connect-four/frontend/src/App.vue`、`connect-four/frontend/src/components/OnlineRoom.vue`、`connect-four/frontend/src/onlineGameApi.js` 新增「線上雙人」，依次接上「建立房間」「加入房間」「準備」、第一手同步與直連四結算。共用棋盤元件。暫只接正常順序的同步回覆，見 Notes 待確認 1，依案例驗證綠燈（FR-001、FR-003、FR-004、FR-006、SC-001、US1 驗收情境 1、3、4、6）
+- [X] T070 [US1] /tdd 綠燈 FE-01 在 `connect-four/frontend/src/App.vue`、`connect-four/frontend/src/components/OnlineRoom.vue`、`connect-four/frontend/src/onlineGameApi.js` 新增「線上雙人」，依次接上「建立房間」「加入房間」「準備」、第一手同步與直連四結算。共用棋盤元件。暫只接正常順序的同步回覆，見 Notes 待確認 1，依案例驗證綠燈（FR-001、FR-003、FR-004、FR-006、SC-001、US1 驗收情境 1、3、4、6）
   - **Must Read**
     - `testplan.md` → FE-01 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
     - `ui/plan.md` → §3.3、§4、§5 — Why：使用操作名稱、狀態和回饋文字
