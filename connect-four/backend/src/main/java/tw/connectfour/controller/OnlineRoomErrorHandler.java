@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import tw.connectfour.service.OnlineRoomService.Rejected;
+import tw.connectfour.domain.OnlineRoom;
 
 @Profile("online")
 @RestControllerAdvice(assignableTypes = OnlineRoomController.class)
@@ -23,6 +24,11 @@ class OnlineRoomErrorHandler {
     @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
     ResponseEntity<ErrorResponse> invalidRequest() {
         return error(400, "INVALID_REQUEST", "請檢查輸入資料。");
+    }
+
+    @ExceptionHandler(OnlineRoom.WrongTurn.class)
+    ResponseEntity<ErrorResponse> wrongTurn() {
+        return error(409, "WRONG_TURN", "還沒輪到你");
     }
 
     private ResponseEntity<ErrorResponse> error(int status, String code, String message) {
