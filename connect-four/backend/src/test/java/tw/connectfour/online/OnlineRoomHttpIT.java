@@ -766,4 +766,29 @@ class OnlineRoomHttpIT {
             assertThat(room.at("/game/currentMemberId")).isEqualTo(pair.room().at("/members/1/id"));
         }
     }
+
+    @Test
+    @DisplayName("BE-24 恰好 30 秒返回已逾時")
+    void deadlineCannotBeReset() throws Exception {
+        // Arrange
+        var pair = withFirstMove().pair();
+        var board = sync(pair, pair.host()).at("/game/board");
+        for (int i = 0; i < 7; i++) {
+            environment.advance(Duration.ofSeconds(4));
+            sync(pair, pair.guest());
+        }
+
+        // Act
+        environment.advance(Duration.ofSeconds(2));
+        var returned = sync(pair, pair.host());
+        var opponent = sync(pair, pair.guest());
+
+        // Assert
+        for (var room : List.of(returned, opponent)) {
+            assertThat(room.at("/game/result").asText()).isEqualTo("timeout");
+            assertThat(room.at("/game/winnerMemberId")).isEqualTo(pair.room().at("/members/1/id"));
+            assertThat(room.at("/game/board")).isEqualTo(board);
+            assertThat(room.at("/members/0/presence").asText()).isEqualTo("timed_out");
+        }
+    }
 }
