@@ -940,7 +940,7 @@ description: "四子棋線上雙人對戰實作任務清單"
     - `convergence.md` → G17 — Why：OnlineRoomStore.java 的處理位置與剩餘工作，失席後只回放原聊天回執
     - `contracts/openapi.yaml` → sendOnlineMessage — Why：核對該項上游規則與驗收範圍
     - `spec.md` → FR-012、FR-013、FR-015、FR-016 — Why：確認適用行為
-- [ ] T136 [非 TDD] 房滿拒絕後重送維持原結果。修改 `connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java`（FR-002、FR-016、G18）。原因：convergence 缺口
+- [X] T136 [非 TDD] 房滿拒絕後重送維持原結果。修改 `connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java`（FR-002、FR-016、G18）。原因：convergence 缺口
   - **Must Read**
     - `convergence.md` → G18 — Why：OnlineRoomStore.java 的處理位置與剩餘工作，房滿拒絕後重送維持原結果
     - `contracts/openapi.yaml` → joinOnlineRoom — Why：核對該項上游規則與驗收範圍

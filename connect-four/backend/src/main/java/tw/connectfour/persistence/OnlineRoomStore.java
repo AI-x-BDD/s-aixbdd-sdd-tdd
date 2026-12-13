@@ -357,7 +357,8 @@ public final class OnlineRoomStore {
     public Optional<Admission> joinRoom(String code, UUID memberId, String nickname, byte[] tokenHash,
             UUID operationId, byte[] requestHash, Instant now)
             throws SQLException {
-        return write(connection -> {
+        record JoinResult(Admission admission, boolean full) {}
+        var result = write(connection -> {
             try (var find = connection.prepareStatement("""
                     SELECT id, status FROM online_rooms WHERE room_code = ? FOR UPDATE
                     """)) {
@@ -365,29 +366,38 @@ public final class OnlineRoomStore {
                 try (var row = find.executeQuery()) {
                     var previous = readReceipt(connection, tokenHash, operationId, requestHash);
                     if (previous.isPresent()) {
-                        return Optional.of(admission(connection, tokenHash, previous.orElseThrow()));
+                        var receipt = previous.orElseThrow();
+                        if (receipt.outcomeCode().equals("ROOM_FULL")) {
+                            return new JoinResult(null, true);
+                        }
+                        return new JoinResult(admission(connection, tokenHash, receipt), false);
                     }
                     if (!row.next()) {
-                        return Optional.empty();
+                        return new JoinResult(null, false);
                     }
                     UUID id = UUID.fromString(row.getString("id"));
                     String status = row.getString("status");
                     if (status.equals("closed")) {
-                        return Optional.empty();
+                        return new JoinResult(null, false);
                     }
                     var currentMembers = members(connection, id);
                     if (!status.equals("waiting") || currentMembers.size() >= 2) {
-                        throw new SeatUnavailable();
+                        saveReceipt(connection, tokenHash, operationId, requestHash, id, "join_room",
+                                new ReceiptData("ROOM_FULL", null), now);
+                        return new JoinResult(null, true);
                     }
                     Seat seat = currentMembers.stream().anyMatch(member -> member.seat() == Seat.A) ? Seat.B : Seat.A;
                     insertMember(connection, id, memberId, nickname, seat, tokenHash, now);
                     incrementRevision(connection, id);
                     var receipt = new ReceiptData("ROOM_JOINED", null, null, null, null, id, memberId);
                     saveReceipt(connection, tokenHash, operationId, requestHash, id, "join_room", receipt, now);
-                    return Optional.of(admission(connection, tokenHash, receipt));
+                    return new JoinResult(admission(connection, tokenHash, receipt), false);
                 }
             }
         });
+        // 先提交拒絕回執，避免拋錯時回滾，導致重送意外入座。
+        if (result.full()) throw new SeatUnavailable();
+        return Optional.ofNullable(result.admission());
     }
 
     private void incrementRevision(Connection connection, UUID id) throws SQLException {

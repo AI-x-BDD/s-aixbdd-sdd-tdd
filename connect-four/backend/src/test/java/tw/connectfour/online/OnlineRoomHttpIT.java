@@ -48,6 +48,28 @@ class OnlineRoomHttpIT {
     }
 
     @Test
+    @DisplayName("BE-04 房滿遭拒後重送維持拒絕，新操作才可補位")
+    void replayFullJoinAfterVacancy() throws Exception {
+        var pair = createPair();
+        String newcomer = credential();
+        String code = pair.room().required("roomCode").asText();
+        var request = Map.<String, Object>of("roomCode", code, "nickname", "小張", "operationId", UUID.randomUUID());
+        var full = post(ROOMS + "/join", newcomer, request);
+        assertThat(full.statusCode()).isEqualTo(409);
+        assertThat(JSON.readTree(full.body()).required("code").asText()).isEqualTo("ROOM_FULL");
+        assertThat(post(pair.path() + "/leave", pair.guest(), Map.of("operationId", UUID.randomUUID()))
+                .statusCode()).isEqualTo(200);
+        var retry = post(ROOMS + "/join", newcomer, request);
+        assertThat(retry.statusCode()).isEqualTo(409);
+        assertThat(JSON.readTree(retry.body())).isEqualTo(JSON.readTree(full.body()));
+        assertThat(sync(pair, pair.host()).required("members")).hasSize(1);
+        var fresh = post(ROOMS + "/join", newcomer,
+                Map.of("roomCode", code, "nickname", "小張", "operationId", UUID.randomUUID()));
+        assertThat(fresh.statusCode()).isEqualTo(200);
+        assertThat(sync(pair, pair.host()).required("members")).hasSize(2);
+    }
+
+    @Test
     @DisplayName("BE-04 最後一席只有一位訪客能加入")
     void onlyOneConcurrentGuestJoinsTheRemainingSeat() throws Exception {
         // 準備
