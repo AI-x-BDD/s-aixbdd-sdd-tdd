@@ -24,6 +24,7 @@ class OnlineRoomController {
     record CreateRequest(UUID operationId, String nickname) {}
     record JoinRequest(UUID operationId, String roomCode, String nickname) {}
     record OperationRequest(UUID operationId) {}
+    record MoveRequest(UUID operationId, UUID gameId, Integer expectedTurnNumber, Integer columnNumber) {}
 
     private final OnlineRoomService rooms;
 
@@ -60,5 +61,14 @@ class OnlineRoomController {
             @RequestHeader(value = "Authorization", required = false) String authorization,
             @PathVariable UUID roomId) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(rooms.sync(authorization, roomId));
+    }
+
+    @PostMapping("/{roomId}/moves")
+    ResponseEntity<CommandResponse> playOnlineMove(
+            @RequestHeader(value = "Authorization", required = false) String authorization,
+            @PathVariable UUID roomId, @RequestBody MoveRequest request) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(rooms.play(authorization, roomId, request.operationId(), request.gameId(),
+                        request.expectedTurnNumber(), request.columnNumber()));
     }
 }

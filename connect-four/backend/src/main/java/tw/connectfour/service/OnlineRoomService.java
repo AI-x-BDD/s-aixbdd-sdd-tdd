@@ -33,9 +33,9 @@ public class OnlineRoomService {
     public record CommandResponse(Receipt receipt, RoomSnapshot room) {}
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Receipt(UUID operationId, String operationKind, UUID roomId, String outcomeCode, UUID memberId,
-            UUID gameId) {
+            UUID gameId, OnlineRoom.Move move) {
         Receipt(UUID operationId, String operationKind, UUID roomId, String outcomeCode, UUID memberId) {
-            this(operationId, operationKind, roomId, outcomeCode, memberId, null);
+            this(operationId, operationKind, roomId, outcomeCode, memberId, null, null);
         }
     }
     public record RoomSnapshot(UUID id, String roomCode, long revision, String status, UUID youMemberId,
@@ -131,11 +131,26 @@ public class OnlineRoomService {
                     .orElseThrow(this::roomNotFound);
             var receipt = membership.receipt();
             return new CommandResponse(new Receipt(operationId, "ready", roomId, receipt.outcomeCode(), null,
-                    receipt.gameId()), snapshot(membership));
+                    receipt.gameId(), null), snapshot(membership));
         } catch (OperationMismatch error) {
             throw new Rejected(409, "OPERATION_MISMATCH", "操作識別值已用於不同輸入。");
         } catch (SQLException error) {
             throw new IllegalStateException("無法記錄準備狀態", error);
+        }
+    }
+
+    public CommandResponse play(String authorization, UUID roomId, UUID operationId, UUID gameId,
+            Integer turn, Integer column) {
+        byte[] tokenHash = identify(authorization);
+        if (operationId == null || gameId == null || turn == null || column == null) {
+            throw new Rejected(400, "INVALID_REQUEST", "請檢查落子資料。");
+        }
+        try {
+            var played = store.play(roomId, tokenHash, gameId, turn, column).orElseThrow(this::roomNotFound);
+            return new CommandResponse(new Receipt(operationId, "play_move", roomId, "MOVE_ACCEPTED",
+                    null, gameId, played.move()), snapshot(played.room(), played.memberId(), played.game()));
+        } catch (SQLException error) {
+            throw new IllegalStateException("無法儲存線上落子", error);
         }
     }
 
@@ -150,7 +165,7 @@ public class OnlineRoomService {
 
     private RoomSnapshot snapshot(OnlineRoomStore.Membership membership) {
         var start = membership.game();
-        var game = start == null ? null : OnlineRoom.emptyGame(start.id(), start.firstMemberId());
+        var game = start == null ? null : start.restore(membership.room().members()).snapshot();
         return snapshot(membership.room(), membership.memberId(), game);
     }
 

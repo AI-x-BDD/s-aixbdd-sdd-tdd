@@ -1,5 +1,7 @@
 package tw.connectfour.domain;
 
+import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 public final class OnlineRoom {
@@ -7,12 +9,64 @@ public final class OnlineRoom {
             Integer turnNumber, int moveCount, Move lastMove, String result, UUID winnerMemberId) {}
 
     public record Move(int turnNumber, int columnNumber, int rowNumber, String assignedSeat) {}
+    public record Side(UUID id, String seat) {}
 
-    private OnlineRoom() {}
+    public static final class WrongTurn extends IllegalStateException {}
+    public static final class StaleTurn extends IllegalStateException {}
+    public static final class GameUnavailable extends IllegalStateException {}
 
-    public static GameSnapshot emptyGame(UUID id, UUID firstMemberId) {
-        var initial = new Game().snapshot();
-        return new GameSnapshot(id, new String[Board.ROWS][Board.COLUMNS], firstMemberId, firstMemberId,
-                initial.turnNumber(), 0, null, null, null);
+    private final Game game = new Game();
+    private final UUID id;
+    private final Side first;
+    private final Side second;
+    private Move lastMove;
+
+    public OnlineRoom(UUID id, Side first, Side second, List<Integer> columns) {
+        this.id = id;
+        this.first = first;
+        this.second = second;
+        for (int column : columns) {
+            playColumn(column);
+        }
+    }
+
+    public Move play(UUID player, int expectedTurn, int column) {
+        var state = game.snapshot();
+        if (state.result() != Game.Result.IN_PROGRESS) {
+            throw new GameUnavailable();
+        }
+        if (!Objects.equals(state.turnNumber(), expectedTurn)) {
+            throw new StaleTurn();
+        }
+        if (!side(state.nextParticipant()).id().equals(player)) {
+            throw new WrongTurn();
+        }
+        return playColumn(column);
+    }
+
+    private Move playColumn(int column) {
+        var step = game.play(column);
+        lastMove = new Move(step.turnNumber(), column, step.row(), side(step.participant()).seat());
+        return lastMove;
+    }
+
+    public GameSnapshot snapshot() {
+        var state = game.snapshot();
+        var cells = new String[Board.ROWS][Board.COLUMNS];
+        for (int row = 0; row < Board.ROWS; row++) {
+            for (int column = 0; column < Board.COLUMNS; column++) {
+                var participant = game.cellAt(row + 1, column + 1);
+                if (participant != null) {
+                    cells[row][column] = side(participant).seat();
+                }
+            }
+        }
+        UUID next = state.nextParticipant() == null ? null : side(state.nextParticipant()).id();
+        return new GameSnapshot(id, cells, first.id(), next, state.turnNumber(),
+                lastMove == null ? 0 : lastMove.turnNumber(), lastMove, null, null);
+    }
+
+    private Side side(Participant participant) {
+        return participant == Participant.FIRST ? first : second;
     }
 }

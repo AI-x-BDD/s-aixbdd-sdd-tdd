@@ -12,6 +12,7 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.IntSupplier;
+import tw.connectfour.domain.OnlineRoom;
 
 public final class OnlineRoomStore {
     @FunctionalInterface
@@ -33,9 +34,24 @@ public final class OnlineRoomStore {
     public record Member(UUID id, String nickname, Seat seat, boolean ready) {}
 
     public record Room(UUID id, String code, long revision, String status, List<Member> members) {}
-    public record GameStart(UUID id, UUID firstMemberId) {}
+    public record GameStart(UUID id, UUID firstMemberId, List<Move> moves) {
+        GameStart(UUID id, UUID firstMemberId) {
+            this(id, firstMemberId, List.of());
+        }
+
+        public OnlineRoom restore(List<Member> members) {
+            var first = members.stream().filter(member -> member.id().equals(firstMemberId)).findFirst().orElseThrow();
+            var second = members.stream().filter(member -> !member.id().equals(firstMemberId)).findFirst().orElseThrow();
+            return new OnlineRoom(id, side(first), side(second), moves.stream().map(Move::column).toList());
+        }
+
+        private static OnlineRoom.Side side(Member member) {
+            return new OnlineRoom.Side(member.id(), member.seat().name().toLowerCase(Locale.ROOT));
+        }
+    }
     public record ReceiptData(String outcomeCode, UUID gameId) {}
     public record Membership(Room room, UUID memberId, GameStart game, ReceiptData receipt) {}
+    public record Played(Room room, UUID memberId, OnlineRoom.GameSnapshot game, OnlineRoom.Move move) {}
 
     private record LockedRoom(String code, long revision, String status) {}
 
@@ -296,10 +312,39 @@ public final class OnlineRoomStore {
         try (var query = connection.prepareStatement("SELECT id, first_member_id FROM online_games WHERE room_id = ?")) {
             query.setString(1, roomId.toString());
             try (var row = query.executeQuery()) {
-                return row.next() ? Optional.of(new GameStart(UUID.fromString(row.getString("id")),
-                        UUID.fromString(row.getString("first_member_id")))) : Optional.empty();
+                if (!row.next()) {
+                    return Optional.empty();
+                }
+                UUID id = UUID.fromString(row.getString("id"));
+                return Optional.of(new GameStart(id, UUID.fromString(row.getString("first_member_id")),
+                        moves(connection, id)));
             }
         }
+    }
+
+    public Optional<Played> play(UUID roomId, byte[] tokenHash, UUID gameId, int turn, int column)
+            throws SQLException {
+        return write(connection -> {
+            var locked = lockedRoom(connection, roomId);
+            if (locked.isEmpty()) {
+                return Optional.empty();
+            }
+            var member = activeMemberId(connection, roomId, tokenHash);
+            if (member.isEmpty()) {
+                return Optional.empty();
+            }
+            var start = gameStart(connection, roomId).filter(data -> data.id().equals(gameId))
+                    .orElseThrow(OnlineRoom.GameUnavailable::new);
+            var members = members(connection, roomId);
+            var game = start.restore(members);
+            UUID memberId = member.orElseThrow();
+            var step = game.play(memberId, turn, column);
+            insertMove(connection, gameId, turn, column);
+            incrementRevision(connection, roomId);
+            var row = locked.orElseThrow();
+            return Optional.of(new Played(new Room(roomId, row.code(), row.revision() + 1, row.status(), members),
+                    memberId, game.snapshot(), step));
+        });
     }
 
     private Optional<LockedRoom> lockedRoom(Connection connection, UUID roomId) throws SQLException {
@@ -378,14 +423,7 @@ public final class OnlineRoomStore {
     public boolean addMove(UUID gameId, int turn, int column) throws SQLException {
         try {
             return write(connection -> {
-                try (var insert = connection.prepareStatement("""
-                        INSERT INTO online_moves (game_id, turn_number, column_number) VALUES (?, ?, ?)
-                        """)) {
-                    insert.setString(1, gameId.toString());
-                    insert.setInt(2, turn);
-                    insert.setInt(3, column);
-                    insert.executeUpdate();
-                }
+                insertMove(connection, gameId, turn, column);
                 return true;
             });
         } catch (SQLException error) {
@@ -396,9 +434,25 @@ public final class OnlineRoomStore {
         }
     }
 
+    private void insertMove(Connection connection, UUID gameId, int turn, int column) throws SQLException {
+        try (var insert = connection.prepareStatement("""
+                INSERT INTO online_moves (game_id, turn_number, column_number) VALUES (?, ?, ?)
+                """)) {
+            insert.setString(1, gameId.toString());
+            insert.setInt(2, turn);
+            insert.setInt(3, column);
+            insert.executeUpdate();
+        }
+    }
+
     public List<Move> moves(UUID gameId) throws SQLException {
-        try (var connection = connections.open();
-                var query = connection.prepareStatement("""
+        try (var connection = connections.open()) {
+            return moves(connection, gameId);
+        }
+    }
+
+    private List<Move> moves(Connection connection, UUID gameId) throws SQLException {
+        try (var query = connection.prepareStatement("""
                         SELECT turn_number, column_number FROM online_moves WHERE game_id = ? ORDER BY turn_number
                         """)) {
             query.setString(1, gameId.toString());
