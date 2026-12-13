@@ -19,11 +19,11 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.stereotype.Service;
 
-import tw.connectfour.persistence.OnlineRoomStore;
 import tw.connectfour.domain.OnlineRoom;
 import tw.connectfour.domain.OnlineRoom.GameSnapshot;
-import tw.connectfour.persistence.OnlineRoomStore.OperationMismatch;
+import tw.connectfour.persistence.OnlineRoomStore;
 import tw.connectfour.persistence.OnlineRoomStore.Room;
+import tw.connectfour.persistence.OnlineRoomStore.OperationMismatch;
 import tw.connectfour.persistence.OnlineRoomStore.RoomCodeTaken;
 import tw.connectfour.persistence.OnlineRoomStore.SeatUnavailable;
 
