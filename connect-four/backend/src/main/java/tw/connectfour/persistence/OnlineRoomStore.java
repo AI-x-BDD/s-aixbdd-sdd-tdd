@@ -175,16 +175,20 @@ public final class OnlineRoomStore {
                     }
                     Seat seat = currentMembers.stream().anyMatch(member -> member.seat() == Seat.A) ? Seat.B : Seat.A;
                     insertMember(connection, id, memberId, nickname, seat, tokenHash, now);
-                    try (var update = connection.prepareStatement(
-                            "UPDATE online_rooms SET revision = revision + 1 WHERE id = ?")) {
-                        update.setString(1, id.toString());
-                        update.executeUpdate();
-                    }
+                    incrementRevision(connection, id);
                     return Optional.of(new Room(id, row.getString("room_code"), row.getLong("revision") + 1,
                             status, members(connection, id)));
                 }
             }
         });
+    }
+
+    private void incrementRevision(Connection connection, UUID id) throws SQLException {
+        try (var update = connection.prepareStatement(
+                "UPDATE online_rooms SET revision = revision + 1 WHERE id = ?")) {
+            update.setString(1, id.toString());
+            update.executeUpdate();
+        }
     }
 
     public void createGame(UUID roomId, UUID gameId, UUID firstMemberId, Instant now) throws SQLException {
