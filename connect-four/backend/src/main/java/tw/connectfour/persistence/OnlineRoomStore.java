@@ -29,6 +29,8 @@ public final class OnlineRoomStore {
 
     public record Member(UUID id, String nickname, Seat seat, boolean ready) {}
 
+    public record Move(UUID gameId, int turn, int column) {}
+
     private final Connections connections;
 
     public OnlineRoomStore(Connections connections) {
@@ -125,5 +127,17 @@ public final class OnlineRoomStore {
                 return List.copyOf(members);
             }
         }
+    }
+
+    public void createGame(UUID roomId, UUID gameId, UUID firstMemberId, Instant now) {
+        throw new UnsupportedOperationException();
+    }
+
+    public boolean addMove(UUID gameId, int turn, int column) {
+        throw new UnsupportedOperationException();
+    }
+
+    public List<Move> moves(UUID gameId) {
+        throw new UnsupportedOperationException();
     }
 }
