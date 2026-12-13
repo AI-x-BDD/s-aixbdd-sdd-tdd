@@ -216,6 +216,27 @@ class GameHttpTest {
                 }
             }
         }
+
+        // Act 第 4 欄填滿後，玩家改下第 7 欄
+        for (int turn : new int[] {3, 5}) {
+            assertThat(playMove(path, 4, turn).getStatusCode().value()).isEqualTo(200);
+        }
+        var afterFullColumn = playMove(path, 7, 7);
+
+        // Assert 機器人保留滿欄棋子，改在第 3 欄回手
+        assertThat(afterFullColumn.getStatusCode().value()).isEqualTo(200);
+        var updatedGame = afterFullColumn.getBody().required("game");
+        var nextMoves = afterFullColumn.getBody().required("moves");
+        assertThat(nextMoves).hasSize(2);
+        assertMove(nextMoves.required(0), "FIRST", 7, 6, 7);
+        assertMove(nextMoves.required(1), "SECOND", 3, 6, 8);
+        assertThat(updatedGame.required("nextParticipant").asText()).isEqualTo("FIRST");
+        assertThat(updatedGame.required("turnNumber").asInt()).isEqualTo(9);
+        for (int row = 0; row < 6; row++) {
+            var expected = row % 2 == 0 ? "SECOND" : "FIRST";
+            assertThat(updatedGame.required("board").required(row).required(3).asText())
+                    .isEqualTo(expected);
+        }
     }
 
     private void assertMove(JsonNode move, String participant, int column, int row, int turn) {
