@@ -58,8 +58,7 @@ public class OnlineRoomService {
 
     public CommandResponse create(String authorization, UUID operationId, String nickname) {
         byte[] tokenHash = identify(authorization);
-        if (operationId == null || nickname == null || nickname.isBlank()
-                || nickname.codePointCount(0, nickname.length()) > 255) {
+        if (operationId == null || !validNickname(nickname)) {
             throw new Rejected(400, "INVALID_REQUEST", "請輸入 1 至 255 字的暱稱。");
         }
         for (int attempt = 0; attempt < 8; attempt++) {
@@ -86,7 +85,7 @@ public class OnlineRoomService {
     public CommandResponse join(String authorization, UUID operationId, String roomCode, String nickname) {
         byte[] tokenHash = identify(authorization);
         if (operationId == null || roomCode == null || roomCode.isBlank() || roomCode.length() > 16
-                || nickname == null || nickname.isBlank() || nickname.codePointCount(0, nickname.length()) > 255) {
+                || !validNickname(nickname)) {
             throw new Rejected(400, "INVALID_REQUEST", "請檢查房碼及暱稱。");
         }
         UUID memberId = UUID.randomUUID();
@@ -105,6 +104,10 @@ public class OnlineRoomService {
             }
             throw new IllegalStateException("無法加入線上房間", error);
         }
+    }
+
+    private boolean validNickname(String nickname) {
+        return nickname != null && !nickname.isBlank() && nickname.codePointCount(0, nickname.length()) <= 255;
     }
 
     private String newRoomCode() {
