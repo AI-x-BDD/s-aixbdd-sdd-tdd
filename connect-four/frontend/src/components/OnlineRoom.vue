@@ -292,7 +292,7 @@ async function play(column) {
 </script>
 
 <template>
-  <FinaleNotice ref="finale" />
+  <FinaleNotice ref="finale" class="online-finale" />
   <section :class="game ? 'online-match' : 'mode-menu'">
     <div class="online-details">
       <h1>線上雙人</h1>
@@ -438,7 +438,7 @@ dialog p { margin-top: 0; }
 .online-actions [aria-pressed="true"] { background: #e8eee2; border-color: #364636; }
 .online-members { display: grid; gap: .5rem; padding: 0; list-style: none; }
 .online-members li { padding: .65rem .85rem; background: #f9f6ed; border: 1px solid #d7d0c0; border-radius: .75rem; overflow-wrap: anywhere; }
-.online-members .own { border-color: #ad8068; background: #f2e7d9; }
+.online-members .own:not(.victor) { border-color: #ad8068; background: #f2e7d9; }
 .online-members .winner-tag { float: right; margin-left: .35rem; }
 .online-members small { margin-right: .6rem; color: #5d6456; }
 .online-members p { margin: .25rem 0 0; font-size: .9rem; }

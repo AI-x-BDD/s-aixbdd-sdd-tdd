@@ -106,6 +106,12 @@ strong { display: block; margin: .16rem 0; font-size: clamp(1.3rem, 6vw, 1.85rem
 @media (max-width: 680px) {
   .finale { top: min(6.25rem, 18vh); min-height: 7.35rem; }
 }
+.online-finale {
+  top: min(5.75rem, 16vh);
+  min-height: 0;
+  padding-block: .45rem;
+}
+.online-finale .emblem { width: 21%; }
 @media (prefers-reduced-motion: no-preference) {
   .finale { animation: arrive .38s ease-out; }
   .rays { transform-origin: center; animation: shine .55s ease-out; }

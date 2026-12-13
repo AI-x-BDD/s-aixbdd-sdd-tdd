@@ -28,10 +28,10 @@ async function create(page) {
   return roomCode(page).textContent()
 }
 
-async function join(page, code) {
+async function join(page, code, name = '小周') {
   await page.getByRole('button', { name: '線上雙人' }).click({ timeout: 3_000 })
   await page.getByRole('button', { name: '加入', exact: true }).click()
-  await page.getByLabel('暱稱').fill('小周')
+  await page.getByLabel('暱稱').fill(name)
   await page.getByLabel('房碼').fill(code)
   await page.getByRole('button', { name: '加入房間' }).click()
 }
@@ -241,6 +241,9 @@ test('FE-03 重連逾時後雙方看見各自的結果', async ({ browser, baseU
     await expect(host.getByText('等待對手重連')).toBeVisible({ timeout: 10_000 })
     await expect(host.getByRole('region', { name: '對局結果' }))
       .toHaveText('你贏了・對手重連逾時', { timeout: 35_000 })
+    await expect(endingCard(host)).toContainText('對手重連逾時')
+    await expect(winningSeat(host)).toContainText('小林')
+    await expect(winningRings(host)).toHaveCount(0)
     await guest.context().setOffline(false)
     await expect(guest.getByRole('region', { name: '對局結果' })).toHaveText('對手獲勝・你重連逾時')
     for (const page of [host, guest]) {
@@ -836,5 +839,50 @@ test('FE-02 雙方確認同一勝方：關閉後及重整不重播', async ({ br
       await expect(endingCard(page)).toHaveCount(0)
       expect(await page.evaluate(() => window.notes.length)).toBe(0)
     }
+  })
+})
+
+test('FE-02 雙方確認同一勝方：同名認輸以席位區分', async ({ browser, baseURL }) => {
+  // Arrange
+  await twoPlayers(browser, baseURL, async (host, guest) => {
+    await join(guest, await create(host), '小林')
+    await start(host, guest)
+
+    // Act 1
+    await host.getByRole('button', { name: '離開對局' }).click()
+    await host.getByRole('button', { name: '確認離開' }).click()
+
+    // Assert 1
+    for (const page of [host, guest]) {
+      await expect(endingCard(page)).toContainText('小林（B 席）獲勝')
+      await expect(endingCard(page)).toContainText(page === host ? '你已認輸' : '對手認輸')
+      await expect(winningSeat(page)).toHaveCount(1)
+      await expect(winningSeat(page)).toContainText('B 席')
+      await expect(winningRings(page)).toHaveCount(0)
+    }
+  })
+})
+
+test('FE-02 雙方確認同一勝方：作廢不標記勝方', async ({ browser, baseURL }) => {
+  // Arrange
+  await twoPlayers(browser, baseURL, async (host, guest) => {
+    await join(guest, await create(host))
+    await start(host, guest)
+
+    // Act 1：模擬雙方逾時後的伺服器裁定
+    await host.route('**/sync', async route => {
+      const response = await route.fetch()
+      const room = await response.json()
+      room.revision++
+      room.status = 'finished'
+      room.game.result = 'voided'
+      room.game.currentMemberId = null
+      await route.fulfill({ response, json: room })
+    })
+
+    // Assert 1
+    await expect(endingCard(host)).toContainText('對局作廢')
+    await expect(winningSeat(host)).toHaveCount(0)
+    await expect(winningRings(host)).toHaveCount(0)
   })
 })
