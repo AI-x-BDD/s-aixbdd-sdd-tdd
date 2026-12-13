@@ -67,7 +67,7 @@ description: "Task list for 終局提醒 implementation"
     - `testplan.md` → UNIT-01 — Why：依具體步驟和輸出驗證
     - `ui/plan.md` → §3.3、§4、§5 — Why：沿用操作與狀態文字
 
-- [ ] T002 [US1] /tdd 綠燈 UNIT-01 在 `connect-four/frontend/src/winningCells.js` 實作查詢四方向連線及多線交會的格子，跑測試組並查核意圖（FR-002）
+- [X] T002 [US1] /tdd 綠燈 UNIT-01 在 `connect-four/frontend/src/winningCells.js` 實作查詢四方向連線及多線交會的格子，跑測試組並查核意圖（FR-002）
   - **Must Read**
     - `testplan.md` → UNIT-01 — Why：依具體步驟和輸出驗證
     - `ui/plan.md` → §3.3、§4、§5 — Why：沿用操作與狀態文字
