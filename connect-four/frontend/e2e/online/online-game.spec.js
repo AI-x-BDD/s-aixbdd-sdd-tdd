@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { listen } from '../listen.js'
 
 const columns = (page) => page.getByRole('button', { name: /^第 [1-7] 欄$/ })
 const column = (page, number) => page.getByRole('button', { name: `第 ${number} 欄`, exact: true })
@@ -532,6 +533,10 @@ for (const width of [1280, 390]) {
   test(`FE-01 ${width} 雙頁確認時外框固定，只有新落子帶來撞擊`, async ({ browser, baseURL }) => {
     // Arrange：雙頁空盤
     await twoPlayers(browser, baseURL, async (host, guest) => {
+      for (const page of [host, guest]) {
+        await page.addInitScript(listen)
+        await page.reload()
+      }
       await join(guest, await create(host))
       const players = await start(host, guest)
       const [first, second] = players
@@ -570,6 +575,10 @@ for (const width of [1280, 390]) {
         await expect.poll(() => page.getByRole('grid').evaluate(grid => grid.getAnimations().length)).toBe(0)
         const { hits, falls, rebounds, positions } = await page.evaluate(() => window.drops)
         console.log(width, hits, Math.max(...positions) - Math.min(...positions))
+        const audio = await page.evaluate(() => ({ count: window.notes.length, peak: window.outputPeak }))
+        console.log('雙頁輸出', width, audio)
+        expect(audio.count).toBe(8)
+        expect(audio.peak).toBeGreaterThan(.01)
         expect(new Set(positions).size).toBe(1)
         expect(falls).toHaveLength(4)
         expect(falls.every(easing => easing !== 'linear')).toBe(true)
@@ -586,6 +595,7 @@ for (const width of [1280, 390]) {
       await expect(empty(first)).toHaveCount(38)
       await expect(first.getByRole('grid').locator('.piece')).toHaveCount(4)
       expect(await first.getByRole('grid').evaluate(grid => grid.getAnimations({ subtree: true }).length)).toBe(0)
+      expect(await first.evaluate(() => window.notes)).toEqual([])
       await first.emulateMedia({ reducedMotion: 'reduce' })
       await observeDrops(first)
       await column(first, 2).click()
@@ -595,3 +605,39 @@ for (const width of [1280, 390]) {
     })
   })
 }
+
+test('FE-01 拒絕、提示換行及短暫失聯不產生位移或補播', async ({ browser, baseURL }) => {
+  // Arrange
+  await twoPlayers(browser, baseURL, async (host, guest) => {
+    for (const page of [host, guest]) {
+      await page.addInitScript(listen)
+      await page.reload()
+    }
+    await join(guest, await create(host))
+    const [actor] = await start(host, guest)
+    await actor.setViewportSize({ width: 390, height: 844 })
+    await observeDrops(actor)
+
+    // Act 1
+    await actor.route('**/moves', route => route.fulfill({
+      status: 409, json: { code: 'STALE_TURN', message: '棋盤已更新，請確認目前顯示的回合與棋盤是否正確，再重新選擇一個欄位。' },
+    }), { times: 1 })
+    await column(actor, 4).click()
+    // Assert 1
+    await expect(actor.getByRole('alert')).toBeVisible()
+    await expect(empty(actor)).toHaveCount(42)
+
+    // Act 2
+    await actor.route('**/sync', route => route.abort(), { times: 1 })
+    await expect(actor.getByText('重新連線中…')).toBeVisible()
+    await expect(column(actor, 4)).toBeEnabled()
+    // Assert 2
+    const result = await actor.evaluate(() => ({
+      delta: Math.max(...window.drops.positions) - Math.min(...window.drops.positions),
+      hits: window.drops.hits.length,
+      sounds: window.notes.length,
+    }))
+    console.log('失敗與重連', result)
+    expect(result).toEqual({ delta: 0, hits: 0, sounds: 0 })
+  })
+})
