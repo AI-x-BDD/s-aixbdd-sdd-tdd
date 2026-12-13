@@ -542,7 +542,7 @@ description: "Task list for 四子棋 MVP implementation"
 
 ### 後端（B1、B3）
 
-- [ ] T070 [US1] /tdd 紅燈 BE-17 在 `connect-four/backend/src/test/java/tw/connectfour/RobotStrategyTest.java` 加入「有勝著優先獲勝」的失敗測試，依案例觀測通道確認失敗原因（FR-002、US1-2）。
+- [X] T070 [US1] /tdd 紅燈 BE-17 在 `connect-four/backend/src/test/java/tw/connectfour/RobotStrategyTest.java` 加入「有勝著優先獲勝」的失敗測試，依案例觀測通道確認失敗原因（FR-002、US1-2）。
   - **Must Read**
     - `testplan.md` → BE-17 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `testplan.md` → 測試組「後端測試」 — Why：執行本案例與同端點回歸的命令
