@@ -109,8 +109,8 @@ public final class OnlineRoomStore {
                 incrementRevision(connection, roomId);
                 revision++;
             }
-            var room = new Room(roomId, row.code(), revision, row.status(), members(connection, roomId),
-                    readMessages(connection, roomId));
+            var room = roomSnapshot(connection, roomId, row.code(), revision, row.status(),
+                    members(connection, roomId));
             return Optional.of(new Membership(room, member.get(), savedGame(connection, roomId).orElse(null), receipt));
         });
     }
@@ -254,7 +254,7 @@ public final class OnlineRoomStore {
             return new Admission(roomId, member, null);
         }
         var row = locked.orElseThrow();
-        var room = new Room(roomId, row.code(), row.revision(), row.status(), members(connection, roomId), readMessages(connection, roomId));
+        var room = roomSnapshot(connection, roomId, row);
         return new Admission(roomId, member, new Membership(room, member, savedGame(connection, roomId).orElse(null), receipt));
     }
 
@@ -402,7 +402,7 @@ public final class OnlineRoomStore {
             var prior = readReceipt(connection, tokenHash, operationId, requestHash);
             if (prior.isPresent()) {
                 return Optional.of(new Membership(
-                        new Room(roomId, locked.code(), locked.revision(), locked.status(), members(connection, roomId), readMessages(connection, roomId)),
+                        roomSnapshot(connection, roomId, locked),
                         member, savedGame(connection, roomId).orElse(null), prior.orElseThrow()));
             }
             boolean changed = markReady(connection, member);
@@ -425,8 +425,8 @@ public final class OnlineRoomStore {
                 incrementRevision(connection, roomId);
             }
             saveReceipt(connection, tokenHash, operationId, requestHash, roomId, "ready", receipt, now);
-            return Optional.of(new Membership(new Room(roomId, locked.code(), locked.revision() + (changed ? 1 : 0),
-                    status, members, readMessages(connection, roomId)), member, game, receipt));
+            return Optional.of(new Membership(roomSnapshot(connection, roomId, locked.code(),
+                    locked.revision() + (changed ? 1 : 0), status, members), member, game, receipt));
         });
     }
 
@@ -557,7 +557,7 @@ public final class OnlineRoomStore {
             var members = members(connection, roomId);
             var game = start.restore(members);
             if (previous.isPresent() || !row.status().equals("playing")) {
-                return Optional.of(new Played(new Room(roomId, row.code(), row.revision(), row.status(), members, readMessages(connection, roomId)),
+                return Optional.of(new Played(roomSnapshot(connection, roomId, row.code(), row.revision(), row.status(), members),
                         memberId, game.snapshot(), previous.orElse(null)));
             }
             var step = game.play(memberId, turn, column);
@@ -571,7 +571,7 @@ public final class OnlineRoomStore {
             incrementRevision(connection, roomId);
             var receipt = new ReceiptData("MOVE_ACCEPTED", gameId, step, snapshot.result(), snapshot.winnerMemberId());
             saveReceipt(connection, tokenHash, operationId, requestHash, roomId, "play_move", receipt, now);
-            return Optional.of(new Played(new Room(roomId, row.code(), row.revision() + 1, status, members, readMessages(connection, roomId)),
+            return Optional.of(new Played(roomSnapshot(connection, roomId, row.code(), row.revision() + 1, status, members),
                     memberId, snapshot, receipt));
         });
     }
@@ -610,6 +610,15 @@ public final class OnlineRoomStore {
         }
     }
 
+    private Room roomSnapshot(Connection connection, UUID roomId, LockedRoom row) throws SQLException {
+        return roomSnapshot(connection, roomId, row.code(), row.revision(), row.status(), members(connection, roomId));
+    }
+
+    private Room roomSnapshot(Connection connection, UUID roomId, String code, long revision, String status,
+            List<Member> members) throws SQLException {
+        return new Room(roomId, code, revision, status, members, readMessages(connection, roomId));
+    }
+
     public Optional<Membership> sync(UUID roomId, byte[] tokenHash, Clock clock) throws SQLException {
         return write(connection -> {
             var locked = lockedRoom(connection, roomId);
@@ -623,7 +632,7 @@ public final class OnlineRoomStore {
             UUID member = memberId.orElseThrow();
             Instant now = clock.instant();
             var row = assess(connection, roomId, locked.get(), now, member);
-            var room = new Room(roomId, row.code(), row.revision(), row.status(), members(connection, roomId), readMessages(connection, roomId));
+            var room = roomSnapshot(connection, roomId, row);
             return Optional.of(new Membership(room, member, savedGame(connection, roomId).orElse(null), null));
         });
     }
@@ -737,7 +746,7 @@ public final class OnlineRoomStore {
             if (receipt.gameId() == null) {
                 return Optional.of(new Membership(null, null, null, receipt));
             }
-            var room = new Room(roomId, row.code(), row.revision(), row.status(), members(connection, roomId), readMessages(connection, roomId));
+            var room = roomSnapshot(connection, roomId, row);
             return Optional.of(new Membership(room, member.get(), savedGame(connection, roomId).orElseThrow(), receipt));
         });
     }
