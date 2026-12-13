@@ -47,25 +47,13 @@ class OnlineRoomHttpIT {
         // 準備
         var room = createRoom(credential(), "小林");
         String code = room.required("roomCode").asText();
-        var start = new CyclicBarrier(2);
 
         // 執行
-        List<HttpResponse<String>> results;
-        try (var workers = Executors.newFixedThreadPool(2);
-                var firstClient = HttpClient.newHttpClient();
-                var secondClient = HttpClient.newHttpClient()) {
-            var first = workers.submit(() -> {
-                start.await(5, TimeUnit.SECONDS);
-                return post(firstClient, ROOMS + "/join", credential(),
-                        Map.of("roomCode", code, "nickname", "小周", "operationId", UUID.randomUUID()));
-            });
-            var second = workers.submit(() -> {
-                start.await(5, TimeUnit.SECONDS);
-                return post(secondClient, ROOMS + "/join", credential(),
-                        Map.of("roomCode", code, "nickname", "小張", "operationId", UUID.randomUUID()));
-            });
-            results = List.of(first.get(15, TimeUnit.SECONDS), second.get(15, TimeUnit.SECONDS));
-        }
+        var results = concurrent(
+                http -> post(http, ROOMS + "/join", credential(),
+                        Map.of("roomCode", code, "nickname", "小周", "operationId", UUID.randomUUID())),
+                http -> post(http, ROOMS + "/join", credential(),
+                        Map.of("roomCode", code, "nickname", "小張", "operationId", UUID.randomUUID())));
 
         // 驗證
         assertThat(results).extracting(HttpResponse::statusCode).containsExactlyInAnyOrder(200, 409);
@@ -336,23 +324,11 @@ class OnlineRoomHttpIT {
         // 準備
         var started = startPair();
         var pair = started.pair();
-        var start = new CyclicBarrier(2);
 
         // 執行
-        List<HttpResponse<String>> results;
-        try (var workers = Executors.newFixedThreadPool(2);
-                var firstClient = HttpClient.newHttpClient();
-                var secondClient = HttpClient.newHttpClient()) {
-            var first = workers.submit(() -> {
-                start.await(5, TimeUnit.SECONDS);
-                return move(firstClient, started, pair.host(), 1, 4, UUID.randomUUID());
-            });
-            var second = workers.submit(() -> {
-                start.await(5, TimeUnit.SECONDS);
-                return move(secondClient, started, pair.host(), 1, 5, UUID.randomUUID());
-            });
-            results = List.of(first.get(15, TimeUnit.SECONDS), second.get(15, TimeUnit.SECONDS));
-        }
+        var results = concurrent(
+                http -> move(http, started, pair.host(), 1, 4, UUID.randomUUID()),
+                http -> move(http, started, pair.host(), 1, 5, UUID.randomUUID()));
 
         // 驗證
         assertThat(results).extracting(HttpResponse::statusCode).containsExactlyInAnyOrder(200, 409);
@@ -369,6 +345,28 @@ class OnlineRoomHttpIT {
         assertThat(game.required("turnNumber").asInt()).isEqualTo(2);
         assertThat(game.required("currentMemberId")).isEqualTo(pair.room().at("/members/1/id"));
         assertThat(sync(pair, pair.guest()).required("game")).isEqualTo(game);
+    }
+
+    @FunctionalInterface
+    private interface HttpAction {
+        HttpResponse<String> run(HttpClient client) throws Exception;
+    }
+
+    private static List<HttpResponse<String>> concurrent(HttpAction first, HttpAction second) throws Exception {
+        var start = new CyclicBarrier(2);
+        try (var workers = Executors.newFixedThreadPool(2);
+                var firstClient = HttpClient.newHttpClient();
+                var secondClient = HttpClient.newHttpClient()) {
+            var firstResponse = workers.submit(() -> {
+                start.await(5, TimeUnit.SECONDS);
+                return first.run(firstClient);
+            });
+            var secondResponse = workers.submit(() -> {
+                start.await(5, TimeUnit.SECONDS);
+                return second.run(secondClient);
+            });
+            return List.of(firstResponse.get(15, TimeUnit.SECONDS), secondResponse.get(15, TimeUnit.SECONDS));
+        }
     }
 
     private record StartedPair(Pair pair, UUID gameId) {}
