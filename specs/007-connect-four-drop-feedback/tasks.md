@@ -67,7 +67,7 @@ description: "Task list for 落子手感 implementation"
     - `testplan.md` → FE-01 — Why：依具體步驟和輸出驗證
     - `ui/plan.md` → §3.3、§4、§5 — Why：沿用操作與狀態文字
 
-- [ ] T002 [US1] /tdd 綠燈 FE-01 在 `connect-four/frontend/src/components/OnlineRoom.vue`、`connect-four/frontend/src/components/GameBoard.vue`、`connect-four/frontend/src/onlineRoomSnapshot.js` 實作固定提示、落下與回彈、雙頁新手播放一次，跑測試組並查核意圖（FR-001、FR-002、FR-003、SC-001、SC-002）
+- [X] T002 [US1] /tdd 綠燈 FE-01 在 `connect-four/frontend/src/components/OnlineRoom.vue`、`connect-four/frontend/src/components/GameBoard.vue`、`connect-four/frontend/src/onlineRoomSnapshot.js` 實作固定提示、落下與回彈、雙頁新手播放一次，跑測試組並查核意圖（FR-001、FR-002、FR-003、SC-001、SC-002）
   - **Must Read**
     - `testplan.md` → FE-01 — Why：依具體步驟和輸出驗證
     - `ui/plan.md` → §3.3、§4、§5 — Why：沿用操作與狀態文字

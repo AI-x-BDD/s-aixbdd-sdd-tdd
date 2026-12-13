@@ -3,7 +3,7 @@ import { computed, onUnmounted, ref } from 'vue'
 import GameBoard from './GameBoard.vue'
 import OnlineChat from './OnlineChat.vue'
 import { pendingEntry, saveEntry, onlineCredential, savedOnlineRoom, rememberRoom, forgetRoom, onlineRequest, onlineCommand } from '../onlineGameApi.js'
-import { mergeOnlineRoomSnapshot } from '../onlineRoomSnapshot.js'
+import { mergeOnlineRoomSnapshot, newOnlineMove } from '../onlineRoomSnapshot.js'
 
 const emit = defineEmits(['back'])
 
@@ -104,6 +104,22 @@ function useNewIdentity() {
   clearNotice()
 }
 
+const animating = ref(false)
+
+async function presentRoom(incoming) {
+  const previous = room.value
+  room.value = mergeOnlineRoomSnapshot(previous, incoming)
+  const move = !reconnecting.value && newOnlineMove(previous, room.value)
+  if (!move || !board.value) return
+  submittingMove.value = false
+  animating.value = true
+  try {
+    await board.value.animateDrop(move)
+  } finally {
+    animating.value = false
+  }
+}
+
 async function syncRoom() {
   if (syncRequest || !roomId.value || rejection.value === 'MISSING_CREDENTIAL') return
   const request = new AbortController()
@@ -112,7 +128,7 @@ async function syncRoom() {
     const latest = await onlineRequest(credential, `/${roomId.value}/sync`, undefined, request.signal)
     if (!request.signal.aborted) {
       if (latest.revision > room.value?.revision) moveError.value = ''
-      room.value = mergeOnlineRoomSnapshot(room.value, latest)
+      await presentRoom(latest)
       reconnecting.value = false
       if (notice.value) clearNotice()
     }
@@ -153,7 +169,7 @@ async function send(path, fields, { operationId, onFailure = handleFailure } = {
     } else if (!disposed && !response.room) {
       back()
     } else if (!disposed) {
-      room.value = mergeOnlineRoomSnapshot(room.value, response.room)
+      await presentRoom(response.room)
       roomId.value = room.value.id
       rememberRoom(roomId.value)
     }
@@ -220,7 +236,7 @@ function ready() {
 }
 
 async function play(column) {
-  if (!myTurn.value || busy.value || notice.value || reconnecting.value) return
+  if (!myTurn.value || animating.value || busy.value || notice.value || reconnecting.value) return
   moveError.value = ''
   if (cells.value[0][column - 1] !== null) {
     moveError.value = '這一欄已滿'
@@ -228,7 +244,7 @@ async function play(column) {
   }
   submittingMove.value = true
   try {
-    const receipt = await send(`/${room.value.id}/moves`, {
+    await send(`/${room.value.id}/moves`, {
       gameId: game.value.id,
       expectedTurnNumber: game.value.turnNumber,
       columnNumber: column,
@@ -238,9 +254,6 @@ async function play(column) {
         else moveError.value = failure.message
       },
     })
-    if (receipt?.move && board.value) {
-      await board.value.animateDrop({ row: receipt.move.rowNumber, column: receipt.move.columnNumber })
-    }
   } finally {
     submittingMove.value = false
   }
@@ -357,16 +370,18 @@ async function play(column) {
         @click="back">返回選擇模式</button>
     </div>
     <div v-if="game" class="online-board">
-      <p v-if="!game.result && (reconnecting || room.status === 'paused')" class="pause-notice" role="status">
-        <strong>對局暫停・第 {{ game.turnNumber }} 手</strong>
-        <span>{{ reconnecting ? '重新連線中…' : '等待對手重連' }}</span>
-      </p>
-      <p v-else-if="!game.result && game.turnNumber">
-        <strong data-testid="online-turn">{{ myTurn ? '輪到你' : '輪到對手' }}</strong>・<span>第 {{ game.turnNumber }} 手</span>
-      </p>
-      <p v-if="moveError && !game.result" role="alert">{{ moveError }}</p>
-      <p v-if="submittingMove" role="status">正在確認落子…</p>
-      <GameBoard ref="board" :cells="cells" :names="names" :disabled="busy || !!notice || reconnecting || !myTurn"
+      <div class="turn-status">
+        <p v-if="!game.result && (reconnecting || room.status === 'paused')" class="pause-notice" role="status">
+          <strong>對局暫停・第 {{ game.turnNumber }} 手</strong>
+          <span>{{ reconnecting ? '重新連線中…' : '等待對手重連' }}</span>
+        </p>
+        <p v-else-if="!game.result && game.turnNumber">
+          <strong data-testid="online-turn">{{ myTurn ? '輪到你' : '輪到對手' }}</strong>・<span>第 {{ game.turnNumber }} 手</span>
+        </p>
+        <p v-if="moveError && !game.result" role="alert">{{ moveError }}</p>
+        <p v-if="submittingMove" role="status">正在確認落子…</p>
+      </div>
+      <GameBoard ref="board" :cells="cells" :names="names" :disabled="busy || !!notice || reconnecting || animating || !myTurn"
         :participant="myTurn ? pieceForSeat(me.assignedSeat) : null" @play="play" />
     </div>
   </section>
@@ -395,6 +410,16 @@ dialog p { margin-top: 0; }
 .online-members p { margin: .25rem 0 0; font-size: .9rem; }
 .online-match { display: grid; grid-template: "board details" / minmax(0, 1fr) minmax(12rem, 16rem); gap: 1.5rem; }
 .online-details { grid-area: details; }
+.turn-status {
+  min-height: 5.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: .25rem;
+  overflow-wrap: anywhere;
+}
+.turn-status p { margin: 0; }
+.turn-status [role="alert"] { color: #883c25; }
 .online-board { grid-area: board; min-width: 0; }
 @media (max-width: 680px) {
   .online-match { grid-template: "board" "details" / minmax(0, 1fr); gap: 1rem; }

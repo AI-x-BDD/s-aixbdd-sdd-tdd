@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, onUnmounted, ref } from 'vue'
 
 const props = defineProps({
   cells: { type: Array, required: true },
@@ -25,16 +25,49 @@ function syncColumnFocus(event, column) {
   }
 }
 
+const effects = new Set()
+
+onUnmounted(() => {
+  for (const effect of effects) effect.cancel()
+})
+
+async function playEffect(target, frames, duration, easing = 'linear') {
+  const effect = target.animate(frames, { duration, easing })
+  effects.add(effect)
+  try {
+    await effect.finished
+  } catch (error) {
+    if (error.name !== 'AbortError') throw error
+  } finally {
+    effects.delete(effect)
+  }
+}
+
 async function animateDrop({ row, column }) {
   await nextTick()
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-
+  if (!board.value || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
   const piece = board.value.querySelector(`[data-row="${row}"][data-column="${column}"] .piece`)
   const rise = piece.getBoundingClientRect().top - board.value.getBoundingClientRect().top + piece.offsetHeight
-  await piece.animate([
+  const force = Math.sqrt(row / props.cells.length)
+  await playEffect(piece, [
     { transform: `translateY(-${rise}px)` },
     { transform: 'translateY(0)' },
-  ], { duration: 240, easing: 'cubic-bezier(.38,.04,.78,.65)' }).finished
+  ], 240 * force, 'cubic-bezier(.38,.04,.78,.65)')
+  if (!board.value) return
+
+  const tilt = (column - 4) / 3 * .4
+  const shake = amplitude => ({
+    transform: `translateY(${5 * force * amplitude}px) rotate(${tilt * force * amplitude}deg)`,
+    easing: 'ease-out',
+  })
+  await Promise.all([
+    playEffect(board.value, [shake(0), shake(1), shake(-.45), shake(.16), shake(0)], 160),
+    playEffect(piece, [
+      { transform: 'translateY(0)' },
+      { transform: `translateY(-${6 * force}px)`, offset: .42 },
+      { transform: 'translateY(0)' },
+    ], 125, 'ease-in-out'),
+  ])
 }
 
 defineExpose({ animateDrop })

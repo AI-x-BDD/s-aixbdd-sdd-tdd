@@ -10,3 +10,4 @@
 - Step 5　check_tasks.py 10 任務、19 引用，issues、warnings 均空。Compose mysql-e2e 啟動且健康。接續一致性檢查。
 - Step 5a　collect_coverage.py --spec-dir 007 退出 0，9/9，無 CRITICAL。review_base 61cef8ce282964c84b15af6849c61ab889d18814。下一項 T001。
 - T001　線上 FE-01 雙頁紅燈，1280 與 390 均從 122.1875 移到 160.1875 px。
+- T002　提示區修正後首個撞擊仍為零，接上共用動畫及新手判定後線上 20 項綠燈，疊子與減少動態首次通過。
