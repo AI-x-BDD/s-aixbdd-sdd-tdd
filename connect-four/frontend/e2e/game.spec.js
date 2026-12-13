@@ -136,3 +136,21 @@ test('FE-03 進行中重新開始', async ({ page }) => {
   await expect(emptyCells(page)).toHaveCount(42)
   await expect(player(page, '玩家 A').getByText('第 1 手')).toBeVisible()
 })
+
+test('FE-04 關頁後從選單重新進入', async ({ page, context }) => {
+  // Arrange 準備
+  await openLocalGame(page)
+  await columnButton(page, 4).click()
+  await expect(player(page, '玩家 B').getByText('第 2 手')).toBeVisible()
+  const url = page.url()
+
+  // Act 執行
+  await page.close()
+  const reopened = await context.newPage()
+  await reopened.goto(url)
+
+  // Assert 驗證
+  await expect(board(reopened)).toHaveCount(0)
+  await expect(reopened.getByRole('button', { name: '與機器人對戰' })).toBeVisible()
+  await expect(reopened.getByRole('button', { name: '雙人對戰' })).toBeVisible()
+})
