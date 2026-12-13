@@ -682,7 +682,7 @@ description: "Task list for 四子棋 MVP implementation"
     - `testplan.md` → Fixture「機器人瀏覽器空局」 — Why：依公開邊界建立本案例的獨立資料
     - `testplan.md` → 測試組「前端畫面測試」 — Why：執行本案例與同端點回歸的命令
 
-- [ ] T092 [US1] /tdd 綠燈 FE-07 在 `connect-four/frontend/src/App.vue`、`connect-four/frontend/src/gameApi.js` 使「由機器人模式切到雙人」通過。看見「雙人對局」及 A、B 兩張卡，42 格空位，A 由第 1 手開始。執行案例與回歸（FR-006、US2-14）。
+- [X] T092 [US1] /tdd 綠燈 FE-07 在 `connect-four/frontend/src/App.vue`、`connect-four/frontend/src/gameApi.js` 使「由機器人模式切到雙人」通過。看見「雙人對局」及 A、B 兩張卡，42 格空位，A 由第 1 手開始。執行案例與回歸（FR-006、US2-14）。
   - **Must Read**
     - `testplan.md` → FE-07 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `testplan.md` → Fixture「機器人瀏覽器空局」 — Why：依公開邊界建立本案例的獨立資料

@@ -26,6 +26,12 @@ const resultText = computed(() => {
   return names.value[game.value.winner] + ' 獲勝'
 })
 
+function showModes() {
+  game.value = null
+  errorMessage.value = ''
+  needsSync.value = false
+}
+
 async function startGame(mode) {
   if (busy.value) return
   busy.value = '正在開局…'
@@ -164,6 +170,7 @@ async function play(column) {
           <button type="button" :disabled="!!busy" @click="startGame(game.mode)">再玩一局</button>
         </section>
         <button v-if="game.result === 'IN_PROGRESS'" type="button" :disabled="!!busy" @click="startGame(game.mode)">重新開始</button>
+        <button type="button" class="mode-return" :disabled="!!busy" @click="showModes">選擇模式</button>
       </aside>
     </section>
   </main>
@@ -214,6 +221,7 @@ h2 { font-size: 1.05rem; margin: 0; }
   border: 1px solid #d7d0c0;
   border-radius: .85rem;
 }
+.mode-return { background: transparent; }
 .error { color: #88402d; }
 @media (max-width: 680px) {
   .game-layout { grid-template-columns: minmax(0, 1fr); }
