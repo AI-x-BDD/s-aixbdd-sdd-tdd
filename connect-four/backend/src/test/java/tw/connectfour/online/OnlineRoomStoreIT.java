@@ -4,9 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
-import java.time.Instant;
 import java.time.Duration;
-import tw.connectfour.service.OnlineRoomService;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CyclicBarrier;
@@ -22,6 +21,7 @@ import org.springframework.context.ConfigurableApplicationContext;
 import tw.connectfour.persistence.OnlineRoomStore;
 import tw.connectfour.persistence.OnlineRoomStore.Move;
 import tw.connectfour.persistence.OnlineRoomStore.Seat;
+import tw.connectfour.service.OnlineRoomService;
 
 class OnlineRoomStoreIT {
     private static final Instant NOW = Instant.parse("2026-12-13T00:00:00Z");

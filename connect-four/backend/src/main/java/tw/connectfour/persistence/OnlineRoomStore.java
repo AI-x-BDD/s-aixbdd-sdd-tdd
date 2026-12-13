@@ -232,7 +232,8 @@ public final class OnlineRoomStore {
                 while (rows.next()) {
                     members.add(new Member(UUID.fromString(rows.getString("id")), rows.getString("nickname"),
                             Seat.valueOf(rows.getString("active_seat").toUpperCase(Locale.ROOT)),
-                            rows.getBoolean("ready"), rows.getObject("last_seen_at", LocalDateTime.class).toInstant(ZoneOffset.UTC)));
+                            rows.getBoolean("ready"),
+                            rows.getObject("last_seen_at", LocalDateTime.class).toInstant(ZoneOffset.UTC)));
                 }
                 return List.copyOf(members);
             }

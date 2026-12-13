@@ -519,7 +519,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
     - `data/data-model.dbml` → Table online_room_presence — Why：依表用途、關聯與索引處理資料
     - `research.md` → §3 — Why：依同房鎖與操作收據交易設計寫入
 
-- [ ] T078 [US2] /tdd 重構 DB-03 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomStoreIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 的本案變更，維持所有測試通過（FR-011、FR-015、SC-004、US2 驗收情境 5）
+- [X] T078 [US2] /tdd 重構 DB-03 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomStoreIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 的本案變更，維持所有測試通過（FR-011、FR-015、SC-004、US2 驗收情境 5）
   - **Must Read**
     - `testplan.md` → DB-03 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
 
