@@ -136,6 +136,28 @@ class OnlineRoomHttpIT {
     }
 
     @Test
+    @DisplayName("BE-02 重送加入回到原房及原座位")
+    void replayingJoinReturnsTheOriginalSeatEvenWhenRoomIsFull() throws Exception {
+        // 準備
+        String host = credential();
+        String guest = credential();
+        var room = createRoom(host, "小林");
+        var request = Map.<String, Object>of("roomCode", room.required("roomCode").asText(),
+                "nickname", "小周", "operationId", UUID.randomUUID());
+        var original = post(ROOMS + "/join", guest, request);
+        assertThat(original.statusCode()).isEqualTo(200);
+
+        // 執行
+        var replayed = post(ROOMS + "/join", guest, request);
+
+        // 驗證
+        assertThat(replayed.statusCode()).isEqualTo(200);
+        assertThat(JSON.readTree(replayed.body())).isEqualTo(JSON.readTree(original.body()));
+        var snapshot = sync(new Pair(room, host, guest), host);
+        assertThat(snapshot.required("members").size()).isEqualTo(2);
+    }
+
+    @Test
     @DisplayName("BE-03 查不到房碼時拒絕加入")
     void missingInvitationDoesNotCreateARoom() throws Exception {
         // 準備
