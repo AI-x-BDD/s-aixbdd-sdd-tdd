@@ -626,11 +626,7 @@ public final class OnlineRoomStore {
                     releaseSeat(connection, roomId, member.get(), now);
                     receipt = new ReceiptData("ROOM_LEFT", null);
                 } else {
-                    var game = savedGame(connection, roomId).orElseThrow().restore(members(connection, roomId));
-                    game.resign(member.get());
-                    var end = game.snapshot();
-                    finishGame(connection, roomId, end, now);
-                    receipt = new ReceiptData("GAME_FINISHED", end.id(), null, end.result(), end.winnerMemberId());
+                    receipt = resign(connection, roomId, member.get(), now);
                 }
                 incrementRevision(connection, roomId);
                 saveReceipt(connection, tokenHash, operationId, requestHash, roomId, "leave_room", receipt, now);
@@ -655,5 +651,13 @@ public final class OnlineRoomStore {
             reset.setString(1, roomId.toString());
             reset.executeUpdate();
         }
+    }
+
+    private ReceiptData resign(Connection connection, UUID roomId, UUID member, Instant now) throws SQLException {
+        var game = savedGame(connection, roomId).orElseThrow().restore(members(connection, roomId));
+        game.resign(member);
+        var end = game.snapshot();
+        finishGame(connection, roomId, end, now);
+        return new ReceiptData("GAME_FINISHED", end.id(), null, end.result(), end.winnerMemberId());
     }
 }
