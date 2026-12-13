@@ -788,8 +788,15 @@ test('FE-02 雙方確認同一勝方：關閉後及重整不重播', async ({ br
     const players = await start(host, guest)
     const [first, second] = players
     const name = first === host ? '小林' : '小周'
-    const seat = await first.getByRole('region', { name: '房間玩家' }).getByRole('listitem')
-      .filter({ hasText: name }).locator('small').innerText()
+    const seat = first === host ? 'A 席' : 'B 席'
+    async function expectOutcome(page) {
+      const result = page.getByRole('region', { name: '對局結果' })
+      await expect(result).toContainText(page === first ? '你贏了' : '對手獲勝')
+      await expect(result).toContainText(`${name}完成連四`)
+      await expect(winningSeat(page)).toHaveCount(1)
+      await expect(winningSeat(page)).toContainText(name)
+      await expect(winningSeat(page)).toContainText(seat)
+    }
 
     // Act 1
     for (const c of [1, 2, 1, 2, 1, 2, 1]) await column(c === 1 ? first : second, c).click()
@@ -799,9 +806,7 @@ test('FE-02 雙方確認同一勝方：關閉後及重整不重播', async ({ br
     for (const page of players) {
       await expect(endingCard(page)).toContainText(page === first ? '你贏了！' : '對手獲勝！', { timeout: 2500 })
       await expect(endingCard(page)).toContainText(`${name}（${seat}）完成連四`)
-      await expect(winningSeat(page)).toHaveCount(1)
-      await expect(winningSeat(page)).toContainText(name)
-      await expect(winningSeat(page)).toContainText(seat)
+      await expectOutcome(page)
       await expect(winningSeat(page)).toHaveCSS('outline-width', '3px')
       await expect(winningRings(page)).toHaveCount(4)
       const notes = await page.evaluate(() => window.notes)
@@ -830,8 +835,7 @@ test('FE-02 雙方確認同一勝方：關閉後及重整不重播', async ({ br
     // Assert 2
     for (const page of players) {
       await expect(endingCard(page)).toHaveCount(0)
-      await expect(winningSeat(page)).toContainText(name)
-      await expect(winningSeat(page)).toContainText(seat)
+      await expectOutcome(page)
       expect(await page.evaluate(() => window.notes.length)).toBe(15)
     }
 
@@ -840,10 +844,7 @@ test('FE-02 雙方確認同一勝方：關閉後及重整不重播', async ({ br
 
     // Assert 3
     for (const page of players) {
-      await expect(page.getByRole('region', { name: '對局結果' })).toContainText(name)
-      await expect(winningSeat(page)).toHaveCount(1)
-      await expect(winningSeat(page)).toContainText(name)
-      await expect(winningSeat(page)).toContainText(seat)
+      await expectOutcome(page)
       await expect(winningRings(page)).toHaveCount(4)
       expect(await page.getByRole('grid').evaluate(grid => grid.getAnimations({ subtree: true }).length)).toBe(0)
       await expect(endingCard(page)).toHaveCount(0)
