@@ -1,0 +1,71 @@
+import { ref } from 'vue'
+
+const key = 'connect-four-muted'
+export const muted = ref(false)
+try {
+  muted.value = localStorage.getItem(key) === 'true'
+} catch {
+  // 儲存空間不可用時，沿用分頁內的選擇。
+}
+
+export function toggleSound() {
+  muted.value = !muted.value
+  if (muted.value) silence()
+  else enableAudio()
+  try {
+    localStorage.setItem(key, String(muted.value))
+  } catch {
+    // 私密模式可能限制寫入。
+  }
+}
+
+let context
+const active = new Set()
+
+export function enableAudio() {
+  if (muted.value) return
+  context ??= new AudioContext()
+  if (context.state === 'suspended') context.resume()
+}
+
+export function silence() {
+  for (const source of active) source.stop()
+  active.clear()
+}
+
+function play(duration, sample) {
+  if (muted.value || context?.state !== 'running') return
+  const rate = context.sampleRate
+  const buffer = context.createBuffer(1, Math.ceil(rate * duration), rate)
+  const data = buffer.getChannelData(0)
+  for (let i = 0; i < data.length; i++) data[i] = sample(i / rate)
+  const source = context.createBufferSource()
+  source.buffer = buffer
+  source.connect(context.destination)
+  source.onended = () => active.delete(source)
+  source.start()
+  active.add(source)
+}
+
+const wave = cycles => Math.sin(2 * Math.PI * cycles)
+
+export function slide(duration) {
+  // 淡入淡出的下滑聲，加入少許滑軌摩擦。
+  let air = 0
+  play(duration, t => {
+    air = air * .88 + (Math.random() - .5) * .12
+    const envelope = Math.sin(Math.PI * t / duration) ** 2
+    return envelope * (.022 * wave(660 * t - 190 * t * t / duration) + .14 * air)
+  })
+}
+
+export function impact(bottom, force) {
+  // 短促的塑膠敲擊，疊子較高，空腔底部的低頻衰減較慢。
+  const pitch = bottom ? 245 : 435
+  const decay = bottom ? 32 : 52
+  play(.15, t => {
+    const ring = wave(pitch * t) + .42 * wave(pitch * 2.67 * t) * Math.exp(-55 * t)
+    const tap = .32 * wave(1790 * t) * Math.exp(-250 * t)
+    return .3 * force * (ring * Math.exp(-decay * t) + tap)
+  })
+}

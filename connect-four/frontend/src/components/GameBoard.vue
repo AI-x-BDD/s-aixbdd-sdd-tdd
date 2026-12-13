@@ -1,6 +1,8 @@
 <script setup>
 import { computed, nextTick, onUnmounted, ref } from 'vue'
 
+import { slide, impact, silence } from '../dropAudio.js'
+
 const props = defineProps({
   cells: { type: Array, required: true },
   names: { type: Object, required: true },
@@ -28,6 +30,7 @@ function syncColumnFocus(event, column) {
 const effects = new Set()
 
 onUnmounted(() => {
+  silence()
   for (const effect of effects) effect.cancel()
 })
 
@@ -45,16 +48,22 @@ async function playEffect(target, frames, duration, easing = 'linear') {
 
 async function animateDrop({ row, column }) {
   await nextTick()
-  if (!board.value || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  if (!board.value) return
   const piece = board.value.querySelector(`[data-row="${row}"][data-column="${column}"] .piece`)
   const rise = piece.getBoundingClientRect().top - board.value.getBoundingClientRect().top + piece.offsetHeight
   const force = Math.sqrt(row / props.cells.length)
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    impact(row === props.cells.length, force)
+    return
+  }
+  slide(.24 * force)
   await playEffect(piece, [
     { transform: `translateY(-${rise}px)` },
     { transform: 'translateY(0)' },
   ], 240 * force, 'cubic-bezier(.38,.04,.78,.65)')
   if (!board.value) return
 
+  impact(row === props.cells.length, force)
   const tilt = (column - 4) / 3 * .4
   const shake = amplitude => ({
     transform: `translateY(${5 * force * amplitude}px) rotate(${tilt * force * amplitude}deg)`,

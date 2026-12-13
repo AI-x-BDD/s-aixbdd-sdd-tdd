@@ -5,6 +5,8 @@ import { savedOnlineRoom, pendingEntry } from './onlineGameApi.js'
 import OnlineRoom from './components/OnlineRoom.vue'
 import { createGameApi } from './gameApi.js'
 
+import { enableAudio, muted, toggleSound } from './dropAudio.js'
+
 const api = createGameApi(window.fetch.bind(window))
 const game = ref(null)
 const onlineEnabled = ['online', 'online-e2e'].includes(import.meta.env.MODE)
@@ -123,11 +125,21 @@ async function play(column) {
 </script>
 
 <template>
-  <main class="shell">
+  <main class="shell" @click.capture="enableAudio">
     <header class="masthead">
       <span class="brand"><span aria-hidden="true" class="mark"></span>CONNECT FOUR</span>
-      <span v-if="online" class="mode">線上雙人</span>
-      <span v-else-if="game" class="mode">訪客對局</span>
+      <div v-if="game || online" class="game-tools">
+        <span class="mode">{{ online ? '線上雙人' : '訪客對局' }}</span>
+        <button type="button" class="sound" @click="toggleSound">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 9h4l5-4v14l-5-4H3z" />
+            <path v-if="muted" d="m16 10 5 5m0-5-5 5" />
+            <path v-else d="M16 9q3 3 0 6m3-9q6 6 0 12" />
+          </svg>
+          {{ muted ? '開啟音效' : '靜音' }}
+        </button>
+      </div>
     </header>
 
     <OnlineRoom v-if="online" @back="online = false" />
@@ -241,6 +253,12 @@ button:not(:disabled):hover { background: #f2e7d9; }
 .masthead { display: flex; align-items: center; justify-content: space-between; padding: .6rem 0 1rem; border-bottom: 1px solid #d7d0c0; }
 .brand { display: inline-flex; align-items: center; gap: .65rem; font-size: .75rem; font-weight: 750; letter-spacing: .13em; }
 .mark { width: 1.35rem; aspect-ratio: 1; border: 4px solid #383b33; border-radius: 50%; background: #f27a5b; }
+.game-tools, .sound { display: inline-flex; align-items: center; gap: .75rem; }
+.sound { justify-content: center; gap: .35rem; min-width: 7rem; padding: .5rem; font-size: .875rem; border-radius: 2rem; }
+@media (max-width: 30rem) {
+  .game-tools .mode { display: none; }
+  .masthead { flex-wrap: wrap; gap: .5rem; }
+}
 .mode { color: #5d6456; font-size: .9rem; }
 .mode-menu { max-width: 36rem; margin: clamp(2rem, 12vh, 8rem) auto 0; padding: clamp(1.25rem, 5vw, 3rem); background: #f9f6ed; border: 1px solid #d7d0c0; border-radius: 1.2rem; }
 .mode-options { display: grid; gap: .75rem; margin-top: 1.35rem; }
