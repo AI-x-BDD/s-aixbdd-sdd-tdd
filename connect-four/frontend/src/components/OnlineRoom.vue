@@ -22,6 +22,11 @@ const notices = {
 const rejection = ref(saved?.code ?? '')
 const notice = computed(() => notices[rejection.value])
 const changeDialog = ref(null)
+const validateEntry = ref(false)
+const invalidName = computed(() => validateEntry.value &&
+  (!nickname.value.trim() || [...nickname.value].length > 255))
+const invalidCode = computed(() => validateEntry.value && entering.value === 'join' &&
+  (!invitation.value.trim() || invitation.value.length > 16))
 const room = ref(null)
 const busy = ref(false)
 const roomId = ref(savedOnlineRoom())
@@ -186,9 +191,13 @@ async function sendChatMessage(body) {
 async function enter() {
   if (busy.value || notice.value) return
   if (!pending.value) {
+    error.value = ''
+    validateEntry.value = true
+    if (invalidName.value || invalidCode.value) return
+    validateEntry.value = false
     const joining = entering.value === 'join'
     const fields = { nickname: nickname.value }
-    if (joining) fields.roomCode = invitation.value
+    if (joining) fields.roomCode = invitation.value.trim()
     pending.value = { path: joining ? '/join' : '', fields, operationId: crypto.randomUUID() }
     saveEntry(pending.value)
   }
@@ -274,8 +283,12 @@ async function play(column) {
           <button type="button" :aria-pressed="entering === 'join'" :disabled="busy || !!pending" @click="entering = 'join'">加入</button>
         </div>
         <form class="online-form" @submit.prevent="enter">
-          <label>暱稱 <input v-model="nickname" :readonly="!!pending" required maxlength="255"></label>
-          <label v-if="entering === 'join'">房碼 <input v-model.trim="invitation" :readonly="!!pending" required maxlength="16"></label>
+          <label>暱稱 <input v-model="nickname" :readonly="!!pending" :aria-invalid="invalidName"
+            :aria-describedby="invalidName ? 'nickname-error' : undefined"></label>
+          <p v-if="invalidName" id="nickname-error" role="alert">請輸入 1 至 255 字的暱稱</p>
+          <label v-if="entering === 'join'">房碼 <input v-model="invitation" :readonly="!!pending"
+            :aria-invalid="invalidCode" :aria-describedby="invalidCode ? 'room-code-error' : undefined"></label>
+          <p v-if="invalidCode" id="room-code-error" role="alert">請輸入 1 至 16 字的房碼</p>
           <section v-if="pending && !busy" class="pause-notice" role="alert">
             <strong>連線中斷</strong>
             <p>{{ pending.path ? '目前無法確認是否成功加入房間。' : '目前無法確認房間是否建立成功。' }}請在網路恢復後重試。</p>

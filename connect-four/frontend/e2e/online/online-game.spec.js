@@ -414,3 +414,24 @@ test('FE-01 同名玩家能辨認空席、準備、補位及先後手', async ({
     }
   })
 })
+
+test('FE-01 檢查暱稱與房碼邊界並保留原輸入', async ({ page }) => {
+  await page.goto('/')
+  await page.getByText('線上雙人', { exact: true }).click()
+  await page.getByText('加入', { exact: true }).click()
+  const name = page.getByLabel('暱稱')
+  const code = page.getByLabel('房碼')
+  for (const [nickname, invitation] of [['   ', '  '], ['甲'.repeat(256), 'X'.repeat(17)]]) {
+    await name.fill(nickname)
+    await code.fill(invitation)
+    await page.getByText('加入房間', { exact: true }).click()
+    await expect(page.getByText('請輸入 1 至 255 字的暱稱')).toBeVisible({ timeout: 2000 })
+    await expect(page.getByText('請輸入 1 至 16 字的房碼')).toBeVisible()
+    await expect(name).toHaveValue(nickname)
+    await expect(code).toHaveValue(invitation)
+  }
+  await name.fill('甲'.repeat(255))
+  await code.fill('X'.repeat(16))
+  await page.getByText('加入房間', { exact: true }).click()
+  await expect(page.getByText('找不到房間或房碼已失效')).toBeVisible()
+})

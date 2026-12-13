@@ -960,7 +960,7 @@ description: "四子棋線上雙人對戰實作任務清單"
     - `convergence.md` → G21 — Why：OnlineRoom.vue 的處理位置與剩餘工作，標示雙席身分、準備狀態與先後手
     - `ui/plan.md` → §4 — Why：核對該項上游規則與驗收範圍
     - `spec.md` → FR-003、FR-004 — Why：確認適用行為
-- [ ] T140 [非 TDD] 暱稱及房碼錯誤在欄下回饋。修改 `connect-four/frontend/src/components/OnlineRoom.vue`、`connect-four/frontend/e2e/online/online-game.spec.js`（FR-001、FR-002、G22）。原因：convergence 缺口
+- [X] T140 [非 TDD] 暱稱及房碼錯誤在欄下回饋。修改 `connect-four/frontend/src/components/OnlineRoom.vue`、`connect-four/frontend/e2e/online/online-game.spec.js`（FR-001、FR-002、G22）。原因：convergence 缺口
   - **Must Read**
     - `convergence.md` → G22 — Why：OnlineRoom.vue 的處理位置與剩餘工作，暱稱及房碼錯誤在欄下回饋
     - `ui/plan.md` → §5 — Why：核對該項上游規則與驗收範圍
