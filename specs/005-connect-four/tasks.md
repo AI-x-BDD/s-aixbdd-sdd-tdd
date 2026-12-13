@@ -476,7 +476,7 @@ description: "Task list for 四子棋 MVP implementation"
     - `contracts/openapi.yaml` → `createGame` — Why：請求結構、快照與可觀察的成功和拒絕回應
     - `testplan.md` → 測試組「前端畫面測試」 — Why：執行本案例與同端點回歸的命令
 
-- [ ] T063 [US2] /tdd 重構 FE-03 檢視 `connect-four/frontend/e2e/game.spec.js` 與 `connect-four/frontend/src/App.vue`、`connect-four/frontend/src/gameApi.js` 本循環改動。去除此循環確實新增的重複，維持「進行中重新開始」可觀察行為，重跑測試（FR-009、SC-003、US2-11）。
+- [X] T063 [US2] /tdd 重構 FE-03 檢視 `connect-four/frontend/e2e/game.spec.js` 與 `connect-four/frontend/src/App.vue`、`connect-four/frontend/src/gameApi.js` 本循環改動。去除此循環確實新增的重複，維持「進行中重新開始」可觀察行為，重跑測試（FR-009、SC-003、US2-11）。
   - **Must Read**
     - `testplan.md` → FE-03 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `testplan.md` → Fixture「雙人瀏覽器空局」 — Why：依公開邊界建立本案例的獨立資料

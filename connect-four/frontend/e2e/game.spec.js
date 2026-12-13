@@ -5,6 +5,11 @@ const emptyCells = (page) => board(page).getByRole('gridcell', { name: /空位$/
 const player = (page, name) => page.getByRole('region', { name, exact: true })
 const columnButton = (page, column) => page.getByRole('button', { name: `第 ${column} 欄`, exact: true })
 
+async function openLocalGame(page) {
+  await page.goto('/')
+  await page.getByRole('button', { name: '雙人對戰' }).click()
+}
+
 test('FE-01 雙人完整對局並再玩', async ({ page }) => {
   // Arrange 準備
   await page.goto('/')
@@ -56,8 +61,7 @@ test('FE-01 雙人完整對局並再玩', async ({ page }) => {
 
 test('FE-02 選欄預覽並垂直落子', async ({ page }) => {
   // Arrange 準備
-  await page.goto('/')
-  await page.getByRole('button', { name: '雙人對戰' }).click()
+  await openLocalGame(page)
   const column = columnButton(page, 4)
   const emptyTarget = board(page).getByRole('gridcell', { name: '第 6 列第 4 欄，空位' })
   const ring = emptyTarget.getByRole('img', { name: '落點預覽' })
@@ -120,8 +124,7 @@ test('FE-02 選欄預覽並垂直落子', async ({ page }) => {
 
 test('FE-03 進行中重新開始', async ({ page }) => {
   // Arrange 準備
-  await page.goto('/')
-  await page.getByRole('button', { name: '雙人對戰' }).click()
+  await openLocalGame(page)
   await columnButton(page, 4).click()
   await expect(player(page, '玩家 B').getByText('第 2 手')).toBeVisible()
 
