@@ -488,7 +488,7 @@ description: "Task list for 四子棋 MVP implementation"
     - `testplan.md` → Fixture「雙人瀏覽器空局」 — Why：依公開邊界建立本案例的獨立資料
     - `testplan.md` → 測試組「前端畫面測試」 — Why：執行本案例與同端點回歸的命令
 
-- [ ] T065 [US2] /tdd 綠燈 FE-04 在 `connect-four/frontend/src/App.vue`、`connect-four/frontend/src/gameApi.js` 使「關頁後從選單重新進入」通過。看見兩個模式按鈕，畫面沒有舊局棋盤。執行案例與回歸（FR-010、US2-13）。
+- [X] T065 [US2] /tdd 綠燈 FE-04 在 `connect-four/frontend/src/App.vue`、`connect-four/frontend/src/gameApi.js` 使「關頁後從選單重新進入」通過。看見兩個模式按鈕，畫面沒有舊局棋盤。執行案例與回歸（FR-010、US2-13）。
   - **Must Read**
     - `testplan.md` → FE-04 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `testplan.md` → Fixture「雙人瀏覽器空局」 — Why：依公開邊界建立本案例的獨立資料
