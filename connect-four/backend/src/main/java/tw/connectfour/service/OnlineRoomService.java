@@ -77,17 +77,21 @@ public class OnlineRoomService {
         if (operationId == null || !validNickname(nickname)) {
             throw new Rejected(400, "INVALID_REQUEST", "請輸入 1 至 255 字的暱稱。");
         }
+        byte[] requestHash = hash(("create_room:" + nickname).getBytes(StandardCharsets.UTF_8));
         for (int attempt = 0; attempt < 8; attempt++) {
             UUID roomId = UUID.randomUUID();
             UUID memberId = UUID.randomUUID();
             String roomCode = newRoomCode();
             try {
-                store.createRoom(roomId, roomCode, memberId, nickname, tokenHash, clock.instant());
-                var member = new RoomMember(memberId, nickname, "a", false, "online");
-                var room = new RoomSnapshot(roomId, roomCode, 0, "waiting", memberId, List.of(member), null, List.of());
-                return new CommandResponse(new Receipt(operationId, "create_room", roomId, "ROOM_CREATED", memberId), room);
+                var created = store.registerRoom(roomId, roomCode, memberId, nickname, tokenHash,
+                        operationId, requestHash, clock.instant());
+                var room = created.membership() == null ? null : snapshot(created.membership());
+                return new CommandResponse(new Receipt(operationId, "create_room", created.roomId(), "ROOM_CREATED",
+                        created.memberId()), room);
             } catch (RoomCodeTaken ignored) {
                 // 房碼已被其他房間使用，重新產生。
+            } catch (OperationMismatch error) {
+                throw new Rejected(409, "OPERATION_MISMATCH", "操作識別值已用於不同輸入。");
             } catch (SQLException error) {
                 if (store.isDuplicate(error)) {
                     throw new Rejected(409, "SEAT_ALREADY_BOUND", "這個訪客憑證已入座。");
