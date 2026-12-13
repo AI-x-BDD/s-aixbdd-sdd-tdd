@@ -62,8 +62,10 @@ public final class OnlineRoom {
             }
         }
         UUID next = state.nextParticipant() == null ? null : side(state.nextParticipant()).id();
+        String result = state.result() == Game.Result.WIN ? "connect_four" : null;
+        UUID winner = state.winner() == null ? null : side(state.winner()).id();
         return new GameSnapshot(id, cells, first.id(), next, state.turnNumber(),
-                lastMove == null ? 0 : lastMove.turnNumber(), lastMove, null, null);
+                lastMove == null ? 0 : lastMove.turnNumber(), lastMove, result, winner);
     }
 
     private Side side(Participant participant) {

@@ -33,9 +33,9 @@ public class OnlineRoomService {
     public record CommandResponse(Receipt receipt, RoomSnapshot room) {}
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Receipt(UUID operationId, String operationKind, UUID roomId, String outcomeCode, UUID memberId,
-            UUID gameId, OnlineRoom.Move move) {
+            UUID gameId, OnlineRoom.Move move, String result, UUID winnerMemberId) {
         Receipt(UUID operationId, String operationKind, UUID roomId, String outcomeCode, UUID memberId) {
-            this(operationId, operationKind, roomId, outcomeCode, memberId, null, null);
+            this(operationId, operationKind, roomId, outcomeCode, memberId, null, null, null, null);
         }
     }
     public record RoomSnapshot(UUID id, String roomCode, long revision, String status, UUID youMemberId,
@@ -131,7 +131,7 @@ public class OnlineRoomService {
                     .orElseThrow(this::roomNotFound);
             var receipt = membership.receipt();
             return new CommandResponse(new Receipt(operationId, "ready", roomId, receipt.outcomeCode(), null,
-                    receipt.gameId(), null), snapshot(membership));
+                    receipt.gameId(), null, null, null), snapshot(membership));
         } catch (OperationMismatch error) {
             throw new Rejected(409, "OPERATION_MISMATCH", "操作識別值已用於不同輸入。");
         } catch (SQLException error) {
@@ -150,8 +150,10 @@ public class OnlineRoomService {
                     .getBytes(StandardCharsets.UTF_8));
             var played = store.play(roomId, tokenHash, operationId, requestHash, gameId, turn, column, clock.instant())
                     .orElseThrow(this::roomNotFound);
-            return new CommandResponse(new Receipt(operationId, "play_move", roomId, "MOVE_ACCEPTED",
-                    null, gameId, played.move()), snapshot(played.room(), played.memberId(), played.game()));
+            var receipt = played.receipt();
+            return new CommandResponse(new Receipt(operationId, "play_move", roomId, receipt.outcomeCode(),
+                    null, gameId, receipt.move(), receipt.result(), receipt.winnerMemberId()),
+                    snapshot(played.room(), played.memberId(), played.game()));
         } catch (OnlineRoom.StaleTurn error) {
             throw new Rejected(409, "STALE_TURN", "棋盤已更新，請再選欄");
         } catch (SQLException error) {
