@@ -1,8 +1,8 @@
-# 四子棋 Goal 1 進度
+# 四子棋 Goal 進度
 
 - 工作目錄：`/Volumes/data/Projects-practice/wsa-tdd`
-- 目前：Step 0～10 已完成。Step 7 由 Playwright 驗證，最終實作為 `a71fc2f`。
-- 下一段：本段目標驗收完成。Step 11 屬後續工作。
+- 目前：Step 0～11 已完成。最終實作為 `a71fc2f`，Step 11 重跑啟動、測試與覆蓋率。
+- 使用者待辦：按 [Step 7](workflow-提示詞-v1.md#step-7人工-qa) 做人工 QA，並自行推送到 `origin` 與 `wsa`。
 - 未解決問題：4 個未覆蓋分支依 Step 8 規則列待決。最後一輪無硬性違反或規格問題。
 - `review_base`：`aa93dcb25a8a3f76a813261a5111a062149cfd6e`。
 
@@ -178,3 +178,28 @@ ef04c598e924fd438ad4983f30a762be8caadce3
 - 最後完整 E2E 以 Playwright 啟動同次的 Vite 和 Spring Boot。兩條指定勝局、兩模式滿欄與重開、再玩、和局、滿盤第 42 手判勝均通過。設定 `CONNECT_FOUR_QA_SCREENSHOTS` 重新產生 [雙人結算](qa/local-win.png)（09:01:11 +0800）與 [機器人模式結算](qa/robot-win.png)（09:01:55 +0800）。新檔案的時間均晚於本次驗證啟動，SHA-256 分別是 `0ec1b4512ec58fbd69f1f09eadbaec83edd7bc072684627af51adcddc5e9a0ce`、`f9d1bbd948a03a72dfa136e972cfcc6bae0ea6b4a34d4f307df1179c855afb3a`，像素與本輪前已檢視的勝局一致。最後 8191、5191、8192、5192 無程序監聽。
 - 日誌為 `/tmp/wsa-cf-verified-{mvn-test,mvn-verify,build,playwright}.log`，檢查 JSON 為 `/tmp/wsa-cf-verified-{testplan,tasks,implement,api-plan}.json`。API 查核曾因預設 PATH 選到舊 x86 Node 而退出 1，改用 `/opt/homebrew/bin` 後退出 0。
 - JaCoCo 最終未覆蓋 4 個分支。各分支的類別、方法、行號、需求與待決理由均在 [自動決策紀錄](自動決策紀錄.md#step-10-重測後的覆蓋率決策)。沒有未分類分支。最後一次測試與審查均以相同的程式版本執行。沒有推送。
+
+## Step 11：文件、測試結果與本機提交
+
+驗證日期為 2026-12-13（臺灣時間）。工作目錄為 `/Volumes/data/Projects-practice/wsa-tdd`。起始 HEAD 為 `5d4622052d7beda700f0bcc0e508e719526adeef`。四子棋程式和測試與 `a71fc2f` 相同。起始索引與追蹤檔無變更。僅有下列兩份既有未追蹤檔。
+
+```text
+?? docs/四子棋/goal-長版提示詞.md
+?? docs/四子棋/如何下提示詞-需求與goal轉換.md
+```
+
+| 工作目錄 | 命令 | 退出碼與證據 |
+| --- | --- | --- |
+| `connect-four/backend` | `mvn -B spring-boot:run` | 健康檢查 `8191/api/health` 回傳 HTTP 200 及 `{"status":"UP"}`。Ctrl+C 結束退出 0。`backend-start.log`。 |
+| `connect-four/frontend` | `npm ci`、`npm run dev` | 安裝退出 0。`5191/` 回傳 HTTP 200 且含 Vue 掛載點。Vite 經 Ctrl+C 停止。`npm-ci.log`、`frontend-start.log`。 |
+| Repo 根目錄 | `curl --fail --silent --show-error http://127.0.0.1:5191/api/health` | 退出 0，經 Vite 代理取得 `{"status":"UP"}`。`curl-health.log`。 |
+| `connect-four/backend` | `mvn -B test`、`mvn -B clean verify` | 各退出 0，各 29 項通過，失敗、錯誤、略過皆為 0。核對 Surefire XML 與 `@DisplayName`，SETUP-01、BE-01～22 齊全，BE-19 七組皆執行。`mvn-test.log`、`mvn-verify.log`、[Surefire XML](../../connect-four/backend/target/surefire-reports/)。 |
+| `connect-four/backend` | `mvn -B clean verify` | JaCoCo 行 148／156（94.87%），分支 66／70（94.29%）。[HTML](../../connect-four/backend/target/site/jacoco/index.html)、[XML](../../connect-four/backend/target/site/jacoco/jacoco.xml)。 |
+| `connect-four/frontend` | `npm run build`、`npx playwright install chromium`、`npx playwright test` | 均退出 0。E2E 12 項通過，失敗、錯誤、略過皆為 0。SETUP-02、FE-01～08 均出現在通過清單。`build.log`、`chromium-install.log`、`playwright.log`。 |
+| 第 6 節指定的三個 Skill 目錄 | `check_testplan.py`、`check_tasks.py`、`tasks_state.py status` | 均退出 0。`findings`、`issues`、`warnings`、`format_issues` 與 `scope.remaining` 皆空，任務完成 99／99，引用 345。`testplan.json`、`tasks.json`、`implement.json`。 |
+
+執行日誌與查核 JSON 位於 `/tmp/wsa-cf-step11.1Ou6Xj/`。測試後確認開發埠 8191、5191 及 E2E 埠 8192、5192 都已釋放。
+
+本輪 Playwright 透過 `CONNECT_FOUR_QA_SCREENSHOTS` 重新產生 [雙人勝局](qa/local-win.png)（09:23:08）與 [人機對局勝局](qa/robot-win.png)（09:23:52）。兩個檔案都與 `5d46220` 的版本逐位元組相同。截圖取捨見[自動決策紀錄](自動決策紀錄.md#step-11-提交範圍)。
+
+比對本檔「起始狀態」的六個未追蹤路徑，六項均已在 Step 11 起始 HEAD 追蹤。這一步的提交檔案為 `connect-four/README.md`、根目錄 `README.md`、本進度檔與自動決策紀錄。根目錄 README 的差異限於「道館 4 各題的作品」。本次僅在本機提交。

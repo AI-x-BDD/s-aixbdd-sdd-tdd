@@ -11,7 +11,10 @@
 ## 道館 4 各題的作品
 
 - 第一題（做出自己的 AI x TDD Workflow）：跟著課程用 1A2B 線上對戰（`specs/001`～`004`、`backend/`、`frontend/`）做出並實跑 Workflow。
-- 第二題（用 Workflow 完成全端開發）：另選四子棋（前後端系統，開發中），不用 1A2B 充當。
+- 第二題（用 Workflow 完成全端開發）：[四子棋](connect-four/)提供同機雙人與人機對戰。
+  - Spring Boot 後端位於 [`connect-four/backend/`](connect-four/backend/)，Vue 前端位於 [`connect-four/frontend/`](connect-four/frontend/)。
+  - 規劃文件位於 [`specs/005-connect-four/`](specs/005-connect-four/)，包含 [`spec.md`](specs/005-connect-four/spec.md)、[`testplan.md`](specs/005-connect-four/testplan.md)與 [`tasks.md`](specs/005-connect-four/tasks.md)。
+  - 依[四子棋 README](connect-four/README.md#本機啟動)在兩個終端機啟動後端與前端，再開啟 `http://127.0.0.1:5191`。同一份 README 也列出[兩端完整測試與後端覆蓋率指令](connect-four/README.md#完整測試與覆蓋率)。
 
 ## 結構說明
 
