@@ -91,7 +91,7 @@ public class OnlineRoomService {
             } catch (RoomCodeTaken ignored) {
                 // 房碼已被其他房間使用，重新產生。
             } catch (OperationMismatch error) {
-                throw new Rejected(409, "OPERATION_MISMATCH", "操作識別值已用於不同輸入。");
+                throw operationMismatch();
             } catch (SQLException error) {
                 if (store.isDuplicate(error)) {
                     throw new Rejected(409, "SEAT_ALREADY_BOUND", "這個訪客憑證已入座。");
@@ -137,7 +137,7 @@ public class OnlineRoomService {
             return new CommandResponse(new Receipt(operationId, "ready", roomId, receipt.outcomeCode(), null,
                     receipt.gameId(), null, null, null), snapshot(membership));
         } catch (OperationMismatch error) {
-            throw new Rejected(409, "OPERATION_MISMATCH", "操作識別值已用於不同輸入。");
+            throw operationMismatch();
         } catch (SQLException error) {
             throw new IllegalStateException("無法記錄準備狀態", error);
         }
@@ -161,7 +161,7 @@ public class OnlineRoomService {
         } catch (OnlineRoom.StaleTurn error) {
             throw new Rejected(409, "STALE_TURN", "棋盤已更新，請再選欄");
         } catch (OperationMismatch error) {
-            throw new Rejected(409, "OPERATION_MISMATCH", "操作識別值已用於不同輸入。");
+            throw operationMismatch();
         } catch (SQLException error) {
             throw new IllegalStateException("無法儲存線上落子", error);
         }
@@ -196,6 +196,10 @@ public class OnlineRoomService {
 
     private boolean validNickname(String nickname) {
         return nickname != null && !nickname.isBlank() && nickname.codePointCount(0, nickname.length()) <= 255;
+    }
+
+    private Rejected operationMismatch() {
+        return new Rejected(409, "OPERATION_MISMATCH", "操作識別值已用於不同輸入。");
     }
 
     private Rejected roomNotFound() {
