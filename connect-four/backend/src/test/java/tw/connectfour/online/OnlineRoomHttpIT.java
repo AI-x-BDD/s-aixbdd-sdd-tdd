@@ -306,6 +306,23 @@ class OnlineRoomHttpIT {
         assertRejectedWithUnchangedGame(response, 409, "COLUMN_FULL", pair, before);
     }
 
+    @Test
+    @DisplayName("BE-11 越界欄位遭拒")
+    void outOfRangeColumnsAreRejectedBeforeAWrite() throws Exception {
+        // 準備
+        var started = startPair();
+        var pair = started.pair();
+        var before = sync(pair, pair.host()).required("game");
+
+        // 執行
+        var below = move(started, pair.host(), 1, 0, UUID.randomUUID());
+        var above = move(started, pair.host(), 1, 8, UUID.randomUUID());
+
+        // 驗證
+        assertRejectedWithUnchangedGame(below, 400, "INVALID_COLUMN", pair, before);
+        assertRejectedWithUnchangedGame(above, 400, "INVALID_COLUMN", pair, before);
+    }
+
     private static void assertRejectedWithUnchangedGame(HttpResponse<String> response, int status, String code,
             Pair pair, JsonNode before) throws Exception {
         assertThat(response.statusCode()).isEqualTo(status);
