@@ -8,3 +8,5 @@
 - Step 3　plan.md 對 spec.md 雙向 grep 查核 9/9，無缺漏。Wave 1 UI Planner 完成 ui/plan.md 和 index.html。Chromium 雛形 1280 與 390 各 10 狀態，等待、失敗、重連外框 y=223，無溢出及 JS 錯誤。介面編號統一 F1、F2 後 check_ui.py --interfaces F1,F2 通過，無警告。
 - Step 4　check_testplan.py 依樣板修正後 findings 空。V1 審查：每故事一條 Journey、各列具體輸入及預期、命令與研究一致。005 的規則與機器人 Java 測試沿用回歸。實際回手順序列入 QA。代理確認。
 - Step 5　check_tasks.py 10 任務、19 引用，issues、warnings 均空。Compose mysql-e2e 啟動且健康。接續一致性檢查。
+- Step 5a　collect_coverage.py --spec-dir 007 退出 0，9/9，無 CRITICAL。review_base 61cef8ce282964c84b15af6849c61ab889d18814。下一項 T001。
+- T001　線上 FE-01 雙頁紅燈，1280 與 390 均從 122.1875 移到 160.1875 px。

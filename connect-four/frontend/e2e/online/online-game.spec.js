@@ -498,3 +498,100 @@ test('FE-03 同步請求無回應時停用落子，恢復後重讀原回合', as
     await expect(empty(actor)).toHaveCount(42)
   })
 })
+
+async function observeDrops(page) {
+  await page.evaluate(() => {
+    const grid = document.querySelector('[role=grid]')
+    const frame = grid.parentElement
+    const seen = new Set()
+    window.drops = { positions: [], hits: [], falls: [], rebounds: [] }
+    function sample() {
+      if (!grid.isConnected) return
+      window.drops.positions.push(frame.getBoundingClientRect().top + scrollY)
+      for (const animation of grid.getAnimations({ subtree: true })) {
+        if (seen.has(animation)) continue
+        seen.add(animation)
+        const frames = animation.effect.getKeyframes()
+        const values = frames.map(key => new DOMMatrix(key.transform))
+        if (animation.effect.target === grid) {
+          const peak = values.reduce((a, b) => a.m42 > b.m42 ? a : b)
+          window.drops.hits.push({ depth: peak.m42, tilt: peak.m12, recovery: values.at(-1).isIdentity })
+        } else if (values[0].m42 < 0) {
+          window.drops.falls.push(animation.effect.getTiming().easing)
+        } else if (values.some(value => value.m42 < 0)) {
+          window.drops.rebounds.push(true)
+        }
+      }
+      requestAnimationFrame(sample)
+    }
+    sample()
+  })
+}
+
+for (const width of [1280, 390]) {
+  test(`FE-01 ${width} 雙頁確認時外框固定，只有新落子帶來撞擊`, async ({ browser, baseURL }) => {
+    // Arrange：雙頁空盤
+    await twoPlayers(browser, baseURL, async (host, guest) => {
+      await join(guest, await create(host))
+      const players = await start(host, guest)
+      const [first, second] = players
+      for (const page of players) {
+        await page.setViewportSize({ width, height: 1100 })
+        await observeDrops(page)
+      }
+      const top = page => page.getByRole('grid').evaluate(grid => grid.parentElement.getBoundingClientRect().top + scrollY)
+      const before = await top(first)
+      let release
+      const waiting = new Promise(resolve => { release = resolve })
+      await first.route('**/moves', async route => {
+        await waiting
+        await route.continue()
+      }, { times: 1 })
+
+      // Act 1：等候伺服器確認
+      await column(first, 4).click()
+      await expect(first.getByText('正在確認落子…')).toBeVisible()
+      const during = await top(first)
+      release()
+      // Assert 1
+      console.log({ width, before, during })
+      expect(during).toBe(before)
+      for (const page of players) {
+        await expect.poll(() => page.evaluate(() => window.drops.hits.length)).toBe(1)
+      }
+
+      // Act 2：疊子後分別下左右欄
+      for (const [player, number] of [[second, 4], [first, 1], [second, 7]]) {
+        await column(player, number).click()
+      }
+      // Assert 2
+      for (const page of players) {
+        await expect.poll(() => page.evaluate(() => window.drops.hits.length)).toBe(4)
+        await expect.poll(() => page.getByRole('grid').evaluate(grid => grid.getAnimations().length)).toBe(0)
+        const { hits, falls, rebounds, positions } = await page.evaluate(() => window.drops)
+        console.log(width, hits, Math.max(...positions) - Math.min(...positions))
+        expect(new Set(positions).size).toBe(1)
+        expect(falls).toHaveLength(4)
+        expect(falls.every(easing => easing !== 'linear')).toBe(true)
+        expect(rebounds).toHaveLength(4)
+        expect(hits.every(hit => hit.recovery && hit.depth > 0)).toBe(true)
+        expect(hits[0].tilt).toBe(0)
+        expect(hits[1].depth).toBeLessThan(hits[0].depth)
+        expect(hits[2].tilt).toBeLessThan(0)
+        expect(hits[3].tilt).toBeGreaterThan(0)
+      }
+
+      // Act 3：重整後減少動態
+      await first.reload()
+      await expect(empty(first)).toHaveCount(38)
+      await expect(first.getByRole('grid').locator('.piece')).toHaveCount(4)
+      expect(await first.getByRole('grid').evaluate(grid => grid.getAnimations({ subtree: true }).length)).toBe(0)
+      await first.emulateMedia({ reducedMotion: 'reduce' })
+      await observeDrops(first)
+      await column(first, 2).click()
+      // Assert 3
+      await expect(empty(first)).toHaveCount(37)
+      expect(await first.evaluate(() => window.drops.hits)).toEqual([])
+    })
+  })
+}

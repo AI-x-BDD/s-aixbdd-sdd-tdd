@@ -62,7 +62,7 @@ description: "Task list for 落子手感 implementation"
 
 ### Acceptance Journey（F1）
 
-- [ ] T001 [US1] /tdd 紅燈 FE-01 在 `connect-four/frontend/e2e/online/online-game.spec.js` 驗證固定提示、落下與回彈、雙頁新手播放一次，確認行為缺口（FR-001、FR-002、FR-003、SC-001、SC-002）
+- [X] T001 [US1] /tdd 紅燈 FE-01 在 `connect-four/frontend/e2e/online/online-game.spec.js` 驗證固定提示、落下與回彈、雙頁新手播放一次，確認行為缺口（FR-001、FR-002、FR-003、SC-001、SC-002）
   - **Must Read**
     - `testplan.md` → FE-01 — Why：依具體步驟和輸出驗證
     - `ui/plan.md` → §3.3、§4、§5 — Why：沿用操作與狀態文字
