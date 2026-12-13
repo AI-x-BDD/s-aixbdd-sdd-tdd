@@ -163,3 +163,34 @@ test('FE-02 疊子與靜音偏好：下落途中開啟音效，下一手才有�
   await expect(button(page, '第 4 欄')).toBeEnabled()
   expect(await page.evaluate(() => window.notes.length)).toBe(0)
 })
+
+test('FE-02 疊子與靜音偏好：減少動態時快速重開會中止上一局的撞擊聲', async ({ page }) => {
+  // Arrange
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.addInitScript(() => {
+    const start = AudioBufferSourceNode.prototype.start
+    window.playing = 0
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      // 放慢外部音訊裝置的播放，保留跨局時仍發聲的情況。
+      this.playbackRate.value = .02
+      window.playing++
+      this.addEventListener('ended', () => window.playing--)
+      return start.apply(this, args)
+    }
+  })
+  await page.goto('/')
+  await button(page, '雙人對戰').click()
+
+  // Act 1
+  await drop(page, 4)
+
+  // Assert 1
+  expect(await page.evaluate(() => window.playing)).toBe(1)
+
+  // Act 2
+  await button(page, '重新開始').click()
+
+  // Assert 2
+  await expect(page.getByRole('gridcell', { name: /空位$/ })).toHaveCount(42)
+  await expect.poll(() => page.evaluate(() => window.playing), { timeout: 1200 }).toBe(0)
+})
