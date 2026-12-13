@@ -678,3 +678,37 @@ test('FE-01 雙頁確認、撞擊與復原：從大廳直接收到第一手', as
     expect(await other.evaluate(() => window.notes.length)).toBe(2)
   })
 })
+
+test('FE-01 雙頁確認、撞擊與復原：對手恢復後立刻下棋仍能看到新手', async ({ browser, baseURL }) => {
+  // Arrange
+  await twoPlayers(browser, baseURL, async (host, guest) => {
+    await openWithSound(host, guest)
+    const [first, other] = await start(host, guest)
+    await observeDrops(other)
+
+    // Act 1
+    await first.context().setOffline(true)
+
+    // Assert 1
+    await expect(other.getByText('等待對手重連')).toBeVisible({ timeout: 10000 })
+    expect(await other.evaluate(() => window.notes.length)).toBe(0)
+
+    // Act 2：下一份同步資料同時帶回恢復狀態與新手
+    let release
+    const gate = new Promise(resolve => { release = resolve })
+    await other.route('**/sync', async route => {
+      await gate
+      await route.continue()
+    }, { times: 1 })
+    await first.context().setOffline(false)
+    await column(first, 4).click()
+    await expect(empty(first)).toHaveCount(41)
+    release()
+
+    // Assert 2
+    await expect(empty(other)).toHaveCount(41)
+    await expect(column(other, 4)).toBeEnabled()
+    expect(await other.evaluate(() => window.notes.length)).toBe(2)
+    expect(await other.evaluate(() => window.drops.hits.length)).toBe(1)
+  })
+})
