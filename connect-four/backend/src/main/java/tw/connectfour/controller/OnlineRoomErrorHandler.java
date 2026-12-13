@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
+import tw.connectfour.domain.Game;
 import tw.connectfour.domain.OnlineRoom;
 import tw.connectfour.service.OnlineRoomService.Rejected;
 
@@ -29,6 +30,11 @@ class OnlineRoomErrorHandler {
     @ExceptionHandler(OnlineRoom.WrongTurn.class)
     ResponseEntity<ErrorResponse> wrongTurn() {
         return error(409, "WRONG_TURN", "還沒輪到你");
+    }
+
+    @ExceptionHandler(Game.ColumnFullException.class)
+    ResponseEntity<ErrorResponse> columnFull() {
+        return error(409, "COLUMN_FULL", "這一欄已滿");
     }
 
     private ResponseEntity<ErrorResponse> error(int status, String code, String message) {
