@@ -160,10 +160,12 @@ test('FE-02 疊子與靜音偏好：下落途中開啟音效，下一手才有�
 
   // Act 1
   await button(page, '第 4 欄').click()
-  await expect(page.getByRole('gridcell', { name: /玩家 A/ })).toHaveCount(1)
+  const firstPiece = page.getByRole('gridcell', { name: /玩家 A/ })
+  await firstPiece.waitFor()
   await button(page, '開啟音效').click()
 
   // Assert 1
+  await expect(firstPiece).toHaveCount(1)
   await expect(button(page, '第 4 欄')).toBeEnabled()
   expect(await page.evaluate(() => window.notes.length)).toBe(0)
 
