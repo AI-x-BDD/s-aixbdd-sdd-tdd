@@ -1,0 +1,168 @@
+{
+  "日期": "2026-12-13",
+  "程式": "12b3917",
+  "線上測試": "8a5ad11",
+  "原模式測試": "2fde01f",
+  "通過": {
+    "後端一般": 31,
+    "後端整合": 55,
+    "前端單元": 7,
+    "同機與人機": 31,
+    "線上": 28
+  },
+  "失敗": 0,
+  "略過": 0,
+  "後端 JaCoCo 已涵蓋和未涵蓋": {
+    "INSTRUCTION": [
+      5772,
+      517
+    ],
+    "BRANCH": [
+      386,
+      114
+    ],
+    "LINE": [
+      922,
+      108
+    ],
+    "COMPLEXITY": [
+      398,
+      112
+    ],
+    "METHOD": [
+      244,
+      12
+    ],
+    "CLASS": [
+      62,
+      3
+    ]
+  },
+  "終局量測": [
+    {
+      "width": 390,
+      "height": 844,
+      "box": {
+        "x": 11.703125,
+        "y": 100,
+        "width": 366.59375,
+        "height": 117.59375
+      },
+      "elapsed": 4001.7999999970198,
+      "before": 232.015625,
+      "during": 232.015625,
+      "after": 232.015625
+    },
+    {
+      "width": 1280,
+      "height": 1100,
+      "box": {
+        "x": 448,
+        "y": 144,
+        "width": 384,
+        "height": 116.5625
+      },
+      "elapsed": 4000.2000000029802,
+      "before": 294.65625,
+      "during": 294.65625,
+      "after": 294.65625
+    }
+  ],
+  "試玩入口實測": {
+    "網址": "http://127.0.0.1:5193/",
+    "人機勝利": {
+      "輸入": [
+        4,
+        6,
+        5,
+        7
+      ],
+      "亮圈": 4,
+      "結尾秒數": 0.94,
+      "浮卡後波形峰值": 0.185424,
+      "前50毫秒上升過零次數": 26
+    },
+    "人機落敗並減少動態": {
+      "輸入": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "亮圈": 4,
+      "全頁動畫": 0,
+      "結尾秒數": 0.94,
+      "前50毫秒上升過零次數": 19
+    }
+  },
+  "單元測試": [
+    "✔ FE-02 舊快照晚到不回退 (0.480625ms)",
+    "✔ UNIT-01 圈出所有勝方連線：下降斜線 (0.85575ms)",
+    "✔ UNIT-01 圈出所有勝方連線：上升斜線 (0.517834ms)",
+    "✔ UNIT-01 圈出所有勝方連線：交會處和五連 (0.140916ms)",
+    "✔ UNIT-01 圈出所有勝方連線：只有三顆 (0.076292ms)",
+    "✔ UNIT-01 圈出所有勝方連線：非勝方 (0.066625ms)",
+    "✔ UNIT-01 圈出所有勝方連線：沒有勝方 (0.054958ms)"
+  ],
+  "瀏覽器測試": [
+    "e2e/feedback.spec.js:60:3 › FE-03 播放失敗仍能落子：裝置拒絕建立音訊仍正常換手 (1.5s)",
+    "e2e/feedback.spec.js:60:3 › FE-03 播放失敗仍能落子：裝置拒絕播放仍正常換手 (2.0s)",
+    "e2e/feedback.spec.js:83:1 › NF-01 撞擊同步：撞底與疊子的聲源啟動均在落點畫格 50 ms 內 (2.1s)",
+    "e2e/feedback.spec.js:13:1 › FE-02 疊子與靜音偏好：由撞底到疊子，靜音後重整再開啟音效 (3.8s)",
+    "e2e/feedback.spec.js:123:3 › FE-02 疊子與靜音偏好：雙人對戰左右欄及回手逐一播放，重開後不補播 (2.8s)",
+    "e2e/feedback.spec.js:179:1 › FE-02 疊子與靜音偏好：減少動態時快速重開會中止上一局的撞擊聲 (369ms)",
+    "e2e/feedback.spec.js:154:1 › FE-02 疊子與靜音偏好：下落途中開啟音效，下一手才有聲音 (1.9s)",
+    "e2e/feedback.spec.js:123:3 › FE-02 疊子與靜音偏好：與機器人對戰左右欄及回手逐一播放，重開後不補播 (3.8s)",
+    "e2e/finale.spec.js:126:3 › FE-01 一眼看懂結局：只減少動態，保留短音「你贏了！」 (772ms)",
+    "e2e/finale.spec.js:110:3 › FE-01 一眼看懂結局：只靜音，保留動態提示「你贏了！」 (3.8s)",
+    "e2e/finale.spec.js:126:3 › FE-01 一眼看懂結局：只減少動態，保留短音「機器人獲勝！」 (790ms)",
+    "e2e/finale.spec.js:58:1 › FE-01 一眼看懂結局：末手停穩、關閉及再玩 (6.4s)",
+    "e2e/finale.spec.js:110:3 › FE-01 一眼看懂結局：只靜音，保留動態提示「機器人獲勝！」 (4.0s)",
+    "e2e/finale.spec.js:143:1 › FE-01 一眼看懂結局：和局沒有勝方 (1.8s)",
+    "e2e/finale.spec.js:205:1 › FE-01 一眼看懂結局：末手回應遺失後確認新勝局 (755ms)",
+    "e2e/game.spec.js:24:3 › FE-01 QA-03 雙人對戰 的桌面與手機版面 (373ms)",
+    "e2e/game.spec.js:24:3 › FE-06 QA-03 與機器人對戰 的桌面與手機版面 (295ms)",
+    "e2e/game.spec.js:62:1 › FE-01 雙人完整對局並再玩 (6.0s)",
+    "e2e/finale.spec.js:161:3 › NF-01 提示停留及版面：390 px (10.5s)",
+    "e2e/finale.spec.js:161:3 › NF-01 提示停留及版面：1280 px (10.6s)",
+    "e2e/game.spec.js:256:1 › FE-03 進行中重新開始 (1.1s)",
+    "e2e/game.spec.js:151:1 › FE-02 選欄預覽並垂直落子 (3.1s)",
+    "e2e/game.spec.js:275:3 › FE-03 單人對局拒絕滿欄，且可重新開始 (4.0s)",
+    "e2e/game.spec.js:275:3 › FE-03 雙人對局拒絕滿欄，且可重新開始 (5.6s)",
+    "e2e/game.spec.js:322:1 › FE-04 關頁後從選單重新進入 (1.1s)",
+    "e2e/game.spec.js:362:1 › FE-06 機器人完整對局並再玩 (4.7s)",
+    "e2e/game.spec.js:432:1 › FE-07 由機器人模式切到雙人 (1.6s)",
+    "e2e/game.spec.js:125:1 › FE-01 雙人第 42 手填滿棋盤並連四時判勝 (18.4s)",
+    "e2e/smoke.spec.js:3:1 › SETUP-02 Chromium 透過 Vite 取得後端健康回應 (56ms)",
+    "e2e/game.spec.js:454:1 › FE-08 機器人先連四時顯示機器人獲勝 (3.8s)",
+    "e2e/game.spec.js:338:1 › FE-05 滿盤無連四時顯示和局 (18.0s)",
+    "e2e/online/online-game.spec.js:66:1 › FE-01 準備大廳的按鈕在兩種寬度及狀態下都有間距 (2.0s)",
+    "e2e/online/online-game.spec.js:92:1 › FE-01 兩頁從開房完成直連四 (8.9s)",
+    "e2e/online/online-game.spec.js:140:1 › NF-01 落子與回合的雙頁同步時限 (9.5s)",
+    "e2e/online/online-game.spec.js:327:3 › FE-01 回應遺失後重試建房沿用原操作 (532ms)",
+    "e2e/online/online-game.spec.js:327:3 › FE-01 回應遺失後重試加入沿用原操作 (622ms)",
+    "e2e/online/online-game.spec.js:368:3 › FE-01 明確拒絕後保留輸入：無法確認你的身分 (307ms)",
+    "e2e/online/online-game.spec.js:175:1 › FE-03 同一棋局經短暫斷線恢復後可認輸 (11.2s)",
+    "e2e/online/online-game.spec.js:368:3 › FE-01 明確拒絕後保留輸入：已有房間紀錄 (347ms)",
+    "e2e/online/online-game.spec.js:265:1 › FE-04 等待回合時仍可聊天並重讀 (2.6s)",
+    "e2e/online/online-game.spec.js:368:3 › FE-01 明確拒絕後保留輸入：操作內容已變更 (286ms)",
+    "e2e/online/online-game.spec.js:394:1 › FE-04 訊息衝突同步後保留草稿 (424ms)",
+    "e2e/online/online-game.spec.js:433:1 › FE-01 檢查暱稱與房碼邊界並保留原輸入 (353ms)",
+    "e2e/online/online-game.spec.js:474:1 › FE-04 聊天已寫入但回應為 502 時重送只保留一則 (1.1s)",
+    "e2e/online/online-game.spec.js:493:1 › FE-04 移除巢狀範本標籤時保留內文及順序 (275ms)",
+    "e2e/online/online-game.spec.js:454:1 › FE-01 窄畫面落子拒絕原因出現在棋盤上方 (2.1s)",
+    "e2e/online/online-game.spec.js:409:1 › FE-01 同名玩家能辨認空席、準備、補位及先後手 (2.8s)",
+    "e2e/online/online-game.spec.js:537:3 › FE-01 雙頁確認、撞擊與復原：1280 雙頁確認時外框固定，只有新落子帶來撞擊 (5.8s)",
+    "e2e/online/online-game.spec.js:537:3 › FE-01 雙頁確認、撞擊與復原：390 雙頁確認時外框固定，只有新落子帶來撞擊 (5.8s)",
+    "e2e/online/online-game.spec.js:503:1 › FE-03 同步請求無回應時停用落子，恢復後重讀原回合 (7.3s)",
+    "e2e/online/online-game.spec.js:631:1 › FE-01 雙頁確認、撞擊與復原：拒絕、提示換行及短暫失聯不產生位移或補播 (3.2s)",
+    "e2e/online/online-game.spec.js:666:3 › FE-01 雙頁確認、撞擊與復原：從大廳直接收到第一手（繼續） (3.1s)",
+    "e2e/online/online-game.spec.js:666:3 › FE-01 雙頁確認、撞擊與復原：從大廳直接收到第一手（認輸） (3.9s)",
+    "e2e/online/online-game.spec.js:752:1 › FE-01 雙頁確認、撞擊與復原：重整不補播，允許播放時能聽見對手下一手 (3.1s)",
+    "e2e/online/online-game.spec.js:857:1 › FE-02 雙方確認同一勝方：同名認輸以席位區分 (2.4s)",
+    "e2e/online/online-game.spec.js:718:1 › FE-01 雙頁確認、撞擊與復原：對手恢復後立刻下棋仍能看到新手 (8.6s)",
+    "e2e/online/online-game.spec.js:783:1 › FE-02 雙方確認同一勝方：關閉後及重整不重播 (9.7s)",
+    "e2e/online/online-game.spec.js:236:1 › FE-03 重連逾時後雙方看見各自的結果 (33.2s)",
+    "e2e/online/online-game.spec.js:878:1 › FE-02 雙方確認同一勝方：作廢不標記勝方 (34.0s)"
+  ]
+}
