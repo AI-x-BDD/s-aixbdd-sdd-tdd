@@ -162,6 +162,12 @@ test('FE-02 疊子與靜音偏好：下落途中開啟音效，下一手才有�
   // Assert 1
   await expect(button(page, '第 4 欄')).toBeEnabled()
   expect(await page.evaluate(() => window.notes.length)).toBe(0)
+
+  // Act 2
+  await drop(page, 4)
+
+  // Assert 2
+  expect(await page.evaluate(() => window.notes.length)).toBe(2)
 })
 
 test('FE-02 疊子與靜音偏好：減少動態時快速重開會中止上一局的撞擊聲', async ({ page }) => {

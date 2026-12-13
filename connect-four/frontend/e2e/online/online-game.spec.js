@@ -501,6 +501,17 @@ test('FE-03 同步請求無回應時停用落子，恢復後重讀原回合', as
   })
 })
 
+function expectAcceleration(fall) {
+  const start = fall[0]
+  const end = fall.at(-1)
+  const middle = fall[Math.floor(fall.length / 2)]
+  const elapsed = (middle.time - start.time) / (end.time - start.time)
+  const travel = (middle.offset - start.offset) / (end.offset - start.offset)
+  expect(travel).toBeLessThan(elapsed)
+}
+
+const seatsOf = page => page.getByRole('region', { name: '房間玩家' }).locator('li strong').allTextContents()
+
 async function openWithSound(host, guest) {
   for (const page of [host, guest]) {
     await page.addInitScript(listen)
@@ -521,6 +532,7 @@ for (const width of [1280, 390]) {
         await observeDrops(page)
       }
       const top = page => page.getByRole('grid').evaluate(grid => grid.parentElement.getBoundingClientRect().top + scrollY)
+      const seats = await Promise.all(players.map(seatsOf))
       const before = await top(first)
       let release
       const waiting = new Promise(resolve => { release = resolve })
@@ -539,7 +551,12 @@ for (const width of [1280, 390]) {
       console.log({ width, before, during })
       expect(during).toBe(before)
       for (const page of players) {
-        await expect.poll(() => page.evaluate(() => window.drops.hits.length)).toBe(1)
+        await expect.poll(() => page.evaluate(() => window.drops.hits[0]?.recovery)).toBe(true)
+        const { hits, falls } = await page.evaluate(() => window.drops)
+        expectAcceleration(falls[0])
+        expect(hits[0]).toMatchObject({ tilt: 0, bounced: true })
+        expect(hits[0].depth).toBeGreaterThan(0)
+        expect(await seatsOf(page)).toEqual(seats[players.indexOf(page)])
       }
 
       // Act 2：疊子後分別下左右欄
@@ -559,14 +576,7 @@ for (const width of [1280, 390]) {
         expect(audio.peak).toBeGreaterThan(.01)
         expect(new Set(positions).size).toBe(1)
         expect(falls).toHaveLength(4)
-        for (const fall of falls) {
-          const start = fall[0]
-          const end = fall.at(-1)
-          const middle = fall[Math.floor(fall.length / 2)]
-          const elapsed = (middle.time - start.time) / (end.time - start.time)
-          const travel = (middle.offset - start.offset) / (end.offset - start.offset)
-          expect(travel).toBeLessThan(elapsed)
-        }
+        falls.forEach(expectAcceleration)
         expect(rebounds).toHaveLength(4)
         expect(hits.every(hit => hit.recovery && hit.depth > 0)).toBe(true)
         expect(hits[0].tilt).toBe(0)
@@ -575,17 +585,22 @@ for (const width of [1280, 390]) {
         expect(hits[3].tilt).toBeGreaterThan(0)
       }
 
-      // Act 3：重整後減少動態
+      // Act 3：重整
       await first.reload()
+
+      // Assert 3
       await expect(empty(first)).toHaveCount(38)
       await expect(first.getByRole('grid').locator('.piece')).toHaveCount(4)
       expect(await first.getByRole('grid').evaluate(grid => grid.getAnimations({ subtree: true }).length)).toBe(0)
       expect(await first.evaluate(() => window.notes)).toEqual([])
+      expect(await Promise.all(players.map(seatsOf))).toEqual(seats)
+
+      // Act 4：減少動態
       await first.emulateMedia({ reducedMotion: 'reduce' })
       await observeDrops(first)
       await column(first, 2).click()
 
-      // Assert 3
+      // Assert 4
       await expect(empty(first)).toHaveCount(37)
       await expect(turn(first)).toHaveText('輪到對手')
       expect(await first.getByRole('grid').evaluate(grid => grid.getAnimations({ subtree: true }).length)).toBe(0)

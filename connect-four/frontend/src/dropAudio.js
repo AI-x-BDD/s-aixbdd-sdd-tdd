@@ -2,10 +2,13 @@ import { ref } from 'vue'
 
 const key = 'connect-four-muted'
 export const muted = ref(false)
-try {
-  muted.value = localStorage.getItem(key) === 'true'
-} catch {
-  // 儲存空間不可用時，沿用分頁內的選擇。
+
+export function loadPreference(read) {
+  try {
+    muted.value = read(key) === 'true'
+  } catch {
+    // 儲存空間不可用時，沿用分頁內的選擇。
+  }
 }
 
 export function toggleSound(createContext, save) {

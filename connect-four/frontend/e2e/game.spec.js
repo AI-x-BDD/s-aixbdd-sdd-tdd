@@ -113,6 +113,15 @@ test('FE-01 雙人完整對局並再玩', async ({ page }) => {
   await expect(page.getByText('玩家 A 獲勝', { exact: true })).toHaveCount(0)
 })
 
+// 長局逐幀等候前一手完成，避免連續點擊的重試退避累積超時。
+async function playSequence(page, columns) {
+  for (const column of columns) {
+    const button = columnButton(page, column)
+    await page.waitForFunction(control => !control.disabled, await button.elementHandle())
+    await button.click()
+  }
+}
+
 test('FE-01 雙人第 42 手填滿棋盤並連四時判勝', async ({ page }) => {
   // Arrange 準備
   await openLocalGame(page)
@@ -120,9 +129,7 @@ test('FE-01 雙人第 42 手填滿棋盤並連四時判勝', async ({ page }) =>
     7, 3, 3, 3, 5, 5, 2, 2, 6, 2, 5, 1, 5, 4, 1, 2, 2, 6, 4, 4, 4,
     7, 7, 6, 1, 4, 2, 4, 3, 3, 3, 5, 1, 5, 7, 1, 1, 6, 7, 7, 6,
   ]
-  for (const column of columns) {
-    await columnButton(page, column).click()
-  }
+  await playSequence(page, columns)
   await expect(player(page, '玩家 B').getByText('第 42 手')).toBeVisible()
   await expect(emptyCells(page)).toHaveCount(1)
   await expect(emptyCells(page)).toHaveAttribute('aria-label', '第 1 列第 6 欄，空位')
@@ -337,9 +344,7 @@ test('FE-05 滿盤無連四時顯示和局', async ({ page }) => {
   ]
 
   // Act 執行
-  for (const column of columns) {
-    await columnButton(page, column).click()
-  }
+  await playSequence(page, columns)
 
   // Assert 驗證
   const rows = ['ABABBAA', 'BBBAABA', 'AABABAB', 'BABBAAA', 'BAABABB', 'ABBBAAB']

@@ -5,10 +5,12 @@ import { savedOnlineRoom, pendingEntry } from './onlineGameApi.js'
 import OnlineRoom from './components/OnlineRoom.vue'
 import { createGameApi } from './gameApi.js'
 
-import { enableAudio, muted, toggleSound } from './dropAudio.js'
+import { enableAudio, muted, toggleSound, loadPreference } from './dropAudio.js'
 
 const createContext = () => new AudioContext()
 const savePreference = (key, value) => localStorage.setItem(key, value)
+
+loadPreference(key => localStorage.getItem(key))
 
 const api = createGameApi(window.fetch.bind(window))
 const game = ref(null)
@@ -169,6 +171,7 @@ async function play(column) {
         <h1>四子棋</h1>
         <p class="game-hint">選一欄落子，連成四顆就贏。</p>
         <GameBoard
+          :key="game.gameId"
           ref="board"
           :cells="displayedBoard ?? game.board"
           :names="names"
