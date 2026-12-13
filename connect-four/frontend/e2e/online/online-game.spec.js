@@ -484,3 +484,17 @@ test('FE-04 移除巢狀範本標籤時保留內文及順序', async ({ page }) 
   await expect(body).toHaveText('前好棋！後', { timeout: 2000 })
   await expect(body.locator('*')).toHaveCount(0)
 })
+
+test('FE-03 同步請求無回應時停用落子，恢復後重讀原回合', async ({ browser, baseURL }) => {
+  await twoPlayers(browser, baseURL, async (host, guest) => {
+    await join(guest, await create(host))
+    const [actor, waiting] = await start(host, guest)
+    // 攔住下一次報到，不提供回應。後續請求直接連回真實服務。
+    await actor.route('**/sync', () => {}, { times: 1 })
+    await expect(actor.getByText('重新連線中…', { exact: true })).toBeVisible({ timeout: 7500 })
+    await expect(column(actor, 1)).toBeDisabled()
+    await expect(turn(actor)).toHaveCount(0)
+    await expectTurn(actor, waiting)
+    await expect(empty(actor)).toHaveCount(42)
+  })
+})

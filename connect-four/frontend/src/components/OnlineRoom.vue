@@ -69,12 +69,12 @@ function scheduleSync() {
 }
 
 function handleFailure(failure) {
-  if (Object.hasOwn(notices, failure.code)) {
-    rejection.value = failure.code
+  if (Object.hasOwn(notices, failure.apiCode)) {
+    rejection.value = failure.apiCode
     reconnecting.value = false
     return
   }
-  if (roomId.value && !failure.code) reconnecting.value = true
+  if (roomId.value && !failure.apiCode) reconnecting.value = true
   else error.value = failure.message
 }
 
@@ -175,8 +175,8 @@ async function sendChatMessage(body) {
   const receipt = await send(`/${roomId.value}/messages`, { body }, {
     operationId: pendingMessage.operationId,
     onFailure(failure) {
-      if (failure.code) pendingMessage = undefined
-      if (!failure.code || Object.hasOwn(notices, failure.code)) handleFailure(failure)
+      if (failure.apiCode) pendingMessage = undefined
+      if (!failure.apiCode || Object.hasOwn(notices, failure.apiCode)) handleFailure(failure)
       else chatError.value = failure.message
     },
   })
@@ -201,7 +201,7 @@ async function enter() {
   const receipt = await send(path, fields, {
     operationId,
     onFailure(failure) {
-      if (!failure.code) return
+      if (!failure.apiCode) return
       saveEntry(null)
       pending.value = null
       handleFailure(failure)
@@ -234,7 +234,7 @@ async function play(column) {
       columnNumber: column,
     }, {
       onFailure(failure) {
-        if (!failure.code || Object.hasOwn(notices, failure.code)) handleFailure(failure)
+        if (!failure.apiCode || Object.hasOwn(notices, failure.apiCode)) handleFailure(failure)
         else moveError.value = failure.message
       },
     })

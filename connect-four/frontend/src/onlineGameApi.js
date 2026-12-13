@@ -6,16 +6,18 @@ export function createOnlineCredential() {
 }
 
 export async function onlineRequest(credential, suffix, payload, signal) {
+  // 每次同步前會等待 500 毫秒，剩餘時間留給請求及回應本文。
+  const timeout = AbortSignal.timeout(suffix.endsWith('/sync') ? 4500 : 5000)
   const response = await fetch(`${rooms}${suffix}`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${credential}`, 'Content-Type': 'application/json' },
     body: payload === undefined ? undefined : JSON.stringify(payload),
-    signal,
+    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
   })
   const result = await response.json()
   if (!response.ok) {
     const error = new Error(result.message || '目前無法連線，請稍後再試。')
-    if (response.status >= 400 && response.status < 500) error.code = result.code
+    if (response.status >= 400 && response.status < 500) error.apiCode = result.code
     throw error
   }
   return result
