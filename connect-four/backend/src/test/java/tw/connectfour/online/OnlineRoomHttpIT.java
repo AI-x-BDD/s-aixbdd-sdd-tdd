@@ -994,6 +994,33 @@ class OnlineRoomHttpIT {
     }
 
     @Test
+    @DisplayName("BE-30 離房後重送聊天只回傳原訊息編號")
+    void replayChatAfterDeparture() throws Exception {
+        var pair = createPair();
+        var operation = UUID.randomUUID();
+        String path = pair.path() + "/messages";
+        var request = Map.<String, Object>of("operationId", operation, "body", "你好");
+        var first = post(path, pair.guest(), request);
+        assertThat(first.statusCode()).isEqualTo(200);
+        var receipt = JSON.readTree(first.body()).required("receipt");
+        assertThat(receipt.required("messageNumber").asLong()).isEqualTo(1);
+        assertThat(post(pair.path() + "/leave", pair.guest(), Map.of("operationId", UUID.randomUUID()))
+                .statusCode()).isEqualTo(200);
+
+        var replay = post(path, pair.guest(), request);
+        assertThat(replay.statusCode()).isEqualTo(200);
+        var result = JSON.readTree(replay.body());
+        assertThat(result.required("receipt")).isEqualTo(receipt);
+        assertThat(result.required("room").isNull()).isTrue();
+        assertThat(replay.body()).doesNotContain("你好");
+        assertThat(post(path, pair.guest(), Map.of("operationId", operation, "body", "修改"))
+                .statusCode()).isEqualTo(409);
+        assertThat(post(path, pair.guest(), Map.of("operationId", UUID.randomUUID(), "body", "你好"))
+                .statusCode()).isEqualTo(404);
+        assertThat(sync(pair, pair.host()).required("messages")).hasSize(1);
+    }
+
+    @Test
     @DisplayName("BE-30 第三人無法讀寫房內訊息")
     void outsiderCannotAccessRoomMessages() throws Exception {
         // Arrange 準備已有訊息的雙席房

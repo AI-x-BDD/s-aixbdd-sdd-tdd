@@ -85,6 +85,7 @@ public final class OnlineRoomStore {
     public Optional<Message> sendMessage(UUID roomId, byte[] tokenHash, UUID operationId, byte[] requestHash,
             String body, Instant now) throws SQLException {
         return sendMessageSnapshot(roomId, tokenHash, operationId, requestHash, body, now)
+                .filter(sent -> sent.room() != null)
                 .map(sent -> sent.room().messages().stream()
                         .filter(message -> message.messageNumber() == sent.receipt().messageNumber())
                         .findFirst().orElseThrow());
@@ -98,14 +99,15 @@ public final class OnlineRoomStore {
                 return Optional.empty();
             }
             var member = activeMemberId(connection, roomId, tokenHash);
-            if (member.isEmpty()) {
-                return Optional.empty();
-            }
             if (body == null) {
+                if (member.isEmpty()) return Optional.empty();
                 throw new InvalidMessage();
             }
-            var row = locked.get();
             var prior = readReceipt(connection, tokenHash, operationId, requestHash);
+            if (member.isEmpty()) {
+                return prior.map(Membership::receiptOnly);
+            }
+            var row = locked.get();
             ReceiptData receipt;
             long revision = row.revision();
             if (prior.isPresent()) {
