@@ -149,6 +149,8 @@ public class OnlineRoomService {
             var played = store.play(roomId, tokenHash, gameId, turn, column).orElseThrow(this::roomNotFound);
             return new CommandResponse(new Receipt(operationId, "play_move", roomId, "MOVE_ACCEPTED",
                     null, gameId, played.move()), snapshot(played.room(), played.memberId(), played.game()));
+        } catch (OnlineRoom.StaleTurn error) {
+            throw new Rejected(409, "STALE_TURN", "棋盤已更新，請再選欄");
         } catch (SQLException error) {
             throw new IllegalStateException("無法儲存線上落子", error);
         }
