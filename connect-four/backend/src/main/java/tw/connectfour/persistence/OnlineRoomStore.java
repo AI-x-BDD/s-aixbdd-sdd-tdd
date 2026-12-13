@@ -628,14 +628,8 @@ public final class OnlineRoomStore {
                     receipt = new ReceiptData("ROOM_LEFT", null);
                 } else {
                     row = assess(connection, roomId, row, now, member.get());
-                    if (row.status().equals("finished")) {
-                        var saved = savedGame(connection, roomId).orElseThrow();
-                        receipt = new ReceiptData("GAME_FINISHED", saved.id(), null, saved.result(), saved.winner());
-                    } else {
-                        receipt = resign(connection, roomId, member.get(), now);
-                        incrementRevision(connection, roomId);
-                        row = new LockedRoom(row.code(), row.revision() + 1, "finished");
-                    }
+                    receipt = finishOrReadResult(connection, roomId, member.get(), row, now);
+                    row = lockedRoom(connection, roomId).orElseThrow();
                 }
                 saveReceipt(connection, tokenHash, operationId, requestHash, roomId, "leave_room", receipt, now);
             }
@@ -660,11 +654,17 @@ public final class OnlineRoomStore {
         }
     }
 
-    private ReceiptData resign(Connection connection, UUID roomId, UUID member, Instant now) throws SQLException {
-        var game = savedGame(connection, roomId).orElseThrow().restore(members(connection, roomId));
+    private ReceiptData finishOrReadResult(Connection connection, UUID roomId, UUID member, LockedRoom row,
+            Instant now) throws SQLException {
+        var saved = savedGame(connection, roomId).orElseThrow();
+        if (row.status().equals("finished")) {
+            return new ReceiptData("GAME_FINISHED", saved.id(), null, saved.result(), saved.winner());
+        }
+        var game = saved.restore(members(connection, roomId));
         game.resign(member);
         var end = game.snapshot();
         finishGame(connection, roomId, end, now);
+        incrementRevision(connection, roomId);
         return new ReceiptData("GAME_FINISHED", end.id(), null, end.result(), end.winnerMemberId());
     }
 
