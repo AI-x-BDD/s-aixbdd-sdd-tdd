@@ -187,3 +187,58 @@ test('FE-03 同一棋局經短暫斷線恢復後可認輸', async ({ browser, ba
     }
   })
 })
+
+test('FE-04 等待回合時仍可聊天並重讀', async ({ browser, baseURL }) => {
+  await twoPlayers(browser, baseURL, async (host, guest) => {
+    // Arrange 準備雙頁空棋局及另一個房間
+    const code = await create(host)
+    await join(guest, code)
+    await Promise.all([checkRoom(host, code), checkRoom(guest, code)])
+    const [first, waiting] = await start(host, guest)
+    const sender = waiting === host ? '小林' : '小周'
+    const body = '<b>你好</b>'
+    const chat = (page) => page.getByRole('region', { name: '聊天室' })
+    const messages = (page) => chat(page).getByRole('listitem')
+    const outsideContext = await browser.newContext({ baseURL })
+    try {
+      const outside = await outsideContext.newPage()
+      await outside.goto('/')
+      const outsideCode = await create(outside)
+      expect(outsideCode).not.toBe(code)
+
+      // Act 1 等候方傳送文字
+      await waiting.getByLabel('訊息', { exact: true }).fill(body, { timeout: 3_000 })
+      await waiting.getByRole('button', { name: '傳送', exact: true }).click()
+
+      // Assert 1 送出者看到暱稱和完整原文
+      await expect(messages(waiting)).toHaveCount(1)
+      await expect(messages(waiting).getByText(sender, { exact: true })).toBeVisible()
+      await expect(messages(waiting).getByText(body, { exact: true })).toBeVisible()
+
+      // Act 2 查看對手及外房的訊息清單
+      await expect(chat(first)).toBeVisible()
+      await expect(chat(outside)).toBeVisible()
+
+      // Assert 2 對手讀到一則純文字，外房維持空白
+      await expect(messages(first)).toHaveCount(1)
+      await expect(messages(first).getByText(body, { exact: true })).toBeVisible()
+      await expect(messages(outside)).toHaveCount(0)
+
+      // Act 3 對手重新整理
+      await first.reload()
+
+      // Assert 3 原房保留同一則訊息，盤面與回合維持原狀
+      await checkRoom(first, code)
+      await expect(messages(first)).toHaveCount(1)
+      await expect(messages(first).getByText(sender, { exact: true })).toBeVisible()
+      await expect(messages(first).getByText(body, { exact: true })).toBeVisible()
+      for (const page of [first, waiting]) {
+        await expect(empty(page)).toHaveCount(42)
+        await expect(page.getByText('第 1 手')).toBeVisible()
+      }
+      await expectTurn(first, waiting)
+    } finally {
+      await outsideContext.close()
+    }
+  })
+})

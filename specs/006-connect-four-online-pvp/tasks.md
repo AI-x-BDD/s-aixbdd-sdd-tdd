@@ -820,7 +820,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
 
 ### Acceptance Journey（F5）
 
-- [ ] T127 [US3] /tdd 紅燈 FE-04 在 `connect-four/frontend/e2e/online/online-game.spec.js` 寫「等待回合時仍可聊天並重讀」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-012、FR-013、FR-014、FR-015、SC-005、US3 驗收情境 1、2、3）
+- [X] T127 [US3] /tdd 紅燈 FE-04 在 `connect-four/frontend/e2e/online/online-game.spec.js` 寫「等待回合時仍可聊天並重讀」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-012、FR-013、FR-014、FR-015、SC-005、US3 驗收情境 1、2、3）
   - **Must Read**
     - `testplan.md` → FE-04 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
     - `ui/plan.md` → §3.3、§4、§5 — Why：使用操作名稱、狀態和回饋文字
