@@ -163,6 +163,43 @@ class OnlineRoomHttpIT {
         assertThat(error.required("message").asText()).isEqualTo("找不到房間或房碼已失效");
     }
 
+    @Test
+    @DisplayName("BE-05 單方準備保持等待")
+    void onlyOneReadySeatLeavesTheRoomWaiting() throws Exception {
+        // 準備
+        var pair = createPair();
+
+        // 執行
+        var response = post(pair.path() + "/ready", pair.host(),
+                Map.of("operationId", UUID.randomUUID()));
+
+        // 驗證
+        assertThat(response.statusCode()).isEqualTo(200);
+        var room = JSON.readTree(response.body()).required("room");
+        assertThat(room.required("status").asText()).isEqualTo("waiting");
+        assertThat(room.required("game").isNull()).isTrue();
+        assertThat(room.at("/members/0/ready").asBoolean()).isTrue();
+        assertThat(room.at("/members/1/ready").asBoolean()).isFalse();
+        assertThat(room.at("/members/0/id")).isEqualTo(pair.room().at("/members/0/id"));
+        assertThat(room.at("/members/1/id")).isEqualTo(pair.room().at("/members/1/id"));
+    }
+
+    private record Pair(JsonNode room, String host, String guest) {
+        String path() {
+            return ROOMS + "/" + room.required("id").asText();
+        }
+    }
+
+    private static Pair createPair() throws Exception {
+        String host = credential();
+        String guest = credential();
+        var created = createRoom(host, "小林");
+        var joined = post(ROOMS + "/join", guest, Map.of("operationId", UUID.randomUUID(),
+                "roomCode", created.required("roomCode").asText(), "nickname", "小周"));
+        assertThat(joined.statusCode()).isEqualTo(200);
+        return new Pair(JSON.readTree(joined.body()).required("room"), host, guest);
+    }
+
     private static JsonNode createRoom(String credential, String nickname) throws Exception {
         var response = post(ROOMS, credential, Map.of("nickname", nickname, "operationId", UUID.randomUUID()));
         assertThat(response.statusCode()).isEqualTo(201);
