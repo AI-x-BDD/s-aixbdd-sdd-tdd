@@ -740,7 +740,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
 
 ### Acceptance Journey（F4）
 
-- [ ] T115 [US2] /tdd 紅燈 FE-03 在 `connect-four/frontend/e2e/online/online-game.spec.js` 寫「同一棋局經短暫斷線恢復後可認輸」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-008、FR-009、FR-010、FR-011、FR-015、SC-004、US2 驗收情境 2、3、5）
+- [X] T115 [US2] /tdd 紅燈 FE-03 在 `connect-four/frontend/e2e/online/online-game.spec.js` 寫「同一棋局經短暫斷線恢復後可認輸」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-008、FR-009、FR-010、FR-011、FR-015、SC-004、US2 驗收情境 2、3、5）
   - **Must Read**
     - `testplan.md` → FE-03 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
     - `ui/plan.md` → §3.3、§4、§5 — Why：使用操作名稱、狀態和回饋文字

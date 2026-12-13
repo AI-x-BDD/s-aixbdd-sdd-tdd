@@ -136,3 +136,54 @@ test('NF-01 落子與回合的雙頁同步時限', async ({ browser, baseURL }, 
     expect(report.passed).toBe(true)
   })
 })
+
+test('FE-03 同一棋局經短暫斷線恢復後可認輸', async ({ browser, baseURL }) => {
+  await twoPlayers(browser, baseURL, async (host, guest) => {
+    // Arrange
+    const code = await create(host)
+    await join(guest, code)
+    await Promise.all([checkRoom(host, code), checkRoom(guest, code)])
+    const [first, second] = await start(host, guest)
+    const player = first === host ? '小林' : '小周'
+    const original = (page) => page.getByRole('gridcell', { name: `第 6 列第 4 欄，${player}` })
+    await column(first, 4).click()
+    await expectTurn(second, first)
+
+    // Act 1
+    await guest.context().setOffline(true)
+
+    // Assert 1
+    await expect(host.getByText('等待對手重連')).toBeVisible({ timeout: 10_000 })
+    await expect(guest.getByText('重新連線中')).toBeVisible()
+    for (const button of await columns(host).all()) await expect(button).toBeDisabled()
+    await expect(original(host)).toBeVisible()
+
+    // Act 2
+    await guest.context().setOffline(false)
+    await guest.reload()
+
+    // Assert 2
+    for (const page of [host, guest]) {
+      await checkRoom(page, code)
+      await expect(empty(page)).toHaveCount(41)
+      await expect(original(page)).toBeVisible()
+      await expect(page.getByText('第 2 手')).toBeVisible()
+    }
+    await expectTurn(second, first)
+
+    // Act 3
+    await guest.getByRole('button', { name: '離開對局' }).click({ timeout: 3_000 })
+    await expect(guest.getByRole('dialog')).toContainText('離開這局會視為認輸。')
+    await guest.getByRole('button', { name: '確認離開' }).click()
+
+    // Assert 3
+    const result = host.getByRole('region', { name: '對局結果' })
+    await expect(result).toContainText('你贏了')
+    await expect(result).toContainText('對手認輸')
+    await expect(guest.getByRole('region', { name: '對局結果' })).toContainText('對手獲勝')
+    for (const page of [host, guest]) {
+      await expect(empty(page)).toHaveCount(41)
+      await expect(original(page)).toBeVisible()
+    }
+  })
+})
