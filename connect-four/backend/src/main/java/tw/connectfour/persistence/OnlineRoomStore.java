@@ -624,12 +624,6 @@ public final class OnlineRoomStore {
                 var now = clock.instant();
                 if (row.status().equals("waiting")) {
                     releaseSeat(connection, roomId, member.get(), now);
-                    if (members(connection, roomId).isEmpty()) {
-                        try (var close = connection.prepareStatement("UPDATE online_rooms SET status = 'closed' WHERE id = ?")) {
-                            close.setString(1, roomId.toString());
-                            close.executeUpdate();
-                        }
-                    }
                     incrementRevision(connection, roomId);
                     receipt = new ReceiptData("ROOM_LEFT", null);
                 } else {
@@ -657,6 +651,12 @@ public final class OnlineRoomStore {
             release.executeUpdate();
             reset.setString(1, roomId.toString());
             reset.executeUpdate();
+        }
+        if (members(connection, roomId).isEmpty()) {
+            try (var close = connection.prepareStatement("UPDATE online_rooms SET status = 'closed' WHERE id = ?")) {
+                close.setString(1, roomId.toString());
+                close.executeUpdate();
+            }
         }
     }
 
