@@ -19,6 +19,12 @@ const landingRow = computed(() => {
   return props.cells.findLastIndex((row) => row[column - 1] === null)
 })
 
+function syncColumnFocus(event, column) {
+  if (focusedColumn.value !== null && focusedColumn.value !== column) {
+    event.currentTarget.focus({ preventScroll: true })
+  }
+}
+
 async function animateDrop({ row, column }) {
   await nextTick()
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -76,6 +82,7 @@ defineExpose({ animateDrop })
         :disabled="disabled"
         :class="{ preview: activeColumn === column && landingRow >= 0 }"
         @pointerenter="hoveredColumn = column"
+        @pointermove="syncColumnFocus($event, column)"
         @pointerleave="hoveredColumn = null"
         @focus="focusedColumn = column"
         @blur="focusedColumn = null"
