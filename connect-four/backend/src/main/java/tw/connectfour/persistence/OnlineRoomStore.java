@@ -263,6 +263,9 @@ public final class OnlineRoomStore {
                     }
                     UUID id = UUID.fromString(row.getString("id"));
                     String status = row.getString("status");
+                    if (status.equals("closed")) {
+                        return Optional.empty();
+                    }
                     var currentMembers = members(connection, id);
                     if (!status.equals("waiting") || currentMembers.size() >= 2) {
                         throw new SeatUnavailable();
@@ -621,6 +624,12 @@ public final class OnlineRoomStore {
                 var now = clock.instant();
                 if (row.status().equals("waiting")) {
                     releaseSeat(connection, roomId, member.get(), now);
+                    if (members(connection, roomId).isEmpty()) {
+                        try (var close = connection.prepareStatement("UPDATE online_rooms SET status = 'closed' WHERE id = ?")) {
+                            close.setString(1, roomId.toString());
+                            close.executeUpdate();
+                        }
+                    }
                     incrementRevision(connection, roomId);
                     receipt = new ReceiptData("ROOM_LEFT", null);
                 } else {
