@@ -238,14 +238,19 @@ public final class OnlineRoomStore {
         }
     }
 
-    public Optional<Room> joinRoom(String code, UUID memberId, String nickname, byte[] tokenHash, Instant now)
+    public Optional<Admission> joinRoom(String code, UUID memberId, String nickname, byte[] tokenHash,
+            UUID operationId, byte[] requestHash, Instant now)
             throws SQLException {
         return write(connection -> {
             try (var find = connection.prepareStatement("""
-                    SELECT id, room_code, revision, status FROM online_rooms WHERE room_code = ? FOR UPDATE
+                    SELECT id, status FROM online_rooms WHERE room_code = ? FOR UPDATE
                     """)) {
                 find.setString(1, code);
                 try (var row = find.executeQuery()) {
+                    var previous = readReceipt(connection, tokenHash, operationId, requestHash);
+                    if (previous.isPresent()) {
+                        return Optional.of(admission(connection, tokenHash, previous.orElseThrow()));
+                    }
                     if (!row.next()) {
                         return Optional.empty();
                     }
@@ -258,8 +263,9 @@ public final class OnlineRoomStore {
                     Seat seat = currentMembers.stream().anyMatch(member -> member.seat() == Seat.A) ? Seat.B : Seat.A;
                     insertMember(connection, id, memberId, nickname, seat, tokenHash, now);
                     incrementRevision(connection, id);
-                    return Optional.of(new Room(id, row.getString("room_code"), row.getLong("revision") + 1,
-                            status, members(connection, id)));
+                    var receipt = new ReceiptData("ROOM_JOINED", null, null, null, null, id, memberId);
+                    saveReceipt(connection, tokenHash, operationId, requestHash, id, "join_room", receipt, now);
+                    return Optional.of(admission(connection, tokenHash, receipt));
                 }
             }
         });

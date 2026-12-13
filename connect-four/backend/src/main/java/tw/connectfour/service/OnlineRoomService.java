@@ -109,13 +109,18 @@ public class OnlineRoomService {
             throw new Rejected(400, "INVALID_REQUEST", "請檢查房碼及暱稱。");
         }
         UUID memberId = UUID.randomUUID();
+        byte[] requestHash = hash(("join_room:" + roomCode.length() + ":" + roomCode + nickname)
+                .getBytes(StandardCharsets.UTF_8));
         try {
-            var room = store.joinRoom(roomCode, memberId, nickname, tokenHash, clock.instant())
+            var joined = store.joinRoom(roomCode, memberId, nickname, tokenHash, operationId, requestHash, clock.instant())
                     .orElseThrow(this::roomNotFound);
-            var snapshot = snapshot(room, memberId);
-            return new CommandResponse(new Receipt(operationId, "join_room", room.id(), "ROOM_JOINED", memberId), snapshot);
+            var room = joined.membership() == null ? null : snapshot(joined.membership());
+            return new CommandResponse(new Receipt(operationId, "join_room", joined.roomId(), "ROOM_JOINED",
+                    joined.memberId()), room);
         } catch (SeatUnavailable error) {
             throw new Rejected(409, "ROOM_FULL", "房間已滿");
+        } catch (OperationMismatch error) {
+            throw operationMismatch();
         } catch (SQLException error) {
             if (store.isDuplicate(error)) {
                 throw new Rejected(409, "SEAT_ALREADY_BOUND", "這個訪客憑證已入座。");
