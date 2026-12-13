@@ -22,7 +22,9 @@ const currentTurn = computed(() => robotTurn.value ?? game.value?.turnNumber)
 const resultText = computed(() => {
   if (game.value?.result === 'DRAW') return '和局'
   if (game.value?.result !== 'WIN') return ''
-  if (game.value.mode === 'ROBOT' && game.value.winner === 'FIRST') return '你獲勝'
+  if (game.value.mode === 'ROBOT') {
+    return game.value.winner === 'FIRST' ? '你獲勝' : '機器人獲勝'
+  }
   return names.value[game.value.winner] + ' 獲勝'
 })
 

@@ -706,7 +706,7 @@ description: "Task list for 四子棋 MVP implementation"
     - `testplan.md` → Fixture「機器人瀏覽器空局」 — Why：依公開邊界建立本案例的獨立資料
     - `testplan.md` → 測試組「前端畫面測試」 — Why：執行本案例與同端點回歸的命令
 
-- [ ] T095 [US1] /tdd 綠燈 FE-08 在 `connect-four/frontend/src/App.vue` 使「機器人先連四時顯示機器人獲勝」通過。機器人的四顆棋位在第 4 欄，顯示「機器人獲勝」。執行案例與回歸（FR-008、US1-2）。
+- [X] T095 [US1] /tdd 綠燈 FE-08 在 `connect-four/frontend/src/App.vue` 使「機器人先連四時顯示機器人獲勝」通過。機器人的四顆棋位在第 4 欄，顯示「機器人獲勝」。執行案例與回歸（FR-008、US1-2）。
   - **Must Read**
     - `testplan.md` → FE-08 — Why：本循環的輸入、斷言、前置條件與預期紅燈
     - `testplan.md` → Fixture「機器人瀏覽器空局」 — Why：依公開邊界建立本案例的獨立資料
