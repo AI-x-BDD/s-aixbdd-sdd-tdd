@@ -831,7 +831,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
     - `ui/plan.md` → §3.3、§4、§5 — Why：使用操作名稱、狀態和回饋文字
     - `research.md` → §2 — Why：依身分、REST 回覆或同步次序實作
 
-- [ ] T129 [US3] /tdd 重構 FE-04 整理 `connect-four/frontend/e2e/online/online-game.spec.js` 與 `connect-four/frontend/src/components/OnlineRoom.vue`、`connect-four/frontend/src/onlineGameApi.js`、`connect-four/frontend/src/components/OnlineChat.vue` 的本案變更，維持所有測試通過（FR-012、FR-013、FR-014、FR-015、SC-005、US3 驗收情境 1、2、3）
+- [X] T129 [US3] /tdd 重構 FE-04 整理 `connect-four/frontend/e2e/online/online-game.spec.js` 與 `connect-four/frontend/src/components/OnlineRoom.vue`、`connect-four/frontend/src/onlineGameApi.js`、`connect-four/frontend/src/components/OnlineChat.vue` 的本案變更，維持所有測試通過（FR-012、FR-013、FR-014、FR-015、SC-005、US3 驗收情境 1、2、3）
   - **Must Read**
     - `testplan.md` → FE-04 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
 

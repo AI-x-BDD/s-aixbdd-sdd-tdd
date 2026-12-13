@@ -199,6 +199,14 @@ test('FE-04 等待回合時仍可聊天並重讀', async ({ browser, baseURL }) 
     const body = '<b>你好</b>'
     const chat = (page) => page.getByRole('region', { name: '聊天室' })
     const messages = (page) => chat(page).getByRole('listitem')
+
+    async function expectSentMessage(page) {
+      const list = messages(page)
+      await expect(list).toHaveCount(1)
+      await expect(list.getByText(sender, { exact: true })).toBeVisible()
+      await expect(list.getByText(body, { exact: true })).toBeVisible()
+    }
+
     const outsideContext = await browser.newContext({ baseURL })
     try {
       const outside = await outsideContext.newPage()
@@ -211,9 +219,7 @@ test('FE-04 等待回合時仍可聊天並重讀', async ({ browser, baseURL }) 
       await waiting.getByRole('button', { name: '傳送', exact: true }).click()
 
       // Assert 1 送出者看到暱稱和完整原文
-      await expect(messages(waiting)).toHaveCount(1)
-      await expect(messages(waiting).getByText(sender, { exact: true })).toBeVisible()
-      await expect(messages(waiting).getByText(body, { exact: true })).toBeVisible()
+      await expectSentMessage(waiting)
 
       // Act 2 查看對手及外房的訊息清單
       await expect(chat(first)).toBeVisible()
@@ -229,9 +235,7 @@ test('FE-04 等待回合時仍可聊天並重讀', async ({ browser, baseURL }) 
 
       // Assert 3 原房保留同一則訊息，盤面與回合維持原狀
       await checkRoom(first, code)
-      await expect(messages(first)).toHaveCount(1)
-      await expect(messages(first).getByText(sender, { exact: true })).toBeVisible()
-      await expect(messages(first).getByText(body, { exact: true })).toBeVisible()
+      await expectSentMessage(first)
       for (const page of [first, waiting]) {
         await expect(empty(page)).toHaveCount(42)
         await expect(page.getByText('第 1 手')).toBeVisible()
