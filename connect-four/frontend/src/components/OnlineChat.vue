@@ -9,6 +9,15 @@ const props = defineProps({
 })
 const draft = ref('')
 
+function plainText(body) {
+  if (!body.includes('<')) return body
+
+  // 在未掛載的範本中解析標籤，保留玩家直接輸入的實體字串。
+  const template = document.createElement('template')
+  template.innerHTML = body.replaceAll('&', '&amp;')
+  return template.content.textContent
+}
+
 async function submit() {
   const body = draft.value
   if (await props.sendMessage(body) && draft.value === body) draft.value = ''
@@ -21,7 +30,7 @@ async function submit() {
     <ol aria-label="房內訊息">
       <li v-for="message in messages" :key="message.messageNumber">
         <strong>{{ message.nickname }}</strong>
-        <span>{{ message.body }}</span>
+        <span>{{ plainText(message.body) }}</span>
       </li>
     </ol>
     <form @submit.prevent="submit">

@@ -65,6 +65,7 @@
   .aside { display: grid; gap: 12px; }
   .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
   .status { margin-bottom: 12px; display: inline-block; border-radius: 8px; background: var(--pending-soft); color: var(--pending); padding: 6px 10px; font-weight: 600; }
+  .status.paused { display: block; background: #fff0df; color: #763b1e; white-space: pre-line; padding: 12px 16px; }
   .status.active { background: var(--success-soft); color: var(--success); }
   .code { font: bold 28px/1.3 ui-monospace, monospace; letter-spacing: .13em; }
   .grid, .columns { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(3px, 1.2vw, 9px); }
@@ -258,10 +259,13 @@
     setText('#state-text', ({
       waiting: '等待對手加入', lobby: '準備開局', ready: '等待對手準備',
       playing: (myTurn ? '輪到你' : '輪到對手') + ' · 第 ' + moveNumber + ' 手',
-      moving: '正在確認落子…', paused: '等待對手重連', syncing: '重新連線中',
+      moving: '正在確認落子…',
+      paused: `對局暫停・第 ${moveNumber} 手\n等待對手重連`,
+      syncing: `對局暫停・第 ${moveNumber} 手\n重新連線中…`,
       result: reason === '和局' ? '和局' : turn === perspective ? '你贏了' : '對手獲勝',
       voided: '對局作廢',
     })[status]);
+    $('#state-text').classList.toggle('paused', status === 'paused' || awaiting);
     $('#state-text').classList.toggle('active', myTurn || done);
     show('#board-error', Boolean(error));
     setText('#board-error', error);
@@ -394,7 +398,7 @@
     if (state === 'timed-out') {
       place(3, 1);
       turn = 1;
-      reason = '重連期限已過';
+      reason = '對手重連逾時';
       renderRoom('result');
       return;
     }

@@ -60,6 +60,32 @@ async function expectTurn(active, waiting) {
   }
 }
 
+test('FE-01 準備大廳的按鈕在兩種寬度及狀態下都有間距', async ({ browser, baseURL }) => {
+  await twoPlayers(browser, baseURL, async (host, guest) => {
+    await join(guest, await create(host))
+    const ready = host.getByRole('button', { name: '準備', exact: true })
+    const leave = host.getByRole('button', { name: '離開房間' })
+
+    async function checkSpacing() {
+      for (const width of [1280, 390]) {
+        await host.setViewportSize({ width, height: 844 })
+        await expect(ready).toBeVisible()
+        await expect(leave).toBeVisible()
+        const left = await ready.boundingBox()
+        const right = await leave.boundingBox()
+        expect.soft(right.x - left.x - left.width, width + 'px 按鈕間距').toBeGreaterThan(0)
+      }
+    }
+
+    await expect(ready).toBeEnabled()
+    await checkSpacing()
+    await ready.click()
+    await expect(host.getByText('等待對手準備')).toBeVisible()
+    await expect(ready).toBeDisabled()
+    await checkSpacing()
+  })
+})
+
 test('FE-01 兩頁從開房完成直連四', async ({ browser, baseURL }) => {
   await twoPlayers(browser, baseURL, async (host, guest) => {
     const code = await test.step('步驟 1：開房並顯示邀請碼', () => create(host))
@@ -73,6 +99,12 @@ test('FE-01 兩頁從開房完成直連四', async ({ browser, baseURL }) => {
       return pair
     })
     await test.step('步驟 4：落子後在另一頁同步換手', async () => {
+      await column(first, 1).hover()
+      const label = await column(first, 1).locator('span').boundingBox()
+      const cell = await first.getByRole('gridcell').first().boundingBox()
+      expect(label.y + label.height).toBeLessThanOrEqual(cell.y)
+      await expect(first.locator('.drop-guide')).toBeVisible()
+      await expect(second.locator('.drop-guide')).toHaveCount(0)
       await column(first, 1).click()
       await expectTurn(second, first)
       await column(second, 2).click()
@@ -153,10 +185,19 @@ test('FE-03 同一棋局經短暫斷線恢復後可認輸', async ({ browser, ba
     await guest.context().setOffline(true)
 
     // Assert 1
-    await expect(host.getByText('等待對手重連')).toBeVisible({ timeout: 10_000 })
-    await expect(guest.getByText('重新連線中')).toBeVisible()
-    for (const button of await columns(host).all()) await expect(button).toBeDisabled()
-    await expect(original(host)).toBeVisible()
+    for (const [page, reason] of [[host, '等待對手重連'], [guest, '重新連線中…']]) {
+      const pause = page.getByRole('status').filter({ hasText: '對局暫停' })
+      await expect(pause).toContainText('對局暫停・第 2 手', { timeout: 10_000 })
+      await expect(pause).toContainText(reason)
+      await expect(pause).toHaveCSS('background-color', 'rgb(255, 240, 223)')
+      const banner = await pause.boundingBox()
+      const grid = await page.getByRole('grid').boundingBox()
+      expect(banner.y + banner.height).toBeLessThanOrEqual(grid.y)
+      await expect(page.getByText(/輪到你|輪到對手/)).toHaveCount(0)
+      for (const button of await columns(page).all()) await expect(button).toBeDisabled()
+      await expect(original(page)).toBeVisible()
+      await test.info().attach(reason, { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' })
+    }
 
     // Act 2
     await guest.context().setOffline(false)
@@ -168,6 +209,7 @@ test('FE-03 同一棋局經短暫斷線恢復後可認輸', async ({ browser, ba
       await expect(empty(page)).toHaveCount(41)
       await expect(original(page)).toBeVisible()
       await expect(page.getByText('第 2 手')).toBeVisible()
+      await expect(page.getByText(/對局暫停|等待對手重連|重新連線中/)).toHaveCount(0)
     }
     await expectTurn(second, first)
 
@@ -188,6 +230,23 @@ test('FE-03 同一棋局經短暫斷線恢復後可認輸', async ({ browser, ba
   })
 })
 
+test('FE-03 重連逾時後雙方看見各自的結果', async ({ browser, baseURL }) => {
+  test.setTimeout(55_000)
+  await twoPlayers(browser, baseURL, async (host, guest) => {
+    await join(guest, await create(host))
+    await start(host, guest)
+    await guest.context().setOffline(true)
+    await expect(host.getByText('等待對手重連')).toBeVisible({ timeout: 10_000 })
+    await expect(host.getByRole('region', { name: '對局結果' }))
+      .toHaveText('你贏了・對手重連逾時', { timeout: 35_000 })
+    await guest.context().setOffline(false)
+    await expect(guest.getByRole('region', { name: '對局結果' })).toHaveText('對手獲勝・你重連逾時')
+    for (const page of [host, guest]) {
+      await expect(page.getByText(/對局暫停|等待對手重連|重新連線中|輪到你|輪到對手/)).toHaveCount(0)
+    }
+  })
+})
+
 test('FE-04 等待回合時仍可聊天並重讀', async ({ browser, baseURL }) => {
   await twoPlayers(browser, baseURL, async (host, guest) => {
     // Arrange 準備雙頁空棋局及另一個房間
@@ -196,7 +255,7 @@ test('FE-04 等待回合時仍可聊天並重讀', async ({ browser, baseURL }) 
     await Promise.all([checkRoom(host, code), checkRoom(guest, code)])
     const [first, waiting] = await start(host, guest)
     const sender = waiting === host ? '小林' : '小周'
-    const body = '<b>你好</b>'
+    const body = '<b>好棋</b>'
     const chat = (page) => page.getByRole('region', { name: '聊天室' })
     const messages = (page) => chat(page).getByRole('listitem')
 
@@ -204,7 +263,10 @@ test('FE-04 等待回合時仍可聊天並重讀', async ({ browser, baseURL }) 
       const list = messages(page)
       await expect(list).toHaveCount(1)
       await expect(list.getByText(sender, { exact: true })).toBeVisible()
-      await expect(list.getByText(body, { exact: true })).toBeVisible()
+      const text = list.locator('span')
+      await expect(text).toHaveText('好棋')
+      await expect(text).toHaveCSS('font-weight', '400')
+      await expect(text.locator('*')).toHaveCount(0)
     }
 
     const outsideContext = await browser.newContext({ baseURL })
@@ -218,7 +280,7 @@ test('FE-04 等待回合時仍可聊天並重讀', async ({ browser, baseURL }) 
       await waiting.getByLabel('訊息', { exact: true }).fill(body, { timeout: 3_000 })
       await waiting.getByRole('button', { name: '傳送', exact: true }).click()
 
-      // Assert 1 送出者看到暱稱和完整原文
+      // Assert 1 送出者看到暱稱及一般字重的純文字
       await expectSentMessage(waiting)
 
       // Act 2 查看對手及外房的訊息清單
@@ -226,17 +288,16 @@ test('FE-04 等待回合時仍可聊天並重讀', async ({ browser, baseURL }) 
       await expect(chat(outside)).toBeVisible()
 
       // Assert 2 對手讀到一則純文字，外房維持空白
-      await expect(messages(first)).toHaveCount(1)
-      await expect(messages(first).getByText(body, { exact: true })).toBeVisible()
+      await expectSentMessage(first)
       await expect(messages(outside)).toHaveCount(0)
 
-      // Act 3 對手重新整理
-      await first.reload()
+      // Act 3 雙方重新整理
+      await Promise.all([first.reload(), waiting.reload()])
 
       // Assert 3 原房保留同一則訊息，盤面與回合維持原狀
-      await checkRoom(first, code)
-      await expectSentMessage(first)
       for (const page of [first, waiting]) {
+        await checkRoom(page, code)
+        await expectSentMessage(page)
         await expect(empty(page)).toHaveCount(42)
         await expect(page.getByText('第 1 手')).toBeVisible()
       }

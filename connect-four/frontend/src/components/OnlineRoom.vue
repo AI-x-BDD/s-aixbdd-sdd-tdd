@@ -171,8 +171,7 @@ async function play(column) {
     <div class="online-details">
       <h1>線上雙人</h1>
       <p v-if="error" role="alert">{{ error }}</p>
-      <p v-if="reconnecting" role="status">重新連線中</p>
-      <p v-else-if="room?.status === 'paused'" role="status">等待對手重連</p>
+      <p v-if="reconnecting && !game" role="status">重新連線中…</p>
       <template v-if="!roomId">
         <div class="online-actions">
           <button type="button" :aria-pressed="entering === 'create'" :disabled="busy" @click="entering = 'create'">開房</button>
@@ -196,19 +195,24 @@ async function play(column) {
         <template v-else-if="!game">
           <h2>準備大廳</h2>
           <p v-if="me?.ready" role="status">等待對手準備</p>
-          <button type="button" :disabled="busy || reconnecting || me?.ready" @click="ready">準備</button>
         </template>
         <section v-else-if="game.result" class="online-result" aria-label="對局結果" role="region">
           <h2 v-if="game.result === 'draw'">和局</h2>
           <h2 v-else-if="game.result === 'voided'">對局作廢</h2>
+          <h2 v-else-if="game.result === 'timeout'">
+            {{ winner?.id === me?.id ? '你贏了・對手重連逾時' : '對手獲勝・你重連逾時' }}
+          </h2>
           <template v-else>
             <h2>{{ winner?.id === me?.id ? '你贏了' : '對手獲勝' }}</h2>
             <p v-if="game.result === 'connect_four'">{{ winner?.nickname }}完成連四</p>
             <p v-else-if="game.result === 'resignation'">{{ winner?.id === me?.id ? '對手認輸' : '你已認輸' }}</p>
-            <p v-else-if="game.result === 'timeout'">重連期限已過</p>
           </template>
         </section>
-        <button v-if="!game" type="button" :disabled="busy || reconnecting" @click="leave">離開房間</button>
+        <div v-if="!game" class="online-actions">
+          <button v-if="room.members.length === 2" type="button"
+            :disabled="busy || reconnecting || me?.ready" @click="ready">準備</button>
+          <button type="button" :disabled="busy || reconnecting" @click="leave">離開房間</button>
+        </div>
         <template v-else-if="!game.result">
           <button type="button" :disabled="busy || reconnecting" @click="confirmation.showModal()">離開對局</button>
           <dialog ref="confirmation" aria-labelledby="leave-title">
@@ -226,9 +230,12 @@ async function play(column) {
         @click="back">返回選擇模式</button>
     </div>
     <div v-if="game" class="online-board">
-      <p v-if="game.turnNumber">
-        <strong data-testid="online-turn">{{ game.currentMemberId === me.id ? '輪到你' : '輪到對手' }}</strong>
-        <span class="hand">第 {{ game.turnNumber }} 手</span>
+      <p v-if="!game.result && (reconnecting || room.status === 'paused')" class="pause-notice" role="status">
+        <strong>對局暫停・第 {{ game.turnNumber }} 手</strong>
+        <span>{{ reconnecting ? '重新連線中…' : '等待對手重連' }}</span>
+      </p>
+      <p v-else-if="!game.result && game.turnNumber">
+        <strong data-testid="online-turn">{{ myTurn ? '輪到你' : '輪到對手' }}</strong>・<span>第 {{ game.turnNumber }} 手</span>
       </p>
       <p v-if="submittingMove" role="status">正在確認落子…</p>
       <GameBoard ref="board" :cells="cells" :names="names" :disabled="busy || reconnecting || !myTurn"
@@ -260,7 +267,14 @@ dialog p { margin-top: 0; }
 @media (max-width: 680px) {
   .online-match { grid-template: "board" "details" / minmax(0, 1fr); gap: 1rem; }
 }
-.hand { margin-inline-start: .75rem; }
+.pause-notice {
+  display: grid;
+  gap: .25rem;
+  padding: .75rem 1rem;
+  border-radius: .75rem;
+  background: #fff0df;
+  color: #763b1e;
+}
 .online-result { background: #e8eee2; border-radius: .5rem; margin-block: 1rem; padding: .75rem; }
 .online-result h2, .online-result p { margin: .25rem 0; }
 </style>

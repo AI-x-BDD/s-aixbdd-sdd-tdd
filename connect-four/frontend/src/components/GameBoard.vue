@@ -64,12 +64,10 @@ defineExpose({ animateDrop })
           :aria-label="`第 ${r + 1} 列第 ${c + 1} 欄，${names[piece] ?? '空位'}`"
         >
           <span v-if="piece" class="piece" :class="piece.toLowerCase()" aria-hidden="true"></span>
-          <span
-            v-else-if="landingRow === r && activeColumn === c + 1"
-            class="landing-ring"
-            role="img"
-            aria-label="落點預覽"
-          ></span>
+          <template v-else-if="landingRow === r && activeColumn === c + 1">
+            <span class="drop-guide" :style="{ '--rows-above': r }" aria-hidden="true"></span>
+            <span class="landing-ring" role="img" aria-label="落點預覽"></span>
+          </template>
         </div>
       </div>
     </div>
@@ -96,8 +94,9 @@ defineExpose({ animateDrop })
 .board-surface {
   --board-gap: clamp(.32rem, 1.2vw, .9rem);
   --board-padding: clamp(.55rem, 2vw, 1.4rem);
+  --strip-height: clamp(1.5rem, 5vw, 3.4rem);
+  --label-height: 2rem;
   position: relative;
-  padding-bottom: 2.5rem;
 }
 .preview-strip {
   display: grid;
@@ -106,9 +105,16 @@ defineExpose({ animateDrop })
   justify-items: center;
   gap: var(--board-gap);
   margin: 0 var(--board-padding);
-  height: clamp(1.5rem, 5vw, 3.4rem);
+  height: var(--strip-height);
 }
 .waiting-piece { max-width: clamp(1.2rem, 4vw, 2.8rem); }
+.drop-guide {
+  position: absolute;
+  bottom: 89%;
+  height: calc(var(--rows-above) * (100% + var(--board-gap)) + 11% + .35rem);
+  border-left: 2px dashed #f5b09d;
+  pointer-events: none;
+}
 .landing-ring {
   width: 78%;
   aspect-ratio: 1;
@@ -118,7 +124,7 @@ defineExpose({ animateDrop })
 .board {
   display: grid;
   gap: var(--board-gap);
-  padding: var(--board-padding);
+  padding: var(--label-height) var(--board-padding) var(--board-padding);
   border: 1px solid #20231d;
   border-radius: 1.2rem;
   background: linear-gradient(#383b33, #22251f);
@@ -155,15 +161,21 @@ defineExpose({ animateDrop })
 }
 .column-controls button {
   display: flex;
-  align-items: end;
+  align-items: start;
   justify-content: center;
   border: 0;
   background: transparent;
-  padding: 0 0 .2rem;
+  padding: var(--strip-height) 0 0;
+  color: #e8e5d9;
+  font-size: .85rem;
   border-radius: .5rem;
 }
 .column-controls button:not(:disabled):hover { background: transparent; }
-.column-controls button span { min-width: 2rem; padding: .15rem; border-radius: .4rem; }
+.column-controls button span {
+  width: 100%;
+  line-height: var(--label-height);
+  font-variant-numeric: tabular-nums;
+}
 .column-controls button:not(:disabled).preview { background-color: rgba(242, 231, 217, 0.14); }
-.column-controls button:not(:disabled).preview:hover span { background: #f2e7d9; }
+.column-controls button.preview span { color: #ffb39b; }
 </style>

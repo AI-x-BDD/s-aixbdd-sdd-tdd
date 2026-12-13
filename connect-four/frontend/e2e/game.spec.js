@@ -19,6 +19,34 @@ async function expectPlayInstructions(page) {
   await expect(page.getByText('棋子會落在該欄最下方的空格。', { exact: true })).toBeVisible()
 }
 
+for (const mode of ['雙人對戰', '與機器人對戰']) {
+  test(`QA-03 ${mode} 的桌面與手機版面`, async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: mode }).click()
+    await expect(board(page)).toBeVisible()
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 844 })
+      const top = await board(page).getByRole('gridcell').first().boundingBox()
+      for (let number = 1; number <= 7; number++) {
+        const label = await columnButton(page, number).locator('span').boundingBox()
+        expect(label.y + label.height).toBeLessThanOrEqual(top.y)
+      }
+      await expect(page.getByRole('heading', { level: 1, name: '四子棋' })).toBeVisible()
+      await expect(page.getByText('點選任一欄落子')).toBeVisible()
+      await expect(page.getByText('7 欄 × 6 列')).toBeVisible()
+      await expect(page.getByText('對局狀態')).toBeVisible()
+      const players = page.getByRole('group', { name: '對局玩家' })
+      await expect(players.getByRole('region')).toHaveCount(2)
+      await expect(players.getByText('第 1 手')).toHaveCSS('color', 'rgb(255, 255, 255)')
+      const restart = await page.getByRole('button', { name: '重新開始' }).boundingBox()
+      const panel = await players.boundingBox()
+      expect(restart.x).toBeCloseTo(panel.x, 0)
+      expect(restart.width).toBeLessThan(panel.width)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    }
+  })
+}
+
 async function openLocalGame(page) {
   await page.goto('/')
   await page.getByRole('button', { name: '雙人對戰' }).click()
@@ -124,6 +152,7 @@ test('FE-02 選欄預覽並垂直落子', async ({ page }) => {
   async function expectPreview() {
     await expect(ring).toHaveCSS('border-top-style', 'dashed')
     await expect(waitingPiece).toBeVisible()
+    await expect(emptyTarget.locator('.drop-guide')).toHaveCSS('border-left-style', 'dashed')
     await expect(column).toHaveCSS('background-color', 'rgba(242, 231, 217, 0.14)')
     await expect(emptyCells(page)).toHaveCount(42)
     await expect(currentTurn).toBeVisible()
@@ -263,6 +292,7 @@ for (const { mode, title, first, second, clicks } of fullColumnGames) {
     await expect(fullColumn).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
     await expect(fullColumn.locator('span')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
     await expect(page.getByRole('img', { name: '落點預覽' })).toHaveCount(0)
+    await expect(page.locator('.drop-guide')).toHaveCount(0)
     await fullColumn.click()
 
     // Assert 驗證

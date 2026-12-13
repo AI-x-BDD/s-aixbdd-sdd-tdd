@@ -127,7 +127,7 @@ async function play(column) {
     <header class="masthead">
       <span class="brand"><span aria-hidden="true" class="mark"></span>CONNECT FOUR</span>
       <span v-if="online" class="mode">線上雙人</span>
-      <span v-else-if="game" class="mode">{{ mode.label }}</span>
+      <span v-else-if="game" class="mode">訪客對局</span>
     </header>
 
     <OnlineRoom v-if="online" @back="online = false" />
@@ -150,7 +150,8 @@ async function play(column) {
 
     <section v-else class="game-layout">
       <div class="play-area">
-        <h1>{{ mode.title }}</h1>
+        <h2 class="eyebrow">{{ mode.title }}</h2>
+        <h1>四子棋</h1>
         <p class="game-hint">選一欄落子，連成四顆就贏。</p>
         <GameBoard
           ref="board"
@@ -160,37 +161,55 @@ async function play(column) {
           :disabled="!!busy || game.result !== 'IN_PROGRESS'"
           @play="play"
         />
+        <div class="board-caption">
+          <span>點選任一欄落子</span>
+          <span>7 欄 × 6 列</span>
+        </div>
         <p v-if="errorMessage" class="error" role="alert">{{ errorMessage }}</p>
         <p v-if="busy" role="status">{{ busy }}</p>
       </div>
       <aside class="side-panel" aria-label="對局資訊">
-        <section
-          v-for="(name, participant) in names"
-          :key="participant"
-          class="player-card"
-          :aria-label="name"
-          :aria-current="activeParticipant === participant ? 'true' : undefined"
-        >
-          <span class="player-dot" :class="participant.toLowerCase()" aria-hidden="true"></span>
-          <div>
-            <h2>{{ name }}</h2>
-            <p v-if="activeParticipant === participant">第 {{ currentTurn }} 手</p>
-            <p v-if="game.mode === 'ROBOT' && participant === 'FIRST' && activeParticipant === participant">輪到你下</p>
-            <p v-if="robotTurn !== null && participant === 'SECOND'" role="status">思考中…</p>
-          </div>
-        </section>
+        <div class="match-title">
+          <p class="eyebrow">對局狀態</p>
+          <h2>{{ mode.label }}</h2>
+        </div>
+        <div class="players" role="group" aria-label="對局玩家">
+          <section
+            v-for="(name, participant) in names"
+            :key="participant"
+            class="player-card"
+            :aria-label="name"
+            :aria-current="activeParticipant === participant ? 'true' : undefined"
+          >
+            <span class="player-dot" :class="participant.toLowerCase()" aria-hidden="true"></span>
+            <div>
+              <h3>{{ name }}</h3>
+              <p v-if="robotTurn !== null && participant === 'SECOND'" role="status">思考中…</p>
+              <p v-else-if="game.result === 'IN_PROGRESS' && activeParticipant === participant">
+                {{ game.mode === 'ROBOT' ? '輪到你下' : '輪到下棋' }}
+              </p>
+              <p v-else-if="game.result === 'IN_PROGRESS'">
+                {{ game.mode === 'ROBOT' && participant === 'SECOND' ? '等待你的落子' : '等待對手落子' }}
+              </p>
+            </div>
+            <span v-if="activeParticipant === participant" class="turn-badge">第 {{ currentTurn }} 手</span>
+          </section>
+        </div>
         <section v-if="game.result !== 'IN_PROGRESS'" class="result-card" aria-label="對局結果">
           <h2 role="status">{{ resultText }}</h2>
-          <button type="button" :disabled="!!busy" @click="startGame(game.mode)">再玩一局</button>
         </section>
         <template v-else>
           <section class="landing-help">
             <h2>落點預覽</h2>
             <p>棋子會落在該欄最下方的空格。</p>
           </section>
-          <button type="button" :disabled="!!busy" @click="startGame(game.mode)">重新開始</button>
         </template>
-        <button type="button" class="mode-return" :disabled="!!busy" @click="showModes">選擇模式</button>
+        <div class="match-actions">
+          <button type="button" :disabled="!!busy" @click="startGame(game.mode)">
+            {{ game.result === 'IN_PROGRESS' ? '重新開始' : '再玩一局' }}
+          </button>
+          <button type="button" class="mode-return" :disabled="!!busy" @click="showModes">選擇模式</button>
+        </div>
       </aside>
     </section>
   </main>
@@ -225,15 +244,49 @@ button:not(:disabled):hover { background: #f2e7d9; }
 .mode { color: #5d6456; font-size: .9rem; }
 .mode-menu { max-width: 36rem; margin: clamp(2rem, 12vh, 8rem) auto 0; padding: clamp(1.25rem, 5vw, 3rem); background: #f9f6ed; border: 1px solid #d7d0c0; border-radius: 1.2rem; }
 .mode-options { display: grid; gap: .75rem; margin-top: 1.35rem; }
-.game-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(12rem, 17rem); gap: clamp(1rem, 4vw, 3rem); align-items: start; margin-top: 2rem; }
+.game-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(17rem, 20rem); gap: clamp(1rem, 4vw, 3rem); align-items: start; margin-top: 2rem; }
 h1 { font-family: 'Songti TC', 'PMingLiU', Georgia, serif; font-size: clamp(2rem, 5vw, 3.8rem); margin: 0 0 1rem; }
 h2 { font-size: 1.05rem; margin: 0; }
 .game-hint { margin: -.5rem 0 0; color: #5d6456; }
-.side-panel { display: grid; gap: .75rem; }
-.player-card { display: flex; align-items: center; gap: .75rem; min-height: 4.75rem; padding: 1rem; background: #f9f6ed; border: 1px solid #d7d0c0; border-radius: .85rem; }
+.eyebrow { margin: 0 0 .35rem; color: #626957; font-size: .9rem; font-weight: 500; letter-spacing: .1em; }
+.play-area h1 { line-height: 1.12; }
+.board-caption {
+  display: flex;
+  justify-content: space-between;
+  margin: 1.25rem .5rem 0;
+  font-size: .85rem;
+  color: #555c4e;
+}
+.board-caption span:first-child::before { content: ''; display: inline-block; width: .55rem; height: .55rem; margin-right: .55rem; border-radius: 50%; background: #c85a40; }
+.side-panel { display: grid; gap: 1.6rem; padding-top: 3rem; }
+.match-title h2 { font-size: 1.8rem; }
+.players { background: #f9f6ed; border: 1px solid #d7d0c0; border-radius: 1.25rem; padding: .75rem; }
+.player-card {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  min-height: 5.5rem;
+  padding: .75rem;
+  border: 1px solid transparent;
+  border-radius: .85rem;
+}
+.player-card h3 { margin: 0; font-size: 1.1rem; }
+.player-card + .player-card { margin-top: .5rem; }
+.turn-badge {
+  margin-left: auto;
+  padding: .4rem .85rem;
+  border-radius: 2rem;
+  background: #282d24;
+  color: white;
+  font-weight: 650;
+  font-size: .8rem;
+  white-space: nowrap;
+}
+.match-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
 .player-card[aria-current="true"] { background: #f2e7d9; border-color: #ad8068; }
 .player-card p { font-size: .85rem; color: #5d6456; margin: .2rem 0 0; }
-.player-dot { width: 1.4rem; aspect-ratio: 1; border-radius: 50%; border: 1px solid #282d2444; }
+.player-card[aria-current="true"] p { color: #88402d; }
+.player-dot { flex: none; width: 2.25rem; aspect-ratio: 1; border-radius: 50%; border: 1px solid #282d2444; }
 .player-dot.first { background: #f27a5b; }
 .player-dot.second { background: #e6d2aa; }
 .landing-help { padding: .75rem 0; border-top: 1px solid #d7d0c0; }
@@ -248,5 +301,8 @@ h2 { font-size: 1.05rem; margin: 0; }
 .error { color: #88402d; }
 @media (max-width: 680px) {
   .game-layout { grid-template-columns: minmax(0, 1fr); }
+  .side-panel { padding-top: 0; gap: 1rem; }
+  .player-card { padding: .5rem; gap: .5rem; }
+  .turn-badge { padding-inline: .6rem; }
 }
 </style>
