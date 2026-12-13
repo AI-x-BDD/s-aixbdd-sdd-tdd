@@ -10,6 +10,12 @@ async function openLocalGame(page) {
   await page.getByRole('button', { name: '雙人對戰' }).click()
 }
 
+async function openLocalGameWithFirstMove(page) {
+  await openLocalGame(page)
+  await columnButton(page, 4).click()
+  await expect(player(page, '玩家 B').getByText('第 2 手')).toBeVisible()
+}
+
 test('FE-01 雙人完整對局並再玩', async ({ page }) => {
   // Arrange 準備
   await page.goto('/')
@@ -124,9 +130,7 @@ test('FE-02 選欄預覽並垂直落子', async ({ page }) => {
 
 test('FE-03 進行中重新開始', async ({ page }) => {
   // Arrange 準備
-  await openLocalGame(page)
-  await columnButton(page, 4).click()
-  await expect(player(page, '玩家 B').getByText('第 2 手')).toBeVisible()
+  await openLocalGameWithFirstMove(page)
 
   // Act 執行
   await page.getByRole('button', { name: '重新開始' }).click({ timeout: 5_000 })
@@ -139,9 +143,7 @@ test('FE-03 進行中重新開始', async ({ page }) => {
 
 test('FE-04 關頁後從選單重新進入', async ({ page, context }) => {
   // Arrange 準備
-  await openLocalGame(page)
-  await columnButton(page, 4).click()
-  await expect(player(page, '玩家 B').getByText('第 2 手')).toBeVisible()
+  await openLocalGameWithFirstMove(page)
   const url = page.url()
 
   // Act 執行
