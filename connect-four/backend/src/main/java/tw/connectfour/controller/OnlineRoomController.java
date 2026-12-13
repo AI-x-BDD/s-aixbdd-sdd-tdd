@@ -61,6 +61,14 @@ class OnlineRoomController {
                 .body(rooms.ready(authorization, roomId, request.operationId()));
     }
 
+    @PostMapping("/{roomId}/leave")
+    ResponseEntity<CommandResponse> leaveOnlineRoom(
+            @RequestHeader(value = "Authorization", required = false) String authorization,
+            @PathVariable UUID roomId, @RequestBody OperationRequest request) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(rooms.leave(authorization, roomId, request.operationId()));
+    }
+
     @PostMapping("/{roomId}/sync")
     ResponseEntity<RoomSnapshot> syncOnlineRoom(
             @RequestHeader(value = "Authorization", required = false) String authorization,

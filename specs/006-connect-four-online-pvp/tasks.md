@@ -530,7 +530,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
     - `testplan.md` → BE-20 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
     - `contracts/openapi.yaml` → `leaveOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
 
-- [ ] T080 [US2] /tdd 綠燈 BE-20 在 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 經 leaveOnlineRoom 釋出開局前的席位，清除準備狀態（POST /api/online/rooms/{roomId}/leave `leaveOnlineRoom`），依案例驗證綠燈（FR-007、US2 驗收情境 1）
+- [X] T080 [US2] /tdd 綠燈 BE-20 在 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 經 leaveOnlineRoom 釋出開局前的席位，清除準備狀態（POST /api/online/rooms/{roomId}/leave `leaveOnlineRoom`），依案例驗證綠燈（FR-007、US2 驗收情境 1）
   - **Must Read**
     - `testplan.md` → BE-20 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
     - `contracts/openapi.yaml` → `leaveOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意

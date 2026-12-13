@@ -169,6 +169,23 @@ public class OnlineRoomService {
         }
     }
 
+    public CommandResponse leave(String authorization, UUID roomId, UUID operationId) {
+        byte[] tokenHash = identify(authorization);
+        if (operationId == null) {
+            throw new Rejected(400, "INVALID_REQUEST", "請檢查操作識別值。");
+        }
+        try {
+            byte[] requestHash = hash(("leave_room:" + roomId).getBytes(StandardCharsets.UTF_8));
+            var left = store.leave(roomId, tokenHash, operationId, requestHash, clock.instant())
+                    .orElseThrow(this::roomNotFound);
+            return new CommandResponse(new Receipt(operationId, "leave_room", roomId, left.outcomeCode(), null), null);
+        } catch (OperationMismatch error) {
+            throw operationMismatch();
+        } catch (SQLException error) {
+            throw new IllegalStateException("無法離開房間", error);
+        }
+    }
+
     public RoomSnapshot sync(String authorization, UUID roomId) {
         byte[] tokenHash = identify(authorization);
         try {

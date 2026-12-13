@@ -602,4 +602,33 @@ public final class OnlineRoomStore {
             }
         }
     }
+
+    public Optional<ReceiptData> leave(UUID roomId, byte[] tokenHash, UUID operationId, byte[] requestHash,
+            Instant now) throws SQLException {
+        return write(connection -> {
+            var locked = lockedRoom(connection, roomId);
+            var prior = readReceipt(connection, tokenHash, operationId, requestHash);
+            if (prior.isPresent()) {
+                return prior;
+            }
+            var member = activeMemberId(connection, roomId, tokenHash);
+            if (locked.isEmpty() || member.isEmpty() || !locked.get().status().equals("waiting")) {
+                return Optional.empty();
+            }
+            try (var release = connection.prepareStatement("""
+                    UPDATE online_room_members SET active_seat = NULL, left_at = ?, ready = FALSE WHERE id = ?
+                    """);
+                    var reset = connection.prepareStatement("UPDATE online_room_members SET ready = FALSE WHERE room_id = ?")) {
+                release.setObject(1, LocalDateTime.ofInstant(now, ZoneOffset.UTC));
+                release.setString(2, member.get().toString());
+                release.executeUpdate();
+                reset.setString(1, roomId.toString());
+                reset.executeUpdate();
+            }
+            incrementRevision(connection, roomId);
+            var receipt = new ReceiptData("ROOM_LEFT", null);
+            saveReceipt(connection, tokenHash, operationId, requestHash, roomId, "leave_room", receipt, now);
+            return Optional.of(receipt);
+        });
+    }
 }
