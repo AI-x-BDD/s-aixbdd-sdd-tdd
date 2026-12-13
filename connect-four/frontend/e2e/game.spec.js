@@ -246,3 +246,25 @@ test('FE-06 機器人完整對局並再玩', async ({ page }) => {
   await expect(you.getByText('第 1 手')).toBeVisible()
   await expect(page.getByText('你獲勝', { exact: true })).toHaveCount(0)
 })
+
+test('FE-07 由機器人模式切到雙人', async ({ page }) => {
+  // Arrange 準備
+  await page.goto('/')
+  await page.getByRole('button', { name: '與機器人對戰' }).click()
+  await columnButton(page, 4).click()
+  await expect(player(page, '你').getByText('第 3 手')).toBeVisible()
+  await expect(emptyCells(page)).toHaveCount(40)
+  const previousUrl = page.url()
+
+  // Act 執行
+  await page.getByRole('button', { name: '選擇模式' }).click({ timeout: 5_000 })
+  await page.getByRole('button', { name: '雙人對戰' }).click()
+
+  // Assert 驗證
+  await expect(page.getByRole('heading', { name: '雙人對局' })).toBeVisible()
+  await expect(player(page, '玩家 A').getByText('第 1 手')).toBeVisible()
+  await expect(player(page, '玩家 B')).toBeVisible()
+  await expect(player(page, '機器人')).toHaveCount(0)
+  await expect(emptyCells(page)).toHaveCount(42)
+  await expect(page).toHaveURL(previousUrl)
+})
