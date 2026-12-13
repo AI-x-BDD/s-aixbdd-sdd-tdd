@@ -91,18 +91,26 @@ public class OnlineRoomService {
     }
 
     private byte[] identify(String authorization) {
-        if (authorization != null && authorization.startsWith("Bearer ") && authorization.length() == 50) {
-            try {
-                byte[] decoded = Base64.getUrlDecoder().decode(authorization.substring(7));
-                if (decoded.length == 32) {
-                    return MessageDigest.getInstance("SHA-256").digest(decoded);
-                }
-            } catch (IllegalArgumentException ignored) {
-                // 回覆缺少可用憑證。
-            } catch (NoSuchAlgorithmException error) {
-                throw new IllegalStateException(error);
-            }
+        if (authorization == null || !authorization.startsWith("Bearer ") || authorization.length() != 50) {
+            throw missingCredential();
         }
-        throw new Rejected(401, "MISSING_CREDENTIAL", "訪客憑證無效，請重新進入。");
+        byte[] decoded;
+        try {
+            decoded = Base64.getUrlDecoder().decode(authorization.substring(7));
+        } catch (IllegalArgumentException error) {
+            throw missingCredential();
+        }
+        if (decoded.length != 32) {
+            throw missingCredential();
+        }
+        try {
+            return MessageDigest.getInstance("SHA-256").digest(decoded);
+        } catch (NoSuchAlgorithmException error) {
+            throw new IllegalStateException(error);
+        }
+    }
+
+    private Rejected missingCredential() {
+        return new Rejected(401, "MISSING_CREDENTIAL", "訪客憑證無效，請重新進入。");
     }
 }

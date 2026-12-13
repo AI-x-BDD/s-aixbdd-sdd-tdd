@@ -157,7 +157,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
     - `research.md` → §3 — Why：依同房鎖與操作收據交易設計寫入
     - `research.md` → §2 — Why：依身分、REST 回覆或同步次序實作
 
-- [ ] T014 [US1] /tdd 重構 BE-01 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomErrorHandler.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/resources/application-online.properties` 的本案變更，維持所有測試通過（FR-001、US1 驗收情境 1）
+- [X] T014 [US1] /tdd 重構 BE-01 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomErrorHandler.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/resources/application-online.properties` 的本案變更，維持所有測試通過（FR-001、US1 驗收情境 1）
   - **Must Read**
     - `testplan.md` → BE-01 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
 
