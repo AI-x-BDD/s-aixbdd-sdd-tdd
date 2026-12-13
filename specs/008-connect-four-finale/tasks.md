@@ -77,7 +77,7 @@ description: "Task list for 終局提醒 implementation"
     - `testplan.md` → UNIT-01 — Why：依具體步驟和輸出驗證
     - `ui/plan.md` → §3.3、§4、§5 — Why：沿用操作與狀態文字
 
-- [ ] T004 [US1] /tdd 紅燈 FE-01 在 `connect-four/frontend/e2e/finale.spec.js` 驗證共用浮卡、勝方外框、連線亮圈和一次性終局短音，確認行為缺口（FR-001、FR-002、FR-003、SC-001、SC-002）
+- [X] T004 [US1] /tdd 紅燈 FE-01 在 `connect-four/frontend/e2e/finale.spec.js` 驗證共用浮卡、勝方外框、連線亮圈和一次性終局短音，確認行為缺口（FR-001、FR-002、FR-003、SC-001、SC-002）
   - **Must Read**
     - `testplan.md` → FE-01 — Why：依具體步驟和輸出驗證
     - `ui/plan.md` → §3.3、§4、§5 — Why：沿用操作與狀態文字

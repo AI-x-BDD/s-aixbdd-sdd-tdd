@@ -1,0 +1,114 @@
+import { expect, test } from '@playwright/test'
+import { listen } from './listen.js'
+
+const button = (page, name) => page.getByRole('button', { name, exact: true })
+const notice = page => page.getByRole('status', { name: '終局提示' })
+const rings = page => page.getByRole('gridcell').and(page.locator('[aria-description="致勝連線"]'))
+const badge = page => page.getByText('勝方', { exact: true })
+const column = (page, number) => button(page, `第 ${number} 欄`)
+
+async function enter(page, mode = '雙人對戰') {
+  await page.addInitScript(listen)
+  await page.goto('/')
+  await button(page, mode).click()
+  await page.getByRole('grid').waitFor()
+}
+
+async function play(page, sequence) {
+  for (const number of sequence) await column(page, number).click()
+}
+
+const vertical = [1, 2, 1, 2, 1, 2, 1]
+
+test('FE-01 一眼看懂結局：末手停穩、關閉及再玩', async ({ page }) => {
+  // Arrange
+  await enter(page)
+  await page.evaluate(() => {
+    const grid = document.querySelector('[role="grid"]')
+    window.noticeCount = 0
+    const observer = new MutationObserver(() => {
+      const card = document.querySelector('[aria-label="終局提示"]')
+      if (card && window.lastCard !== card) {
+        window.noticeCount++
+        window.lastCard = card
+        window.moving = grid.getAnimations({ subtree: true }).length
+      }
+    })
+    observer.observe(document.body, { subtree: true, childList: true })
+  })
+
+  // Act 1
+  await play(page, vertical)
+
+  // Assert 1
+  await expect(notice(page)).toContainText('玩家 A 贏了！', { timeout: 2000 })
+  const result = await page.evaluate(() => ({
+    count: window.noticeCount, moving: window.moving, notes: window.notes,
+    peak: window.outputPeak, focus: window.lastCard.contains(document.activeElement),
+  }))
+  expect(result.count).toBe(1)
+  expect(result.moving).toBe(0)
+  expect(result.focus).toBe(false)
+  expect(result.notes).toHaveLength(15)
+  expect(result.notes.at(-1).duration).toBeGreaterThan(.4)
+  expect(result.peak).toBeGreaterThan(.01)
+  const winner = page.getByRole('region', { name: '玩家 A', exact: true })
+  await expect(winner).toContainText('勝方')
+  await expect(winner).toHaveCSS('outline-width', '3px')
+  await expect(rings(page)).toHaveCount(4)
+
+  // Act 2
+  await page.keyboard.press('Escape')
+
+  // Assert 2
+  await expect(notice(page)).toHaveCount(0)
+  await expect(badge(page)).toHaveCount(1)
+  await expect(rings(page)).toHaveCount(4)
+  await expect(page.getByRole('region', { name: '對局結果' })).toContainText('玩家 A 獲勝')
+  await expect(page.getByRole('gridcell', { name: /玩家 [AB]$/ })).toHaveCount(7)
+
+  // Act 3
+  await button(page, '再玩一局').click()
+
+  // Assert 3
+  await expect(page.getByRole('gridcell', { name: /空位$/ })).toHaveCount(42)
+  await expect(notice(page)).toHaveCount(0)
+  await expect(rings(page)).toHaveCount(0)
+  await expect(badge(page)).toHaveCount(0)
+})
+
+for (const [sequence, title] of [[[4, 6, 5, 7], '你贏了！'], [[1, 1, 2, 2], '機器人獲勝！']]) {
+  test(`FE-01 一眼看懂結局：靜音及減少動態的${title}`, async ({ page }) => {
+    // Arrange
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await enter(page, '與機器人對戰')
+    await button(page, '靜音').click()
+
+    // Act 1
+    await play(page, sequence)
+
+    // Assert 1
+    await expect(notice(page)).toContainText(title, { timeout: 2000 })
+    await expect(rings(page)).toHaveCount(4)
+    await expect(badge(page)).toHaveCount(1)
+    expect(await notice(page).evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0)
+    expect(await page.evaluate(() => window.notes.length)).toBe(0)
+  })
+}
+
+test('FE-01 一眼看懂結局：和局沒有勝方', async ({ page }) => {
+  // Arrange
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await enter(page)
+
+  // Act 1
+  await play(page, [
+    6, 3, 3, 4, 5, 7, 1, 7, 7, 2, 2, 6, 5, 3, 5, 7, 7, 1, 7, 5, 2,
+    1, 5, 3, 6, 5, 1, 3, 2, 1, 1, 4, 6, 6, 6, 4, 3, 2, 4, 2, 4, 4,
+  ])
+
+  // Assert 1
+  await expect(notice(page)).toContainText('和局', { timeout: 2000 })
+  await expect(rings(page)).toHaveCount(0)
+  await expect(badge(page)).toHaveCount(0)
+})
