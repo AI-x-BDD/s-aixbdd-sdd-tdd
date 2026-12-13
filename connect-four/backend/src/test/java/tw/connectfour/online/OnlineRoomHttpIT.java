@@ -738,4 +738,32 @@ class OnlineRoomHttpIT {
         assertThat(move(started, pair.host(), 1, 4, UUID.randomUUID()).statusCode()).isEqualTo(200);
         return started;
     }
+
+    @Test
+    @DisplayName("BE-23 到期前返回原席並可繼續")
+    void returnBeforeDeadline() throws Exception {
+        // Arrange
+        var pair = withFirstMove().pair();
+        var original = sync(pair, pair.host());
+        for (int i = 0; i < 7; i++) {
+            environment.advance(Duration.ofSeconds(4));
+            sync(pair, pair.guest());
+        }
+        assertThat(sync(pair, pair.guest()).required("status").asText()).isEqualTo("paused");
+
+        // Act
+        environment.advance(Duration.ofMillis(1999));
+        var returned = sync(pair, pair.host());
+        var opponent = sync(pair, pair.guest());
+
+        // Assert
+        assertThat(returned.required("youMemberId")).isEqualTo(original.required("youMemberId"));
+        for (var room : List.of(returned, opponent)) {
+            assertThat(room.required("status").asText()).isEqualTo("playing");
+            assertThat(room.required("id")).isEqualTo(original.required("id"));
+            assertThat(room.required("members")).isEqualTo(original.required("members"));
+            assertThat(room.required("game")).isEqualTo(original.required("game"));
+            assertThat(room.at("/game/currentMemberId")).isEqualTo(pair.room().at("/members/1/id"));
+        }
+    }
 }
