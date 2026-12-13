@@ -39,4 +39,20 @@ class OnlineRoomTest {
             assertThat(state.game().board()).isDeepEqualTo(new String[6][7]);
         }
     }
+
+    @Test
+    @DisplayName("DO-02 線上房間用可控制時鐘裁定雙方逾時")
+    void lateCheckInCannotWin() throws Exception {
+        // Arrange
+        var room = emptyGame();
+
+        // Act
+        var state = room.checkIn(host.id(), START, START, START.plusSeconds(30));
+
+        // Assert
+        assertThat(state.game().result()).isEqualTo("voided");
+        assertThat(state.game().winnerMemberId()).isNull();
+        assertThat(state.game().moveCount()).isZero();
+        assertThat(state.game().board()).isDeepEqualTo(new String[6][7]);
+    }
 }
