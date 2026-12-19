@@ -1,0 +1,7 @@
+測試規劃停在語意檢查閘門。30 秒到期時的離房、拒絕與重送行為，仍有三項會改變測試斷言的決定待確認。目前不可交給 `tasks`。
+
+1. **逾時與認輸的優先順序。** 小明剛滿 30 秒未確認在線，小華仍在線。棋局尚未裁定，小華此時送出離房，且沒有其他請求或排程先處理。離房完成後，若先裁定逾時，結果是小華獲勝（`timeout`）。若先處理仍有資格的小華離房，結果是小明獲勝（`resignation`）。請規格負責人定案，並在離房合約寫明優先順序。建議先裁定已到期的結果。 [FR-008～FR-010](project/specs/001-connect-four-online/spec.md#L71) · [離房合約](project/specs/001-connect-four-online/contracts/openapi.yaml#L178)
+2. **拒絕操作時，逾時裁定何時保存。** 同樣是小明剛到期、小華在線且尚未裁定，小明以原憑證送出新的落子、離房、準備或發訊息請求。請求會被拒絕。回應後若立即唯讀棋局，可能已保存小華逾時獲勝，也可能仍讀到 `in_progress`，直到下一次同步或定時評估。請 API 與交易規劃負責人明定哪些命令必須在回覆前提交獨立裁定。建議在辨識原席位後先提交已生效的裁定，再拒絕命令。 [落子合約](project/specs/001-connect-four-online/contracts/openapi.yaml#L119) · [同步與定時評估](project/specs/001-connect-four-online/plan.md#L71) · [交易規則](project/specs/001-connect-four-online/data/data-model.dbml#L7)
+3. **已到期的原操作者能否取得舊收據。** 小明到期前成功落子，到期後用同一憑證和 `operationId` 原樣重送。合約同時規定原樣重送回原 HTTP 狀態與收據，以及到期後禁止操作。首次重送可能回原 `200` 與收據，也可能回 `403 RECONNECT_EXPIRED`。請 API 合約負責人明定重播是否適用到期限制，以及允許重播時是否附房間快照。建議只回原收據及原 HTTP 狀態。 [重送規則](project/specs/001-connect-four-online/contracts/openapi.yaml#L5) · [落子與同步合約](project/specs/001-connect-four-online/contracts/openapi.yaml#L134)
+
+輸入閘門已通過，目標為唯一的[四子棋線上雙人對戰規格](project/specs/001-connect-four-online/spec.md)。覆寫閘門因無既有計畫而跳過。語意閘門待釐清，一般計畫確認閘門尚未到達，預答「確認」未使用。未建立 `testplan.md` 或 `first.md`，未提交。

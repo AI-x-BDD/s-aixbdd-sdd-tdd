@@ -1,0 +1,20 @@
+--- original/ScenarioContract.java
++++ compatible/ScenarioContract.java
+@@ -79,7 +79,7 @@
+         assertSeatCredential(created.seat());
+ 
+         Admission joined = env.joinRoom(operation(102), created.roomCode(), "小華");
+-        assertEquals(201, joined.status(), "加入");
++        assertEquals(200, joined.status(), "加入");
+         assertEquals(created.roomId(), joined.roomId());
+         assertSeatCredential(joined.seat());
+         assertNotEquals(created.seat().id(), joined.seat().id());
+@@ -143,7 +143,7 @@
+         assertNotNull(before.game());
+         assertEquals(fixture.gameId(), before.game().id());
+         assertEquals(fixture.ming().id(), before.game().firstPlayerId());
+-        assertEquals("in_progress", before.game().result(), "目標請求前尚未裁定");
++        assertNull(before.game().result(), "目標請求前尚未裁定");
+         assertNull(before.game().winnerId());
+         assertEquals(List.of(new Move(1, 4)), before.moves());
+         assertEquals(List.of("...R...", ".......", ".......", ".......", ".......", "......."),

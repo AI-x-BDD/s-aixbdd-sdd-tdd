@@ -1,0 +1,27 @@
+5a8f0c1-control.log
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.853 s -- in tw.connectfour.online.OnlineRoomHttpIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+5a8f0c1.log
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.777 s -- in tw.connectfour.online.OnlineRoomHttpIT
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+863461a-control.log
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 8.777 s <<< FAILURE! -- in tw.connectfour.online.OnlineRoomHttpIT
+expected: "timeout"
+but was: null
+at tw.connectfour.online.OnlineRoomHttpIT.winningMoveAndTimeoutKeepFirstResult(OnlineRoomHttpIT.java:920)
+expected: "timeout"
+but was: null
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+863461a.log
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.966 s -- in tw.connectfour.online.OnlineRoomHttpIT
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+863461a 0
+5a8f0c1 0
+863461a control 1
+5a8f0c1 control 0
+863461a 0
+5a8f0c1 0

@@ -1,0 +1,626 @@
+openapi: 3.1.0
+info:
+  title: 四子棋線上雙人對戰
+  version: 0.1.0
+  description: |
+    B1 至 B5 的 REST JSON 合約。前景頁面對同房單飛輪詢，間隔至多 500 ms。
+    同房可見狀態變更時 revision 嚴格遞增。前端忽略低於已採用 revision 的同房快照，切房後也忽略原房晚到回應（FR-004、NFR-001）。
+    線上寫入格式有效且身分可辨識時，以 Bearer 身分及 operationId 去重。重送同種操作、目標及正規化輸入，取原回執與原 HTTP 結果，
+    不重做原操作或刷新在線。已接受的重送可另外取得仍有權存取的最新快照。若已離席，room 為 null。
+    同一身分使用原 operationId 改目標、操作種類或內容回 409 OPERATION_MISMATCH。
+    新的合法身分操作依同房交易鎖定並讀取狀態。有需要結算的期限先定案，再判斷操作資格。
+    業務拒絕不寫入所請求的動作。當時已到期的裁定屬獨立期限效果，可先提交，終局只定案一次（FR-010、FR-016）。
+servers:
+  - url: http://127.0.0.1:8193
+    description: 本機開發後端
+  - url: http://127.0.0.1:8194
+    description: 隔離驗收後端
+tags:
+  - name: B1 建房、加入、準備與離開 API
+  - name: B2 合法落子與裁定 API
+  - name: B3 在線確認、恢復與認輸 API
+  - name: B4 房內訊息 API
+  - name: B5 原有兩模式的棋局 API
+security:
+  - RoomBearer: []
+paths:
+  /api/online/rooms:
+    post:
+      operationId: createRoom
+      tags: [B1 建房、加入、準備與離開 API]
+      summary: 建立房間
+      description: FR-001 依暱稱建立等候房、紅席及系統房碼。沿用身分、操作識別與輸入重試時回原建房結果（FR-015、FR-016）。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateRoomRequest'
+      responses:
+        '201':
+          description: 已建立房及紅席，或相同建房操作的原回執。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/online/rooms/join:
+    post:
+      operationId: joinRoom
+      tags: [B1 建房、加入、準備與離開 API]
+      summary: 依房碼加入
+      description: |
+        FR-001、FR-002 新訪客在等候房取得空席，房不存在或已關閉回 404 ROOM_NOT_FOUND，無空席回 409 ROOM_FULL。
+        並行爭同一空席只成功一人。已在同一等候房的身分不增加席位，重試回原結果。
+        房碼不具身分效力。已開始的房不能取得他人席位，原玩家經 syncRoom 恢復（FR-011、FR-016）。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JoinRoomRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/AcceptedCommand'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/RoomNotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/online/rooms/{roomId}/ready:
+    parameters:
+      - $ref: '#/components/parameters/RoomId'
+    post:
+      operationId: readyRoom
+      tags: [B1 建房、加入、準備與離開 API]
+      summary: 設定本人已準備
+      description: |
+        FR-003 只有有權的房內身分可設自己的 ready。兩席皆已準備時在同一次確認建立空局，固定伺服器隨機選出的先手。
+        本人已準備時即使換 operationId 仍回成功且不改 revision。相同操作重試回原回執。
+        已開局且仍有操作權的原席重複準備可讀同一局，不改動對局（FR-015、FR-016、SC-001）。
+      requestBody:
+        $ref: '#/components/requestBodies/RoomCommand'
+      responses:
+        '200':
+          $ref: '#/components/responses/AcceptedCommand'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/online/rooms/{roomId}/moves:
+    parameters:
+      - $ref: '#/components/parameters/RoomId'
+    post:
+      operationId: playMove
+      tags: [B2 合法落子與裁定 API]
+      summary: 落一子
+      description: |
+        FR-004、FR-005 以 roomId、原頁身分、gameId、輸入前在畫面看到的已確認手數 turn 驗證當前回合，欄位 columnNumber 為 0 至 6。
+        暫停回 GAME_PAUSED，終局回 GAME_FINISHED，無法對應當前局回 GAME_MISMATCH。
+        超範圍回 COLUMN_OUT_OF_RANGE，手數過時回 TURN_MISMATCH，錯誤玩家回 NOT_YOUR_TURN，滿欄回 COLUMN_FULL。
+        拒絕落子不接受新棋，也不改變手數。合法落子依重力，橫、直、任一斜向連四即勝，
+        最末一格連四優先，否則滿盤才判和。成功回傳新棋盤和回合或唯一終局（FR-006）。
+        同一操作的並發或重送只增一棋並換手一次。不同操作識別競爭同一手只確認一次（FR-016、SC-003）。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlayMoveRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/AcceptedCommand'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/online/rooms/{roomId}/leave:
+    parameters:
+      - $ref: '#/components/parameters/RoomId'
+    post:
+      operationId: leaveRoom
+      tags: [B1 建房、加入、準備與離開 API]
+      summary: 釋出座位或認輸
+      description: |
+        FR-007 等候房釋出本人席位。尚有另一人時清除其準備，房碼仍可加入。最後一人離開時關房並使房碼失效。
+        FR-008 進行中或暫停的對局，仍有資格的玩家主動離開即認輸，保留盤面並確定對手為勝方。
+        已依法定案的終局不改寫。操作重送回相同回執，離席後不再提供受保護快照（FR-015、FR-016）。
+      requestBody:
+        $ref: '#/components/requestBodies/RoomCommand'
+      responses:
+        '200':
+          description: 已確認離開的回執，或原操作的回執。離席方的 room 為 null。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/online/rooms/{roomId}/sync:
+    parameters:
+      - $ref: '#/components/parameters/RoomId'
+    post:
+      operationId: syncRoom
+      tags: [B3 在線確認、恢復與認輸 API]
+      summary: 確認在線並取得房間快照
+      description: |
+        FR-009 距最後確認滿 5 秒即暫停，拒絕對局中落子。距上次確認未滿 30 秒者以原身分返回後更新自己的確認時間。
+        FR-010 在刷新前按原時間順序結算已到期事件。第一人期限屆滿時若對手當時在線，對手勝；
+        若對手當時仍在重連期限但暫時離線，等其回來即勝或其期限到期即作廢。同時到期則作廢。
+        即使服務啟動時已跨過兩個期限，也按期限當時的資格裁定。先前已確定的終局不可改寫。
+        持原身分但已到期者仍可見原已確定或待確定的房況，其 presence 為 expired，不續期、不恢復落子資格。
+        重新整理或重啟後仍讀同房、本人原席、盤面、回合、結果和訊息（FR-011、FR-015、SC-004）。
+        房外身分回 403 ROOM_ACCESS_DENIED，不回傳任何快照或聊天（FR-013）。只更新最後確認時刻且可見狀態未變時保留 revision。
+        認輸由 leaveRoom 辦理（FR-008）。此 POST 有在線更新及期限結算副作用。
+      responses:
+        '200':
+          description: 同房相同已提交版本的完整快照。裁定和在線變化以這次請求結算時刻為準。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomSnapshot'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/online/rooms/{roomId}/messages:
+    parameters:
+      - $ref: '#/components/parameters/RoomId'
+    post:
+      operationId: sendMessage
+      tags: [B4 房內訊息 API]
+      summary: 追加純文字訊息
+      description: |
+        FR-012、FR-014 不解譯或更動 body，保存作者，按房間內遞增 sequenceNumber 提供相同順序。
+        傳訊本身不改棋盤、手數、回合及裁定。純空白或逾 100 個 Unicode 碼點回 400，不新增訊息（FR-013）。
+        房外身分、已離席或重連已到期者不能傳訊。相同操作只追加一次且回原序號（FR-015、FR-016、SC-005）。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendMessageRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/AcceptedCommand'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    get:
+      operationId: listMessages
+      tags: [B4 房內訊息 API]
+      summary: 讀取以房內序號排列的純文字訊息
+      description: |
+        FR-012、FR-014 只向該房仍有席位的身分回訊息，按 sequenceNumber 遞增，快照內的 messages 採同順序。
+        房外身分不得觀察任何訊息，回 403 ROOM_ACCESS_DENIED（FR-013、SC-005）。
+        這個讀取不刷新在線、不改寫棋局或另行評估期限。
+      responses:
+        '200':
+          description: 房內訊息，空清單表示房內無訊息。
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Message'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/local/games:
+    post:
+      operationId: createLocalGame
+      tags: [B5 原有兩模式的棋局 API]
+      security: []
+      summary: 建立同機雙人或人機局
+      description: FR-017 依玩家所選模式回空盤。原模式操作與線上房間服務及 MySQL 無關。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateLocalGameRequest'
+      responses:
+        '201':
+          description: 原模式空局及第一個當前玩家。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LocalGameSnapshot'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /api/local/games/{gameId}/moves:
+    parameters:
+      - name: gameId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      operationId: playLocalMove
+      tags: [B5 原有兩模式的棋局 API]
+      security: []
+      summary: 在原有模式落子
+      description: |
+        FR-017 同機模式每次交替落一子。人機模式每次從人類落子開始，若人類一手尚未終局，
+        伺服器作一個機器人合法回合並回傳兩手後盤面。人類已判勝或和時立即結束。
+        落子沿用棋盤重力、輪流、連四與和局規則。已結束後拒絕，且不使用線上房間服務。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LocalPlayRequest'
+      responses:
+        '200':
+          description: 原模式此次操作後的棋局。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LocalGameSnapshot'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/GameNotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+components:
+  securitySchemes:
+    RoomBearer:
+      type: http
+      scheme: bearer
+      description: 原頁本地產生 32 個密碼學安全隨機位元組，無填補字元的 base64url 編碼共 43 個字元，保存在 sessionStorage。首次請求建房或加入時即綁定該身分。房碼及席位識別均不作憑證。
+  parameters:
+    RoomId:
+      name: roomId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  requestBodies:
+    RoomCommand:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/RoomCommandRequest'
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          enum: [INVALID_REQUEST, INVALID_NICKNAME, INVALID_CODE, COLUMN_OUT_OF_RANGE, MESSAGE_BLANK, MESSAGE_TOO_LONG, UNAUTHENTICATED, ROOM_ACCESS_DENIED, ROOM_NOT_FOUND, GAME_NOT_FOUND, ROOM_FULL, ROOM_NOT_JOINABLE, OPERATION_MISMATCH, GAME_MISMATCH, NOT_YOUR_TURN, TURN_MISMATCH, COLUMN_FULL, GAME_PAUSED, GAME_FINISHED, RECONNECT_EXPIRED]
+        message:
+          type: string
+          description: 繁體中文錯誤說明。
+    RoomCommandRequest:
+      type: object
+      required: [operationId]
+      properties:
+        operationId:
+          type: string
+          format: uuid
+    CreateRoomRequest:
+      allOf:
+        - $ref: '#/components/schemas/RoomCommandRequest'
+        - type: object
+          required: [nickname]
+          properties:
+            nickname:
+              type: string
+              minLength: 1
+              description: 去除兩端空白後須含非空白字元。
+    JoinRoomRequest:
+      allOf:
+        - $ref: '#/components/schemas/CreateRoomRequest'
+        - type: object
+          required: [code]
+          properties:
+            code:
+              type: string
+              minLength: 1
+              maxLength: 16
+              description: 房碼的正規化值以建立房間回傳的 code 為準。輸入去除兩端空白並轉大寫。
+    PlayMoveRequest:
+      allOf:
+        - $ref: '#/components/schemas/RoomCommandRequest'
+        - type: object
+          required: [gameId, turn, columnNumber]
+          properties:
+            gameId:
+              type: string
+              format: uuid
+            turn:
+              type: integer
+              minimum: 0
+              maximum: 42
+              description: 本次操作前已確認手數。首手使用 0。
+            columnNumber:
+              $ref: '#/components/schemas/ColumnNumber'
+    SendMessageRequest:
+      allOf:
+        - $ref: '#/components/schemas/RoomCommandRequest'
+        - type: object
+          required: [body]
+          properties:
+            body:
+              type: string
+              minLength: 1
+              maxLength: 100
+              description: Unicode 碼點計長度。空白檢查使用 Unicode White_Space，僅空白即拒絕，其他內容逐字保存。
+    ColumnNumber:
+      type: integer
+      minimum: 0
+      maximum: 6
+      description: 由左到右，以 0 開始。畫面欄號使用 1 至 7。
+    Board:
+      type: array
+      minItems: 6
+      maxItems: 6
+      description: 6 列 × 7 欄。第一列在最上，最後一列在最下。
+      items:
+        type: array
+        minItems: 7
+        maxItems: 7
+        items:
+          enum: [null, red, yellow]
+    RoomSnapshot:
+      type: object
+      required: [id, code, revision, status, youMemberId, members, game, messages]
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 16
+        revision:
+          type: integer
+          format: int64
+          minimum: 0
+        status:
+          enum: [lobby, playing, paused, finished, closed]
+        youMemberId:
+          type: string
+          format: uuid
+        members:
+          type: array
+          maxItems: 2
+          items:
+            $ref: '#/components/schemas/Member'
+        game:
+          oneOf:
+            - $ref: '#/components/schemas/OnlineGameSnapshot'
+            - type: 'null'
+        messages:
+          type: array
+          description: 房內訊息，按 sequenceNumber 遞增。
+          items:
+            $ref: '#/components/schemas/Message'
+    Member:
+      type: object
+      required: [id, nickname, activeSeat, ready, presence]
+      properties:
+        id:
+          type: string
+          format: uuid
+        nickname:
+          type: string
+        activeSeat:
+          enum: [red, yellow]
+        ready:
+          type: boolean
+        presence:
+          enum: [online, temporarily_offline, expired]
+          description: 從已確認時間與期限得出的可見狀態。
+    OnlineGameSnapshot:
+      type: object
+      required: [id, firstMemberId, board, turn, currentMemberId, result, winnerMemberId]
+      properties:
+        id:
+          type: string
+          format: uuid
+        firstMemberId:
+          type: string
+          format: uuid
+        board:
+          $ref: '#/components/schemas/Board'
+        turn:
+          type: integer
+          minimum: 0
+          maximum: 42
+          description: 已確認手數。
+        currentMemberId:
+          type: [string, 'null']
+          format: uuid
+          description: 對局中的輪次。暫停仍保留同一輪次，前端依房間 status 停用所有欄。終局為 null。
+        result:
+          enum: [unresolved, four_in_row, draw, resignation, timeout, void]
+        winnerMemberId:
+          type: [string, 'null']
+          format: uuid
+          description: 連四、認輸、逾時勝有勝方，其餘為 null。
+    Message:
+      type: object
+      required: [sequenceNumber, memberId, nickname, body]
+      properties:
+        sequenceNumber:
+          type: integer
+          format: int64
+          minimum: 1
+        memberId:
+          type: string
+          format: uuid
+        nickname:
+          type: string
+        body:
+          type: string
+          maxLength: 100
+          description: 原始純文字。
+    ConfirmedMove:
+      type: object
+      required: [turnNumber, columnNumber]
+      properties:
+        turnNumber:
+          type: integer
+          minimum: 1
+          maximum: 42
+          description: 落子成功後確認的第幾手。
+        columnNumber:
+          $ref: '#/components/schemas/ColumnNumber'
+    Receipt:
+      type: object
+      required: [operationId, kind, state, roomId, memberId, gameId, move, sequenceNumber, result, winnerMemberId]
+      description: 此操作初次接受時的固定結果。與操作無關的結果欄使用 null。拒絕重送以同 HTTP 錯誤表達。
+      properties:
+        operationId:
+          type: string
+          format: uuid
+        kind:
+          enum: [create, join, ready, play, leave, chat]
+        state:
+          const: accepted
+        roomId:
+          type: string
+          format: uuid
+        memberId:
+          type: string
+          format: uuid
+        gameId:
+          type: [string, 'null']
+          format: uuid
+        move:
+          oneOf:
+            - $ref: '#/components/schemas/ConfirmedMove'
+            - type: 'null'
+        sequenceNumber:
+          type: [integer, 'null']
+          format: int64
+          minimum: 1
+        result:
+          enum: [null, unresolved, four_in_row, draw, resignation, timeout, void]
+        winnerMemberId:
+          type: [string, 'null']
+          format: uuid
+    CommandResponse:
+      type: object
+      required: [receipt, room]
+      properties:
+        receipt:
+          $ref: '#/components/schemas/Receipt'
+        room:
+          oneOf:
+            - $ref: '#/components/schemas/RoomSnapshot'
+            - type: 'null'
+    CreateLocalGameRequest:
+      type: object
+      required: [mode]
+      properties:
+        mode:
+          enum: [local_two_player, human_vs_bot]
+    LocalPlayRequest:
+      type: object
+      required: [columnNumber]
+      properties:
+        columnNumber:
+          $ref: '#/components/schemas/ColumnNumber'
+    LocalGameSnapshot:
+      type: object
+      required: [id, mode, board, turn, currentSeat, result, winnerSeat]
+      properties:
+        id:
+          type: string
+          format: uuid
+        mode:
+          enum: [local_two_player, human_vs_bot]
+        board:
+          $ref: '#/components/schemas/Board'
+        turn:
+          type: integer
+          minimum: 0
+          maximum: 42
+        currentSeat:
+          enum: [null, red, yellow]
+          description: 終局為 null。人機模式紅方為人類。
+        result:
+          enum: [unresolved, four_in_row, draw]
+        winnerSeat:
+          enum: [null, red, yellow]
+  responses:
+    AcceptedCommand:
+      description: 已確認操作的固定回執。room 是回應中可取得的最新已提交快照。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CommandResponse'
+    BadRequest:
+      description: 明確指出哪個輸入欄位無效。純空白訊息回 MESSAGE_BLANK，超長回 MESSAGE_TOO_LONG，欄位越界回 COLUMN_OUT_OF_RANGE。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: 缺少 Bearer 憑證或憑證格式無效，回 UNAUTHENTICATED。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: 此身分無這個房間的操作權，回 ROOM_ACCESS_DENIED，逾期者嘗試寫入回 RECONNECT_EXPIRED。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Conflict:
+      description: 請求與當前房況、操作識別或回合衝突，依 operation 所列原因回傳可辨認錯誤碼。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    RoomNotFound:
+      description: 房碼不存在或已失效，回 ROOM_NOT_FOUND。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    GameNotFound:
+      description: 原模式棋局不存在，回 GAME_NOT_FOUND。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

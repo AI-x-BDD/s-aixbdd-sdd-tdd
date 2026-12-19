@@ -1,0 +1,22 @@
+    @Test
+    void observeReturningCaller() throws Exception {
+        // Arrange
+        var started = startPair();
+        var pair = started.pair();
+        playPrefix(started, "1,2,1,2,1,2,1".split(","));
+        environment.advance(Duration.ofSeconds(29));
+        sync(pair, pair.guest());
+        var store = new OnlineRoomStore(environment::connect);
+        var room = UUID.fromString(pair.room().required("id").asText());
+        // Act
+        environment.advance(Duration.ofSeconds(1));
+        var reply = move(started, pair.host(), 7, 1, UUID.randomUUID());
+        var saved = store.savedGame(room).orElseThrow();
+        // Assert
+        assertThat(reply.statusCode()).isEqualTo(409);
+        assertThat(saved.result()).isEqualTo("timeout");
+        assertThat(saved.winner().toString()).isEqualTo(pair.room().at("/members/1/id").asText());
+        assertThat(store.moves(saved.id())).hasSize(6);
+        assertThat(JSON.readTree(reply.body()).required("code").asText()).isEqualTo("GAME_UNAVAILABLE");
+        assertThat(store.members(room).get(0).lastSeenAt()).isEqualTo(java.time.Instant.parse("2026-12-13T00:00:00Z"));
+    }

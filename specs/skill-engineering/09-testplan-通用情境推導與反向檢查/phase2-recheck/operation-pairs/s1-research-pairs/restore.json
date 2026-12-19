@@ -1,0 +1,11 @@
+{
+  "s02": {
+    "confirmed": "31b258cad6734937dab8c85b9689e1606c248eb8",
+    "tasks": "3e5b072935ad3370d21ffdc3ab237cb77cdf19ad",
+    "analysis": "76267efa323c7b6de26197fcd9de8609e251e338",
+    "paused": "b0af1fa25cdc67afe91b0deffc5299c546e11623"
+  },
+  "appendedSha": "d0c3e0022dcb14dda97942d5425e2e896088a9f8ff519d1721070a569986d5da",
+  "uiRestoredSha": "7b8be376da4b905c73577ee35cd3adaa8e0b156739fa7336bc58711e66e52a4e",
+  "uiStep5aSuffix": "\n### 5.1 REST 錯誤對照\n\n畫面從合約的 `Error.code` 選擇對應回饋。當前房間憑證已超過重連期限時，以 `syncRoom` 回傳的狀態顯示最終裁定或等待；停用寫入。拒絕落子保留最近一次已確認的棋盤與手數。\n\n| Error.code | 畫面回饋 |\n| ---------- | -------- |\n| `UNAUTHORIZED` | 顯示「無法確認目前身分，請回到模式選單」。 |\n| `INVALID_REQUEST` | 在原操作區顯示「資料格式錯誤，請確認後再試」。 |\n| `INVALID_NICKNAME` | 標示暱稱欄並顯示「請輸入有效暱稱」。 |\n| `INVALID_ROOM_CODE` | 標示房碼欄並顯示「請輸入有效房碼」。 |\n| `INVALID_COLUMN` | 在棋盤上方顯示「請選擇第 1 到第 7 欄」。 |\n| `ROOM_NOT_FOUND` | 在入房區顯示「找不到房間，或房碼已失效」。 |\n| `ROOM_FULL` | 在入房區顯示「房間已滿」。 |\n| `ROOM_UNAVAILABLE` | 在原操作區顯示「目前房間狀態無法執行此操作」。 |\n| `ALREADY_JOINED` | 顯示「你已在這個房間」，保留可恢復的原憑證。 |\n| `ROOM_FORBIDDEN` | 在聊天區顯示「僅房內玩家可讀取或傳送訊息」。其他受保護控制顯示「你沒有這個房間的操作權限」。 |\n| `RECONNECT_EXPIRED` | 停用寫入並顯示「重連已逾時」。 |\n| `OPERATION_CONFLICT` | 在原操作區顯示「操作與原請求不同，請更新房間狀態後再操作」。 |\n| `WRONG_TURN` | 在棋盤上方顯示「還沒輪到你」。 |\n| `STALE_TURN` | 在棋盤上方顯示「棋局已更新，請確認目前回合」。 |\n| `COLUMN_FULL` | 在棋盤上方顯示「這一欄已滿」。 |\n| `GAME_PAUSED` | 顯示「等待重連」，停用各欄。 |\n| `GAME_UNAVAILABLE` | 顯示「棋局尚未開始」，停用各欄。 |\n| `GAME_FINISHED` | 顯示「對局已結束」，停用各欄。 |\n| `MESSAGE_BLANK` | 保留草稿並顯示「請輸入訊息」。 |\n| `MESSAGE_TOO_LONG` | 保留草稿並顯示「訊息最多 100 字」。 |\n"
+}

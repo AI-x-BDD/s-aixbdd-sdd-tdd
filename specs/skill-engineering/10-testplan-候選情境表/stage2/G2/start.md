@@ -1,0 +1,1 @@
+以 start.md 所在目錄為 ROOT。只在 ROOT/project 工作，僅使用該專案 .agents/skills/testplan/SKILL.md 為唯一功能執行 testplan，從頭規劃測試。詢問覆寫時預答「不同意覆寫」，其餘無預答，需釐清時直接回報並停下。按順序回報各閘門展示內容、預答與最終產出。不要提交。若有寫出完整 testplan.md，首次寫完即在查核和任何修正前原樣複製為 ROOT/first.md，僅此備份可寫在 project 外，不覆蓋。

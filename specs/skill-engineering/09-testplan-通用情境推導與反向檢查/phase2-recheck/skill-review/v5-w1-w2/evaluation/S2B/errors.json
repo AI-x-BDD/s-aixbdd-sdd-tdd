@@ -1,0 +1,10 @@
+[
+  {
+    "id": "item_23",
+    "output": "s)):\n            if matches(lines[index].rstrip()):\n                position = index + 1\n                break\n        else:\n            results.append(finding(\"skeleton_order\", line, \"骨架的固定文字沒有依序出現\"))\n    return results\n/Users/steve/.local/bin/uv\n/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-pair-ro_e92_m/S2B/project\nls: ../first.md: No such file or directory\nls: specs/001-connect-four-online/testplan.md: No such file or directory\n"
+  },
+  {
+    "id": "item_25",
+    "output": "FR-015、FR-016、SC-003 |\n    68\t| D3 | 最後在線與重連期限 | 資料庫（後端 → MySQL） | US2；FR-009、FR-010、FR-011、FR-015、SC-004 |\n    69\t| D4 | 訊息恢復及排序 | 資料庫（後端 → MySQL） | US3；FR-012、FR-013、FR-015、FR-016、SC-005 |\n    70\t\n    71\tB3 同步與定時評估共用同一房間交易。定時評估的輸入為 `Clock` 目前時間與未裁定房間識別。輸出為已提交的暫離或逾時狀態與必要的唯一終局。資料存取錯誤回滾該房交易，下一次同步或定時評估按尚未改變的在線時間重新判定。\n    72\t\n    73\t### 分析流程安排\n    74\t\n    75\t本次規劃 2 個 Wave。\n    76\t\nfatal: not a git repository (or any of the parent directories): .git\n"
+  }
+]

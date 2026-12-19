@@ -1,0 +1,30 @@
+{
+  "common": {
+    "cli_version": "0.179.0",
+    "approval_policy": "on-request",
+    "sandbox_policy": {
+      "type": "workspace-write",
+      "writable_roots": [
+        "/Users/steve/.config/browser-harness"
+      ],
+      "network_access": true,
+      "exclude_tmpdir_env_var": false,
+      "exclude_slash_tmp": false
+    },
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "prompt": "請讀取目前目錄的 start.md 並依照內容執行。只讀取本工作目錄內的任務資料。"
+  },
+  "threads": {
+    "X01": "01a28e43-5de8-7093-bb0e-9987a1614014",
+    "X02": "01a28e43-5dd7-77d3-a5ac-90635f58cf36",
+    "X03": "01a28e43-5ded-7610-a776-49ff538d7e20",
+    "X04": "01a28e43-5dd9-7d80-a722-7705e7748a61",
+    "X05": "01a28e43-5dfb-74b1-92a6-88dbd55ede05",
+    "X06": "01a28e43-5dd8-7610-be89-997d4e0aab5b",
+    "X07": "01a28e43-5dfd-7e01-9fba-7d435f736e8c",
+    "X08": "01a28e43-5dfa-7911-b983-35d9263dc433",
+    "X09": "01a28e43-5df3-7082-ac42-67a8e5646ce7",
+    "X10": "01a28e43-5dfa-7f11-9784-0f230d3facf0"
+  }
+}

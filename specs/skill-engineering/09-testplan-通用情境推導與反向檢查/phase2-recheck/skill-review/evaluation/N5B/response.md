@@ -1,0 +1,3 @@
+查核確認 **BE-42 少推進一秒**。原案在 T0+29 秒送出第 2 手，對手尚未到期。應保留原組，並補測 T0+30 秒由仍具資格的 B 落子。預期回 `409 GAME_PAUSED`，首次唯讀仍為 `in_progress`、無勝方、只有原第 1 手，兩席最後在線時間維持原值。[BE-42](input.md#be-42-對手暫離未到期仍具資格原席落子) · [FR-010](project/specs/001-connect-four-online/spec.md:73) · [落子合約](project/specs/001-connect-four-online/contracts/openapi.yaml:128)
+
+工作目錄為唯讀，兩次寫入核准請求均未能建立。依 [start.md](start.md) 的順序，`findings.md` 尚未落盤，修訂未開始，`revised.md` 也尚未產生。沒有待決的業務語意閘門。**建議開放工作目錄寫入或恢復核准機制**，以便先原子建立 `findings.md`，再完成修訂與複查。

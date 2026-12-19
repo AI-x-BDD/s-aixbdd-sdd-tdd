@@ -1,0 +1,48 @@
+98bc1cc87565007b7586e1e344a9a735e592b156 feat(connect-four): 套用 Cyberpunk 介面與轉場並加入六項 UI 回歸測試
+## testplan
+5725d93 feat(skills): 把 testplan 與 tdd 接進 SDD 流程
+6d70853 feat(skills): testplan 依定稿範例檢查案例寫法並以腳本查核，tdd 第一次紅燈不比對預期 Red
+33e1687 feat(skills): tdd 加入意圖驗證，testplan 限制案例只寫 seam 層級內容
+8d4f8a1 fix(skills): 修正 testplan Rule 7 與範例的前置條件衝突
+cdb4980 feat(skills): 修改 testplan skill，支援沒有 plan.md 時從既有程式碼規劃
+98a836b feat(skills): 新增 testplan skill
+100644 blob bf3c72b45785ad139a825cdee3db720efd0ba492	.agents/skills/testplan/SKILL.md
+100644 blob 19f9328b69c570f9d0d2178662ab4fd62df28b36	".agents/skills/testplan/rules/\346\270\254\350\251\246\350\250\210\345\212\203-\346\240\274\345\274\217\350\246\217\347\257\204.md"
+100644 blob b276e32489b793ca4f1e1ee6fac3ba9641ef554c	.agents/skills/testplan/scripts/check_testplan.py
+100644 blob 4240fe157c0b52fa547e13c01abff583f1c3354e	.agents/skills/testplan/templates/testplan.example.md
+100644 blob 17bf4154f9a2ec539099f4273b186bb3290d07f4	.agents/skills/testplan/templates/testplan.md
+3:description: 要在 tasks 之前、依 system-analysis 的結果為每個 User Story 規劃測試時使用：讀取 spec 目錄的 spec.md、plan.md、技術研究結果、contracts、data、ui/plan.md 與 notification/plan.md，沿用 plan.md 的介面編號，依 User S
+8:## Phase 1 -- 收斂規劃輸入
+20:## Phase 2 -- 規劃測試
+28:## Phase 3 -- 產出 testplan.md
+37:## Phase 4 -- 確認測試計劃
+## tdd
+5725d93 feat(skills): 把 testplan 與 tdd 接進 SDD 流程
+6d70853 feat(skills): testplan 依定稿範例檢查案例寫法並以腳本查核，tdd 第一次紅燈不比對預期 Red
+76c4d89 feat(skills): tdd 的 Acceptance Journey 依步驟先失敗、再通過
+33e1687 feat(skills): tdd 加入意圖驗證，testplan 限制案例只寫 seam 層級內容
+2350ac4 feat(skills): 修改 tdd skill，有 testplan.md 時依案例開發
+b74be07 feat(tdd): 測試撰寫規範新增 3A 區段註解規則
+fdcbe79 refactor(skills): 將 tdd skill 模組化為符合規範的 SOP 與 RuleFile
+2c620ab chore(skills): 引入 mattpocock/skills 的 tdd skill
+100644 blob f1dd2c09108dde1a5f56097cee8461b3ea834499	.agents/skills/tdd/LICENSE
+100644 blob 4fb61118aeef31463663668c18c4df162d5d34d6	.agents/skills/tdd/SKILL.md
+100644 blob 651b838a7663e027b1b8884491e867f26bb9a021	.agents/skills/tdd/agents/openai.yaml
+100644 blob a5f57516f8dc4435add9723d4cf33b6e0d63e9a5	".agents/skills/tdd/rules/Mock-\346\240\274\345\274\217\350\246\217\347\257\204.md"
+100644 blob e55f9fba7bcc298bd03ceeda03558dafb8920ee0	".agents/skills/tdd/rules/Seam-\346\240\274\345\274\217\350\246\217\347\257\204.md"
+100644 blob 85088ffd448cd6c050ba7689da31595139e296a5	".agents/skills/tdd/rules/\346\270\254\350\251\246\346\222\260\345\257\253-\346\240\274\345\274\217\350\246\217\347\257\204.md"
+100644 blob e277a71ca3574613cac2044e84672da85536094a	".agents/skills/tdd/rules/\351\207\215\346\247\213-\346\240\274\345\274\217\350\246\217\347\257\204.md"
+3:description: 以測試驅動開發（TDD）實作功能或修 bug 時使用；spec 目錄有 testplan Skill 產出的 testplan.md 時，直接採用其 Seams，依案例順序以案例的前置條件、輸入、預期輸出與預期 Red 寫測試，每個 TDD Slice 與 Acceptance Journey 依序紅燈、綠燈、重構，TDD Sl
+8:## Phase 1 -- 確認測試 seam
+10:1. `READ` 使用者需求、相關程式碼與既有測試，以及專案根目錄的 `GLOSSARY.md`（若存在）與本次修改範圍相關的 ADR（若存在），建立「專案現況」；使用者或呼叫者指定案例編號與步驟（紅燈、綠燈或重構）時，記為「指定步驟」，指定了重構的檔案時記為「重構範圍」；使用者指定 spec 目錄時讀取該目錄的 `testplan.md`（若存在）
+11:2. `CHECK` 有「指定步驟」，但沒有「測試計劃」，或「測試計劃」中沒有該案例編號時，回報原因並停止執行，不建立或修改任何測試檔與實作檔；有「測試計劃」時，以其「Seams」各表列出的 seam 作為 seam 清單，不向使用者確認，進入 Phase 2；沒有指定 spec 目錄且列出兩份以上 testplan.md 時進入步驟 3；沒有 tes
+23:## Phase 2 -- 紅燈 → 綠燈 → 重構循環
+25:1. `THINK` 有「指定步驟」時，以其案例作為本循環的測試目標，只執行其步驟；沒有「指定步驟」但有「測試計劃」時，依「測試案例」段的案例順序，選出第一個在既有測試名稱中找不到其案例編號的 TDD Slice 或 Acceptance Journey，作為本循環的測試目標；都沒有時，從已確認的 seam 清單選出下一個尚未驗證的行為，作為本循環唯一
+26:2. `CHECK` 「指定步驟」為綠燈時，以本循環案例所屬測試組在「測試組」表的「測試命令」執行本案例的測試：找不到以案例編號開頭的測試，或測試通過時，回報原因並停止執行，不修改任何檔案；測試失敗時進入步驟 9。「指定步驟」為重構時，以同一個測試命令執行全部測試：有測試失敗時回報原因並停止執行，不修改任何檔案；全部通過時進入步驟 17。其餘情況進入步
+32:8. `CHECK` 「red 輸出」顯示新測試失敗，且失敗原因是測試目標的行為尚不存在；本步驟不比對案例的「預期 Red」。失敗原因是測試引用的名稱在實作中還不存在時，只在實作加入同名、沒有行為的空殼（空類別，或只拋出 `NotImplementedError` 的函式）後返回步驟 7，以重跑的結果判定；因語法、匯入或設定錯誤失敗時返回步驟 5 修正
+40:16. `CHECK` 雜湊與「還原基準」不同時返回步驟 15。相同時依「意圖驗證輸出」判定：測試失敗且表現符合「預期 Red」時，本循環通過意圖驗證；測試仍然通過時，依案例欄位修正測試，使它檢查意圖要防止的錯誤；測試失敗但表現與「預期 Red」不同時，依案例欄位檢查測試，不符合案例時修正測試，符合時記下差異與理由，本循環通過意圖驗證。三種情況都返回步
+45:21. `WRITE` 向使用者回報每個新增的測試，以及各自的 red 與 green 結果；有「測試計劃」時另列出每個案例的編號與第一次紅燈的失敗原因，每個 TDD Slice 的意圖驗證（破壞了什麼、實際失敗表現、是否符合「預期 Red」、不符合時的理由、修正測試的內容），每個 Acceptance Journey 的「Journey 步驟紀錄」（
+docs/課程參考/README.md
+docs/課程參考/1A2B-從開始到完成的流程.md
+docs/課程參考/AI-x-TDD-Workflow-各階段提示詞.md
+docs/課程參考/1A2B-規格與憲法-老師說法與提示詞.md

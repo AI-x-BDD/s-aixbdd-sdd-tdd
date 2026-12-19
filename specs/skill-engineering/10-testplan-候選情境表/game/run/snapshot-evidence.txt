@@ -1,0 +1,220 @@
+863461a 28 archived files unchanged
+connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java
+25 @RequestMapping("/api/online/rooms")
+26 class OnlineRoomController {
+27     record CreateRequest(UUID operationId, String nickname) {}
+28     record JoinRequest(UUID operationId, String roomCode, String nickname) {}
+29     record OperationRequest(UUID operationId) {}
+30     record MoveRequest(UUID operationId, UUID gameId, JsonNode expectedTurnNumber, JsonNode columnNumber) {}
+48     @PostMapping("/join")
+49     ResponseEntity<CommandResponse> joinOnlineRoom(
+50             @RequestHeader(value = "Authorization", required = false) String authorization,
+51             @RequestBody JoinRequest request) {
+52         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+53                 .body(rooms.join(authorization, request.operationId(), request.roomCode(), request.nickname()));
+54     }
+55 
+56     @PostMapping("/{roomId}/ready")
+64     @PostMapping("/{roomId}/leave")
+72     @PostMapping("/{roomId}/sync")
+79     @PostMapping("/{roomId}/moves")
+connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java
+435 
+436     public Optional<Played> play(UUID roomId, byte[] tokenHash, UUID operationId, byte[] requestHash,
+437             UUID gameId, int turn, int column, Instant now) throws SQLException {
+438         return write(connection -> {
+439             var locked = lockedRoom(connection, roomId);
+440             if (locked.isEmpty()) {
+441                 return Optional.empty();
+442             }
+443             var member = activeMemberId(connection, roomId, tokenHash);
+444             if (member.isEmpty()) {
+445                 return Optional.empty();
+446             }
+447             var start = savedGame(connection, roomId).filter(data -> data.id().equals(gameId))
+448                     .orElseThrow(OnlineRoom.GameUnavailable::new);
+449             var members = members(connection, roomId);
+450             var game = start.restore(members);
+451             UUID memberId = member.orElseThrow();
+452             var row = locked.orElseThrow();
+453             var previous = readReceipt(connection, tokenHash, operationId, requestHash);
+454             if (previous.isPresent()) {
+455                 return Optional.of(new Played(new Room(roomId, row.code(), row.revision(), row.status(), members),
+456                         memberId, game.snapshot(), previous.orElseThrow()));
+457             }
+458             if (row.status().equals("paused") || (row.status().equals("playing")
+459                     && members.stream().anyMatch(seat -> OnlineRoom.away(seat.lastSeenAt(), now)))) {
+460                 throw new GamePaused();
+461             }
+462             var step = game.play(memberId, turn, column);
+668         return new ReceiptData("GAME_FINISHED", end.id(), null, end.result(), end.winnerMemberId());
+669     }
+670 
+671     public static final class GamePaused extends IllegalStateException {}
+672 
+673     private LockedRoom assess(Connection connection, UUID roomId, LockedRoom row, Instant now, UUID member) throws SQLException {
+674         var seats = members(connection, roomId);
+675         boolean active = row.status().equals("playing") || row.status().equals("paused");
+676         if (active && seats.stream().anyMatch(seat -> OnlineRoom.expired(seat.lastSeenAt(), now))) {
+677             var end = evaluateDeadline(connection, roomId, seats, member, now);
+678             if (end.result() != null) {
+679                 if (member != null && member.equals(end.winnerMemberId())) {
+680                     checkIn(connection, member, now);
+681                 }
+682                 finishGame(connection, roomId, end, now);
+683                 incrementRevision(connection, roomId);
+684                 return new LockedRoom(row.code(), row.revision() + 1, "finished");
+685             }
+686         }
+687         if (member != null && (row.status().equals("waiting") || (active && seats.stream().anyMatch(seat ->
+688                 seat.id().equals(member) && !OnlineRoom.expired(seat.lastSeenAt(), now))))) {
+689             checkIn(connection, member, now);
+connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java
+154         try {
+155             byte[] requestHash = hash(("play_move:" + roomId + ":" + gameId + ":" + turn + ":" + column)
+156                     .getBytes(StandardCharsets.UTF_8));
+157             var played = store.play(roomId, tokenHash, operationId, requestHash, gameId, turn, column, clock.instant())
+158                     .orElseThrow(this::roomNotFound);
+159             var receipt = played.receipt();
+160             return new CommandResponse(new Receipt(operationId, "play_move", roomId, receipt.outcomeCode(),
+161                     null, gameId, receipt.move(), receipt.result(), receipt.winnerMemberId()),
+162                     snapshot(played.room(), played.memberId(), played.game()));
+163         } catch (OnlineRoom.StaleTurn error) {
+164             throw new Rejected(409, "STALE_TURN", "棋盤已更新，請再選欄");
+165         } catch (OperationMismatch error) {
+166             throw operationMismatch();
+167         } catch (SQLException error) {
+168             throw new IllegalStateException("無法儲存線上落子", error);
+V2__online_games.sql
+CREATE TABLE online_games (
+    id CHAR(36) PRIMARY KEY,
+    room_id CHAR(36) NOT NULL UNIQUE,
+    first_member_id CHAR(36) NOT NULL,
+    winner_member_id CHAR(36),
+    result ENUM('connect_four', 'draw', 'resignation', 'timeout', 'voided'),
+    started_at DATETIME(6) NOT NULL,
+    ended_at DATETIME(6),
+    CONSTRAINT fk_online_games_room FOREIGN KEY (room_id) REFERENCES online_rooms (id),
+    CONSTRAINT fk_online_games_first FOREIGN KEY (room_id, first_member_id)
+        REFERENCES online_room_members (room_id, id),
+    CONSTRAINT fk_online_games_winner FOREIGN KEY (room_id, winner_member_id)
+        REFERENCES online_room_members (room_id, id),
+    CONSTRAINT chk_online_games_winner CHECK (
+        (result IS NULL AND winner_member_id IS NULL)
+        OR (result IN ('draw', 'voided') AND winner_member_id IS NULL)
+        OR (result IS NOT NULL AND result IN ('connect_four', 'resignation', 'timeout') AND winner_member_id IS NOT NULL)
+    ),
+    CONSTRAINT chk_online_games_end CHECK ((result IS NULL) = (ended_at IS NULL))
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+
+
+5a8f0c1 28 archived files unchanged
+connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java
+25 @RequestMapping("/api/online/rooms")
+26 class OnlineRoomController {
+27     record CreateRequest(UUID operationId, String nickname) {}
+28     record JoinRequest(UUID operationId, String roomCode, String nickname) {}
+29     record OperationRequest(UUID operationId) {}
+30     record MoveRequest(UUID operationId, UUID gameId, JsonNode expectedTurnNumber, JsonNode columnNumber) {}
+48     @PostMapping("/join")
+49     ResponseEntity<CommandResponse> joinOnlineRoom(
+50             @RequestHeader(value = "Authorization", required = false) String authorization,
+51             @RequestBody JoinRequest request) {
+52         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+53                 .body(rooms.join(authorization, request.operationId(), request.roomCode(), request.nickname()));
+54     }
+55 
+56     @PostMapping("/{roomId}/ready")
+64     @PostMapping("/{roomId}/leave")
+72     @PostMapping("/{roomId}/sync")
+79     @PostMapping("/{roomId}/moves")
+connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java
+435 
+436     public Optional<Played> play(UUID roomId, byte[] tokenHash, UUID operationId, byte[] requestHash,
+437             UUID gameId, int turn, int column, Clock clock) throws SQLException {
+438         return write(connection -> {
+439             var locked = lockedRoom(connection, roomId);
+440             if (locked.isEmpty()) {
+441                 return Optional.empty();
+442             }
+443             var member = activeMemberId(connection, roomId, tokenHash);
+444             if (member.isEmpty()) {
+445                 return Optional.empty();
+446             }
+447             UUID memberId = member.orElseThrow();
+448             var now = clock.instant();
+449             var previous = readReceipt(connection, tokenHash, operationId, requestHash);
+450             var row = assess(connection, roomId, locked.get(), now, memberId);
+451             var start = savedGame(connection, roomId).filter(data -> data.id().equals(gameId))
+452                     .orElseThrow(OnlineRoom.GameUnavailable::new);
+453             var members = members(connection, roomId);
+454             var game = start.restore(members);
+455             if (previous.isPresent() || !row.status().equals("playing")) {
+456                 return Optional.of(new Played(new Room(roomId, row.code(), row.revision(), row.status(), members),
+457                         memberId, game.snapshot(), previous.orElse(null)));
+458             }
+459             var step = game.play(memberId, turn, column);
+460             insertMove(connection, gameId, turn, column);
+461             var snapshot = game.snapshot();
+462             String status = row.status();
+668     public static final class GamePaused extends IllegalStateException {}
+669 
+670     private LockedRoom assess(Connection connection, UUID roomId, LockedRoom row, Instant now, UUID member) throws SQLException {
+671         var seats = members(connection, roomId);
+672         boolean active = row.status().equals("playing") || row.status().equals("paused");
+673         if (active && seats.stream().anyMatch(seat -> OnlineRoom.expired(seat.lastSeenAt(), now))) {
+674             var end = evaluateDeadline(connection, roomId, seats, member, now);
+675             if (end.result() != null) {
+676                 if (member != null && member.equals(end.winnerMemberId())) {
+677                     checkIn(connection, member, now);
+678                 }
+679                 finishGame(connection, roomId, end, now);
+680                 incrementRevision(connection, roomId);
+681                 return new LockedRoom(row.code(), row.revision() + 1, "finished");
+682             }
+683         }
+684         if (member != null && (row.status().equals("waiting") || (active && seats.stream().anyMatch(seat ->
+685                 seat.id().equals(member) && !OnlineRoom.expired(seat.lastSeenAt(), now))))) {
+686             checkIn(connection, member, now);
+687             seats = members(connection, roomId);
+688         }
+689         if (!active) {
+connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java
+154         try {
+155             byte[] requestHash = hash(("play_move:" + roomId + ":" + gameId + ":" + turn + ":" + column)
+156                     .getBytes(StandardCharsets.UTF_8));
+157             var played = store.play(roomId, tokenHash, operationId, requestHash, gameId, turn, column, clock)
+158                     .orElseThrow(this::roomNotFound);
+159             // 房間已先提交到期裁定。此時拒絕落子不會回滾結局。
+160             if (played.receipt() == null) {
+161                 if (played.room().status().equals("paused")) {
+162                     throw new OnlineRoomStore.GamePaused();
+163                 }
+164                 throw new OnlineRoom.GameUnavailable();
+165             }
+166             var receipt = played.receipt();
+167             return new CommandResponse(new Receipt(operationId, "play_move", roomId, receipt.outcomeCode(),
+168                     null, gameId, receipt.move(), receipt.result(), receipt.winnerMemberId()),
+V2__online_games.sql
+CREATE TABLE online_games (
+    id CHAR(36) PRIMARY KEY,
+    room_id CHAR(36) NOT NULL UNIQUE,
+    first_member_id CHAR(36) NOT NULL,
+    winner_member_id CHAR(36),
+    result ENUM('connect_four', 'draw', 'resignation', 'timeout', 'voided'),
+    started_at DATETIME(6) NOT NULL,
+    ended_at DATETIME(6),
+    CONSTRAINT fk_online_games_room FOREIGN KEY (room_id) REFERENCES online_rooms (id),
+    CONSTRAINT fk_online_games_first FOREIGN KEY (room_id, first_member_id)
+        REFERENCES online_room_members (room_id, id),
+    CONSTRAINT fk_online_games_winner FOREIGN KEY (room_id, winner_member_id)
+        REFERENCES online_room_members (room_id, id),
+    CONSTRAINT chk_online_games_winner CHECK (
+        (result IS NULL AND winner_member_id IS NULL)
+        OR (result IN ('draw', 'voided') AND winner_member_id IS NULL)
+        OR (result IS NOT NULL AND result IN ('connect_four', 'resignation', 'timeout') AND winner_member_id IS NOT NULL)
+    ),
+    CONSTRAINT chk_online_games_end CHECK ((result IS NULL) = (ended_at IS NULL))
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+
+

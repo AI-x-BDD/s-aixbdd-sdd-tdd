@@ -1,0 +1,6 @@
+[
+  {
+    "id": "item_31",
+    "output": "結果\n- **前置條件**：Fixture「七手終局」。\n- **輸入**：Clock 向前 31 秒；使用同資料庫重啟 HTTP；以兩席原 Bearer 分別同步。\n- **觀測通道**：重啟後首讀 savedGame(R)，以及雙方同步快照。\n- **預期輸出**：先於同步就保存 connect_four、原勝方及七手，雙方 200 且 finished、相同 G、棋步和勝方。\n- **必須不變**：終局、勝方、棋步、席 ID、房碼保持。\n- **預期 Red**：重啟後被改判 void。\n- **需求依據**：FR-010、FR-011、FR-015、FR-016、US2-4\n\n#### BE-49 期限內落子不確認在線\nproject/specs/001-connect-four-online/research.md:23:  - 同步含在線續期，是有狀態的 POST。用測試服務 8194、5194、獨立頁面與 Chromium 實測 2 秒門檻，開發埠為 8193、5193。\n"
+  }
+]

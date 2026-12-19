@@ -1,0 +1,60 @@
+    @Test
+    @DisplayName("BE-48 逾時競爭不得重寫正式結局")
+    void preservesOutcome() throws Exception {
+        // Arrange
+        var start=startPair();
+        var pair=start.pair();
+        playPrefix(start,"1,2,1,2,1,2,1".split(","));
+        var store=new OnlineRoomStore(environment::connect);
+        var room=UUID.fromString(pair.room().required("id").asText());
+        var initial=store.savedGame(room).orElseThrow();
+        var time=java.time.Instant.parse("2026-12-13T00:00:00Z");
+        assertThat(store.members(room)).allMatch(m->m.lastSeenAt().equals(time));
+        String mode=System.getProperty("order");
+        boolean early=mode.equals("early");
+        if (!early) {
+            environment.advance(Duration.ofSeconds(28));
+            sync(pair,pair.host());
+        }
+        // Act
+        HttpResponse<String> reply;
+        if (mode.equals("overlap")) {
+            environment.advance(Duration.ofNanos(1999999000L));
+            var barrier=new CyclicBarrier(2);
+            try (var workers=Executors.newFixedThreadPool(2)) {
+                var submitted=workers.submit(()->{
+                    barrier.await(5,TimeUnit.SECONDS);
+                    return move(start,pair.host(),7,1,UUID.randomUUID());
+                });
+                barrier.await(5,TimeUnit.SECONDS);
+                environment.advance(Duration.ofNanos(1000));
+                var other=workers.submit(()->sync(pair,pair.guest()));
+                reply=submitted.get(10,TimeUnit.SECONDS);
+                other.get(10,TimeUnit.SECONDS);
+            }
+        } else {
+            environment.advance(early ? Duration.ofNanos(4999999000L) : Duration.ofSeconds(2));
+            if (mode.equals("sync")) {
+                sync(pair,pair.guest());
+                assertThat(store.savedGame(room).orElseThrow().result()).isEqualTo("timeout");
+                assertThat(store.moves(initial.id())).isEqualTo(initial.moves());
+            }
+            reply=move(start,pair.host(),7,1,UUID.randomUUID());
+        }
+        var saved=store.savedGame(room).orElseThrow();
+        var moves=store.moves(initial.id());
+        // Assert
+        assertThat(reply.statusCode()).isEqualTo(early?200:409);
+        assertThat(saved.result()).isEqualTo(early?"connect_four":"timeout");
+        assertThat(saved.firstMemberId()).isEqualTo(initial.firstMemberId());
+        assertThat(moves).startsWith(initial.moves().toArray(OnlineRoomStore.Move[]::new));
+        assertThat(moves).hasSize(early?7:6);
+        if (early) {
+            environment.advance(Duration.ofNanos(25000001000L));
+            assertThat(sync(pair,pair.guest()).at("/game/result").asText()).isEqualTo("connect_four");
+            assertThat(store.savedGame(room).orElseThrow()).isEqualTo(saved);
+            assertThat(store.moves(initial.id())).isEqualTo(moves);
+        } else {
+            assertThat(saved.winner()).isEqualTo(initial.firstMemberId());
+        }
+    }

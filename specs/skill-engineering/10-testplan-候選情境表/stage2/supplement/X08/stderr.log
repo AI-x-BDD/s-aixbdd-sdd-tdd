@@ -1,0 +1,16 @@
+Reading additional input from stdin. Close stdin to start the turn.
+2026-12-19T12:25:10.201901Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer" })
+2026-12-19T12:25:10.202041Z  WARN codex_mcp_startup: MCP server unavailable server_name="wsa-course" reason="authentication required; sign in to the MCP server"
+2026-12-19T12:25:10.258422Z  WARN codex_mcp_startup: MCP server unavailable server_name="linear" reason="authentication required; sign in to the MCP server"
+2026-12-19T12:25:10.281960Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer resource_metadata=\"https://mcp.postman.com/.well-known/oauth-protected-resource/mcp\"" })
+2026-12-19T12:25:10.282071Z  WARN codex_mcp_startup: MCP server unavailable server_name="postman" reason="authentication required; sign in to the MCP server"
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+2026-12-19T12:25:10.689093Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer" })
+2026-12-19T12:25:10.689224Z  WARN codex_mcp_startup: MCP server unavailable server_name="wsa-course" reason="authentication required; sign in to the MCP server"
+2026-12-19T12:25:10.877061Z  WARN codex_mcp_startup: MCP server unavailable server_name="linear" reason="authentication required; sign in to the MCP server"
+2026-12-19T12:25:11.135673Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer resource_metadata=\"https://mcp.postman.com/.well-known/oauth-protected-resource/mcp\"" })
+2026-12-19T12:25:11.135777Z  WARN codex_mcp_startup: MCP server unavailable server_name="postman" reason="authentication required; sign in to the MCP server"
+2026-12-19T12:25:11.327900Z  WARN codex_mcp_startup: MCP server unavailable server_name="idea" reason="HTTP request failed"

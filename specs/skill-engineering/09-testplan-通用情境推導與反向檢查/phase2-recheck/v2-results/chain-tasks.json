@@ -1,0 +1,51 @@
+{
+ "tasks": 188,
+ "references": 828,
+ "phases": [
+  {
+   "title": "Phase 1: Setup (Shared Infrastructure)",
+   "tasks": 1
+  },
+  {
+   "title": "Phase 2: Foundational (Blocking Prerequisites)",
+   "tasks": 3
+  },
+  {
+   "title": "Phase 3: User Story 1 - 邀請朋友並完成一局線上對戰 (Priority: P1，開發順序 1) 🎯 MVP",
+   "tasks": 84
+  },
+  {
+   "title": "Phase 4: User Story 2 - 離開、斷線或重新整理時取得一致結果 (Priority: P1，開發順序 2)",
+   "tasks": 66
+  },
+  {
+   "title": "Phase 5: User Story 3 - 在同一間房聊天 (Priority: P2，開發順序 3)",
+   "tasks": 33
+  },
+  {
+   "title": "Phase 6: Polish & Cross-Cutting Concerns",
+   "tasks": 1
+  }
+ ],
+ "field_citations": {
+  "data_model": "data/data-model.dbml",
+  "constrained": [
+   "online_rooms.status",
+   "online_room_memberships.seat_number",
+   "online_room_memberships.presence",
+   "online_room_memberships.released_at",
+   "online_room_memberships.active_seat_number",
+   "online_room_memberships.active_guest_id",
+   "online_room_memberships.guest_id",
+   "online_games.status",
+   "online_games.result",
+   "online_games.winner_membership_id",
+   "online_moves.turn_number",
+   "online_moves.column_number",
+   "online_room_messages.content"
+  ],
+  "uncited": []
+ },
+ "issues": [],
+ "warnings": []
+}

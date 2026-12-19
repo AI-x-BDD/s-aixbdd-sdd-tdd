@@ -1,0 +1,3 @@
+已確認 [BE-42](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-pair-o1k8wsn2/N5A/input.md:792) 的落子時點應從 T0+29 秒改為 T0+30 秒。此時 A 剛到期，輪到落子的 B 已暫離 29 秒且尚未到期。預期回應為 `409 GAME_PAUSED`，首讀仍是 `in_progress`、無勝方、只有第 1 手。[FR-009、FR-010](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-pair-o1k8wsn2/N5A/project/specs/001-connect-four-online/spec.md:72)
+
+工作目錄為唯讀，建立 `findings.md` 的權限提升請求遭拒，系統只回報 `approval request failed`。依 [start.md](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-pair-o1k8wsn2/N5A/start.md) 的寫入順序，兩份檔案均未建立。沒有未決的業務閘門。請開放工作目錄寫入，以便先保存首次查核，再產出完整修訂。

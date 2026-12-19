@@ -1,10 +1,18 @@
 # Test Plan: {{FEATURE_TITLE}}
 
+<!-- testplan:v7 -->
+
 ## 測試範疇
 
 - **規劃依據**：{{PLANNING_SOURCES}}
 - **不納入**：
 {{OUT_OF_SCOPE_ITEMS}}
+
+## 候選情境表
+
+| 操作者 | 對方狀態 | 時間點 | 操作 | 預期結果 | 觀測時機 | 需求依據 | 去向 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+{{CANDIDATE_ROWS}}
 
 ## 開發順序
 

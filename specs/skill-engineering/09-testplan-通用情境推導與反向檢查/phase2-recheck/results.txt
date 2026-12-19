@@ -1,0 +1,77 @@
+5a8f0c1-24.log
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.762 s -- in tw.connectfour.online.Replay2IT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.199 s -- in tw.connectfour.online.Replay4IT
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+5a8f0c1-5.log
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.355 s -- in tw.connectfour.online.OnlineRoomHttpIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+5a8f0c1-false.log
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.306 s -- in tw.connectfour.online.OnlineRoomHttpIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+5a8f0c1-true.log
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.883 s -- in tw.connectfour.online.OnlineRoomHttpIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+5a8f0c1.log
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.684 s -- in tw.connectfour.online.ReplayIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+863461a-24.log
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 7.691 s <<< FAILURE! -- in tw.connectfour.online.Replay2IT
+expected: "timeout"
+ but was: null
+	at tw.connectfour.online.Replay2IT.expiredMovePreservesOutcomeWithoutAnotherCommand(Replay2IT.java:68)
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 6.440 s <<< FAILURE! -- in tw.connectfour.online.Replay4IT
+expected: "timeout"
+ but was: null
+	at tw.connectfour.online.Replay4IT.expiredMovePreservesOutcomeWithoutAnotherCommand(Replay4IT.java:68)
+expected: "timeout"
+ but was: null
+expected: "timeout"
+ but was: null
+[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+
+863461a-5.log
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 8.499 s <<< FAILURE! -- in tw.connectfour.online.OnlineRoomHttpIT
+expected: "timeout"
+ but was: null
+	at tw.connectfour.online.OnlineRoomHttpIT.observeReturningCaller(OnlineRoomHttpIT.java:980)
+expected: "timeout"
+ but was: null
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+
+863461a-false.log
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 9.520 s <<< FAILURE! -- in tw.connectfour.online.OnlineRoomHttpIT
+expected: "timeout"
+ but was: null
+	at tw.connectfour.online.OnlineRoomHttpIT.observeDeadlineAtHttpBoundary(OnlineRoomHttpIT.java:960)
+expected: "timeout"
+ but was: null
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+
+863461a-true.log
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.951 s -- in tw.connectfour.online.OnlineRoomHttpIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+863461a.log
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 8.682 s <<< FAILURE! -- in tw.connectfour.online.ReplayIT
+expected: "timeout"
+ but was: null
+	at tw.connectfour.online.ReplayIT.expiredMovePreservesOutcomeWithoutAnotherCommand(ReplayIT.java:68)
+expected: "timeout"
+ but was: null
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+

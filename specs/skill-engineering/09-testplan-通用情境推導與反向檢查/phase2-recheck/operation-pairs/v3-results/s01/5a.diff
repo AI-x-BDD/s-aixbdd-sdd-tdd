@@ -1,0 +1,266 @@
+diff --git a/specs/001-connect-four-online-pvp/tasks.md b/specs/001-connect-four-online-pvp/tasks.md
+index 7e66682..53de09b 100644
+--- a/specs/001-connect-four-online-pvp/tasks.md
++++ b/specs/001-connect-four-online-pvp/tasks.md
+@@ -132,7 +132,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
+   - **Must Read**
+     - `testplan.md` → BE-01 — Why：案例輸入、觀測、預期和意圖
+     - `spec.md` → FR-001、FR-016 — Why：確認本案例的使用者需求
+-    - `contracts/openapi.yaml` → `createRoom`、`joinRoom`、`readyRoom`、`leaveRoom` — Why：對照這個介面及其公開行為
++    - `contracts/openapi.yaml` → `createRoom` — Why：對照這個介面及其公開行為
+     - `data/data-model.dbml` → `Table online_rooms` — Why：實作該表的持久化與交易約束
+     - `data/data-model.dbml` → `online_rooms.status` — Why：建立或維護 online_rooms 的欄位及跨欄位約束
+     - `data/data-model.dbml` → `Table online_room_members` — Why：實作該表的持久化與交易約束
+@@ -156,7 +156,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
+   - **Must Read**
+     - `testplan.md` → BE-02 — Why：案例輸入、觀測、預期和意圖
+     - `spec.md` → FR-002、FR-016 — Why：確認本案例的使用者需求
+-    - `contracts/openapi.yaml` → `createRoom`、`joinRoom`、`readyRoom`、`leaveRoom` — Why：對照這個介面及其公開行為
++    - `contracts/openapi.yaml` → `joinRoom` — Why：對照這個介面及其公開行為
+ 
+ - [ ] T014 [US1] /tdd 重構 BE-02 檢查 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpTest.java` 和本案例的實作差異，移除可證明的重複，重新執行測試。
+   - **Must Read**
+@@ -173,7 +173,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
+   - **Must Read**
+     - `testplan.md` → BE-03 — Why：案例輸入、觀測、預期和意圖
+     - `spec.md` → FR-001、FR-002、FR-016 — Why：確認本案例的使用者需求
+-    - `contracts/openapi.yaml` → `createRoom`、`joinRoom`、`readyRoom`、`leaveRoom` — Why：對照這個介面及其公開行為
++    - `contracts/openapi.yaml` → `joinRoom` — Why：對照這個介面及其公開行為
+ 
+ - [ ] T017 [US1] /tdd 重構 BE-03 檢查 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpTest.java` 和本案例的實作差異，移除可證明的重複，重新執行測試。
+   - **Must Read**
+@@ -190,7 +190,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
+   - **Must Read**
+     - `testplan.md` → BE-04 — Why：案例輸入、觀測、預期和意圖
+     - `spec.md` → FR-002、FR-007 — Why：確認本案例的使用者需求
+-    - `contracts/openapi.yaml` → `createRoom`、`joinRoom`、`readyRoom`、`leaveRoom` — Why：對照這個介面及其公開行為
++    - `contracts/openapi.yaml` → `joinRoom`、`leaveRoom` — Why：對照這個介面及其公開行為
+ 
+ - [ ] T020 [US1] /tdd 重構 BE-04 檢查 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpTest.java` 和本案例的實作差異，移除可證明的重複，重新執行測試。
+   - **Must Read**
+@@ -207,7 +207,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
+   - **Must Read**
+     - `testplan.md` → BE-05 — Why：案例輸入、觀測、預期和意圖
+     - `spec.md` → FR-003、FR-016 — Why：確認本案例的使用者需求
+-    - `contracts/openapi.yaml` → `createRoom`、`joinRoom`、`readyRoom`、`leaveRoom` — Why：對照這個介面及其公開行為
++    - `contracts/openapi.yaml` → `readyRoom` — Why：對照這個介面及其公開行為
+     - `data/data-model.dbml` → `Table online_rooms` — Why：實作該表的持久化與交易約束
+     - `data/data-model.dbml` → `online_rooms.status` — Why：建立或維護 online_rooms 的欄位及跨欄位約束
+     - `data/data-model.dbml` → `Table online_room_members` — Why：實作該表的持久化與交易約束
+@@ -231,7 +231,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
+   - **Must Read**
+     - `testplan.md` → BE-06 — Why：案例輸入、觀測、預期和意圖
+     - `spec.md` → FR-007、FR-016 — Why：確認本案例的使用者需求
+-    - `contracts/openapi.yaml` → `createRoom`、`joinRoom`、`readyRoom`、`leaveRoom` — Why：對照這個介面及其公開行為
++    - `contracts/openapi.yaml` → `leaveRoom`、`joinRoom`、`readyRoom` — Why：對照這個介面及其公開行為
+ 
+ - [ ] T026 [US1] /tdd 重構 BE-06 檢查 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpTest.java` 和本案例的實作差異，移除可證明的重複，重新執行測試。
+   - **Must Read**
+@@ -248,7 +248,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
+   - **Must Read**
+     - `testplan.md` → BE-07 — Why：案例輸入、觀測、預期和意圖
+     - `spec.md` → FR-002、FR-007、FR-016 — Why：確認本案例的使用者需求
+-    - `contracts/openapi.yaml` → `createRoom`、`joinRoom`、`readyRoom`、`leaveRoom` — Why：對照這個介面及其公開行為
++    - `contracts/openapi.yaml` → `joinRoom`、`leaveRoom` — Why：對照這個介面及其公開行為
+ 
+ - [ ] T029 [US1] /tdd 重構 BE-07 檢查 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpTest.java` 和本案例的實作差異，移除可證明的重複，重新執行測試。
+   - **Must Read**
+@@ -532,7 +532,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
+   - **Must Read**
+     - `testplan.md` → BE-14 — Why：案例輸入、觀測、預期和意圖
+     - `spec.md` → FR-009 — Why：確認本案例的使用者需求
+-    - `contracts/openapi.yaml` → `syncRoom`、`leaveRoom` — Why：對照這個介面及其公開行為
++    - `contracts/openapi.yaml` → `playMove`、`syncRoom` — Why：對照這個介面及其公開行為
+ 
+ - [ ] T069 [US3] /tdd 重構 BE-14 檢查 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpTest.java` 和本案例的實作差異，移除可證明的重複，重新執行測試。
+   - **Must Read**
+@@ -542,19 +542,19 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
+ - [ ] T070 [US3] /tdd 紅燈 BE-15 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpTest.java` 加入「距最後確認未滿三十秒恢復」的失敗檢查。測試名稱以 BE-15 開頭並記錄首次結果。
+   - **Must Read**
+     - `testplan.md` → BE-15 — Why：案例輸入、觀測、預期和意圖
+-    - `spec.md` → FR-010、FR-011、FR-015、SC-004 — Why：確認本案例的使用者需求
++    - `spec.md` → FR-010、FR-011、FR-015 — Why：確認本案例的使用者需求
+     - `testplan.md` → 測試組「後端 HTTP 測試」 — Why：選擇執行命令
+ 
+ - [ ] T071 [US3] /tdd 綠燈 BE-15 在 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlinePresenceScheduler.java` 完成「距最後確認未滿三十秒恢復」所需的最小行為。執行案例，記錄意圖驗證及回歸。
+   - **Must Read**
+     - `testplan.md` → BE-15 — Why：案例輸入、觀測、預期和意圖
+-    - `spec.md` → FR-010、FR-011、FR-015、SC-004 — Why：確認本案例的使用者需求
+-    - `contracts/openapi.yaml` → `syncRoom`、`leaveRoom` — Why：對照這個介面及其公開行為
++    - `spec.md` → FR-010、FR-011、FR-015 — Why：確認本案例的使用者需求
++    - `contracts/openapi.yaml` → `syncRoom` — Why：對照這個介面及其公開行為
+ 
+ - [ ] T072 [US3] /tdd 重構 BE-15 檢查 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpTest.java` 和本案例的實作差異，移除可證明的重複，重新執行測試。
+   - **Must Read**
+     - `testplan.md` → BE-15 — Why：案例輸入、觀測、預期和意圖
+-    - `spec.md` → FR-010、FR-011、FR-015、SC-004 — Why：確認本案例的使用者需求
++    - `spec.md` → FR-010、FR-011、FR-015 — Why：確認本案例的使用者需求
+ 
+ - [ ] T073 [US3] /tdd 紅燈 BE-16 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpTest.java` 加入「期限到場時立即裁定且不得續期」的失敗檢查。測試名稱以 BE-16 開頭並記錄首次結果。
+   - **Must Read**
+@@ -566,7 +566,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
+   - **Must Read**
+     - `testplan.md` → BE-16 — Why：案例輸入、觀測、預期和意圖
+     - `spec.md` → FR-010、FR-011、FR-016 — Why：確認本案例的使用者需求
+-    - `contracts/openapi.yaml` → `syncRoom`、`leaveRoom` — Why：對照這個介面及其公開行為
++    - `contracts/openapi.yaml` → `syncRoom` — Why：對照這個介面及其公開行為
+ 
+ - [ ] T075 [US3] /tdd 重構 BE-16 檢查 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpTest.java` 和本案例的實作差異，移除可證明的重複，重新執行測試。
+   - **Must Read**
+@@ -583,7 +583,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
+   - **Must Read**
+     - `testplan.md` → BE-17 — Why：案例輸入、觀測、預期和意圖
+     - `spec.md` → FR-010、FR-015、FR-016 — Why：確認本案例的使用者需求
+-    - `contracts/openapi.yaml` → `syncRoom`、`leaveRoom` — Why：對照這個介面及其公開行為
++    - `contracts/openapi.yaml` → `syncRoom` — Why：對照這個介面及其公開行為
+ 
+ - [ ] T078 [US3] /tdd 重構 BE-17 檢查 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpTest.java` 和本案例的實作差異，移除可證明的重複，重新執行測試。
+   - **Must Read**
+@@ -600,7 +600,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
+   - **Must Read**
+     - `testplan.md` → BE-18 — Why：案例輸入、觀測、預期和意圖
+     - `spec.md` → FR-010、FR-011、FR-015、FR-016 — Why：確認本案例的使用者需求
+-    - `contracts/openapi.yaml` → `syncRoom`、`leaveRoom` — Why：對照這個介面及其公開行為
++    - `contracts/openapi.yaml` → `syncRoom` — Why：對照這個介面及其公開行為
+ 
+ - [ ] T081 [US3] /tdd 重構 BE-18 檢查 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpTest.java` 和本案例的實作差異，移除可證明的重複，重新執行測試。
+   - **Must Read**
+@@ -617,7 +617,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
+   - **Must Read**
+     - `testplan.md` → BE-19 — Why：案例輸入、觀測、預期和意圖
+     - `spec.md` → FR-008、FR-016 — Why：確認本案例的使用者需求
+-    - `contracts/openapi.yaml` → `syncRoom`、`leaveRoom` — Why：對照這個介面及其公開行為
++    - `contracts/openapi.yaml` → `leaveRoom`、`syncRoom`、`playMove` — Why：對照這個介面及其公開行為
+ 
+ - [ ] T084 [US3] /tdd 重構 BE-19 檢查 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpTest.java` 和本案例的實作差異，移除可證明的重複，重新執行測試。
+   - **Must Read**
+@@ -634,7 +634,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
+   - **Must Read**
+     - `testplan.md` → BE-20 — Why：案例輸入、觀測、預期和意圖
+     - `spec.md` → FR-002、FR-011、FR-016 — Why：確認本案例的使用者需求
+-    - `contracts/openapi.yaml` → `syncRoom`、`leaveRoom` — Why：對照這個介面及其公開行為
++    - `contracts/openapi.yaml` → `joinRoom`、`syncRoom` — Why：對照這個介面及其公開行為
+ 
+ - [ ] T087 [US3] /tdd 重構 BE-20 檢查 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpTest.java` 和本案例的實作差異，移除可證明的重複，重新執行測試。
+   - **Must Read**
+@@ -646,20 +646,20 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
+ - [ ] T088 [US3] /tdd 紅燈 FE-05 在 `connect-four/frontend/e2e/reconnect.spec.js` 加入「重新整理與重啟後回到原局」的失敗檢查。測試名稱以 FE-05 開頭並記錄首次結果。
+   - **Must Read**
+     - `testplan.md` → FE-05 — Why：案例輸入、觀測、預期和意圖
+-    - `spec.md` → FR-004、FR-009、FR-010、FR-011、FR-015、SC-004 — Why：確認本案例的使用者需求
++    - `spec.md` → FR-004、FR-009、FR-010、FR-011、FR-015 — Why：確認本案例的使用者需求
+     - `testplan.md` → 測試組「前端畫面測試」 — Why：選擇執行命令
+ 
+ - [ ] T089 [US3] /tdd 綠燈 FE-05 在 `connect-four/frontend/src/online/OnlineRoom.vue`、`connect-four/frontend/src/online/roomApi.js`、`connect-four/frontend/src/online/roomState.js` 完成「重新整理與重啟後回到原局」所需的最小行為。執行案例，記錄意圖驗證及回歸。
+   - **Must Read**
+     - `testplan.md` → FE-05 — Why：案例輸入、觀測、預期和意圖
+-    - `spec.md` → FR-004、FR-009、FR-010、FR-011、FR-015、SC-004 — Why：確認本案例的使用者需求
++    - `spec.md` → FR-004、FR-009、FR-010、FR-011、FR-015 — Why：確認本案例的使用者需求
+     - `ui/plan.md` → §3.3、`U5` — Why：對照這個介面及其公開行為
+     - `contracts/openapi.yaml` → `syncRoom`、`leaveRoom` — Why：對照這個介面及其公開行為
+ 
+ - [ ] T090 [US3] /tdd 重構 FE-05 檢查 `connect-four/frontend/e2e/reconnect.spec.js` 和本案例的實作差異，移除可證明的重複，重新執行測試。
+   - **Must Read**
+     - `testplan.md` → FE-05 — Why：案例輸入、觀測、預期和意圖
+-    - `spec.md` → FR-004、FR-009、FR-010、FR-011、FR-015、SC-004 — Why：確認本案例的使用者需求
++    - `spec.md` → FR-004、FR-009、FR-010、FR-011、FR-015 — Why：確認本案例的使用者需求
+ 
+ ### 前端（F4）
+ 
+@@ -715,19 +715,19 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
+ - [ ] T097 [US4] /tdd 紅燈 BE-21 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpTest.java` 加入「聊天重送同一操作只新增一筆」的失敗檢查。測試名稱以 BE-21 開頭並記錄首次結果。
+   - **Must Read**
+     - `testplan.md` → BE-21 — Why：案例輸入、觀測、預期和意圖
+-    - `spec.md` → FR-012、FR-015、FR-016、SC-005 — Why：確認本案例的使用者需求
++    - `spec.md` → FR-012、FR-015、FR-016 — Why：確認本案例的使用者需求
+     - `testplan.md` → 測試組「後端 HTTP 測試」 — Why：選擇執行命令
+ 
+ - [ ] T098 [US4] /tdd 綠燈 BE-21 在 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 完成「聊天重送同一操作只新增一筆」所需的最小行為。執行案例，記錄意圖驗證及回歸。
+   - **Must Read**
+     - `testplan.md` → BE-21 — Why：案例輸入、觀測、預期和意圖
+-    - `spec.md` → FR-012、FR-015、FR-016、SC-005 — Why：確認本案例的使用者需求
++    - `spec.md` → FR-012、FR-015、FR-016 — Why：確認本案例的使用者需求
+     - `contracts/openapi.yaml` → `sendMessage`、`listMessages` — Why：對照這個介面及其公開行為
+ 
+ - [ ] T099 [US4] /tdd 重構 BE-21 檢查 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpTest.java` 和本案例的實作差異，移除可證明的重複，重新執行測試。
+   - **Must Read**
+     - `testplan.md` → BE-21 — Why：案例輸入、觀測、預期和意圖
+-    - `spec.md` → FR-012、FR-015、FR-016、SC-005 — Why：確認本案例的使用者需求
++    - `spec.md` → FR-012、FR-015、FR-016 — Why：確認本案例的使用者需求
+ 
+ - [ ] T100 [US4] /tdd 紅燈 BE-22 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpTest.java` 加入「拒絕 101 字和純空白，接受 100 字」的失敗檢查。測試名稱以 BE-22 開頭並記錄首次結果。
+   - **Must Read**
+@@ -749,19 +749,19 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
+ - [ ] T103 [US4] /tdd 紅燈 BE-23 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpTest.java` 加入「房外訪客讀寫都隔離」的失敗檢查。測試名稱以 BE-23 開頭並記錄首次結果。
+   - **Must Read**
+     - `testplan.md` → BE-23 — Why：案例輸入、觀測、預期和意圖
+-    - `spec.md` → FR-012、FR-013、FR-016、SC-005 — Why：確認本案例的使用者需求
++    - `spec.md` → FR-012、FR-013、FR-016 — Why：確認本案例的使用者需求
+     - `testplan.md` → 測試組「後端 HTTP 測試」 — Why：選擇執行命令
+ 
+ - [ ] T104 [US4] /tdd 綠燈 BE-23 在 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 完成「房外訪客讀寫都隔離」所需的最小行為。執行案例，記錄意圖驗證及回歸。
+   - **Must Read**
+     - `testplan.md` → BE-23 — Why：案例輸入、觀測、預期和意圖
+-    - `spec.md` → FR-012、FR-013、FR-016、SC-005 — Why：確認本案例的使用者需求
++    - `spec.md` → FR-012、FR-013、FR-016 — Why：確認本案例的使用者需求
+     - `contracts/openapi.yaml` → `sendMessage`、`listMessages` — Why：對照這個介面及其公開行為
+ 
+ - [ ] T105 [US4] /tdd 重構 BE-23 檢查 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpTest.java` 和本案例的實作差異，移除可證明的重複，重新執行測試。
+   - **Must Read**
+     - `testplan.md` → BE-23 — Why：案例輸入、觀測、預期和意圖
+-    - `spec.md` → FR-012、FR-013、FR-016、SC-005 — Why：確認本案例的使用者需求
++    - `spec.md` → FR-012、FR-013、FR-016 — Why：確認本案例的使用者需求
+ 
+ ### Acceptance Journey（F5、B4、F4）
+ 
+diff --git a/specs/001-connect-four-online-pvp/testplan.md b/specs/001-connect-four-online-pvp/testplan.md
+index 284bb50..14a623e 100644
+--- a/specs/001-connect-four-online-pvp/testplan.md
++++ b/specs/001-connect-four-online-pvp/testplan.md
+@@ -449,7 +449,7 @@ API 欄編號 0～6，畫面欄號 1～7。從上到下的第 0～5 列，第 5
+ - **預期輸出**：小白仍是同一席且看到原房和手數 1，兩人都在線後回到進行中且輪到小白。
+ - **必須不變**：棋盤、對局識別及原結果保持。
+ - **預期 Red**：首次重連回應無原席或遊戲仍暫停。
+-- **需求依據**：FR-010、FR-011、FR-015、SC-004、US3-1、US3-3
++- **需求依據**：FR-010、FR-011、FR-015、US3-1、US3-3
+ 
+ #### BE-16 期限到場時立即裁定且不得續期
+ 
+@@ -537,7 +537,7 @@ API 欄編號 0～6，畫面欄號 1～7。從上到下的第 0～5 列，第 5
+   5. 兩頁手數變成 2，最初一顆棋與新棋各一
+ - **必須不變**：重啟與重新連線不得重設房碼或重新分配席位。
+ - **預期 Red**：原頁回來時看到未加入房間或空盤。
+-- **需求依據**：FR-004、FR-009、FR-010、FR-011、FR-015、SC-004、US3-1、US3-3
++- **需求依據**：FR-004、FR-009、FR-010、FR-011、FR-015、US3-1、US3-3
+ 
+ #### FE-06 等待時鎖定落子
+ 
+@@ -580,7 +580,7 @@ API 欄編號 0～6，畫面欄號 1～7。從上到下的第 0～5 列，第 5
+ - **預期輸出**：前兩份代表同一訊息，兩人均按「你好」、「收到」顯示作者阿青、小白。
+ - **必須不變**：原棋盤、回合、手數及結果不變。
+ - **預期 Red**：快照多出第二筆「你好」。
+-- **需求依據**：FR-012、FR-015、FR-016、SC-005、US4-1
++- **需求依據**：FR-012、FR-015、FR-016、US4-1
+ 
+ #### BE-22 拒絕 101 字和純空白，接受 100 字
+ 
+@@ -606,7 +606,7 @@ API 欄編號 0～6，畫面欄號 1～7。從上到下的第 0～5 列，第 5
+ - **預期輸出**：C 兩個請求均回 403 ROOM_ACCESS_DENIED，不含任何阿青房的訊息，阿青只見原文字。
+ - **必須不變**：原棋盤、手數、回合不變。
+ - **預期 Red**：C 任一回應含「房內內容」或阿青看到「插話」。
+-- **需求依據**：FR-012、FR-013、FR-016、SC-005、US4-2
++- **需求依據**：FR-012、FR-013、FR-016、US4-2
+ 
+ #### FE-07 純文字聊天室與恢復
+ 
+@@ -661,8 +661,8 @@ API 欄編號 0～6，畫面欄號 1～7。從上到下的第 0～5 列，第 5
+ | SC-001 | US2 | FE-02 |
+ | SC-002 | US2 | PERF-01 |
+ | SC-003 | US2 | BE-08 |
+-| SC-004 | US3、US4 | BE-15、FE-05、FE-07 |
+-| SC-005 | US4 | BE-21、BE-23、FE-07 |
++| SC-004 | US4 | FE-07 |
++| SC-005 | US4 | FE-07 |
+ | US1-1 | US1 | BE-01、BE-02、BE-03、BE-04、FE-01 |
+ | US1-2 | US1 | BE-05、FE-01 |
+ | US1-3 | US1 | BE-04、BE-06、BE-07 |

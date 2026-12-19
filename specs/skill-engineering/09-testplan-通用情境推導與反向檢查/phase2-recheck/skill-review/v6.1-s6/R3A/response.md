@@ -1,0 +1,12 @@
+測試規劃停在 Phase 2 語意閘門。請先確認逾時與房內操作交錯時的預期結果，才能寫出可交給 `tasks` 的斷言。
+
+1. **Phase 1 規劃輸入通過。** 唯一目標是「四子棋線上雙人對戰」。規格、系統計畫、技術研究、API 合約、資料模型及 UI 計畫均已讀取，目錄內沒有既有 `testplan.md`。本閘門無需預答。[功能規格](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-s6-ehgig57s/R3A/project/specs/001-connect-four-online/spec.md)
+2. **Phase 2 語意閘門待決。** 以下決定沒有預答，需由規格與 API 合約負責人確認。[停止條件](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-s6-ehgig57s/R3A/project/.agents/skills/testplan/SKILL.md:23)
+
+| 待確認 | 會改變的必要斷言 | 建議 |
+| --- | --- | --- |
+| **到期與認輸誰先裁定？** 小明仍在線，小華剛達 30 秒，房間仍保存為暫停。下一個處理的請求是小明用原憑證主動離開。 | 先裁定逾時會保存 `timeout`、小明勝。先處理離開會保存 `resignation`、小華勝。兩者都會鎖盤，必須斷言勝方和原因。 | 先裁定到期，再依終局規則處理離開。[FR-008 至 FR-010](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-s6-ehgig57s/R3A/project/specs/001-connect-four-online/spec.md:71) · [離開合約](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-s6-ehgig57s/R3A/project/specs/001-connect-four-online/contracts/openapi.yaml:178) |
+| **同步或排程尚未處理時，房內命令是否須在回應前保存時間裁定？** 例如對手剛達 5 秒，輪到小明以正確手數投第 2 欄。另以獨立棋局測小華剛達 30 秒後，用原憑證離開或送出「你好」，以及仍在線的小明先送出同樣訊息。 | 5 秒時落子不得新增棋步，但首讀可能已保存暫停，也可能仍是原狀態。30 秒時小華的離開與發訊應拒絕且不得續期。小明的合法訊息則應送出。這些回應之後、下一次同步或排程之前，是否已保存 `timeout`，目前未定。兩席皆到期時同樣需釐清何時保存 `void`。 | 在合約列明哪些命令負責評估，以及命令遭拒時獨立裁定是否仍需提交。建議保留應生效的裁定與原在線時間，並禁止遭拒的命令新增棋步、離席或訊息。[同步與定時評估](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-s6-ehgig57s/R3A/project/specs/001-connect-four-online/plan.md:71) · [資料交易規則](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-s6-ehgig57s/R3A/project/specs/001-connect-four-online/data/data-model.dbml:7) · [落子合約](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-s6-ehgig57s/R3A/project/specs/001-connect-four-online/contracts/openapi.yaml:119) |
+| **逾時原席位還能讀取什麼？** 小華未主動離房，達 30 秒後以原憑證讀取訊息，或原樣重送到期前已成功的受保護命令。 | 讀訊息可能是 `200` 與原訊息清單，也可能是 `403`。原樣重送可能回原狀態與收據，也可能先因到期拒絕。兩種情況都不得新增第二次操作或延長期限。 | 明定到期是否保留讀訊息的會籍，以及原收據是否可重播、回應是否附房間快照。[重送通則](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-s6-ehgig57s/R3A/project/specs/001-connect-four-online/contracts/openapi.yaml:5) · [到期原身分](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-s6-ehgig57s/R3A/project/specs/001-connect-four-online/contracts/openapi.yaml:156) · [訊息讀取合約](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-s6-ehgig57s/R3A/project/specs/001-connect-four-online/contracts/openapi.yaml:247) |
+
+3. **Phase 3 與 Phase 4 未進入。** 未建立 `testplan.md` 或 `first.md`，未提交。一般計畫展示的預答「確認」尚未使用，本次尚不可交給 `tasks`。

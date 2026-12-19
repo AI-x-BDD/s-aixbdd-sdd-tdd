@@ -1,0 +1,1 @@
+測試身分標頭 X-Buyer 傳 A 或 B。B1 POST /orders，JSON {"sku":"P"}，成功 201 {"id":"系統產生的非空字串","sku":"P"}，售罄 409 {"error":"SOLD_OUT"}。B2 GET /stock/P 回 200 {"available":整數}。B3 GET /orders 回 200，JSON 陣列只含自己的全部訂單，元素同建立成功內容，順序不限。兩項 GET 都唯讀。

@@ -1,0 +1,76 @@
+package tw.connectfour.online;
+
+import java.time.*;
+import java.util.UUID;
+import java.sql.SQLException;
+import org.junit.jupiter.api.Test;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.jdbc.datasource.init.ScriptUtils;
+import tw.connectfour.persistence.OnlineRoomStore;
+import static org.assertj.core.api.Assertions.assertThat;
+
+class Replay2IT {
+    // 以反射匹配兩版公開 play 的時間參數。測試流程和斷言相同。
+    private static OnlineRoomStore.Played play(OnlineRoomStore store, UUID room, byte[] token,
+            UUID game, int turn, int column, Instant instant) throws SQLException {
+        var op = UUID.randomUUID();
+        for (var method : OnlineRoomStore.class.getMethods()) {
+            if (!method.getName().equals("play") || method.getParameterCount() != 8) continue;
+            Object time = method.getParameterTypes()[7] == Clock.class
+                    ? Clock.fixed(instant, ZoneOffset.UTC) : instant;
+            try {
+                var result = (java.util.Optional<?>) method.invoke(store, room, token, op, new byte[32],
+                        game, turn, column, time);
+                return (OnlineRoomStore.Played) result.orElseThrow();
+            } catch (java.lang.reflect.InvocationTargetException e) {
+                if (e.getCause() instanceof OnlineRoomStore.GamePaused paused) throw paused;
+                throw new AssertionError(e.getCause());
+            } catch (IllegalAccessException e) { throw new AssertionError(e); }
+        }
+        throw new AssertionError("play");
+    }
+
+    @Test
+    void expiredMovePreservesOutcomeWithoutAnotherCommand() throws Exception {
+        // Arrange
+        try (var env = new OnlineTestEnvironment()) {
+            try (var c = env.connect()) {
+                for (String name : new String[]{"V1__online_rooms.sql", "V2__online_games.sql"})
+                    ScriptUtils.executeSqlScript(c, new ClassPathResource("db/migration/" + name));
+            }
+            var t = Instant.parse("2026-12-13T00:00:00Z");
+            var store = new OnlineRoomStore(env::connect);
+            var room = UUID.randomUUID();
+            var a = UUID.randomUUID();
+            var b = UUID.randomUUID();
+            byte[] ta = new byte[32], tb = new byte[32];
+            tb[0] = 1;
+            store.createRoom(room, "ABC123", a, "小林", ta, t);
+            assertThat(store.addMember(room, b, "小周", OnlineRoomStore.Seat.B, tb, t)).isTrue();
+            for (var token : new byte[][]{ta,tb})
+                store.ready(room, token, UUID.randomUUID(), new byte[32], t, () -> 0).orElseThrow();
+            var game = store.savedGame(room).orElseThrow().id();
+            for (int i=0; i<6; i++) play(store, room, i%2==0 ? ta : tb, game, i+1, i%2+1, t);
+            store.sync(room, ta, Clock.fixed(t.plusSeconds(28),ZoneOffset.UTC)).orElseThrow();
+            var before = store.savedGame(room).orElseThrow();
+            assertThat(before.result()).isNull();
+            assertThat(before.moves()).hasSize(6);
+
+            // Act
+            boolean rejected;
+            try {
+                rejected = play(store,room,ta,game,7,1,t.plusSeconds(30)).receipt()==null;
+            } catch (OnlineRoomStore.GamePaused e) { rejected = true; }
+            var after = store.savedGame(room).orElseThrow();
+
+            // Assert
+            assertThat(rejected).isTrue();
+            assertThat(after.result()).isEqualTo("timeout");
+            assertThat(after.winner()).isEqualTo(a);
+            assertThat(after.id()).isEqualTo(game);
+            assertThat(after.firstMemberId()).isEqualTo(a);
+            assertThat(store.moves(game)).isEqualTo(before.moves());
+            assertThat(store.members(room).stream().filter(m -> m.id().equals(b)).findFirst().orElseThrow().lastSeenAt()).isEqualTo(t);
+        }
+    }
+}

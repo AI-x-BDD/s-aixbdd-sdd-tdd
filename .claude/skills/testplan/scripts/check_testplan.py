@@ -437,6 +437,51 @@ def check_coverage(lines: list[str], cases: list[dict]) -> list[dict]:
     return results
 
 
+CANDIDATE_TITLE = "## 候選情境表"
+CANDIDATE_COLUMNS = "操作者 對方狀態 時間點 操作 預期結果 觀測時機 需求依據 去向".split()
+VERSION_MARKER = "<!-- testplan:v7 -->"
+
+
+def check_candidates(lines: list[str], cases: list[dict]) -> list[dict]:
+    """Check row structure and destinations. Business coverage needs review."""
+    headings = [i for i, line in enumerate(lines) if line.strip() == CANDIDATE_TITLE]
+    if len(headings) != 1:
+        return [finding("candidate_table", CANDIDATE_TITLE, "須有一張候選情境表")]
+    rows = []
+    for number, line in enumerate(lines[headings[0] + 1:], headings[0] + 2):
+        if line.startswith("## "):
+            break
+        if line.strip():
+            rows.append((number, line.strip()))
+    if len(rows) < 3:
+        return [finding("candidate_table", CANDIDATE_TITLE, "表頭、分隔線及情境列不可缺少")]
+    known = {case["id"] for case in cases}
+    results = []
+    for index, (number, line) in enumerate(rows):
+        location = f"第 {number} 行"
+        cells = [cell.strip() for cell in line[1:-1].split("|")]
+        if not (line.startswith("|") and line.endswith("|") and len(cells) == 8 and all(cells)):
+            results.append(finding("candidate_format", location, "須填滿八欄，包含去向"))
+            continue
+        if index < 2:
+            valid = cells == CANDIDATE_COLUMNS if index == 0 else all(
+                re.fullmatch(r":?-{3,}:?", cell) for cell in cells
+            )
+            if not valid:
+                results.append(finding("candidate_format", location, "表頭或分隔線不符"))
+            continue
+        expected, target = cells[4], cells[7]
+        question = re.fullmatch(r"待釐清問題：\s*[^？?\s].*[？?]", target)
+        if re.search(r"未定|待定|待釐清|無法決定|尚未決定|不明確|TBD", expected, re.I):
+            if not question:
+                results.append(finding("candidate_question", location, "未定預期須列出待釐清問題"))
+        if question:
+            results.append(finding("candidate_pending", location, "回到 Phase 2 釐清，暫停交付"))
+        elif target not in known and not re.fullmatch(r"不適用：\s*\S.*", target):
+            results.append(finding("candidate_target", location, "去向須為既有案例、待釐清問題或附理由的不適用"))
+    return results
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="查核 testplan.md 的機械式規則，輸出 JSON")
     parser.add_argument("--spec", required=True, type=Path, help="目標 spec.md 路徑")
@@ -452,6 +497,12 @@ def main() -> None:
     findings: list[dict] = []
     findings += check_requirements(spec, plan)
     findings += check_placeholders(lines)
+    # Unmarked plans from earlier versions use the original skeleton.
+    if VERSION_MARKER in plan or "候選情境表" in plan:
+        findings += check_candidates(lines, cases)
+    else:
+        skeleton = skeleton.replace(VERSION_MARKER, "")
+        skeleton = skeleton[:skeleton.index(CANDIDATE_TITLE)] + skeleton[skeleton.index("## 開發順序"):]
     findings += check_skeleton(skeleton, lines)
     findings += check_fields(cases)
     findings += check_ids(cases)

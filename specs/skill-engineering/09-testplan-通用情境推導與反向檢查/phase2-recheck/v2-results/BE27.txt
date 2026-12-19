@@ -1,0 +1,43 @@
+    @Test
+    @DisplayName("BE-27 末手與逾時只保有第一種合法終局")
+    void winningAndCompetingMoves() throws Exception {
+        // Arrange
+        environment.advance(Duration.ofHours(8));
+        boolean early=Boolean.getBoolean("early");
+        var start=startPair();
+        var pair=start.pair();
+        var room=UUID.fromString(pair.room().required("id").asText());
+        var store=new OnlineRoomStore(environment::connect);
+        playPrefix(start,"1,2,1,2,1,2,1".split(","));
+        var before=store.savedGame(room).orElseThrow();
+        assertThat(before.moves()).hasSize(6);
+        // Act
+        HttpResponse<String> reply;
+        if (early) {
+            environment.advance(Duration.ofSeconds(4));
+            reply=move(start,pair.host(),7,1,new UUID(0,30));
+            environment.advance(Duration.ofSeconds(26));
+            sync(pair,pair.guest());
+        } else {
+            environment.advance(Duration.ofSeconds(28));
+            sync(pair,pair.host());
+            environment.advance(Duration.ofSeconds(2));
+            var gate=new CyclicBarrier(2);
+            try (var workers=Executors.newFixedThreadPool(2)) {
+                var other=workers.submit(()->{
+                    gate.await(5,TimeUnit.SECONDS);
+                    return sync(pair,pair.guest());
+                });
+                gate.await(5,TimeUnit.SECONDS);
+                reply=move(start,pair.host(),7,1,new UUID(0,30));
+                assertThat(other.get(10,TimeUnit.SECONDS).at("/game/result").asText()).isEqualTo("timeout");
+            }
+        }
+        var saved=store.savedGame(room).orElseThrow();
+        // Assert
+        assertThat(reply.statusCode()).isEqualTo(early?200:409);
+        assertThat(saved.result()).isEqualTo(early?"connect_four":"timeout");
+        assertThat(saved.winner()).isEqualTo(before.firstMemberId());
+        assertThat(saved.moves()).startsWith(before.moves().toArray(OnlineRoomStore.Move[]::new));
+        assertThat(saved.moves()).hasSize(early?7:6);
+    }

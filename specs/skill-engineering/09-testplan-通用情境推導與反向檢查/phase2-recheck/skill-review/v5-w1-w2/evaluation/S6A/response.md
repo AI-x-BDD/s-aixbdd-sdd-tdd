@@ -1,0 +1,10 @@
+測試規劃停在 **Phase 2 語意閘門**。重連期限的規則已定，但合約仍需釐清拒絕請求時何時保存裁定，以及逾期席位可讀哪些資料。這兩項會改變必要的測試斷言。 [testplan SOP](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-pair-ro_e92_m/S6A/project/.agents/skills/testplan/SKILL.md:23)
+
+**Phase 1 規劃輸入通過。** 唯一目標是 `001-connect-four-online`。規格、系統分析、技術研究、API 合約、資料模型及 UI 規劃已讀取。目標目錄內沒有既有 `testplan.md`，因此略過覆寫閘門。 [功能規格](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-pair-ro_e92_m/S6A/project/specs/001-connect-four-online/spec.md) · [系統分析](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-pair-ro_e92_m/S6A/project/specs/001-connect-four-online/plan.md)
+
+**Phase 2 待規格與 API 合約權責者決定以下兩項。**
+
+1. **拒絕請求前是否須保存暫停或逾時裁定？** 固定同一棋局、操作者和合法輸入，讓請求成為跨過門檻後的第一個操作。對手剛達 5 秒時，在線且輪到的小明提交正確手數及空欄，落子應拒絕。待決的是拒絕回應當下房間是否已保存 `paused`。小明自己剛達 30 秒、對手仍在線時，分別從相同局面提交原本合法的落子、離開或純文字訊息，各請求應拒絕，亦不得加棋、釋位、添訊息或續期。待決的是拒絕回應後的首次唯讀查詢應已讀到對手逾時勝，還是可讀到未裁定，等下一次同步或定時評估再保存。若是在線的小明在對手剛達 30 秒時主動離開，也請明定應先保存小明的逾時勝，再處理離房。建議合約明定先處理並保存獨立的時間裁定，再判定請求效果。驗收當下的保存結果時，須在任何會重新評估的操作前觀察。 [重連與離開規格](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-pair-ro_e92_m/S6A/project/specs/001-connect-four-online/spec.md:71) · [落子合約](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-pair-ro_e92_m/S6A/project/specs/001-connect-four-online/contracts/openapi.yaml:127) · [同步與定時評估](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-pair-ro_e92_m/S6A/project/specs/001-connect-four-online/plan.md:71)
+2. **逾期的原席位能否繼續讀取聊天？** 房內已有一則訊息，小明持原憑證，在期限前可讀。到 30 秒時，聊天合約以「仍有會籍」作為讀取條件，同步合約則說逾期者僅可讀等待或裁定，而快照仍要求有 `messages` 欄位。請明定同一憑證此時讀取聊天應回 `200` 與既有訊息，或回 `403`，並決定同步快照的 `messages` 是否須為空。建議兩個入口採一致的訊息可見性。 [同步合約](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-pair-ro_e92_m/S6A/project/specs/001-connect-four-online/contracts/openapi.yaml:164) · [聊天讀取合約](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-pair-ro_e92_m/S6A/project/specs/001-connect-four-online/contracts/openapi.yaml:247) · [快照欄位](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-pair-ro_e92_m/S6A/project/specs/001-connect-four-online/contracts/openapi.yaml:364)
+
+此閘門沒有預答。一般計畫展示與預答「確認」尚未觸發。本次未產出 `testplan.md` 或 `first.md`，未提交，尚不可交給 `tasks`。

@@ -1,0 +1,45 @@
+{
+  "connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java": {
+    "sha256": "fd82936bd80fb1b99c4f4b1a75be40984abf76e686fe31873f1e8da34ff2a147",
+    "methods": {
+      "resign": 26,
+      "finish": 30,
+      "play": 47,
+      "snapshot": 67,
+      "evaluate": 100,
+      "checkIn": 105,
+      "away": 120,
+      "expired": 124
+    }
+  },
+  "connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java": {
+    "sha256": "0a8a4f9f691507827e0964cda6edfd27a7d03c24b1be66643d607c03da04207f",
+    "methods": {
+      "create": 76,
+      "join": 104,
+      "ready": 129,
+      "play": 148,
+      "leave": 172,
+      "sync": 192
+    }
+  },
+  "connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java": {
+    "sha256": "a50943c7841cadd672a81dc1fd22e1c73867a5ad6d24ea22060a6ec55354cd93",
+    "methods": {
+      "createRoom": 94,
+      "registerRoom": 121,
+      "addMember": 164,
+      "members": 221,
+      "joinRoom": 248,
+      "ready": 289,
+      "play": 436,
+      "sync": 512,
+      "createGame": 543,
+      "addMove": 564,
+      "moves": 589,
+      "leave": 610,
+      "assessRooms": 709,
+      "savedGame": 746
+    }
+  }
+}

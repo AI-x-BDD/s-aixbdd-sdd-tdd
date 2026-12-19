@@ -1,0 +1,3 @@
+已確認這個案例的斷言。對手離線剛滿 30 秒且尚未裁定時，輪到落子的在線玩家送出原本合法的一手，系統須拒絕落子、保留盤面與手數，並在送出拒絕回應前保存在線玩家逾時獲勝的裁定。測試會在回應後、任何同步或排程介入前，唯讀核對棋步與裁定。排程能否隔離仍待驗證。 [持久化與測試環境](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-s6-a4005e3r/R1A/project/specs/001-connect-four-online/research.md:29)
+
+規劃仍停在 Phase 2。下一步建議先確認兩項共用規則：暫離玩家的非同步命令是否算返回，以及離房遇上尚未處理的到期時，哪個裁定優先。其餘角色與命令的回應前保存義務也仍待確認。尚未建立 `testplan.md` 或 `first.md`。 [語意閘門](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-s6-a4005e3r/R1A/project/.agents/skills/testplan/SKILL.md:20)

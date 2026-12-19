@@ -1,0 +1,520 @@
+{
+  "skills_roots": [
+    "/Volumes/data/Projects-practice/wsa-tdd/.agents/skills",
+    "/Volumes/data/Projects-practice/wsa-tdd/.claude/skills"
+  ],
+  "shadowed_skills": [
+    {
+      "name": "analyze",
+      "used": "/Volumes/data/Projects-practice/wsa-tdd/.agents/skills/analyze",
+      "ignored": "/Volumes/data/Projects-practice/wsa-tdd/.claude/skills/analyze"
+    },
+    {
+      "name": "api-plan",
+      "used": "/Volumes/data/Projects-practice/wsa-tdd/.agents/skills/api-plan",
+      "ignored": "/Volumes/data/Projects-practice/wsa-tdd/.claude/skills/api-plan"
+    },
+    {
+      "name": "artifact-to-skill-engineering",
+      "used": "/Volumes/data/Projects-practice/wsa-tdd/.agents/skills/artifact-to-skill-engineering",
+      "ignored": "/Volumes/data/Projects-practice/wsa-tdd/.claude/skills/artifact-to-skill-engineering"
+    },
+    {
+      "name": "clarify",
+      "used": "/Volumes/data/Projects-practice/wsa-tdd/.agents/skills/clarify",
+      "ignored": "/Volumes/data/Projects-practice/wsa-tdd/.claude/skills/clarify"
+    },
+    {
+      "name": "clarify-over-specs",
+      "used": "/Volumes/data/Projects-practice/wsa-tdd/.agents/skills/clarify-over-specs",
+      "ignored": "/Volumes/data/Projects-practice/wsa-tdd/.claude/skills/clarify-over-specs"
+    },
+    {
+      "name": "code-review",
+      "used": "/Volumes/data/Projects-practice/wsa-tdd/.agents/skills/code-review",
+      "ignored": "/Volumes/data/Projects-practice/wsa-tdd/.claude/skills/code-review"
+    },
+    {
+      "name": "constitution",
+      "used": "/Volumes/data/Projects-practice/wsa-tdd/.agents/skills/constitution",
+      "ignored": "/Volumes/data/Projects-practice/wsa-tdd/.claude/skills/constitution"
+    },
+    {
+      "name": "converge",
+      "used": "/Volumes/data/Projects-practice/wsa-tdd/.agents/skills/converge",
+      "ignored": "/Volumes/data/Projects-practice/wsa-tdd/.claude/skills/converge"
+    },
+    {
+      "name": "data-plan",
+      "used": "/Volumes/data/Projects-practice/wsa-tdd/.agents/skills/data-plan",
+      "ignored": "/Volumes/data/Projects-practice/wsa-tdd/.claude/skills/data-plan"
+    },
+    {
+      "name": "implement",
+      "used": "/Volumes/data/Projects-practice/wsa-tdd/.agents/skills/implement",
+      "ignored": "/Volumes/data/Projects-practice/wsa-tdd/.claude/skills/implement"
+    },
+    {
+      "name": "notification-plan",
+      "used": "/Volumes/data/Projects-practice/wsa-tdd/.agents/skills/notification-plan",
+      "ignored": "/Volumes/data/Projects-practice/wsa-tdd/.claude/skills/notification-plan"
+    },
+    {
+      "name": "s-specify",
+      "used": "/Volumes/data/Projects-practice/wsa-tdd/.agents/skills/s-specify",
+      "ignored": "/Volumes/data/Projects-practice/wsa-tdd/.claude/skills/s-specify"
+    },
+    {
+      "name": "skill-derive-rule",
+      "used": "/Volumes/data/Projects-practice/wsa-tdd/.agents/skills/skill-derive-rule",
+      "ignored": "/Volumes/data/Projects-practice/wsa-tdd/.claude/skills/skill-derive-rule"
+    },
+    {
+      "name": "skill-derive-script",
+      "used": "/Volumes/data/Projects-practice/wsa-tdd/.agents/skills/skill-derive-script",
+      "ignored": "/Volumes/data/Projects-practice/wsa-tdd/.claude/skills/skill-derive-script"
+    },
+    {
+      "name": "skill-derive-template",
+      "used": "/Volumes/data/Projects-practice/wsa-tdd/.agents/skills/skill-derive-template",
+      "ignored": "/Volumes/data/Projects-practice/wsa-tdd/.claude/skills/skill-derive-template"
+    },
+    {
+      "name": "skill-engineering",
+      "used": "/Volumes/data/Projects-practice/wsa-tdd/.agents/skills/skill-engineering",
+      "ignored": "/Volumes/data/Projects-practice/wsa-tdd/.claude/skills/skill-engineering"
+    },
+    {
+      "name": "skill-form-description",
+      "used": "/Volumes/data/Projects-practice/wsa-tdd/.agents/skills/skill-form-description",
+      "ignored": "/Volumes/data/Projects-practice/wsa-tdd/.claude/skills/skill-form-description"
+    },
+    {
+      "name": "skill-form-rule",
+      "used": "/Volumes/data/Projects-practice/wsa-tdd/.agents/skills/skill-form-rule",
+      "ignored": "/Volumes/data/Projects-practice/wsa-tdd/.claude/skills/skill-form-rule"
+    },
+    {
+      "name": "skill-form-script",
+      "used": "/Volumes/data/Projects-practice/wsa-tdd/.agents/skills/skill-form-script",
+      "ignored": "/Volumes/data/Projects-practice/wsa-tdd/.claude/skills/skill-form-script"
+    },
+    {
+      "name": "skill-form-sop",
+      "used": "/Volumes/data/Projects-practice/wsa-tdd/.agents/skills/skill-form-sop",
+      "ignored": "/Volumes/data/Projects-practice/wsa-tdd/.claude/skills/skill-form-sop"
+    },
+    {
+      "name": "skill-form-template",
+      "used": "/Volumes/data/Projects-practice/wsa-tdd/.agents/skills/skill-form-template",
+      "ignored": "/Volumes/data/Projects-practice/wsa-tdd/.claude/skills/skill-form-template"
+    },
+    {
+      "name": "system-analysis",
+      "used": "/Volumes/data/Projects-practice/wsa-tdd/.agents/skills/system-analysis",
+      "ignored": "/Volumes/data/Projects-practice/wsa-tdd/.claude/skills/system-analysis"
+    },
+    {
+      "name": "tasks",
+      "used": "/Volumes/data/Projects-practice/wsa-tdd/.agents/skills/tasks",
+      "ignored": "/Volumes/data/Projects-practice/wsa-tdd/.claude/skills/tasks"
+    },
+    {
+      "name": "tdd",
+      "used": "/Volumes/data/Projects-practice/wsa-tdd/.agents/skills/tdd",
+      "ignored": "/Volumes/data/Projects-practice/wsa-tdd/.claude/skills/tdd"
+    },
+    {
+      "name": "technical-research",
+      "used": "/Volumes/data/Projects-practice/wsa-tdd/.agents/skills/technical-research",
+      "ignored": "/Volumes/data/Projects-practice/wsa-tdd/.claude/skills/technical-research"
+    },
+    {
+      "name": "testplan",
+      "used": "/Volumes/data/Projects-practice/wsa-tdd/.agents/skills/testplan",
+      "ignored": "/Volumes/data/Projects-practice/wsa-tdd/.claude/skills/testplan"
+    },
+    {
+      "name": "ui-plan",
+      "used": "/Volumes/data/Projects-practice/wsa-tdd/.agents/skills/ui-plan",
+      "ignored": "/Volumes/data/Projects-practice/wsa-tdd/.claude/skills/ui-plan"
+    },
+    {
+      "name": "user-verify-skill",
+      "used": "/Volumes/data/Projects-practice/wsa-tdd/.agents/skills/user-verify-skill",
+      "ignored": "/Volumes/data/Projects-practice/wsa-tdd/.claude/skills/user-verify-skill"
+    }
+  ],
+  "summary": {
+    "skills": 2,
+    "errors": 0,
+    "warnings": 0
+  },
+  "skills": [
+    {
+      "name": "technical-research",
+      "path": "/Volumes/data/Projects-practice/wsa-tdd/.agents/skills/technical-research",
+      "errors": 0,
+      "warnings": 0,
+      "findings": [],
+      "parts": [
+        "rules/技術堆疊-格式規範.md",
+        "rules/技術決策-格式規範.md",
+        "templates/research.example.md",
+        "templates/research.md",
+        "templates/techstack.example.md",
+        "templates/techstack.md"
+      ],
+      "references": {
+        "rules/技術決策-格式規範.md": [
+          {
+            "phase": 2,
+            "step": 3,
+            "verb": "READ",
+            "line": 26
+          }
+        ],
+        "templates/research.md": [
+          {
+            "phase": 2,
+            "step": 5,
+            "verb": "READ",
+            "line": 28
+          }
+        ],
+        "templates/research.example.md": [
+          {
+            "phase": 2,
+            "step": 5,
+            "verb": "READ",
+            "line": 28
+          }
+        ],
+        "rules/技術堆疊-格式規範.md": [
+          {
+            "phase": 3,
+            "step": 1,
+            "verb": "READ",
+            "line": 37
+          }
+        ],
+        "templates/techstack.md": [
+          {
+            "phase": 3,
+            "step": 3,
+            "verb": "READ",
+            "line": 39
+          }
+        ],
+        "templates/techstack.example.md": [
+          {
+            "phase": 3,
+            "step": 3,
+            "verb": "READ",
+            "line": 39
+          }
+        ]
+      },
+      "sop": [
+        {
+          "phase": 1,
+          "title": "收斂研究輸入",
+          "steps": [
+            {
+              "step": 1,
+              "verb": "READ",
+              "text": "`READ` 使用者需求，以及專案根目錄下符合 `specs/<三位數編號>-<名稱>/spec.md` 的檔案清單（以 `ls specs/[0-9][0-9][0-9]-*/spec.md` 取得；沒有符合的檔案時清單為空），建立「研究輸入」。"
+            },
+            {
+              "step": 2,
+              "verb": "THINK",
+              "text": "`THINK` 決定「目標 spec」：使用者指定 spec.md 路徑或功能目錄時使用該 spec，未指定且清單只有一份時使用該份，其餘情況視為未決定。"
+            },
+            {
+              "step": 3,
+              "verb": "CHECK",
+              "text": "`CHECK` 「目標 spec」不存在時，告知使用者需要先產出 spec.md（可使用 `s-specify`）並停止執行；清單有多份且使用者未指定時，列出清單請使用者指定並停止執行。"
+            },
+            {
+              "step": 4,
+              "verb": "READ",
+              "text": "`READ` 「目標 spec」全文，以及使用者指定的專案原則文件（沒有時視為空），加入「研究輸入」；並讀取專案根目錄的 `.agents/constitution/shared.md`、`.agents/constitution/skills/technical-research/research.md` 與 `.agents/constitution/skills/technical-research/techstack.md`（不存在的略過），建立「憲法檢查清單」；鎖定項目不受憲法覆寫：`research.md` 主題章節的連續編號與 `Decision` 欄位，`techstack.md` 的「技術堆疊總覽」與「本次開發不引入的技術」兩個段落。"
+            },
+            {
+              "step": 5,
+              "verb": "WRITE",
+              "text": "`WRITE` 「目標 spec」所在目錄已有 `research.md` 或 `techstack.md` 時，詢問使用者是否覆寫；兩份都沒有時略過本步驟與下一步。"
+            },
+            {
+              "step": 6,
+              "verb": "CHECK",
+              "text": "`CHECK` 使用者回覆：同意覆寫時進入下一步；不同意或未回覆時停止執行，不修改既有的 `research.md` 與 `techstack.md`。"
+            },
+            {
+              "step": 7,
+              "verb": "THINK",
+              "text": "`THINK` 依「研究輸入」盤點需要決策的技術主題，每項使用者技術限制與每條影響技術選型的 FR／SC 都必須歸入至少一個主題，並為每個主題列出候選方案與適用的使用者限制、需求編號及專案原則，建立「主題清單」。"
+            },
+            {
+              "step": 8,
+              "verb": "THINK",
+              "text": "`THINK` 盤點「主題清單」中無法依「研究輸入」收斂成單一方案的主題，包括使用者限制彼此衝突、限制與需求衝突、限制或需求和「憲法檢查清單」必須／不得規則衝突，或候選方案的取捨取決於使用者偏好，建立「決策缺口」。"
+            },
+            {
+              "step": 9,
+              "verb": "DELEGATE",
+              "text": "`DELEGATE` 「決策缺口」不為空時，委派 `clarify` Skill（無法以 Skill 工具呼叫時，讀取 `clarify` 的 `SKILL.md` 並依其 SOP 執行），以「決策缺口」為優先提問面向、不要求詳記問答紀錄，取得使用者已確認的決策並加入「研究輸入」；「決策缺口」為空時略過本步驟。"
+            }
+          ],
+          "completion": "完成條件：「目標 spec」已確定並讀取，「主題清單」涵蓋每項使用者技術限制與影響技術選型的需求，「決策缺口」的每一項都已由使用者決定；或「目標 spec」不存在、無法確定，或使用者不同意覆寫，已停止執行。"
+        },
+        {
+          "phase": 2,
+          "title": "決策並產出 research.md",
+          "steps": [
+            {
+              "step": 1,
+              "verb": "READ",
+              "text": "`READ` 以 Context7 或套件官方文件，查證「主題清單」各候選方案會用到的套件與 API 的目前能力、版本與限制，建立「查證結果」。"
+            },
+            {
+              "step": 2,
+              "verb": "READ",
+              "text": "`READ` 依「主題清單」與「研究輸入」，查閱本次功能涉及且可取得的專案公開介面及其操作宣告、建立入口與依賴來源、有效設定、測試環境入口與已提供的執行證據，建立「專案能力證據」；無對應來源時記為無證據。"
+            },
+            {
+              "step": 3,
+              "verb": "READ",
+              "text": "`READ` 決定技術決策時，讀取 `rules/技術決策-格式規範.md` 的所有 Rule，建立「技術決策檢查清單」。"
+            },
+            {
+              "step": 4,
+              "verb": "THINK",
+              "text": "`THINK` 依「研究輸入」、「查證結果」、「專案能力證據」、「憲法檢查清單」與已載入的「技術決策檢查清單」，為「主題清單」的每個主題決定 `Decision`、`Rationale` 與 `Alternatives considered`，並把依「技術決策檢查清單」須記為決策缺口的項目加入「決策缺口」。"
+            },
+            {
+              "step": 5,
+              "verb": "READ",
+              "text": "`READ` `templates/research.md` 與 `templates/research.example.md`，載入骨架與範例，命名載入結果為「research 樣板組」。"
+            },
+            {
+              "step": 6,
+              "verb": "WRITE",
+              "text": "`WRITE` 依「research 樣板組」將 `research.md` 寫入「目標 spec」所在目錄：標題填 spec.md 的功能名稱，`Feature Branch` 填該目錄名稱，`Date` 填執行當日日期；主題章節數依「主題清單」增減，編號從 1 連續，章節之間以 `---` 分隔；說明文字的語言依「憲法檢查清單」，沒有規定時使用繁體中文，欄位名稱與技術名詞維持原文。"
+            },
+            {
+              "step": 7,
+              "verb": "CHECK",
+              "text": "`CHECK` 逐條驗證「憲法檢查清單」與「技術決策檢查清單」（衝突時以「憲法檢查清單」為準，規則會改變鎖定項目時不套用並記入「未套用規則」，偏離「應」規則時把規則與理由記入「憲法偏離」），並比對 `research.md` 與「research 樣板組」的標頭及每個主題章節的欄位順序，確認「主題清單」的每個主題都有章節；驗證時發現須記為決策缺口的項目，加入「決策缺口」，不在本步驟修正；其餘未通過時修正 `research.md` 後重新驗證，最多 3 輪，第 3 輪仍未通過時將未通過的 Rule 與章節編號記為「未通過項」。"
+            },
+            {
+              "step": 8,
+              "verb": "CHECK",
+              "text": "`CHECK` 「決策缺口」有本 Phase 加入、尚未由使用者決定的項目時：本 Phase 還沒有返回過 Phase 1，就只以這些項目為優先提問面向，返回 Phase 1 步驟 9 委派 `clarify`，取得決定後從本 Phase 步驟 1 重新查證並決定受影響的主題，再依步驟 6、7 重寫並驗證 `research.md`；已返回過 1 次，就把這些項目記為「未通過項」。沒有這類項目，或已記為「未通過項」時，進入 Phase 3。"
+            }
+          ],
+          "completion": "完成條件：`research.md` 已寫入「目標 spec」所在目錄，「技術決策檢查清單」已通過或未通過的項目已記為「未通過項」，且本 Phase 加入的「決策缺口」都已由使用者決定或記為「未通過項」。"
+        },
+        {
+          "phase": 3,
+          "title": "整理並產出 techstack.md",
+          "steps": [
+            {
+              "step": 1,
+              "verb": "READ",
+              "text": "`READ` 整理技術堆疊時，讀取 `rules/技術堆疊-格式規範.md` 的所有 Rule，建立「技術堆疊檢查清單」。"
+            },
+            {
+              "step": 2,
+              "verb": "THINK",
+              "text": "`THINK` 依已寫入的 `research.md` 與已載入的「技術堆疊檢查清單」，決定「技術堆疊總覽」與「本次開發不引入的技術」的每一列。"
+            },
+            {
+              "step": 3,
+              "verb": "READ",
+              "text": "`READ` `templates/techstack.md` 與 `templates/techstack.example.md`，載入骨架與範例，命名載入結果為「techstack 樣板組」。"
+            },
+            {
+              "step": 4,
+              "verb": "WRITE",
+              "text": "`WRITE` 依「techstack 樣板組」將 `techstack.md` 寫入「目標 spec」所在目錄：標題、`Feature Branch` 與 `Date` 填入與 `research.md` 相同的值。"
+            },
+            {
+              "step": 5,
+              "verb": "CHECK",
+              "text": "`CHECK` 逐條驗證「憲法檢查清單」與「技術堆疊檢查清單」（衝突時以「憲法檢查清單」為準，處理方式同 Phase 2 步驟 7），並比對 `techstack.md` 與「techstack 樣板組」的標頭、段落順序與表格欄位；未通過時修正 `techstack.md` 後重新驗證，最多 3 輪，第 3 輪仍未通過時將未通過的 Rule 記為「未通過項」。"
+            },
+            {
+              "step": 6,
+              "verb": "WRITE",
+              "text": "`WRITE` 向使用者回報 `research.md` 與 `techstack.md` 的路徑、每個主題的 `Decision` 摘要、經 `clarify` 由使用者決定的項目，以及「未通過項」（沒有時說明全部通過）與「憲法遵循」（已讀取的憲法檔路徑，都不存在時寫「沒有憲法檔」；必須／不得規則是否全部通過；「憲法偏離」；「未套用規則」）。"
+            }
+          ],
+          "completion": "完成條件：`techstack.md` 已寫入「目標 spec」所在目錄，「技術堆疊檢查清單」已通過或未通過的項目已記為「未通過項」，且已向使用者回報。"
+        }
+      ]
+    },
+    {
+      "name": "testplan",
+      "path": "/Volumes/data/Projects-practice/wsa-tdd/.agents/skills/testplan",
+      "errors": 0,
+      "warnings": 0,
+      "findings": [],
+      "parts": [
+        "rules/測試計劃-格式規範.md",
+        "templates/testplan.example.md",
+        "templates/testplan.md",
+        "scripts/check_testplan.py"
+      ],
+      "references": {
+        "rules/測試計劃-格式規範.md": [
+          {
+            "phase": 2,
+            "step": 1,
+            "verb": "READ",
+            "line": 22
+          }
+        ],
+        "templates/testplan.md": [
+          {
+            "phase": 3,
+            "step": 1,
+            "verb": "READ",
+            "line": 31
+          }
+        ],
+        "templates/testplan.example.md": [
+          {
+            "phase": 3,
+            "step": 1,
+            "verb": "READ",
+            "line": 31
+          }
+        ],
+        "scripts/check_testplan.py": [
+          {
+            "phase": 3,
+            "step": 3,
+            "verb": "DELEGATE",
+            "line": 33
+          }
+        ]
+      },
+      "sop": [
+        {
+          "phase": 1,
+          "title": "收斂規劃輸入",
+          "steps": [
+            {
+              "step": 1,
+              "verb": "READ",
+              "text": "`READ` 使用者需求，以及專案根目錄下符合 `specs/<三位數編號>-<名稱>/spec.md` 的檔案清單（以 `ls specs/[0-9][0-9][0-9]-*/spec.md` 取得；沒有符合的檔案時清單為空），建立「規劃輸入」。"
+            },
+            {
+              "step": 2,
+              "verb": "THINK",
+              "text": "`THINK` 決定「目標 spec」：使用者指定 spec.md 路徑或功能目錄時使用該 spec，未指定且清單只有一份時使用該份，其餘情況視為未決定。"
+            },
+            {
+              "step": 3,
+              "verb": "CHECK",
+              "text": "`CHECK` 「目標 spec」不存在時，告知使用者需要先產出 spec.md（可使用 `s-specify`）並停止執行；清單有多份且使用者未指定時，列出清單請使用者指定並停止執行。"
+            },
+            {
+              "step": 4,
+              "verb": "READ",
+              "text": "`READ` 「目標 spec」所在目錄的 `spec.md`、`plan.md`、`techstack.md`、`research.md`、`contracts/` 下的所有檔案、`data/` 下的所有檔案、`ui/plan.md` 與 `notification/plan.md`（不存在的略過），加入「規劃輸入」。"
+            },
+            {
+              "step": 5,
+              "verb": "CHECK",
+              "text": "`CHECK` `plan.md` 不存在時，告知使用者需要先做系統分析（可使用 `system-analysis`）並停止執行；`plan.md` 存在、但 `techstack.md` 與 `research.md` 都不存在時，告知使用者需要先做技術研究（可使用 `technical-research`）並停止執行。"
+            },
+            {
+              "step": 6,
+              "verb": "WRITE",
+              "text": "`WRITE` 「目標 spec」所在目錄已有 `testplan.md` 時，詢問使用者是否覆寫；沒有時略過本步驟與下一步。"
+            },
+            {
+              "step": 7,
+              "verb": "CHECK",
+              "text": "`CHECK` 使用者回覆：同意覆寫時進入 Phase 2；不同意或未回覆時，回報沒有修改 `testplan.md` 並停止執行。"
+            }
+          ],
+          "completion": "完成條件：「規劃輸入」已包含目標 spec 目錄的 spec.md、plan.md 與技術研究結果，且目錄沒有 `testplan.md` 或使用者已同意覆寫；或已停止執行並回報原因。"
+        },
+        {
+          "phase": 2,
+          "title": "規劃測試",
+          "steps": [
+            {
+              "step": 1,
+              "verb": "READ",
+              "text": "`READ` 規劃測試時，讀取 `rules/測試計劃-格式規範.md` 的所有 Rule，建立「測試計劃檢查清單」。"
+            },
+            {
+              "step": 2,
+              "verb": "THINK",
+              "text": "`THINK` 依「規劃輸入」與已載入的「測試計劃檢查清單」，先依能力依據推導適用情境，按業務操作找出各情境的候選公開邊界，再決定測試範疇、測試組、seam、測試案例、需求涵蓋、測試資料與環境、風險與未涵蓋，建立「測試規劃」。"
+            },
+            {
+              "step": 3,
+              "verb": "THINK",
+              "text": "`THINK` 依「規劃輸入」與「測試計劃檢查清單」對整份「測試規劃」做反向檢查，逐一比較各受干擾情境的候選公開邊界，將可重現性判定與選擇結果納入「測試規劃」。"
+            },
+            {
+              "step": 4,
+              "verb": "CHECK",
+              "text": "`CHECK` 逐條驗證「測試計劃檢查清單」；未通過時修正「測試規劃」並重查受影響項目。"
+            }
+          ],
+          "completion": "完成條件：「測試規劃」已通過「測試計劃檢查清單」。"
+        },
+        {
+          "phase": 3,
+          "title": "產出 testplan.md",
+          "steps": [
+            {
+              "step": 1,
+              "verb": "READ",
+              "text": "`READ` `templates/testplan.md` 與 `templates/testplan.example.md`，載入骨架與範例，命名載入結果為「testplan 樣板組」。"
+            },
+            {
+              "step": 2,
+              "verb": "WRITE",
+              "text": "`WRITE` 依「testplan 樣板組」將「測試規劃」寫入「目標 spec」所在目錄的 `testplan.md`，不修改目錄中的其他檔案。"
+            },
+            {
+              "step": 3,
+              "verb": "DELEGATE",
+              "text": "`DELEGATE` 在本 Skill 目錄執行 `uv run --script scripts/check_testplan.py --spec <目標 spec 絕對路徑> --testplan <testplan.md 絕對路徑>`，從標準輸出取得 JSON「testplan 查核結果」；若缺少 `uv`，依 https://docs.astral.sh/uv/getting-started/installation/ 的目前平台安裝說明安裝後重試，安裝失敗時回報原因並停止。"
+            },
+            {
+              "step": 4,
+              "verb": "CHECK",
+              "text": "`CHECK` 退出狀態為零、標準輸出為可解析的 JSON，且「testplan 查核結果」的 `findings` 為空；不為空時依每個問題修正 `testplan.md` 後重新執行步驟 3 與本步驟；退出狀態不為零時依標準錯誤輸出修正參數後重新執行步驟 3，仍失敗時回報原因並停止。"
+            }
+          ],
+          "completion": "完成條件：`testplan.md` 已寫入目標 spec 目錄，且「testplan 查核結果」的 `findings` 為空。"
+        },
+        {
+          "phase": 4,
+          "title": "確認測試計劃",
+          "steps": [
+            {
+              "step": 1,
+              "verb": "WRITE",
+              "text": "`WRITE` 向使用者展示 `testplan.md` 路徑、「開發順序」、各 User Story 依類型分列的案例數、「NFR 涵蓋」、「不納入」的需求與理由、「風險與未涵蓋」，以及「testplan 查核結果」，請使用者明確確認。"
+            },
+            {
+              "step": 2,
+              "verb": "CHECK",
+              "text": "`CHECK` 使用者回覆：要求修改時，將回覆納入「規劃輸入」，帶著現有「測試規劃」返回 Phase 2 步驟 2 重評受影響範圍；明確確認時，回報 `testplan.md` 已可交給 `tasks` 拆成任務；未明確確認時停止執行。"
+            }
+          ],
+          "completion": "完成條件：使用者已明確確認目前版本的 `testplan.md`；或使用者未確認，已停止執行。"
+        }
+      ]
+    }
+  ]
+}

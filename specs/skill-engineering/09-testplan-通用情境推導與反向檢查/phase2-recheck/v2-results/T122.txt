@@ -1,0 +1,37 @@
+    @Test
+    @DisplayName("BE-36 仍在線的當前玩家遇到對手到期")
+    void onlineCaller() throws Exception {
+        // Arrange
+        var start=startPair();
+        var pair=start.pair();
+        playPrefix(start,"1,2,1,2,1,2,1".split(","));
+        var original=sync(pair,pair.guest()).required("game");
+        for (int i=0;i<7;i++) {
+            environment.advance(Duration.ofSeconds(4));
+            sync(pair,pair.host());
+        }
+        try (var conn=environment.connect();
+             var q=conn.prepareStatement("SELECT g.id,g.result,g.winner_member_id,p.last_seen_at, (SELECT GROUP_CONCAT(column_number ORDER BY turn_number) FROM online_moves WHERE game_id=g.id) FROM online_games g JOIN online_room_presence p ON p.member_id=? WHERE g.room_id=?")) {
+            q.setString(1,pair.room().at("/members/1/id").asText());
+            q.setString(2,pair.room().required("id").asText());
+            var t0=java.time.LocalDateTime.parse("2026-12-13T00:00:00");
+            try (var row=q.executeQuery()) {
+                assertThat(row.next()).isTrue();
+                assertThat(row.getString(2)).isNull();
+                assertThat(row.getObject(4,java.time.LocalDateTime.class)).isEqualTo(t0);
+            }
+            // Act
+            environment.advance(Duration.ofSeconds(2));
+            var response=move(start,pair.host(),7,1,UUID.randomUUID());
+            // Assert
+            try (var row=q.executeQuery()) {
+                assertThat(row.next()).isTrue();
+                assertThat(response.statusCode()).isEqualTo(409);
+                assertThat(row.getString(1)).isEqualTo(original.required("id").asText());
+                assertThat(row.getObject(4,java.time.LocalDateTime.class)).isEqualTo(t0);
+                assertThat(row.getString(5)).isEqualTo("1,2,1,2,1,2");
+                assertThat(row.getString(2)).isEqualTo("timeout");
+                assertThat(row.getString(3)).isEqualTo(pair.room().at("/members/0/id").asText());
+            }
+        }
+    }

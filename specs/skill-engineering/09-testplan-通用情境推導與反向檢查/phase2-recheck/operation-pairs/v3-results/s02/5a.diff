@@ -1,0 +1,129 @@
+diff --git a/specs/001-connect-four-online/tasks.md b/specs/001-connect-four-online/tasks.md
+index 5839c0f..48999a0 100644
+--- a/specs/001-connect-four-online/tasks.md
++++ b/specs/001-connect-four-online/tasks.md
+@@ -166,18 +166,21 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
+     - `testplan.md` → BE-01 — Why：執行此案例的 seam、前置、獨立斷言與辨識力
+     - `testplan.md` → 測試組「後端 HTTP」 — Why：確定層級、測試入口及執行命令
+ 
+-- [ ] T014 [US1] /tdd 綠燈 BE-01：在 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 實作「建房與加入可取得房碼和各自席位」，以案例的預期輸出及下列介面規格限定變更（US1-1、FR-001）。
++- [ ] T014 [US1] /tdd 綠燈 BE-01：在 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 實作「建房與加入可取得房碼和各自席位」，以案例的預期輸出及下列介面規格限定變更（US1-1、FR-001）。 本任務一併建立受保護的 syncRoom 以讀回同房席位。
+   - **Must Read**
+     - `testplan.md` → BE-01 — Why：執行此案例的 seam、前置、獨立斷言與辨識力
+     - `contracts/openapi.yaml` → `createRoom` — Why：定義 HTTP 方法、憑證、回應欄位與拒絕結果
+     - `contracts/openapi.yaml` → `joinRoom` — Why：定義 HTTP 方法、憑證、回應欄位與拒絕結果
++    - `contracts/openapi.yaml` → `syncRoom` — Why：定義 HTTP 方法、憑證、回應欄位與拒絕結果
+     - `data/data-model.dbml` → `Table online_rooms` — Why：實作交易、持久資料與權限來源
+     - `data/data-model.dbml` → `Table online_room_members` — Why：實作交易、持久資料與權限來源
+     - `data/data-model.dbml` → `Table online_operation_receipts` — Why：實作交易、持久資料與權限來源
+     - `data/data-model.dbml` → `Table online_room_presence` — Why：實作交易、持久資料與權限來源
++    - `data/data-model.dbml` → `Table online_games` — Why：實作交易、持久資料與權限來源
++    - `data/data-model.dbml` → `Table online_moves` — Why：實作交易、持久資料與權限來源
+     - `research.md` → `## 2. 房間同步與授權` — Why：決定線上同步的節奏、分頁憑證及版本控制
+ 
+-- [ ] T015 [US1] /tdd 重構 BE-01：整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 中本案例修改的部分，回跑同層測試，保留其觀測與斷言（US1-1、FR-001）。
++- [ ] T015 [US1] /tdd 重構 BE-01：整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 中本案例修改的部分，回跑同層測試，保留其觀測與斷言（US1-1、FR-001）。
+   - **Must Read**
+     - `testplan.md` → BE-01 — Why：執行此案例的 seam、前置、獨立斷言與辨識力
+ 
+@@ -555,6 +558,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
+ - [ ] T071 [US1] /tdd 綠燈 FE-01：在 `connect-four/frontend/src/App.vue`、`connect-four/frontend/src/views/OnlineRoomView.vue`、`connect-four/frontend/src/online/roomState.js`、`connect-four/frontend/src/online/roomClient.js` 實作「雙頁邀請並下完七手直連」，以案例的預期輸出及下列介面規格限定變更（US1-1、US1-3、US1-4、US1-6、FR-001、FR-003、FR-004、FR-006、SC-001）。
+   - **Must Read**
+     - `testplan.md` → FE-01 — Why：執行此案例的 seam、前置、獨立斷言與辨識力
++    - `ui/plan.md` → §5.1 — Why：把合約錯誤碼對到可見提示與按鈕狀態
+     - `ui/plan.md` → `O1` — Why：定義對應畫面狀態、可操作控制與錯誤回饋
+     - `ui/plan.md` → `O2` — Why：定義對應畫面狀態、可操作控制與錯誤回饋
+     - `research.md` → `## 2. 房間同步與授權` — Why：以同房版本維持畫面、分頁憑證和同步行為
+@@ -573,6 +577,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
+ - [ ] T074 [US1] /tdd 綠燈 FE-02：在 `connect-four/frontend/src/App.vue`、`connect-four/frontend/src/views/OnlineRoomView.vue`、`connect-four/frontend/src/online/roomState.js`、`connect-four/frontend/src/online/roomClient.js` 實作「拒絕晚到舊盤」，以案例的預期輸出及下列介面規格限定變更（US1-4、FR-004）。
+   - **Must Read**
+     - `testplan.md` → FE-02 — Why：執行此案例的 seam、前置、獨立斷言與辨識力
++    - `ui/plan.md` → §5.1 — Why：把合約錯誤碼對到可見提示與按鈕狀態
+     - `ui/plan.md` → `O2` — Why：定義對應畫面狀態、可操作控制與錯誤回饋
+     - `research.md` → `## 2. 房間同步與授權` — Why：以同房版本維持畫面、分頁憑證和同步行為
+ 
+@@ -588,6 +593,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
+ - [ ] T077 [US1] /tdd 綠燈 FE-03：在 `connect-four/frontend/src/App.vue`、`connect-four/frontend/src/views/LocalGameView.vue`、`connect-four/backend/src/main/java/tw/connectfour/domain/ConnectFour.java`、`connect-four/backend/src/main/java/tw/connectfour/domain/ConnectFourBot.java`、`connect-four/backend/src/main/java/tw/connectfour/controller/LocalGameController.java` 實作「保留同機雙人與人機入口」，以案例的預期輸出及下列介面規格限定變更（US1-8、FR-017）。
+   - **Must Read**
+     - `testplan.md` → FE-03 — Why：執行此案例的 seam、前置、獨立斷言與辨識力
++    - `ui/plan.md` → §5.1 — Why：把合約錯誤碼對到可見提示與按鈕狀態
+     - `ui/plan.md` → `O1` — Why：定義對應畫面狀態、可操作控制與錯誤回饋
+     - `research.md` → `## 2. 房間同步與授權` — Why：以同房版本維持畫面、分頁憑證和同步行為
+     - `ui/plan.md` → `O5` — Why：決定同機及人機開始與棋盤行為
+@@ -604,6 +610,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
+ - [ ] T080 [US1] /tdd 綠燈 FE-04：在 `connect-four/frontend/src/App.vue`、`connect-four/frontend/src/views/OnlineRoomView.vue`、`connect-four/frontend/src/online/roomState.js`、`connect-four/frontend/src/online/roomClient.js` 實作「線上棋面呈現指定視覺」，以案例的預期輸出及下列介面規格限定變更（US1-8、FR-018）。
+   - **Must Read**
+     - `testplan.md` → FE-04 — Why：執行此案例的 seam、前置、獨立斷言與辨識力
++    - `ui/plan.md` → §5.1 — Why：把合約錯誤碼對到可見提示與按鈕狀態
+     - `ui/plan.md` → `O1` — Why：定義對應畫面狀態、可操作控制與錯誤回饋
+     - `ui/plan.md` → `O2` — Why：定義對應畫面狀態、可操作控制與錯誤回饋
+     - `research.md` → `## 2. 房間同步與授權` — Why：以同房版本維持畫面、分頁憑證和同步行為
+@@ -786,6 +793,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
+ - [ ] T105 [US2] /tdd 綠燈 FE-05：在 `connect-four/frontend/src/views/OnlineRoomView.vue`、`connect-four/frontend/src/online/roomState.js`、`connect-four/frontend/src/online/roomClient.js` 實作「網路中斷後原頁面續局」，以案例的預期輸出及下列介面規格限定變更（US2-2、US2-3、FR-009、FR-010、FR-011、FR-015）。
+   - **Must Read**
+     - `testplan.md` → FE-05 — Why：執行此案例的 seam、前置、獨立斷言與辨識力
++    - `ui/plan.md` → §5.1 — Why：把合約錯誤碼對到可見提示與按鈕狀態
+     - `ui/plan.md` → `O3` — Why：定義對應畫面狀態、可操作控制與錯誤回饋
+     - `ui/plan.md` → `O2` — Why：定義對應畫面狀態、可操作控制與錯誤回饋
+     - `research.md` → `## 2. 房間同步與授權` — Why：以同房版本維持畫面、分頁憑證和同步行為
+@@ -804,6 +812,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
+ - [ ] T108 [US2] /tdd 綠燈 FE-06：在 `connect-four/frontend/src/views/OnlineRoomView.vue`、`connect-four/frontend/src/online/roomState.js`、`connect-four/frontend/src/online/roomClient.js` 實作「離線狀態停用欄位」，以案例的預期輸出及下列介面規格限定變更（US2-2、FR-009）。
+   - **Must Read**
+     - `testplan.md` → FE-06 — Why：執行此案例的 seam、前置、獨立斷言與辨識力
++    - `ui/plan.md` → §5.1 — Why：把合約錯誤碼對到可見提示與按鈕狀態
+     - `ui/plan.md` → `O3` — Why：定義對應畫面狀態、可操作控制與錯誤回饋
+     - `ui/plan.md` → `O2` — Why：定義對應畫面狀態、可操作控制與錯誤回饋
+     - `research.md` → `## 2. 房間同步與授權` — Why：以同房版本維持畫面、分頁憑證和同步行為
+@@ -925,6 +934,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
+ - [ ] T123 [US3] /tdd 綠燈 FE-07：在 `connect-four/frontend/src/views/OnlineRoomView.vue`、`connect-four/frontend/src/components/OnlineChat.vue`、`connect-four/frontend/src/online/roomClient.js` 實作「雙頁聊天與原分頁恢復」，以案例的預期輸出及下列介面規格限定變更（US3-1、FR-012、FR-015、SC-004、SC-005）。
+   - **Must Read**
+     - `testplan.md` → FE-07 — Why：執行此案例的 seam、前置、獨立斷言與辨識力
++    - `ui/plan.md` → §5.1 — Why：把合約錯誤碼對到可見提示與按鈕狀態
+     - `ui/plan.md` → `O4` — Why：定義對應畫面狀態、可操作控制與錯誤回饋
+     - `ui/plan.md` → `O3` — Why：定義對應畫面狀態、可操作控制與錯誤回饋
+     - `research.md` → `## 2. 房間同步與授權` — Why：以同房版本維持畫面、分頁憑證和同步行為
+@@ -943,6 +953,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
+ - [ ] T126 [US3] /tdd 綠燈 FE-08：在 `connect-four/frontend/src/views/OnlineRoomView.vue`、`connect-four/frontend/src/components/OnlineChat.vue`、`connect-four/frontend/src/online/roomClient.js` 實作「把訊息保留成純文字」，以案例的預期輸出及下列介面規格限定變更（US3-3、FR-014）。
+   - **Must Read**
+     - `testplan.md` → FE-08 — Why：執行此案例的 seam、前置、獨立斷言與辨識力
++    - `ui/plan.md` → §5.1 — Why：把合約錯誤碼對到可見提示與按鈕狀態
+     - `ui/plan.md` → `O4` — Why：定義對應畫面狀態、可操作控制與錯誤回饋
+     - `research.md` → `## 2. 房間同步與授權` — Why：以同房版本維持畫面、分頁憑證和同步行為
+ 
+@@ -958,6 +969,7 @@ description: "Task list for 四子棋線上雙人對戰 implementation"
+ - [ ] T129 [US3] /tdd 綠燈 FE-09：在 `connect-four/frontend/src/views/OnlineRoomView.vue`、`connect-four/frontend/src/components/OnlineChat.vue`、`connect-four/frontend/src/online/roomClient.js` 實作「聊天錯誤保留原內容與可理解提示」，以案例的預期輸出及下列介面規格限定變更（US3-2、FR-013）。
+   - **Must Read**
+     - `testplan.md` → FE-09 — Why：執行此案例的 seam、前置、獨立斷言與辨識力
++    - `ui/plan.md` → §5.1 — Why：把合約錯誤碼對到可見提示與按鈕狀態
+     - `ui/plan.md` → `O4` — Why：定義對應畫面狀態、可操作控制與錯誤回饋
+     - `research.md` → `## 2. 房間同步與授權` — Why：以同房版本維持畫面、分頁憑證和同步行為
+ 
+diff --git a/specs/001-connect-four-online/testplan.md b/specs/001-connect-four-online/testplan.md
+index 7de6d9f..311dbe5 100644
+--- a/specs/001-connect-four-online/testplan.md
++++ b/specs/001-connect-four-online/testplan.md
+@@ -172,12 +172,12 @@ User Story 依彼此的依賴排序，不依 spec.md 的優先序；排在後面
+ #### BE-01 建房與加入可取得房碼和各自席位
+ 
+ - **類型**：TDD Slice
+-- **介面／seam**：B1／createRoom、joinRoom（`POST /api/online/rooms`、`POST /api/online/rooms/join`）
++- **介面／seam**：B1、B3／createRoom、joinRoom、syncRoom（`POST /api/online/rooms`、`POST /api/online/rooms/join`、`POST /api/online/rooms/{roomId}/sync`）
+ - **意圖**：防止兩名玩家共用一席或加入到了另一房
+ - **前置條件**：沒有房間
+-- **輸入**：小明建立房間，再以回傳房碼用小華自己的分頁憑證加入
++- **輸入**：小明建立房間，再以回傳房碼用小華自己的分頁憑證加入。小明與小華各以自己的原憑證同步
+ - **觀測通道**：本次公開回應與案例前後原成員的公開同步快照；只讀回應欄位
+-- **預期輸出**：兩個回應 HTTP 201。建立回應的 room.id 是 UUID，room.code 長 1 至 32 碼。加入的 room.members 有小明、小華兩席，兩人個別的 room.youMemberId 符合各自會員。
++- **預期輸出**：建立與加入各是 HTTP 201。建立回的 room.id 是 UUID，room.code 長 1 至 32 碼。兩次同步皆 HTTP 200，id、code 與房間一致，members 有小明、小華兩席，youMemberId 分別符合原會員。
+ - **必須不變**：加入前後房間識別與房碼相同
+ - **預期 Red**：兩名玩家共用一席或加入到了另一房
+ - **需求依據**：US1-1、FR-001
+@@ -624,7 +624,7 @@ User Story 依彼此的依賴排序，不依 spec.md 的優先序；排在後面
+ #### DB-05 訊息依序保存且相同操作只新增一次
+ 
+ - **類型**：TDD Slice
+-- **介面／seam**：D4、D1／OnlineRoomStore 訊息寫入與公開讀取
++- **介面／seam**：D4、D1／OnlineRoomStore.sendMessage、listMessages
+ - **意圖**：防止出現 A、B、A，或讀回順序錯亂
+ - **前置條件**：DB 房間夾具，雙席有效，已確認空盤
+ - **輸入**：小明先寫 A，小華寫 B，小明以自己原 UUID 重送 A，再用另一連線讀

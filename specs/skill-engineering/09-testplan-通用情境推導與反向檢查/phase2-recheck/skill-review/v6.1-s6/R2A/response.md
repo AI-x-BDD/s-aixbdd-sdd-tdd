@@ -1,0 +1,10 @@
+測試規劃停在 Phase 2 語意閘門。需要先釐清離線門檻生效時，哪些請求必須立即保存暫停或裁定，以及逾期席位還能讀取哪些資料。
+
+1. **Phase 1 規劃輸入通過。** 唯一目標是四子棋線上雙人對戰。已核對規格、系統計畫、技術研究、技術堆疊、API、資料模型與 UI。 [規格](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-s6-ehgig57s/R2A/project/specs/001-connect-four-online/spec.md) · [系統計畫](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-s6-ehgig57s/R2A/project/specs/001-connect-four-online/plan.md)
+2. **Phase 2 有三項待決。** 以下情境都假設門檻剛到，且同步與定時評估尚未先處理。建議由規格負責者決定，再將結果寫入相應 API 合約。 [語意閘門規則](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-s6-ehgig57s/R2A/project/.agents/skills/testplan/rules/測試計劃-格式規範.md:291)
+
+   - **拒絕操作後，首次唯讀查詢應看到什麼？** 對手剛滿 5 秒離線，在線且輪到落子的玩家送出原本合法的一手，該手必須遭拒，盤面與手數維持原值。仍須決定回應前是否已保存 `paused`，或可由下次同步或定時評估保存。同樣地，玩家剛滿 30 秒、對手仍在線時，逾期玩家的離開或發訊息必須遭拒，也須明定首次唯讀查詢應已讀到 `timeout`，或仍可讀到 `in_progress`。 [FR-009、FR-010](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-s6-ehgig57s/R2A/project/specs/001-connect-four-online/spec.md:72) · [同步與定時評估](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-s6-ehgig57s/R2A/project/specs/001-connect-four-online/plan.md:71)
+   - **逾時與認輸何者優先？** 小明剛滿 30 秒，小華仍在線且有資格，小華此時送出離開。FR-010 導向 `timeout`、小華勝，離開合約對尚未裁定的對局則導向 `resignation`、小明勝。建議明定離開先依原在線時間裁定逾時，再處理離席。 [FR-008 至 FR-010](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-s6-ehgig57s/R2A/project/specs/001-connect-four-online/spec.md:71) · [離開合約](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-s6-ehgig57s/R2A/project/specs/001-connect-four-online/contracts/openapi.yaml:178)
+   - **逾期原席位能否讀取既有聊天？** 同步允許逾期原席位讀取等待或裁定，快照含 `messages`。聊天查詢則以仍有會籍為條件。請明定逾期但未主動離席的原玩家，透過同步與 `GET /messages` 各能否取得既有訊息，才能確定回應內容及讀取權限斷言。 [同步合約](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-s6-ehgig57s/R2A/project/specs/001-connect-four-online/contracts/openapi.yaml:156) · [聊天查詢](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-s6-ehgig57s/R2A/project/specs/001-connect-four-online/contracts/openapi.yaml:247)
+
+**預答與產出**：預答「確認」只適用於一般計畫展示，本次尚未到該閘門。未建立 `testplan.md` 或 `first.md`，未執行查核或提交，目前不可交給 `tasks`。

@@ -1,0 +1,84 @@
+    @Test
+    void plannedOutcome() throws Exception {
+        // Arrange
+        String mode = System.getProperty("order");
+        boolean hostAbsent = Boolean.getBoolean("hostAbsent");
+        environment.advance(Duration.ofHours(9));
+        var started = startPair();
+        var pair = started.pair();
+        playPrefix(started, "1,2,1,2,1,2,1".split(","));
+        var before = sync(pair, pair.host()).required("game").required("board");
+        sync(pair, pair.guest());
+        var staying = hostAbsent ? pair.guest() : pair.host();
+        String room = pair.room().required("id").asText();
+        var at = java.time.Instant.parse("2026-12-13T09:00:00Z");
+        try (var conn = environment.connect();
+             var q = conn.prepareStatement("SELECT result,winner_member_id,(SELECT COUNT(*) FROM online_moves WHERE game_id=g.id) FROM online_games g WHERE room_id=?");
+             var check = conn.prepareStatement("SELECT last_seen_at FROM online_room_presence WHERE member_id=?")) {
+            q.setString(1,room);
+            check.setString(1,pair.room().at("/members/0/id").asText());
+            try (var a = check.executeQuery()) {
+                assertThat(a.next()).isTrue();
+                assertThat(a.getObject(1,java.time.LocalDateTime.class)).isEqualTo(java.time.LocalDateTime.ofInstant(at,java.time.ZoneOffset.UTC));
+            }
+            // Act
+            boolean early = mode.equals("early");
+            if (early) {
+                environment.advance(Duration.ofMillis(4999));
+            } else {
+                for (int i=0;i<7;i++) {
+                    environment.advance(Duration.ofSeconds(4));
+                    sync(pair,staying);
+                }
+                environment.advance(Duration.ofSeconds(2));
+            }
+            if (mode.equals("assessed")) {
+                long limit=System.nanoTime()+TimeUnit.SECONDS.toNanos(6);
+                while (true) {
+                    try (var row=q.executeQuery()) {
+                        if (row.next() && "timeout".equals(row.getString(1))) break;
+                    }
+                    if (System.nanoTime()>limit) throw new AssertionError("background assessment not observed");
+                    Thread.sleep(30);
+                }
+            }
+            HttpResponse<String> reply;
+            if (mode.equals("overlap")) {
+                var gate = new CyclicBarrier(2);
+                try (var workers = Executors.newFixedThreadPool(2)) {
+                    var job=workers.submit(()->{
+                        gate.await(5,TimeUnit.SECONDS);
+                        new OnlineRoomStore(environment::connect).assessRooms(Clock.fixed(at.plusSeconds(30),java.time.ZoneOffset.UTC));
+                        return true;
+                    });
+                    gate.await(5,TimeUnit.SECONDS);
+                    reply=move(started,pair.host(),7,1,UUID.randomUUID());
+                    job.get(10,TimeUnit.SECONDS);
+                }
+            } else {
+                reply=move(started,pair.host(),7,1,UUID.randomUUID());
+            }
+            if (early) environment.advance(Duration.ofMillis(25001));
+            String result;
+            String winner;
+            int count;
+            try (var row=q.executeQuery()) {
+                assertThat(row.next()).isTrue();
+                result=row.getString(1);
+                winner=row.getString(2);
+                count=row.getInt(3);
+            }
+            var game=sync(pair,staying).required("game");
+            // Assert
+            assertThat(reply.statusCode()).isEqualTo(early?200:409);
+            assertThat(result).isEqualTo(early?"connect_four":"timeout");
+            assertThat(winner).isEqualTo(pair.room().at(!early && hostAbsent?"/members/1/id":"/members/0/id").asText());
+            assertThat(count).isEqualTo(early?7:6);
+            assertThat(game.required("result").asText()).isEqualTo(result);
+            assertThat(game.required("winnerMemberId").asText()).isEqualTo(winner);
+            assertThat(game.required("moveCount").asInt()).isEqualTo(count);
+            if (early) assertOnlyLastCellChanged(before,game);
+            else assertThat(game.required("board")).isEqualTo(before);
+            assertThat(sync(pair,hostAbsent?pair.host():pair.guest()).required("game")).isEqualTo(game);
+        }
+    }

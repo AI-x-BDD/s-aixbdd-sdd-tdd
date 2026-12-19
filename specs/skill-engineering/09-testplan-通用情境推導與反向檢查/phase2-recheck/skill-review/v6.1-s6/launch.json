@@ -1,0 +1,19 @@
+{
+  "base": "/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-s6-ehgig57s",
+  "command": [
+    "codex",
+    "exec",
+    "--skip-git-repo-check",
+    "--sandbox",
+    "workspace-write",
+    "-m",
+    "gpt-6.2-sol",
+    "-c",
+    "model_reasoning_effort=\"medium\"",
+    "--json",
+    "-o",
+    "<base>/<id>.md",
+    "請讀取目前目錄的 start.md 並依照內容執行。只讀取本工作目錄內的任務資料。"
+  ],
+  "cli": "0.179.0"
+}

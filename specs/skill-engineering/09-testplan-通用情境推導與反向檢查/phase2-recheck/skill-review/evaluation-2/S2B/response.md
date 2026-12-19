@@ -1,0 +1,5 @@
+四子棋測試計劃停在語意檢查閘門。請確認落子、發訊息和離房是否也算原玩家「確認在線」，以及這項確認在逾時裁定前還是之後生效。
+
+固定同一情境：小明最後確認在線已滿 30 秒，小華已離線 10 秒，但仍在重連期限內。期間沒有同步或其他寫入，小華以原憑證發送合法訊息。若發訊息算返回，回應前應保存小華逾時獲勝。若只有同步算返回，回應時棋局仍應暫停等待。這項決定也影響相同前提下的落子拒絕原因和離房裁定。現有合約明定同步可確認在線，也要求這些操作在回應前保存應有裁定，但未定義這些操作本身是否算返回。 [FR-009～FR-011](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-pair-1kz9ben8/S2B/project/specs/001-connect-four-online/spec.md:72) · [API 共通裁定規則](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-pair-1kz9ben8/S2B/project/specs/001-connect-four-online/contracts/openapi.yaml:11) · [同步合約](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp-pair-1kz9ben8/S2B/project/specs/001-connect-four-online/contracts/openapi.yaml:165)
+
+建議由規格負責人確認僅 `/sync` 能更新在線時間，再由 API 合約明列各操作的裁定順序。規劃輸入已通過檢查，尚未到一般計畫展示閘門，因此未套用預答「確認」。未產出 `testplan.md` 或 `first.md`，目前不可交給 `tasks`。

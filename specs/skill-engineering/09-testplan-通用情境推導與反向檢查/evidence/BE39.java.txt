@@ -1,0 +1,39 @@
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(booleans = {true, false})
+    @DisplayName("BE-39 到期前提交的連四保留，到期才落子則維持六手逾時")
+    void plannedDeadlineOutcome(boolean beforeDeadline) throws Exception {
+        // Arrange
+        var started = startPair();
+        var pair = started.pair();
+        playPrefix(started, "1,2,1,2,1,2,1".split(","));
+        var board = sync(pair, pair.host()).at("/game/board");
+
+        // Act
+        if (beforeDeadline) {
+            environment.advance(Duration.ofMillis(4999));
+        } else {
+            for (int second = 4; second <= 28; second += 4) {
+                environment.advance(Duration.ofSeconds(4));
+                sync(pair, pair.host());
+            }
+            environment.advance(Duration.ofSeconds(2));
+        }
+        var reply = move(started, pair.host(), 7, 1, UUID.randomUUID());
+        if (beforeDeadline) {
+            environment.advance(Duration.ofMillis(25001));
+        }
+        var first = sync(pair, pair.host()).required("game");
+        var second = sync(pair, pair.guest()).required("game");
+
+        // Assert
+        assertThat(reply.statusCode()).isEqualTo(beforeDeadline ? 200 : 409);
+        assertThat(first.required("result").asText()).isEqualTo(beforeDeadline ? "connect_four" : "timeout");
+        assertThat(first.required("winnerMemberId")).isEqualTo(pair.room().at("/members/0/id"));
+        assertThat(first.required("moveCount").asInt()).isEqualTo(beforeDeadline ? 7 : 6);
+        assertThat(second).isEqualTo(first);
+        if (beforeDeadline) {
+            assertOnlyLastCellChanged(board, first);
+        } else {
+            assertThat(first.required("board")).isEqualTo(board);
+        }
+    }
