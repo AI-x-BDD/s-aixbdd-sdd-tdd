@@ -1,0 +1,16 @@
+{
+  "name": "challenge-four-motion",
+  "private": true,
+  "description": "道館四介紹影片（Remotion）：依旁白節奏的動態敘事與焦點",
+  "license": "MIT",
+  "scripts": { "studio": "remotion studio", "typecheck": "tsc --noEmit" },
+  "dependencies": {
+    "@remotion/cli": "4.0.536",
+    "@remotion/media": "4.0.536",
+    "@remotion/paths": "4.0.536",
+    "react": "19.1.10",
+    "react-dom": "19.1.10",
+    "remotion": "4.0.536"
+  },
+  "devDependencies": { "@types/react": "19.1.17", "typescript": "5.9.3" }
+}
