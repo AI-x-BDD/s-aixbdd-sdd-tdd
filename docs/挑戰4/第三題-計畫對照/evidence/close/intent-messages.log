@@ -1,0 +1,383 @@
+/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp006-intent.lzqnjylXW7/connect-four/backend
+mvn -o -B -Ponline-tests -Dit.test=OnlineRoomV7IT#expiredCommand test-compile failsafe:integration-test failsafe:verify 
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::staticFieldBase has been called by com.google.inject.internal.aop.HiddenClassDefiner (file:/opt/homebrew/opt/maven/libexec/lib/guice-5.1.0-classes.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.inject.internal.aop.HiddenClassDefiner
+WARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------------< tw.connectfour:connect-four >---------------------
+[INFO] Building connect-four 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.14:prepare-agent (default) @ connect-four ---
+[INFO] argLine set to -javaagent:/Users/steve/.m2/repository/org/jacoco/org.jacoco.agent/0.8.14/org.jacoco.agent-0.8.14-runtime.jar=destfile=/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp006-intent.lzqnjylXW7/connect-four/backend/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ connect-four ---
+[INFO] Copying 2 resources from src/main/resources to target/classes
+[INFO] Copying 3 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ connect-four ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 14 source files with javac [debug parameters release 25] to target/classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ connect-four ---
+[INFO] skip non existing resourceDirectory /private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp006-intent.lzqnjylXW7/connect-four/backend/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ connect-four ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 12 source files with javac [debug parameters release 25] to target/test-classes
+[INFO] 
+[INFO] --- failsafe:3.5.6:integration-test (default-cli) @ connect-four ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running tw.connectfour.online.OnlineRoomV7IT
+22:04:13.026 [main] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+22:04:13.029 [main] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+22:04:13.037 [main] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+22:04:13.215 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+22:04:13.378 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+22:04:13.379 [main] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+22:04:13.390 [main] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.10.1
+  API Version: 1.57
+  Operating System: Docker Desktop
+  Total Memory: 7834 MB
+  Labels: 
+    com.docker.desktop.address=unix:///Users/steve/Library/Containers/com.docker.docker/Data/docker-cli.sock
+22:04:13.405 [main] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
+22:04:13.524 [main] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: 87e3454894d3faaa0398840ff7b979972449f4312944d109d5b9fc4295c24cb6
+22:04:13.667 [main] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.261911S
+22:04:13.672 [main] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+22:04:13.672 [main] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+22:04:13.672 [main] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+22:04:13.674 [main] INFO tc.mysql:8.4 -- Creating container for image: mysql:8.4
+22:04:13.707 [main] INFO tc.mysql:8.4 -- Container mysql:8.4 is starting: 45f4cf53dd3cd4e53390322061b8ba58b082890f4ab33773f8bdcf56fc01a04a
+22:04:13.769 [main] INFO tc.mysql:8.4 -- Waiting for database connection to become available at jdbc:mysql://localhost:51057/connect_four_test using query 'SELECT 1'
+22:04:18.388 [main] INFO tc.mysql:8.4 -- Container mysql:8.4 started in PT4.713543S
+22:04:18.388 [main] INFO tc.mysql:8.4 -- Container is started (JDBC URL: jdbc:mysql://localhost:51057/connect_four_test)
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-19T22:04:18.704+08:00  INFO 58060 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.6 using Java 25.0.4 with PID 58060 (started by steve in /private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp006-intent.lzqnjylXW7/connect-four/backend)
+2026-12-19T22:04:18.705+08:00  INFO 58060 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : The following 1 profile is active: "online"
+2026-12-19T22:04:19.236+08:00  INFO 58060 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-19T22:04:19.247+08:00  INFO 58060 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-19T22:04:19.247+08:00  INFO 58060 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-12-19T22:04:19.272+08:00  INFO 58060 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-19T22:04:19.272+08:00  INFO 58060 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 546 ms
+2026-12-19T22:04:19.635+08:00  INFO 58060 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://localhost:51057/connect_four_test (MySQL 8.4)
+2026-12-19T22:04:19.676+08:00  WARN 58060 --- [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: MySQL 8.4 is newer than this version of Flyway and support has not been tested. The latest supported version of MySQL is 8.1.
+2026-12-19T22:04:19.722+08:00  INFO 58060 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table `connect_four_test`.`flyway_schema_history` does not exist yet
+2026-12-19T22:04:19.781+08:00  INFO 58060 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.094s)
+2026-12-19T22:04:19.827+08:00  INFO 58060 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table `connect_four_test`.`flyway_schema_history` ...
+2026-12-19T22:04:19.921+08:00  INFO 58060 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `connect_four_test`: << Empty Schema >>
+2026-12-19T22:04:19.941+08:00  INFO 58060 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `connect_four_test` to version "1 - online rooms"
+2026-12-19T22:04:20.033+08:00  INFO 58060 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `connect_four_test` to version "2 - online games"
+2026-12-19T22:04:20.066+08:00  INFO 58060 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `connect_four_test` to version "3 - online messages"
+2026-12-19T22:04:20.090+08:00  INFO 58060 --- [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema `connect_four_test`, now at version v3 (execution time 00:00.107s)
+2026-12-19T22:04:20.133+08:00  INFO 58060 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 51197 (http) with context path '/'
+2026-12-19T22:04:20.141+08:00  INFO 58060 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 1.645 seconds (process running for 7.724)
+v7 scheduler terminated before requests: true
+2026-12-19T22:04:20.347+08:00  INFO 58060 --- [1-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-19T22:04:20.347+08:00  INFO 58060 --- [1-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-19T22:04:20.348+08:00  INFO 58060 --- [1-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+BE-31 op=moves other=29000 status=409 result=timeout winner=df7f71ca-477b-4b47-8d14-97c28aa6b8c6 messages=0 lastSeen=2026-12-19T00:00:00Z
+BE-31 op=moves other=1000 status=409 result=null winner=null messages=0 lastSeen=2026-12-19T00:00:00Z
+BE-31 op=moves other=0 status=409 result=voided winner=null messages=0 lastSeen=2026-12-19T00:00:00Z
+BE-33 op=ready other=29000 status=404 result=timeout winner=05c180a5-e041-45e3-ae0f-df490a83dc8c messages=0 lastSeen=2026-12-19T00:00:00Z
+BE-33 op=ready other=1000 status=404 result=null winner=null messages=0 lastSeen=2026-12-19T00:00:00Z
+BE-33 op=ready other=0 status=404 result=voided winner=null messages=0 lastSeen=2026-12-19T00:00:00Z
+BE-44 op=messages other=29000 status=200 result=timeout winner=5b49941a-ed2c-42b5-ad07-69b8e3d17056 messages=1 lastSeen=2026-12-19T00:00:00Z
+BE-44 op=messages other=1000 status=200 result=null winner=null messages=1 lastSeen=2026-12-19T00:00:00Z
+BE-44 op=messages other=0 status=200 result=voided winner=null messages=1 lastSeen=2026-12-19T00:00:00Z
+2026-12-19T22:04:22.069+08:00  INFO 58060 --- [           main] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-19T22:04:22.070+08:00  INFO 58060 --- [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+[ERROR] Tests run: 9, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 9.389 s <<< FAILURE! -- in tw.connectfour.online.OnlineRoomV7IT
+[ERROR] tw.connectfour.online.OnlineRoomV7IT.expiredCommand(String, String, int)[7] -- Time elapsed: 0.139 s <<< FAILURE!
+org.opentest4j.MultipleFailuresError: 
+BE-44 messages 對手最後在線 29000 (2 failures)
+	java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  200
+to be between:
+  [400, 499]
+
+	java.lang.AssertionError: [到期不得新增訊息] 
+Expecting empty but was: [Message[messageNumber=1, senderMemberId=b89b7aa8-2b88-4a76-9b2d-1a5f02cfd349, nickname=小周, body=好棋, sentAt=2026-12-19T00:00:30Z]]
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:80)
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:44)
+	at org.junit.jupiter.api.Assertions.assertAll(Assertions.java:2961)
+	at tw.connectfour.online.OnlineRoomV7IT.expiredCommand(OnlineRoomV7IT.java:316)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.Optional.ifPresent(Optional.java:178)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.ReferencePipeline$Head.forEach(ReferencePipeline.java:803)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	Suppressed: java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  200
+to be between:
+  [400, 499]
+
+		at tw.connectfour.online.OnlineRoomV7IT.lambda$expiredCommand$0(OnlineRoomV7IT.java:317)
+		at org.junit.jupiter.api.AssertAll.lambda$assertAll$0(AssertAll.java:68)
+		at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+		at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:1024)
+		at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+		at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+		at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+		at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+		at java.base/java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:723)
+		at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:77)
+		... 31 more
+	Suppressed: java.lang.AssertionError: [到期不得新增訊息] 
+Expecting empty but was: [Message[messageNumber=1, senderMemberId=b89b7aa8-2b88-4a76-9b2d-1a5f02cfd349, nickname=小周, body=好棋, sentAt=2026-12-19T00:00:30Z]]
+		at tw.connectfour.online.OnlineRoomV7IT.lambda$expiredCommand$2(OnlineRoomV7IT.java:319)
+		at org.junit.jupiter.api.AssertAll.lambda$assertAll$0(AssertAll.java:68)
+		at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+		at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:1024)
+		at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+		at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+		at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+		at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+		at java.base/java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:723)
+		at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:77)
+		... 31 more
+
+[ERROR] tw.connectfour.online.OnlineRoomV7IT.expiredCommand(String, String, int)[8] -- Time elapsed: 0.132 s <<< FAILURE!
+org.opentest4j.MultipleFailuresError: 
+BE-44 messages 對手最後在線 1000 (2 failures)
+	java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  200
+to be between:
+  [400, 499]
+
+	java.lang.AssertionError: [到期不得新增訊息] 
+Expecting empty but was: [Message[messageNumber=1, senderMemberId=7e025eca-6931-456f-a6ec-1c54b5553752, nickname=小周, body=好棋, sentAt=2026-12-19T00:00:30Z]]
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:80)
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:44)
+	at org.junit.jupiter.api.Assertions.assertAll(Assertions.java:2961)
+	at tw.connectfour.online.OnlineRoomV7IT.expiredCommand(OnlineRoomV7IT.java:316)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.Optional.ifPresent(Optional.java:178)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.ReferencePipeline$Head.forEach(ReferencePipeline.java:803)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	Suppressed: java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  200
+to be between:
+  [400, 499]
+
+		at tw.connectfour.online.OnlineRoomV7IT.lambda$expiredCommand$0(OnlineRoomV7IT.java:317)
+		at org.junit.jupiter.api.AssertAll.lambda$assertAll$0(AssertAll.java:68)
+		at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+		at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:1024)
+		at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+		at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+		at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+		at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+		at java.base/java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:723)
+		at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:77)
+		... 31 more
+	Suppressed: java.lang.AssertionError: [到期不得新增訊息] 
+Expecting empty but was: [Message[messageNumber=1, senderMemberId=7e025eca-6931-456f-a6ec-1c54b5553752, nickname=小周, body=好棋, sentAt=2026-12-19T00:00:30Z]]
+		at tw.connectfour.online.OnlineRoomV7IT.lambda$expiredCommand$2(OnlineRoomV7IT.java:319)
+		at org.junit.jupiter.api.AssertAll.lambda$assertAll$0(AssertAll.java:68)
+		at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+		at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:1024)
+		at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+		at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+		at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+		at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+		at java.base/java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:723)
+		at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:77)
+		... 31 more
+
+[ERROR] tw.connectfour.online.OnlineRoomV7IT.expiredCommand(String, String, int)[9] -- Time elapsed: 0.119 s <<< FAILURE!
+org.opentest4j.MultipleFailuresError: 
+BE-44 messages 對手最後在線 0 (2 failures)
+	java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  200
+to be between:
+  [400, 499]
+
+	java.lang.AssertionError: [到期不得新增訊息] 
+Expecting empty but was: [Message[messageNumber=1, senderMemberId=a825febf-b6b9-4627-a6ee-08432eb04a38, nickname=小周, body=好棋, sentAt=2026-12-19T00:00:30Z]]
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:80)
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:44)
+	at org.junit.jupiter.api.Assertions.assertAll(Assertions.java:2961)
+	at tw.connectfour.online.OnlineRoomV7IT.expiredCommand(OnlineRoomV7IT.java:316)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.Optional.ifPresent(Optional.java:178)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.ReferencePipeline$Head.forEach(ReferencePipeline.java:803)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	Suppressed: java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  200
+to be between:
+  [400, 499]
+
+		at tw.connectfour.online.OnlineRoomV7IT.lambda$expiredCommand$0(OnlineRoomV7IT.java:317)
+		at org.junit.jupiter.api.AssertAll.lambda$assertAll$0(AssertAll.java:68)
+		at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+		at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:1024)
+		at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+		at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+		at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+		at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+		at java.base/java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:723)
+		at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:77)
+		... 31 more
+	Suppressed: java.lang.AssertionError: [到期不得新增訊息] 
+Expecting empty but was: [Message[messageNumber=1, senderMemberId=a825febf-b6b9-4627-a6ee-08432eb04a38, nickname=小周, body=好棋, sentAt=2026-12-19T00:00:30Z]]
+		at tw.connectfour.online.OnlineRoomV7IT.lambda$expiredCommand$2(OnlineRoomV7IT.java:319)
+		at org.junit.jupiter.api.AssertAll.lambda$assertAll$0(AssertAll.java:68)
+		at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+		at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:1024)
+		at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+		at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+		at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+		at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+		at java.base/java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:723)
+		at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:77)
+		... 31 more
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   OnlineRoomV7IT.expiredCommand:316 BE-44 messages 對手最後在線 29000 (2 failures)
+	java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  200
+to be between:
+  [400, 499]
+
+	java.lang.AssertionError: [到期不得新增訊息] 
+Expecting empty but was: [Message[messageNumber=1, senderMemberId=b89b7aa8-2b88-4a76-9b2d-1a5f02cfd349, nickname=小周, body=好棋, sentAt=2026-12-19T00:00:30Z]]
+[ERROR]   OnlineRoomV7IT.expiredCommand:316 BE-44 messages 對手最後在線 1000 (2 failures)
+	java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  200
+to be between:
+  [400, 499]
+
+	java.lang.AssertionError: [到期不得新增訊息] 
+Expecting empty but was: [Message[messageNumber=1, senderMemberId=7e025eca-6931-456f-a6ec-1c54b5553752, nickname=小周, body=好棋, sentAt=2026-12-19T00:00:30Z]]
+[ERROR]   OnlineRoomV7IT.expiredCommand:316 BE-44 messages 對手最後在線 0 (2 failures)
+	java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  200
+to be between:
+  [400, 499]
+
+	java.lang.AssertionError: [到期不得新增訊息] 
+Expecting empty but was: [Message[messageNumber=1, senderMemberId=a825febf-b6b9-4627-a6ee-08432eb04a38, nickname=小周, body=好棋, sentAt=2026-12-19T00:00:30Z]]
+[INFO] 
+[ERROR] Tests run: 9, Failures: 3, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- failsafe:3.5.6:verify (default-cli) @ connect-four ---
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  11.621 s
+[INFO] Finished at: 2026-12-19T22:04:22+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-failsafe-plugin:3.5.6:verify (default-cli) on project connect-four: There are test failures.
+[ERROR] 
+[ERROR] See /private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/tp006-intent.lzqnjylXW7/connect-four/backend/target/failsafe-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+exit=1

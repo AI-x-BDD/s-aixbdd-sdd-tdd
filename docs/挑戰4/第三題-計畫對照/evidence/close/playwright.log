@@ -1,0 +1,65 @@
+/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/four-frontend.KIYJ9l0XgL/connect-four/frontend
+npx playwright test 
+[WebServer] WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+[WebServer] WARNING: sun.misc.Unsafe::staticFieldBase has been called by com.google.inject.internal.aop.HiddenClassDefiner (file:/opt/homebrew/opt/maven/libexec/lib/guice-5.1.0-classes.jar)
+[WebServer] WARNING: Please consider reporting this to the maintainers of class com.google.inject.internal.aop.HiddenClassDefiner
+[WebServer] WARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release
+[WebServer] (node:61580) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 36 tests using 5 workers
+
+(node:61588) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:61587) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:61586) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:61590) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:61589) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   5 e2e/layout.spec.js:3:1 › UI-03 手機版標題完整顯示在玩家列上方 (1.4s)
+  ✓   4 e2e/game.spec.js:24:3 › FE-01 QA-03 雙人對戰 的桌面與手機版面 (1.5s)
+  ✓   6 e2e/layout.spec.js:18:1 › UI-04 手機版操作說明完整顯示在棋盤下方 (256ms)
+  ✓   7 e2e/game.spec.js:24:3 › FE-06 QA-03 與機器人對戰 的桌面與手機版面 (410ms)
+  ✓   8 e2e/layout.spec.js:32:1 › UI-05 開局有斜切轉場，啟用減少動態時停止，仍可立即選欄 (348ms)
+  ✓  10 e2e/smoke.spec.js:3:1 › SETUP-02 Chromium 透過 Vite 取得後端健康回應 (60ms)
+  ✓   3 e2e/feedback.spec.js:13:1 › FE-02 疊子與靜音偏好：由撞底到疊子，靜音後重整再開啟音效 (4.0s)
+  ✓  11 e2e/feedback.spec.js:60:3 › FE-03 播放失敗仍能落子：裝置拒絕建立音訊仍正常換手 (1.0s)
+  ✓  12 e2e/feedback.spec.js:60:3 › FE-03 播放失敗仍能落子：裝置拒絕播放仍正常換手 (1.1s)
+  ✓   2 e2e/finale.spec.js:58:1 › FE-01 一眼看懂結局：末手停穩、關閉及再玩 (7.3s)
+  ✓   1 e2e/arena.spec.js:11:3 › UI-01 選擇模式、進場落子、連四與再玩（1280） (7.8s)
+NF-01 {"peak":0.37608686089515686,"timings":[-0.5999999940395355,-0.20000001788139343]}
+  ✓  13 e2e/feedback.spec.js:83:1 › NF-01 撞擊同步：撞底與疊子的聲源啟動均在落點畫格 50 ms 內 (1.9s)
+  ✓   9 e2e/game.spec.js:62:1 › FE-01 雙人完整對局並再玩 (6.1s)
+  ✓  15 e2e/arena.spec.js:11:3 › UI-01 選擇模式、進場落子、連四與再玩（390） (645ms)
+雙人對戰 { hits: [ -1, 1, 0 ], sounds: 6, peak: 0.37608686089515686 }
+  ✓  16 e2e/feedback.spec.js:123:3 › FE-02 疊子與靜音偏好：雙人對戰左右欄及回手逐一播放，重開後不補播 (2.7s)
+  ✓  14 e2e/finale.spec.js:110:3 › FE-01 一眼看懂結局：只靜音，保留動態提示「你贏了！」 (3.8s)
+  ✓  19 e2e/finale.spec.js:126:3 › FE-01 一眼看懂結局：只減少動態，保留短音「你贏了！」 (746ms)
+與機器人對戰 { hits: [ -1, 0, 1, 0, 0, 0 ], sounds: 12, peak: 0.37608686089515686 }
+  ✓  18 e2e/feedback.spec.js:123:3 › FE-02 疊子與靜音偏好：與機器人對戰左右欄及回手逐一播放，重開後不補播 (3.8s)
+  ✓  21 e2e/feedback.spec.js:154:1 › FE-02 疊子與靜音偏好：下落途中開啟音效，下一手才有聲音 (1.9s)
+  ✓  20 e2e/finale.spec.js:110:3 › FE-01 一眼看懂結局：只靜音，保留動態提示「機器人獲勝！」 (4.5s)
+  ✓  22 e2e/feedback.spec.js:179:1 › FE-02 疊子與靜音偏好：減少動態時快速重開會中止上一局的撞擊聲 (307ms)
+  ✓  23 e2e/finale.spec.js:126:3 › FE-01 一眼看懂結局：只減少動態，保留短音「機器人獲勝！」 (750ms)
+  ✓  24 e2e/finale.spec.js:143:1 › FE-01 一眼看懂結局：和局沒有勝方 (1.6s)
+  ✓  17 e2e/game.spec.js:125:1 › FE-01 雙人第 42 手填滿棋盤並連四時判勝 (18.5s)
+終局量測 {"width":390,"height":844,"box":{"x":11.703125,"y":73.59375,"width":366.59375,"height":90.515625},"elapsed":4003.100000023842,"before":241.421875,"during":241.421875,"after":241.421875}
+  ✓  25 e2e/finale.spec.js:161:3 › NF-01 提示停留及版面：390 px (10.4s)
+  ✓  26 e2e/game.spec.js:151:1 › FE-02 選欄預覽並垂直落子 (3.1s)
+  ✓  28 e2e/game.spec.js:256:1 › FE-03 進行中重新開始 (1.1s)
+  ✓  29 e2e/game.spec.js:275:3 › FE-03 雙人對局拒絕滿欄，且可重新開始 (6.0s)
+終局量測 {"width":1280,"height":1100,"box":{"x":448,"y":73.59375,"width":384,"height":98.5625},"elapsed":4000,"before":218.390625,"during":218.390625,"after":218.390625}
+  ✓  27 e2e/finale.spec.js:161:3 › NF-01 提示停留及版面：1280 px (10.4s)
+  ✓  31 e2e/finale.spec.js:205:1 › FE-01 一眼看懂結局：末手回應遺失後確認新勝局 (542ms)
+  ✓  30 e2e/game.spec.js:275:3 › FE-03 單人對局拒絕滿欄，且可重新開始 (4.0s)
+  ✓  32 e2e/game.spec.js:322:1 › FE-04 關頁後從選單重新進入 (1.1s)
+  ✓  33 e2e/game.spec.js:338:1 › FE-05 滿盤無連四時顯示和局 (19.1s)
+  ✓  34 e2e/game.spec.js:362:1 › FE-06 機器人完整對局並再玩 (4.9s)
+  ✓  35 e2e/game.spec.js:432:1 › FE-07 由機器人模式切到雙人 (1.7s)
+  ✓  36 e2e/game.spec.js:454:1 › FE-08 機器人先連四時顯示機器人獲勝 (4.3s)
+
+  36 passed (1.3m)
+exit=0

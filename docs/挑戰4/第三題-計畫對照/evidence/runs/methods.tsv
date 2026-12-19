@@ -1,0 +1,218 @@
+版本	類別	方法	結果
+5e71b12	OnlineDeadlineV7IT	deadlinePreventsSeventhMoveWithoutOtherWriters	pass
+5e71b12	OnlineDeadlineV7IT	rejectedMoveCommitsTimeoutBeforeSync	pass
+5e71b12	OnlineRoomHttpIT	outsiderCannotAccessRoomMessages	pass
+5e71b12	OnlineRoomHttpIT	replayChatAfterDeparture	pass
+5e71b12	OnlineRoomHttpIT	returnBeforeDeadline	pass
+5e71b12	OnlineRoomHttpIT	repeatedReadinessReturnsTheSameStartedGame	pass
+5e71b12	OnlineRoomHttpIT	fullColumnDoesNotConsumeTheTurn	pass
+5e71b12	OnlineRoomHttpIT	fullBoardWithoutFourEndsInADraw	pass
+5e71b12	OnlineRoomHttpIT	onlyOneReadySeatLeavesTheRoomWaiting	pass
+5e71b12	OnlineRoomHttpIT	waitForSecondDeadline(boolean)[1]	pass
+5e71b12	OnlineRoomHttpIT	waitForSecondDeadline(boolean)[2]	pass
+5e71b12	OnlineRoomHttpIT	reusingAnOperationIdWithAnotherColumnIsRejected	pass
+5e71b12	OnlineRoomHttpIT	replayingJoinReturnsTheOriginalSeatEvenWhenRoomIsFull	pass
+5e71b12	OnlineRoomHttpIT	boundSeatRejectionSurvivesRoomFilling	pass
+5e71b12	OnlineRoomHttpIT	replayReadyAfterDeparture	pass
+5e71b12	OnlineRoomHttpIT	winningMoveAndTimeoutKeepFirstResult	pass
+5e71b12	OnlineRoomHttpIT	onlyOneConcurrentGuestJoinsTheRemainingSeat	pass
+5e71b12	OnlineRoomHttpIT	firstMoveFallsToTheBottomAndReachesBothPlayers	pass
+5e71b12	OnlineRoomHttpIT	joinsExactlyTheInvitedRoom	pass
+5e71b12	OnlineRoomHttpIT	replayingCreateReturnsTheOriginalRoomAndSeat	pass
+5e71b12	OnlineRoomHttpIT	fourDirectionsReportTheSameWinnerToBothPlayers(String)[1]	pass
+5e71b12	OnlineRoomHttpIT	fourDirectionsReportTheSameWinnerToBothPlayers(String)[2]	pass
+5e71b12	OnlineRoomHttpIT	fourDirectionsReportTheSameWinnerToBothPlayers(String)[3]	pass
+5e71b12	OnlineRoomHttpIT	fourDirectionsReportTheSameWinnerToBothPlayers(String)[4]	pass
+5e71b12	OnlineRoomHttpIT	anotherRoomsMemberCannotReadThisRoom	pass
+5e71b12	OnlineRoomHttpIT	staleMoveStaysRejected	pass
+5e71b12	OnlineRoomHttpIT	replayOfACommittedMoveReturnsTheOriginalReceipt	pass
+5e71b12	OnlineRoomHttpIT	lateLeaveWaitsForOtherSeat(boolean)[1]	pass
+5e71b12	OnlineRoomHttpIT	lateLeaveWaitsForOtherSeat(boolean)[2]	pass
+5e71b12	OnlineRoomHttpIT	lastAvailableCellStillWinsWhenItConnectsFour	pass
+5e71b12	OnlineRoomHttpIT	commandsAssessPresence(String)[1]	pass
+5e71b12	OnlineRoomHttpIT	commandsAssessPresence(String)[2]	pass
+5e71b12	OnlineRoomHttpIT	oneResultForWinAndResignation	pass
+5e71b12	OnlineRoomHttpIT	resignationEndsGame(boolean)[1]	pass
+5e71b12	OnlineRoomHttpIT	resignationEndsGame(boolean)[2]	pass
+5e71b12	OnlineRoomHttpIT	missingInvitationDoesNotCreateARoom	pass
+5e71b12	OnlineRoomHttpIT	replayFullJoinAfterVacancy	pass
+5e71b12	OnlineRoomHttpIT	createsOneWaitingRoomWithTheHost	pass
+5e71b12	OnlineRoomHttpIT	aFinishedGameRejectsAnAdditionalMove	pass
+5e71b12	OnlineRoomHttpIT	rejectsBlankAndOverlongRoomMessages	pass
+5e71b12	OnlineRoomHttpIT	deadlineCannotBeReset(boolean)[1]	pass
+5e71b12	OnlineRoomHttpIT	deadlineCannotBeReset(boolean)[2]	pass
+5e71b12	OnlineRoomHttpIT	outsiderReplayAfterJoining	pass
+5e71b12	OnlineRoomHttpIT	bothDeadlinesVoidGame	pass
+5e71b12	OnlineRoomHttpIT	lastDepartureClosesRoom	pass
+5e71b12	OnlineRoomHttpIT	invalidMessageAfterLeaving	pass
+5e71b12	OnlineRoomHttpIT	leavingClearsReadiness	pass
+5e71b12	OnlineRoomHttpIT	pausedRoomRejectsMoves	pass
+5e71b12	OnlineRoomHttpIT	concurrentBoundJoin	pass
+5e71b12	OnlineRoomHttpIT	outOfRangeColumnsAreRejectedBeforeAWrite	pass
+5e71b12	OnlineRoomHttpIT	concurrentCommandsForTurnOnePersistOnlyOneMove	pass
+5e71b12	OnlineRoomHttpIT	waitingPlayerCannotMoveOnTheHostsTurn	pass
+5e71b12	OnlineRoomStoreIT	replayKeepsOneMessage(boolean)[1]	pass
+5e71b12	OnlineRoomStoreIT	replayKeepsOneMessage(boolean)[2]	pass
+5e71b12	OnlineRoomStoreIT	restartRetainsCommittedMove	pass
+5e71b12	OnlineRoomStoreIT	onlyOneMoveCanOccupyTheFirstTurn	pass
+5e71b12	OnlineRoomStoreIT	onlyOnePlayerCanOccupyTheSecondSeat	pass
+5e71b12	OnlineRoomV7IT	replayAfterRestart	pass
+5e71b12	OnlineRoomV7IT	pauseBeforeMove(int)[1]	pass
+5e71b12	OnlineRoomV7IT	pauseBeforeMove(int)[2]	pass
+5e71b12	OnlineRoomV7IT	newReadyKeyKeepsOriginalGame	pass
+5e71b12	OnlineRoomV7IT	expiredCommand(String, String, int)[1]	pass
+5e71b12	OnlineRoomV7IT	expiredCommand(String, String, int)[2]	pass
+5e71b12	OnlineRoomV7IT	expiredCommand(String, String, int)[3]	pass
+5e71b12	OnlineRoomV7IT	expiredCommand(String, String, int)[4]	failure
+5e71b12	OnlineRoomV7IT	expiredCommand(String, String, int)[5]	failure
+5e71b12	OnlineRoomV7IT	expiredCommand(String, String, int)[6]	failure
+5e71b12	OnlineRoomV7IT	expiredCommand(String, String, int)[7]	failure
+5e71b12	OnlineRoomV7IT	expiredCommand(String, String, int)[8]	failure
+5e71b12	OnlineRoomV7IT	expiredCommand(String, String, int)[9]	failure
+5e71b12	OnlineRoomV7IT	expiredCommand(String, String, int)[10]	failure
+5e71b12	OnlineRoomV7IT	expiredCommand(String, String, int)[11]	failure
+5e71b12	OnlineRoomV7IT	expiredCommand(String, String, int)[12]	failure
+5e71b12	OnlineRoomV7IT	crossOldDeadline(String, String)[1]	pass
+5e71b12	OnlineRoomV7IT	crossOldDeadline(String, String)[2]	pass
+5e71b12	OnlineRoomV7IT	replayResignation	pass
+5e71b12	OnlineRoomV7IT	roomCode(int)[1]	pass
+5e71b12	OnlineRoomV7IT	roomCode(int)[2]	pass
+5e71b12	OnlineRoomV7IT	roomCode(int)[3]	pass
+5e71b12	OnlineRoomV7IT	roomCode(int)[4]	pass
+5e71b12	OnlineRoomV7IT	returningCommand(String, String, int)[1]	pass
+5e71b12	OnlineRoomV7IT	returningCommand(String, String, int)[2]	pass
+5e71b12	OnlineRoomV7IT	returningCommand(String, String, int)[3]	pass
+5e71b12	OnlineRoomV7IT	returningCommand(String, String, int)[4]	pass
+5e71b12	OnlineRoomV7IT	returningCommand(String, String, int)[5]	pass
+5e71b12	OnlineRoomV7IT	returningCommand(String, String, int)[6]	pass
+5e71b12	OnlineRoomV7IT	expiredSync(int)[1]	pass
+5e71b12	OnlineRoomV7IT	expiredSync(int)[2]	pass
+5e71b12	OnlineRoomV7IT	leaveOrder(String, int, int, String)[1]	pass
+5e71b12	OnlineRoomV7IT	leaveOrder(String, int, int, String)[2]	pass
+5e71b12	OnlineRoomV7IT	leaveOrder(String, int, int, String)[3]	pass
+5e71b12	OnlineRoomV7IT	nickname(String)[1]	pass
+5e71b12	OnlineRoomV7IT	nickname(String)[2]	pass
+5e71b12	OnlineRoomV7IT	nickname(String)[3]	pass
+5e71b12	OnlineRoomV7IT	nickname(String)[4]	pass
+5e71b12	OnlineRoomV7IT	nickname(String)[5]	pass
+5e71b12	OnlineRoomV7IT	onlineCommand(String, String)[1]	pass
+5e71b12	OnlineRoomV7IT	onlineCommand(String, String)[2]	pass
+5e71b12	OnlineRoomV7IT	rejectWithoutClearing(int)[1]	pass
+5e71b12	OnlineRoomV7IT	rejectWithoutClearing(int)[2]	pass
+5e71b12	OnlineRoomV7IT	staggeredDeadlines(boolean)[1]	pass
+5e71b12	OnlineRoomV7IT	staggeredDeadlines(boolean)[2]	pass
+5e71b12	OnlineRoomV7IT	credentialsNotInSnapshot	pass
+5e71b12	OnlineRoomV7IT	restartAtDeadline(int)[1]	pass
+5e71b12	OnlineRoomV7IT	restartAtDeadline(int)[2]	pass
+5e71b12	OnlineRoomV7IT	concurrentMessages	pass
+5e71b12	OnlineRoomV7IT	leaveAfterWin	pass
+5e71b12	OnlineRoomV7IT	wrongTurnStillReturns	pass
+5e71b12	OnlineRoomV7IT	presenceBoundary(int)[1]	pass
+5e71b12	OnlineRoomV7IT	presenceBoundary(int)[2]	pass
+5e71b12	OnlineRoomV7IT	presenceBoundary(int)[3]	pass
+5e71b12	OnlineRoomV7IT	returningMove	pass
+5e71b12	OnlineRoomV7IT	secondSeatDiagonal(String)[1]	pass
+5e71b12	OnlineRoomV7IT	secondSeatDiagonal(String)[2]	pass
+5e71b12	OnlineRoomV7IT	orderedText	pass
+863461a	OnlineDeadlineV7IT	deadlinePreventsSeventhMoveWithoutOtherWriters	failure
+863461a	OnlineDeadlineV7IT	rejectedMoveCommitsTimeoutBeforeSync	failure
+5a8f0c1	OnlineDeadlineV7IT	deadlinePreventsSeventhMoveWithoutOtherWriters	pass
+5a8f0c1	OnlineDeadlineV7IT	rejectedMoveCommitsTimeoutBeforeSync	pass
+ce8ad5d	OnlineRoomV7IT	crossOldDeadline(String, String)[1]	failure
+ce8ad5d	OnlineRoomV7IT	crossOldDeadline(String, String)[2]	failure
+ce8ad5d	OnlineRoomV7IT	returningCommand(String, String, int)[1]	failure
+ce8ad5d	OnlineRoomV7IT	returningCommand(String, String, int)[2]	failure
+ce8ad5d	OnlineRoomV7IT	returningCommand(String, String, int)[3]	failure
+ce8ad5d	OnlineRoomV7IT	returningCommand(String, String, int)[4]	failure
+ce8ad5d	OnlineRoomV7IT	returningCommand(String, String, int)[5]	failure
+ce8ad5d	OnlineRoomV7IT	returningCommand(String, String, int)[6]	failure
+ce8ad5d	OnlineRoomV7IT	onlineCommand(String, String)[1]	failure
+ce8ad5d	OnlineRoomV7IT	onlineCommand(String, String)[2]	failure
+b3a5df7	OnlineRoomV7IT	crossOldDeadline(String, String)[1]	pass
+b3a5df7	OnlineRoomV7IT	crossOldDeadline(String, String)[2]	pass
+b3a5df7	OnlineRoomV7IT	returningCommand(String, String, int)[1]	pass
+b3a5df7	OnlineRoomV7IT	returningCommand(String, String, int)[2]	pass
+b3a5df7	OnlineRoomV7IT	returningCommand(String, String, int)[3]	pass
+b3a5df7	OnlineRoomV7IT	returningCommand(String, String, int)[4]	pass
+b3a5df7	OnlineRoomV7IT	returningCommand(String, String, int)[5]	pass
+b3a5df7	OnlineRoomV7IT	returningCommand(String, String, int)[6]	pass
+b3a5df7	OnlineRoomV7IT	onlineCommand(String, String)[1]	pass
+b3a5df7	OnlineRoomV7IT	onlineCommand(String, String)[2]	pass
+8d9070e	ExpiredMovesOnlyIT	selectExpiredMove(int)[1]	pass
+8d9070e	ExpiredMovesOnlyIT	selectExpiredMove(int)[2]	pass
+8d9070e	ExpiredMovesOnlyIT	selectExpiredMove(int)[3]	pass
+8d9070e	OnlineRoomV7IT	pauseBeforeMove(int)[1]	pass
+8d9070e	OnlineRoomV7IT	pauseBeforeMove(int)[2]	pass
+8d9070e	OnlineRoomV7IT	leaveOrder(String, int, int, String)[1]	pass
+8d9070e	OnlineRoomV7IT	leaveOrder(String, int, int, String)[2]	pass
+8d9070e	OnlineRoomV7IT	leaveOrder(String, int, int, String)[3]	pass
+8d9070e	OnlineRoomV7IT	wrongTurnStillReturns	failure
+8d9070e	OnlineRoomV7IT	returningMove	pass
+dc4ec0b	ExpiredMovesOnlyIT	selectExpiredMove(int)[1]	pass
+dc4ec0b	ExpiredMovesOnlyIT	selectExpiredMove(int)[2]	pass
+dc4ec0b	ExpiredMovesOnlyIT	selectExpiredMove(int)[3]	pass
+dc4ec0b	OnlineRoomV7IT	pauseBeforeMove(int)[1]	pass
+dc4ec0b	OnlineRoomV7IT	pauseBeforeMove(int)[2]	pass
+dc4ec0b	OnlineRoomV7IT	leaveOrder(String, int, int, String)[1]	pass
+dc4ec0b	OnlineRoomV7IT	leaveOrder(String, int, int, String)[2]	pass
+dc4ec0b	OnlineRoomV7IT	leaveOrder(String, int, int, String)[3]	pass
+dc4ec0b	OnlineRoomV7IT	wrongTurnStillReturns	pass
+dc4ec0b	OnlineRoomV7IT	returningMove	pass
+60d01fd	OnlineRoomV7IT	replayAfterRestart	pass
+60d01fd	OnlineRoomV7IT	newReadyKeyKeepsOriginalGame	pass
+60d01fd	OnlineRoomV7IT	replayResignation	pass
+60d01fd	OnlineRoomV7IT	roomCode(int)[1]	pass
+60d01fd	OnlineRoomV7IT	roomCode(int)[2]	pass
+60d01fd	OnlineRoomV7IT	roomCode(int)[3]	pass
+60d01fd	OnlineRoomV7IT	roomCode(int)[4]	pass
+60d01fd	OnlineRoomV7IT	expiredSync(int)[1]	pass
+60d01fd	OnlineRoomV7IT	expiredSync(int)[2]	pass
+60d01fd	OnlineRoomV7IT	nickname(String)[1]	pass
+60d01fd	OnlineRoomV7IT	nickname(String)[2]	pass
+60d01fd	OnlineRoomV7IT	nickname(String)[3]	pass
+60d01fd	OnlineRoomV7IT	nickname(String)[4]	pass
+60d01fd	OnlineRoomV7IT	nickname(String)[5]	pass
+60d01fd	OnlineRoomV7IT	rejectWithoutClearing(int)[1]	pass
+60d01fd	OnlineRoomV7IT	rejectWithoutClearing(int)[2]	pass
+60d01fd	OnlineRoomV7IT	staggeredDeadlines(boolean)[1]	pass
+60d01fd	OnlineRoomV7IT	staggeredDeadlines(boolean)[2]	pass
+60d01fd	OnlineRoomV7IT	credentialsNotInSnapshot	pass
+60d01fd	OnlineRoomV7IT	restartAtDeadline(int)[1]	pass
+60d01fd	OnlineRoomV7IT	restartAtDeadline(int)[2]	pass
+60d01fd	OnlineRoomV7IT	concurrentMessages	pass
+60d01fd	OnlineRoomV7IT	leaveAfterWin	pass
+60d01fd	OnlineRoomV7IT	presenceBoundary(int)[1]	pass
+60d01fd	OnlineRoomV7IT	presenceBoundary(int)[2]	pass
+60d01fd	OnlineRoomV7IT	presenceBoundary(int)[3]	pass
+60d01fd	OnlineRoomV7IT	secondSeatDiagonal(String)[1]	pass
+60d01fd	OnlineRoomV7IT	secondSeatDiagonal(String)[2]	pass
+60d01fd	OnlineRoomV7IT	orderedText	pass
+ef8b07b	OnlineRoomV7IT	replayAfterRestart	pass
+ef8b07b	OnlineRoomV7IT	newReadyKeyKeepsOriginalGame	pass
+ef8b07b	OnlineRoomV7IT	replayResignation	pass
+ef8b07b	OnlineRoomV7IT	roomCode(int)[1]	pass
+ef8b07b	OnlineRoomV7IT	roomCode(int)[2]	pass
+ef8b07b	OnlineRoomV7IT	roomCode(int)[3]	pass
+ef8b07b	OnlineRoomV7IT	roomCode(int)[4]	pass
+ef8b07b	OnlineRoomV7IT	expiredSync(int)[1]	pass
+ef8b07b	OnlineRoomV7IT	expiredSync(int)[2]	pass
+ef8b07b	OnlineRoomV7IT	nickname(String)[1]	pass
+ef8b07b	OnlineRoomV7IT	nickname(String)[2]	pass
+ef8b07b	OnlineRoomV7IT	nickname(String)[3]	pass
+ef8b07b	OnlineRoomV7IT	nickname(String)[4]	pass
+ef8b07b	OnlineRoomV7IT	nickname(String)[5]	pass
+ef8b07b	OnlineRoomV7IT	rejectWithoutClearing(int)[1]	pass
+ef8b07b	OnlineRoomV7IT	rejectWithoutClearing(int)[2]	pass
+ef8b07b	OnlineRoomV7IT	staggeredDeadlines(boolean)[1]	pass
+ef8b07b	OnlineRoomV7IT	staggeredDeadlines(boolean)[2]	pass
+ef8b07b	OnlineRoomV7IT	credentialsNotInSnapshot	pass
+ef8b07b	OnlineRoomV7IT	restartAtDeadline(int)[1]	pass
+ef8b07b	OnlineRoomV7IT	restartAtDeadline(int)[2]	pass
+ef8b07b	OnlineRoomV7IT	concurrentMessages	pass
+ef8b07b	OnlineRoomV7IT	leaveAfterWin	pass
+ef8b07b	OnlineRoomV7IT	presenceBoundary(int)[1]	pass
+ef8b07b	OnlineRoomV7IT	presenceBoundary(int)[2]	pass
+ef8b07b	OnlineRoomV7IT	presenceBoundary(int)[3]	pass
+ef8b07b	OnlineRoomV7IT	secondSeatDiagonal(String)[1]	pass
+ef8b07b	OnlineRoomV7IT	secondSeatDiagonal(String)[2]	pass
+ef8b07b	OnlineRoomV7IT	orderedText	pass

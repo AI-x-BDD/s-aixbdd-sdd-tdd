@@ -1,0 +1,18 @@
+/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/four-frontend.KIYJ9l0XgL/connect-four/frontend
+node --test test/onlineRoomSnapshot.test.js test/winningCells.test.js 
+✔ FE-02 舊快照晚到不回退 (0.90025ms)
+✔ UNIT-01 圈出所有勝方連線：下降斜線 (0.941291ms)
+✔ UNIT-01 圈出所有勝方連線：上升斜線 (0.87375ms)
+✔ UNIT-01 圈出所有勝方連線：交會處和五連 (0.200833ms)
+✔ UNIT-01 圈出所有勝方連線：只有三顆 (0.08125ms)
+✔ UNIT-01 圈出所有勝方連線：非勝方 (0.07825ms)
+✔ UNIT-01 圈出所有勝方連線：沒有勝方 (0.05425ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 59.599125
+exit=0

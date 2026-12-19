@@ -1,0 +1,1231 @@
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::staticFieldBase has been called by com.google.inject.internal.aop.HiddenClassDefiner (file:/opt/homebrew/opt/maven/libexec/lib/guice-5.1.0-classes.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.inject.internal.aop.HiddenClassDefiner
+WARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------------< tw.connectfour:connect-four >---------------------
+[INFO] Building connect-four 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.4.1:clean (default-clean) @ connect-four ---
+[INFO] Deleting /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend/target
+[INFO] 
+[INFO] --- jacoco:0.8.14:prepare-agent (default) @ connect-four ---
+[INFO] argLine set to -javaagent:/Users/steve/.m2/repository/org/jacoco/org.jacoco.agent/0.8.14/org.jacoco.agent-0.8.14-runtime.jar=destfile=/Volumes/data/Projects-practice/wsa-tdd/connect-four/backend/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ connect-four ---
+[INFO] Copying 2 resources from src/main/resources to target/classes
+[INFO] Copying 3 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ connect-four ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 14 source files with javac [debug parameters release 25] to target/classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ connect-four ---
+[INFO] skip non existing resourceDirectory /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ connect-four ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 12 source files with javac [debug parameters release 25] to target/test-classes
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ connect-four ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running tw.connectfour.BoardTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.092 s -- in tw.connectfour.BoardTest
+[INFO] Running tw.connectfour.GameTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in tw.connectfour.GameTest
+[INFO] Running tw.connectfour.RobotStrategyTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.047 s -- in tw.connectfour.RobotStrategyTest
+[INFO] Running tw.connectfour.online.OnlineRoomTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in tw.connectfour.online.OnlineRoomTest
+[INFO] Running tw.connectfour.ApplicationSmokeTest
+21:34:30.194 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [tw.connectfour.ApplicationSmokeTest]: ApplicationSmokeTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+21:34:30.280 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration tw.connectfour.ConnectFourApplication for test class tw.connectfour.ApplicationSmokeTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-19T21:34:30.570+08:00  INFO 39800 --- [           main] tw.connectfour.ApplicationSmokeTest      : Starting ApplicationSmokeTest using Java 25.0.4 with PID 39800 (started by steve in /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend)
+2026-12-19T21:34:30.571+08:00  INFO 39800 --- [           main] tw.connectfour.ApplicationSmokeTest      : No active profile set, falling back to 1 default profile: "default"
+2026-12-19T21:34:31.097+08:00  INFO 39800 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-19T21:34:31.110+08:00  INFO 39800 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-19T21:34:31.110+08:00  INFO 39800 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-12-19T21:34:31.136+08:00  INFO 39800 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-19T21:34:31.136+08:00  INFO 39800 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 550 ms
+2026-12-19T21:34:31.434+08:00  INFO 39800 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 55652 (http) with context path '/'
+2026-12-19T21:34:31.442+08:00  INFO 39800 --- [           main] tw.connectfour.ApplicationSmokeTest      : Started ApplicationSmokeTest in 1.054 seconds (process running for 2.016)
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (/Users/steve/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+2026-12-19T21:34:31.957+08:00  INFO 39800 --- [1-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-19T21:34:31.957+08:00  INFO 39800 --- [1-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-19T21:34:31.958+08:00  INFO 39800 --- [1-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.940 s -- in tw.connectfour.ApplicationSmokeTest
+[INFO] Running tw.connectfour.GameHttpTest
+2026-12-19T21:34:32.043+08:00  INFO 39800 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration tw.connectfour.ConnectFourApplication for test class tw.connectfour.GameHttpTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-19T21:34:32.054+08:00  INFO 39800 --- [           main] tw.connectfour.GameHttpTest              : Starting GameHttpTest using Java 25.0.4 with PID 39800 (started by steve in /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend)
+2026-12-19T21:34:32.054+08:00  INFO 39800 --- [           main] tw.connectfour.GameHttpTest              : No active profile set, falling back to 1 default profile: "default"
+2026-12-19T21:34:32.127+08:00  INFO 39800 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-19T21:34:32.128+08:00  INFO 39800 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-19T21:34:32.128+08:00  INFO 39800 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-12-19T21:34:32.134+08:00  INFO 39800 --- [           main] o.a.c.c.C.[Tomcat-1].[localhost].[/]     : Initializing Spring embedded WebApplicationContext
+2026-12-19T21:34:32.134+08:00  INFO 39800 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 79 ms
+2026-12-19T21:34:32.173+08:00  INFO 39800 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 55656 (http) with context path '/'
+2026-12-19T21:34:32.174+08:00  INFO 39800 --- [           main] tw.connectfour.GameHttpTest              : Started GameHttpTest in 0.13 seconds (process running for 2.748)
+2026-12-19T21:34:32.183+08:00  INFO 39800 --- [1-auto-2-exec-1] o.a.c.c.C.[Tomcat-1].[localhost].[/]     : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-19T21:34:32.183+08:00  INFO 39800 --- [1-auto-2-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-19T21:34:32.183+08:00  INFO 39800 --- [1-auto-2-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.308 s -- in tw.connectfour.GameHttpTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 31, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ connect-four ---
+[INFO] Building jar: /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend/target/connect-four-0.1.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- spring-boot:3.5.16:repackage (repackage) @ connect-four ---
+[INFO] Replacing main artifact /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend/target/connect-four-0.1.0-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend/target/connect-four-0.1.0-SNAPSHOT.jar.original
+[INFO] 
+[INFO] --- failsafe:3.5.6:integration-test (default) @ connect-four ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running tw.connectfour.online.OnlineRoomHttpIT
+21:34:33.926 [main] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+21:34:33.930 [main] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+21:34:33.939 [main] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+21:34:34.133 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+21:34:36.031 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+21:34:36.033 [main] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+21:34:36.047 [main] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.10.1
+  API Version: 1.57
+  Operating System: Docker Desktop
+  Total Memory: 7834 MB
+  Labels: 
+    com.docker.desktop.address=unix:///Users/steve/Library/Containers/com.docker.docker/Data/docker-cli.sock
+21:34:36.070 [main] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
+21:34:36.196 [main] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: becdd2c9a067d00441fa23415758303e47f57c1fa97d12977b047eb837d62960
+21:34:36.367 [main] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.296925S
+21:34:36.371 [main] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+21:34:36.372 [main] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+21:34:36.372 [main] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+21:34:36.374 [main] INFO tc.mysql:8.4 -- Creating container for image: mysql:8.4
+21:34:36.421 [main] INFO tc.mysql:8.4 -- Container mysql:8.4 is starting: db0569bee82a3bb1ee4277c3614afb04b88deb15fda8a7d7a74219ff28a22be8
+21:34:36.492 [main] INFO tc.mysql:8.4 -- Waiting for database connection to become available at jdbc:mysql://localhost:55684/connect_four_test using query 'SELECT 1'
+21:34:41.701 [main] INFO tc.mysql:8.4 -- Container mysql:8.4 started in PT5.327062S
+21:34:41.701 [main] INFO tc.mysql:8.4 -- Container is started (JDBC URL: jdbc:mysql://localhost:55684/connect_four_test)
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-19T21:34:41.967+08:00  INFO 39808 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.6 using Java 25.0.4 with PID 39808 (started by steve in /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend)
+2026-12-19T21:34:41.968+08:00  INFO 39808 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : The following 1 profile is active: "online"
+2026-12-19T21:34:42.530+08:00  INFO 39808 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-19T21:34:42.543+08:00  INFO 39808 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-19T21:34:42.543+08:00  INFO 39808 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-12-19T21:34:42.568+08:00  INFO 39808 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-19T21:34:42.569+08:00  INFO 39808 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 583 ms
+2026-12-19T21:34:43.005+08:00  INFO 39808 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://localhost:55684/connect_four_test (MySQL 8.4)
+2026-12-19T21:34:43.037+08:00  WARN 39808 --- [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: MySQL 8.4 is newer than this version of Flyway and support has not been tested. The latest supported version of MySQL is 8.1.
+2026-12-19T21:34:43.064+08:00  INFO 39808 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table `connect_four_test`.`flyway_schema_history` does not exist yet
+2026-12-19T21:34:43.067+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.018s)
+2026-12-19T21:34:43.084+08:00  INFO 39808 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table `connect_four_test`.`flyway_schema_history` ...
+2026-12-19T21:34:43.126+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `connect_four_test`: << Empty Schema >>
+2026-12-19T21:34:43.135+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `connect_four_test` to version "1 - online rooms"
+2026-12-19T21:34:43.213+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `connect_four_test` to version "2 - online games"
+2026-12-19T21:34:43.266+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `connect_four_test` to version "3 - online messages"
+2026-12-19T21:34:43.297+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema `connect_four_test`, now at version v3 (execution time 00:00.108s)
+2026-12-19T21:34:43.341+08:00  INFO 39808 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 55748 (http) with context path '/'
+2026-12-19T21:34:43.348+08:00  INFO 39808 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 1.593 seconds (process running for 10.105)
+2026-12-19T21:34:43.467+08:00  INFO 39808 --- [1-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-19T21:34:43.467+08:00  INFO 39808 --- [1-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-19T21:34:43.467+08:00  INFO 39808 --- [1-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-12-19T21:34:50.699+08:00  INFO 39808 --- [           main] tc.mysql:8.4                             : Creating container for image: mysql:8.4
+2026-12-19T21:34:50.727+08:00  INFO 39808 --- [           main] tc.mysql:8.4                             : Container mysql:8.4 is starting: 2b7d3f0038ce3fdecda8f94be466ac5c98c66766463bb2148d60284c4ad040d4
+2026-12-19T21:34:50.811+08:00  INFO 39808 --- [           main] tc.mysql:8.4                             : Waiting for database connection to become available at jdbc:mysql://localhost:56285/connect_four_test using query 'SELECT 1'
+2026-12-19T21:34:55.677+08:00  INFO 39808 --- [           main] tc.mysql:8.4                             : Container mysql:8.4 started in PT4.978089S
+2026-12-19T21:34:55.678+08:00  INFO 39808 --- [           main] tc.mysql:8.4                             : Container is started (JDBC URL: jdbc:mysql://localhost:56285/connect_four_test)
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-19T21:34:55.708+08:00  INFO 39808 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.6 using Java 25.0.4 with PID 39808 (started by steve in /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend)
+2026-12-19T21:34:55.708+08:00  INFO 39808 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : The following 1 profile is active: "online"
+2026-12-19T21:34:55.809+08:00  INFO 39808 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-19T21:34:55.809+08:00  INFO 39808 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-19T21:34:55.810+08:00  INFO 39808 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-12-19T21:34:55.815+08:00  INFO 39808 --- [           main] o.a.c.c.C.[Tomcat-1].[localhost].[/]     : Initializing Spring embedded WebApplicationContext
+2026-12-19T21:34:55.815+08:00  INFO 39808 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 106 ms
+2026-12-19T21:34:55.861+08:00  INFO 39808 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://localhost:56285/connect_four_test (MySQL 8.4)
+2026-12-19T21:34:55.865+08:00  WARN 39808 --- [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: MySQL 8.4 is newer than this version of Flyway and support has not been tested. The latest supported version of MySQL is 8.1.
+2026-12-19T21:34:55.869+08:00  INFO 39808 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table `connect_four_test`.`flyway_schema_history` does not exist yet
+2026-12-19T21:34:55.870+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.003s)
+2026-12-19T21:34:55.877+08:00  INFO 39808 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table `connect_four_test`.`flyway_schema_history` ...
+2026-12-19T21:34:55.893+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `connect_four_test`: << Empty Schema >>
+2026-12-19T21:34:55.897+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `connect_four_test` to version "1 - online rooms"
+2026-12-19T21:34:55.942+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `connect_four_test` to version "2 - online games"
+2026-12-19T21:34:55.970+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `connect_four_test` to version "3 - online messages"
+2026-12-19T21:34:55.986+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema `connect_four_test`, now at version v3 (execution time 00:00.066s)
+2026-12-19T21:34:55.997+08:00  INFO 39808 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 56350 (http) with context path '/'
+2026-12-19T21:34:55.999+08:00  INFO 39808 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 0.317 seconds (process running for 22.756)
+2026-12-19T21:34:56.008+08:00  INFO 39808 --- [1-auto-2-exec-1] o.a.c.c.C.[Tomcat-1].[localhost].[/]     : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-19T21:34:56.008+08:00  INFO 39808 --- [1-auto-2-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-19T21:34:56.008+08:00  INFO 39808 --- [1-auto-2-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-12-19T21:34:56.023+08:00  INFO 39808 --- [           main] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-19T21:34:56.023+08:00  INFO 39808 --- [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+2026-12-19T21:34:57.556+08:00  INFO 39808 --- [           main] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-19T21:34:57.557+08:00  INFO 39808 --- [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+[INFO] Tests run: 50, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 24.02 s -- in tw.connectfour.online.OnlineRoomHttpIT
+[INFO] Running tw.connectfour.online.OnlineRoomStoreIT
+2026-12-19T21:34:57.727+08:00  INFO 39808 --- [           main] tc.mysql:8.4                             : Creating container for image: mysql:8.4
+2026-12-19T21:34:57.770+08:00  INFO 39808 --- [           main] tc.mysql:8.4                             : Container mysql:8.4 is starting: 07605ac341a002779c82ba76ea94d2446ba7b22b1cecf4509e356533f12693d8
+2026-12-19T21:34:57.848+08:00  INFO 39808 --- [           main] tc.mysql:8.4                             : Waiting for database connection to become available at jdbc:mysql://localhost:56499/connect_four_test using query 'SELECT 1'
+2026-12-19T21:35:03.462+08:00  INFO 39808 --- [           main] tc.mysql:8.4                             : Container mysql:8.4 started in PT5.734347S
+2026-12-19T21:35:03.462+08:00  INFO 39808 --- [           main] tc.mysql:8.4                             : Container is started (JDBC URL: jdbc:mysql://localhost:56499/connect_four_test)
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-19T21:35:03.492+08:00  INFO 39808 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.6 using Java 25.0.4 with PID 39808 (started by steve in /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend)
+2026-12-19T21:35:03.492+08:00  INFO 39808 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : The following 1 profile is active: "online"
+2026-12-19T21:35:03.565+08:00  INFO 39808 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-19T21:35:03.566+08:00  INFO 39808 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-19T21:35:03.566+08:00  INFO 39808 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-12-19T21:35:03.571+08:00  INFO 39808 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-19T21:35:03.571+08:00  INFO 39808 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 78 ms
+2026-12-19T21:35:03.610+08:00  INFO 39808 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://localhost:56499/connect_four_test (MySQL 8.4)
+2026-12-19T21:35:03.614+08:00  WARN 39808 --- [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: MySQL 8.4 is newer than this version of Flyway and support has not been tested. The latest supported version of MySQL is 8.1.
+2026-12-19T21:35:03.617+08:00  INFO 39808 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table `connect_four_test`.`flyway_schema_history` does not exist yet
+2026-12-19T21:35:03.618+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.003s)
+2026-12-19T21:35:03.626+08:00  INFO 39808 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table `connect_four_test`.`flyway_schema_history` ...
+2026-12-19T21:35:03.647+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `connect_four_test`: << Empty Schema >>
+2026-12-19T21:35:03.649+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `connect_four_test` to version "1 - online rooms"
+2026-12-19T21:35:03.696+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `connect_four_test` to version "2 - online games"
+2026-12-19T21:35:03.724+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `connect_four_test` to version "3 - online messages"
+2026-12-19T21:35:03.739+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema `connect_four_test`, now at version v3 (execution time 00:00.069s)
+2026-12-19T21:35:03.746+08:00  INFO 39808 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 56568 (http) with context path '/'
+2026-12-19T21:35:03.748+08:00  INFO 39808 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 0.282 seconds (process running for 30.505)
+2026-12-19T21:35:03.890+08:00  INFO 39808 --- [           main] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-19T21:35:03.891+08:00  INFO 39808 --- [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-19T21:35:03.900+08:00  INFO 39808 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.6 using Java 25.0.4 with PID 39808 (started by steve in /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend)
+2026-12-19T21:35:03.900+08:00  INFO 39808 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : The following 1 profile is active: "online"
+2026-12-19T21:35:03.945+08:00  INFO 39808 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-19T21:35:03.946+08:00  INFO 39808 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-19T21:35:03.946+08:00  INFO 39808 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-12-19T21:35:03.950+08:00  INFO 39808 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-19T21:35:03.950+08:00  INFO 39808 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 50 ms
+2026-12-19T21:35:03.983+08:00  INFO 39808 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://localhost:56499/connect_four_test (MySQL 8.4)
+2026-12-19T21:35:03.985+08:00  WARN 39808 --- [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: MySQL 8.4 is newer than this version of Flyway and support has not been tested. The latest supported version of MySQL is 8.1.
+2026-12-19T21:35:03.989+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.003s)
+2026-12-19T21:35:03.994+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `connect_four_test`: 3
+2026-12-19T21:35:03.994+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbMigrate      : Schema `connect_four_test` is up to date. No migration necessary.
+2026-12-19T21:35:04.000+08:00  INFO 39808 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 56593 (http) with context path '/'
+2026-12-19T21:35:04.001+08:00  INFO 39808 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 0.108 seconds (process running for 30.759)
+2026-12-19T21:35:04.086+08:00  INFO 39808 --- [           main] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-19T21:35:04.087+08:00  INFO 39808 --- [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.517 s -- in tw.connectfour.online.OnlineRoomStoreIT
+[INFO] Running tw.connectfour.online.OnlineDeadlineV7IT
+2026-12-19T21:35:04.246+08:00  INFO 39808 --- [           main] tc.mysql:8.4                             : Creating container for image: mysql:8.4
+2026-12-19T21:35:04.288+08:00  INFO 39808 --- [           main] tc.mysql:8.4                             : Container mysql:8.4 is starting: 4aa36519a31c65d7a83b6632d7ead160c941eec13e6bbdb12a0c1dd94d6b11da
+2026-12-19T21:35:04.362+08:00  INFO 39808 --- [           main] tc.mysql:8.4                             : Waiting for database connection to become available at jdbc:mysql://localhost:56613/connect_four_test using query 'SELECT 1'
+2026-12-19T21:35:10.066+08:00  INFO 39808 --- [           main] tc.mysql:8.4                             : Container mysql:8.4 started in PT5.819284S
+2026-12-19T21:35:10.066+08:00  INFO 39808 --- [           main] tc.mysql:8.4                             : Container is started (JDBC URL: jdbc:mysql://localhost:56613/connect_four_test)
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-19T21:35:10.096+08:00  INFO 39808 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.6 using Java 25.0.4 with PID 39808 (started by steve in /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend)
+2026-12-19T21:35:10.096+08:00  INFO 39808 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : The following 1 profile is active: "online"
+2026-12-19T21:35:10.163+08:00  INFO 39808 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-19T21:35:10.163+08:00  INFO 39808 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-19T21:35:10.163+08:00  INFO 39808 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-12-19T21:35:10.169+08:00  INFO 39808 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-19T21:35:10.169+08:00  INFO 39808 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 71 ms
+2026-12-19T21:35:10.203+08:00  INFO 39808 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://localhost:56613/connect_four_test (MySQL 8.4)
+2026-12-19T21:35:10.207+08:00  WARN 39808 --- [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: MySQL 8.4 is newer than this version of Flyway and support has not been tested. The latest supported version of MySQL is 8.1.
+2026-12-19T21:35:10.210+08:00  INFO 39808 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table `connect_four_test`.`flyway_schema_history` does not exist yet
+2026-12-19T21:35:10.211+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.003s)
+2026-12-19T21:35:10.219+08:00  INFO 39808 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table `connect_four_test`.`flyway_schema_history` ...
+2026-12-19T21:35:10.238+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `connect_four_test`: << Empty Schema >>
+2026-12-19T21:35:10.240+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `connect_four_test` to version "1 - online rooms"
+2026-12-19T21:35:10.282+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `connect_four_test` to version "2 - online games"
+2026-12-19T21:35:10.309+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `connect_four_test` to version "3 - online messages"
+2026-12-19T21:35:10.325+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema `connect_four_test`, now at version v3 (execution time 00:00.064s)
+2026-12-19T21:35:10.331+08:00  INFO 39808 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 56689 (http) with context path '/'
+2026-12-19T21:35:10.333+08:00  INFO 39808 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 0.264 seconds (process running for 37.09)
+v7 scheduler terminated before requests: true
+2026-12-19T21:35:10.341+08:00  INFO 39808 --- [1-auto-5-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-19T21:35:10.341+08:00  INFO 39808 --- [1-auto-5-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-19T21:35:10.341+08:00  INFO 39808 --- [1-auto-5-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-12-19T21:35:10.610+08:00  INFO 39808 --- [           main] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-19T21:35:10.610+08:00  INFO 39808 --- [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.504 s -- in tw.connectfour.online.OnlineDeadlineV7IT
+[INFO] Running tw.connectfour.online.OnlineRoomV7IT
+2026-12-19T21:35:10.751+08:00  INFO 39808 --- [           main] tc.mysql:8.4                             : Creating container for image: mysql:8.4
+2026-12-19T21:35:10.788+08:00  INFO 39808 --- [           main] tc.mysql:8.4                             : Container mysql:8.4 is starting: fca8cfc7dfa4b56d2210b010ea965e98b857acfea77d142d84e26ebf5bc362b9
+2026-12-19T21:35:10.865+08:00  INFO 39808 --- [           main] tc.mysql:8.4                             : Waiting for database connection to become available at jdbc:mysql://localhost:56721/connect_four_test using query 'SELECT 1'
+2026-12-19T21:35:15.783+08:00  INFO 39808 --- [           main] tc.mysql:8.4                             : Container mysql:8.4 started in PT5.031864S
+2026-12-19T21:35:15.783+08:00  INFO 39808 --- [           main] tc.mysql:8.4                             : Container is started (JDBC URL: jdbc:mysql://localhost:56721/connect_four_test)
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-19T21:35:15.810+08:00  INFO 39808 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.6 using Java 25.0.4 with PID 39808 (started by steve in /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend)
+2026-12-19T21:35:15.810+08:00  INFO 39808 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : The following 1 profile is active: "online"
+2026-12-19T21:35:15.871+08:00  INFO 39808 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-19T21:35:15.872+08:00  INFO 39808 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-19T21:35:15.872+08:00  INFO 39808 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-12-19T21:35:15.877+08:00  INFO 39808 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-19T21:35:15.877+08:00  INFO 39808 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 66 ms
+2026-12-19T21:35:15.910+08:00  INFO 39808 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://localhost:56721/connect_four_test (MySQL 8.4)
+2026-12-19T21:35:15.913+08:00  WARN 39808 --- [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: MySQL 8.4 is newer than this version of Flyway and support has not been tested. The latest supported version of MySQL is 8.1.
+2026-12-19T21:35:15.916+08:00  INFO 39808 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table `connect_four_test`.`flyway_schema_history` does not exist yet
+2026-12-19T21:35:15.917+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.002s)
+2026-12-19T21:35:15.923+08:00  INFO 39808 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table `connect_four_test`.`flyway_schema_history` ...
+2026-12-19T21:35:15.940+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `connect_four_test`: << Empty Schema >>
+2026-12-19T21:35:15.942+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `connect_four_test` to version "1 - online rooms"
+2026-12-19T21:35:15.992+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `connect_four_test` to version "2 - online games"
+2026-12-19T21:35:16.022+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `connect_four_test` to version "3 - online messages"
+2026-12-19T21:35:16.038+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema `connect_four_test`, now at version v3 (execution time 00:00.073s)
+2026-12-19T21:35:16.044+08:00  INFO 39808 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 56778 (http) with context path '/'
+2026-12-19T21:35:16.045+08:00  INFO 39808 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 0.26 seconds (process running for 42.803)
+v7 scheduler terminated before requests: true
+2026-12-19T21:35:16.054+08:00  INFO 39808 --- [1-auto-6-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-19T21:35:16.054+08:00  INFO 39808 --- [1-auto-6-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-19T21:35:16.054+08:00  INFO 39808 --- [1-auto-6-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-12-19T21:35:16.160+08:00  INFO 39808 --- [           main] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-19T21:35:16.161+08:00  INFO 39808 --- [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-19T21:35:16.170+08:00  INFO 39808 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.6 using Java 25.0.4 with PID 39808 (started by steve in /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend)
+2026-12-19T21:35:16.170+08:00  INFO 39808 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : The following 1 profile is active: "online"
+2026-12-19T21:35:16.217+08:00  INFO 39808 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-19T21:35:16.218+08:00  INFO 39808 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-19T21:35:16.218+08:00  INFO 39808 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-12-19T21:35:16.223+08:00  INFO 39808 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-19T21:35:16.223+08:00  INFO 39808 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 52 ms
+2026-12-19T21:35:16.258+08:00  INFO 39808 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://localhost:56721/connect_four_test (MySQL 8.4)
+2026-12-19T21:35:16.262+08:00  WARN 39808 --- [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: MySQL 8.4 is newer than this version of Flyway and support has not been tested. The latest supported version of MySQL is 8.1.
+2026-12-19T21:35:16.266+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.003s)
+2026-12-19T21:35:16.271+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `connect_four_test`: 3
+2026-12-19T21:35:16.271+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbMigrate      : Schema `connect_four_test` is up to date. No migration necessary.
+2026-12-19T21:35:16.279+08:00  INFO 39808 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 56790 (http) with context path '/'
+2026-12-19T21:35:16.280+08:00  INFO 39808 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 0.117 seconds (process running for 43.038)
+v7 scheduler terminated before requests: true
+2026-12-19T21:35:16.296+08:00  INFO 39808 --- [1-auto-7-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-19T21:35:16.296+08:00  INFO 39808 --- [1-auto-7-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-19T21:35:16.296+08:00  INFO 39808 --- [1-auto-7-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+BE-31 op=moves other=29000 status=409 result=timeout winner=f58dfe78-b5c6-4088-825b-e69d02f5a6ee messages=0 lastSeen=2026-12-19T00:00:00Z
+BE-31 op=moves other=1000 status=409 result=null winner=null messages=0 lastSeen=2026-12-19T00:00:00Z
+BE-31 op=moves other=0 status=409 result=voided winner=null messages=0 lastSeen=2026-12-19T00:00:00Z
+BE-32 op=leave other=29000 status=200 result=timeout winner=3b62d930-d017-424c-b5dc-7f8f4a3dce5e messages=0 lastSeen=2026-12-19T00:00:00Z
+2026-12-19T21:35:47.449+08:00 ERROR 39808 --- [1-auto-7-exec-7] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: java.lang.IllegalStateException: 等待重連結果逾時] with root cause
+
+java.lang.IllegalStateException: 等待重連結果逾時
+	at tw.connectfour.service.OnlineRoomService.leaveAfterDeadlineCheck(OnlineRoomService.java:216) ~[classes/:na]
+	at tw.connectfour.service.OnlineRoomService.leave(OnlineRoomService.java:195) ~[classes/:na]
+	at tw.connectfour.controller.OnlineRoomController.leaveOnlineRoom(OnlineRoomController.java:70) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565) ~[na:na]
+	at org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:258) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:191) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:118) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.invokeHandlerMethod(RequestMappingHandlerAdapter.java:991) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.handleInternal(RequestMappingHandlerAdapter.java:896) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.mvc.method.AbstractHandlerMethodAdapter.handle(AbstractHandlerMethodAdapter.java:87) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:1089) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:979) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1014) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at org.springframework.web.servlet.FrameworkServlet.doPost(FrameworkServlet.java:914) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:590) ~[tomcat-embed-core-10.1.55.jar:6.0]
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:885) ~[spring-webmvc-6.2.19.jar:6.2.19]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:658) ~[tomcat-embed-core-10.1.55.jar:6.0]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:193) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:138) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:51) ~[tomcat-embed-websocket-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:162) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:138) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:162) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:138) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:162) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:138) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:201) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.19.jar:6.2.19]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:162) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:138) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:165) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:88) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:492) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:113) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:83) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:72) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:342) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:399) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:63) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:1272) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1797) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:973) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:491) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:63) ~[tomcat-embed-core-10.1.55.jar:10.1.55]
+	at java.base/java.lang.Thread.run(Thread.java:1474) ~[na:na]
+
+BE-32 op=leave other=1000 status=500 result=null winner=null messages=0 lastSeen=2026-12-19T00:00:00Z
+BE-32 op=leave other=0 status=200 result=voided winner=null messages=0 lastSeen=2026-12-19T00:00:00Z
+BE-33 op=ready other=29000 status=200 result=timeout winner=ab687197-a410-4c37-923a-5dc0c2f684a0 messages=0 lastSeen=2026-12-19T00:00:00Z
+BE-33 op=ready other=1000 status=200 result=null winner=null messages=0 lastSeen=2026-12-19T00:00:00Z
+BE-33 op=ready other=0 status=200 result=voided winner=null messages=0 lastSeen=2026-12-19T00:00:00Z
+BE-44 op=messages other=29000 status=200 result=timeout winner=97633721-9dc1-461f-bedb-3dbb053ef008 messages=1 lastSeen=2026-12-19T00:00:00Z
+BE-44 op=messages other=1000 status=200 result=null winner=null messages=1 lastSeen=2026-12-19T00:00:00Z
+BE-44 op=messages other=0 status=200 result=voided winner=null messages=1 lastSeen=2026-12-19T00:00:00Z
+2026-12-19T21:35:50.386+08:00  INFO 39808 --- [           main] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-19T21:35:50.387+08:00  INFO 39808 --- [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-19T21:35:50.401+08:00  INFO 39808 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.6 using Java 25.0.4 with PID 39808 (started by steve in /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend)
+2026-12-19T21:35:50.401+08:00  INFO 39808 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : The following 1 profile is active: "online"
+2026-12-19T21:35:50.472+08:00  INFO 39808 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-19T21:35:50.473+08:00  INFO 39808 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-19T21:35:50.473+08:00  INFO 39808 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-12-19T21:35:50.478+08:00  INFO 39808 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-19T21:35:50.478+08:00  INFO 39808 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 76 ms
+2026-12-19T21:35:50.511+08:00  INFO 39808 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://localhost:56721/connect_four_test (MySQL 8.4)
+2026-12-19T21:35:50.516+08:00  WARN 39808 --- [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: MySQL 8.4 is newer than this version of Flyway and support has not been tested. The latest supported version of MySQL is 8.1.
+2026-12-19T21:35:50.521+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.004s)
+2026-12-19T21:35:50.525+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `connect_four_test`: 3
+2026-12-19T21:35:50.525+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbMigrate      : Schema `connect_four_test` is up to date. No migration necessary.
+2026-12-19T21:35:50.531+08:00  INFO 39808 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 57417 (http) with context path '/'
+2026-12-19T21:35:50.532+08:00  INFO 39808 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 0.141 seconds (process running for 77.289)
+v7 scheduler terminated before requests: true
+2026-12-19T21:35:50.645+08:00  INFO 39808 --- [1-auto-8-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-19T21:35:50.645+08:00  INFO 39808 --- [1-auto-8-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-19T21:35:50.645+08:00  INFO 39808 --- [1-auto-8-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-12-19T21:35:50.737+08:00  INFO 39808 --- [           main] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-19T21:35:50.738+08:00  INFO 39808 --- [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-19T21:35:50.745+08:00  INFO 39808 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.6 using Java 25.0.4 with PID 39808 (started by steve in /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend)
+2026-12-19T21:35:50.745+08:00  INFO 39808 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : The following 1 profile is active: "online"
+2026-12-19T21:35:50.787+08:00  INFO 39808 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-19T21:35:50.788+08:00  INFO 39808 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-19T21:35:50.788+08:00  INFO 39808 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-12-19T21:35:50.792+08:00  INFO 39808 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-19T21:35:50.792+08:00  INFO 39808 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 46 ms
+2026-12-19T21:35:50.822+08:00  INFO 39808 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://localhost:56721/connect_four_test (MySQL 8.4)
+2026-12-19T21:35:50.825+08:00  WARN 39808 --- [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: MySQL 8.4 is newer than this version of Flyway and support has not been tested. The latest supported version of MySQL is 8.1.
+2026-12-19T21:35:50.829+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.003s)
+2026-12-19T21:35:50.833+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `connect_four_test`: 3
+2026-12-19T21:35:50.833+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbMigrate      : Schema `connect_four_test` is up to date. No migration necessary.
+2026-12-19T21:35:50.838+08:00  INFO 39808 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 57451 (http) with context path '/'
+2026-12-19T21:35:50.839+08:00  INFO 39808 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 0.099 seconds (process running for 77.597)
+v7 scheduler terminated before requests: true
+2026-12-19T21:35:50.950+08:00  INFO 39808 --- [1-auto-9-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-19T21:35:50.950+08:00  INFO 39808 --- [1-auto-9-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-19T21:35:50.950+08:00  INFO 39808 --- [1-auto-9-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-12-19T21:35:50.976+08:00  INFO 39808 --- [           main] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-19T21:35:50.976+08:00  INFO 39808 --- [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-19T21:35:50.985+08:00  INFO 39808 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.6 using Java 25.0.4 with PID 39808 (started by steve in /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend)
+2026-12-19T21:35:50.985+08:00  INFO 39808 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : The following 1 profile is active: "online"
+2026-12-19T21:35:51.025+08:00  INFO 39808 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-19T21:35:51.025+08:00  INFO 39808 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-19T21:35:51.025+08:00  INFO 39808 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-12-19T21:35:51.030+08:00  INFO 39808 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-19T21:35:51.030+08:00  INFO 39808 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 45 ms
+2026-12-19T21:35:51.058+08:00  INFO 39808 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://localhost:56721/connect_four_test (MySQL 8.4)
+2026-12-19T21:35:51.062+08:00  WARN 39808 --- [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: MySQL 8.4 is newer than this version of Flyway and support has not been tested. The latest supported version of MySQL is 8.1.
+2026-12-19T21:35:51.066+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.003s)
+2026-12-19T21:35:51.070+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `connect_four_test`: 3
+2026-12-19T21:35:51.070+08:00  INFO 39808 --- [           main] o.f.core.internal.command.DbMigrate      : Schema `connect_four_test` is up to date. No migration necessary.
+2026-12-19T21:35:51.076+08:00  INFO 39808 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 57479 (http) with context path '/'
+2026-12-19T21:35:51.077+08:00  INFO 39808 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 0.099 seconds (process running for 77.835)
+v7 scheduler terminated before requests: true
+2026-12-19T21:35:51.230+08:00  INFO 39808 --- [-auto-10-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-19T21:35:51.230+08:00  INFO 39808 --- [-auto-10-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-19T21:35:51.230+08:00  INFO 39808 --- [-auto-10-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-12-19T21:35:53.172+08:00  INFO 39808 --- [           main] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-19T21:35:53.173+08:00  INFO 39808 --- [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+[ERROR] Tests run: 58, Failures: 9, Errors: 0, Skipped: 0, Time elapsed: 42.65 s <<< FAILURE! -- in tw.connectfour.online.OnlineRoomV7IT
+[ERROR] tw.connectfour.online.OnlineRoomV7IT.expiredCommand(String, String, int)[4] -- Time elapsed: 0.095 s <<< FAILURE!
+org.opentest4j.MultipleFailuresError: 
+BE-32 leave 對手最後在線 29000 (1 failure)
+	java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  200
+to be between:
+  [400, 499]
+
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:80)
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:44)
+	at org.junit.jupiter.api.Assertions.assertAll(Assertions.java:2961)
+	at tw.connectfour.online.OnlineRoomV7IT.expiredCommand(OnlineRoomV7IT.java:315)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.Optional.ifPresent(Optional.java:178)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.ReferencePipeline$Head.forEach(ReferencePipeline.java:803)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	Suppressed: java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  200
+to be between:
+  [400, 499]
+
+		at tw.connectfour.online.OnlineRoomV7IT.lambda$expiredCommand$0(OnlineRoomV7IT.java:316)
+		at org.junit.jupiter.api.AssertAll.lambda$assertAll$0(AssertAll.java:68)
+		at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+		at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:1024)
+		at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+		at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+		at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+		at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+		at java.base/java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:723)
+		at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:77)
+		... 31 more
+
+[ERROR] tw.connectfour.online.OnlineRoomV7IT.expiredCommand(String, String, int)[5] -- Time elapsed: 30.40 s <<< FAILURE!
+org.opentest4j.MultipleFailuresError: 
+BE-32 leave 對手最後在線 1000 (1 failure)
+	java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  500
+to be between:
+  [400, 499]
+
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:80)
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:44)
+	at org.junit.jupiter.api.Assertions.assertAll(Assertions.java:2961)
+	at tw.connectfour.online.OnlineRoomV7IT.expiredCommand(OnlineRoomV7IT.java:315)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.Optional.ifPresent(Optional.java:178)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.ReferencePipeline$Head.forEach(ReferencePipeline.java:803)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	Suppressed: java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  500
+to be between:
+  [400, 499]
+
+		at tw.connectfour.online.OnlineRoomV7IT.lambda$expiredCommand$0(OnlineRoomV7IT.java:316)
+		at org.junit.jupiter.api.AssertAll.lambda$assertAll$0(AssertAll.java:68)
+		at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+		at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:1024)
+		at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+		at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+		at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+		at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+		at java.base/java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:723)
+		at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:77)
+		... 31 more
+
+[ERROR] tw.connectfour.online.OnlineRoomV7IT.expiredCommand(String, String, int)[6] -- Time elapsed: 0.101 s <<< FAILURE!
+org.opentest4j.MultipleFailuresError: 
+BE-32 leave 對手最後在線 0 (1 failure)
+	java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  200
+to be between:
+  [400, 499]
+
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:80)
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:44)
+	at org.junit.jupiter.api.Assertions.assertAll(Assertions.java:2961)
+	at tw.connectfour.online.OnlineRoomV7IT.expiredCommand(OnlineRoomV7IT.java:315)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.Optional.ifPresent(Optional.java:178)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.ReferencePipeline$Head.forEach(ReferencePipeline.java:803)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	Suppressed: java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  200
+to be between:
+  [400, 499]
+
+		at tw.connectfour.online.OnlineRoomV7IT.lambda$expiredCommand$0(OnlineRoomV7IT.java:316)
+		at org.junit.jupiter.api.AssertAll.lambda$assertAll$0(AssertAll.java:68)
+		at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+		at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:1024)
+		at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+		at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+		at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+		at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+		at java.base/java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:723)
+		at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:77)
+		... 31 more
+
+[ERROR] tw.connectfour.online.OnlineRoomV7IT.expiredCommand(String, String, int)[7] -- Time elapsed: 0.105 s <<< FAILURE!
+org.opentest4j.MultipleFailuresError: 
+BE-33 ready 對手最後在線 29000 (1 failure)
+	java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  200
+to be between:
+  [400, 499]
+
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:80)
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:44)
+	at org.junit.jupiter.api.Assertions.assertAll(Assertions.java:2961)
+	at tw.connectfour.online.OnlineRoomV7IT.expiredCommand(OnlineRoomV7IT.java:315)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.Optional.ifPresent(Optional.java:178)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.ReferencePipeline$Head.forEach(ReferencePipeline.java:803)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	Suppressed: java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  200
+to be between:
+  [400, 499]
+
+		at tw.connectfour.online.OnlineRoomV7IT.lambda$expiredCommand$0(OnlineRoomV7IT.java:316)
+		at org.junit.jupiter.api.AssertAll.lambda$assertAll$0(AssertAll.java:68)
+		at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+		at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:1024)
+		at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+		at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+		at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+		at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+		at java.base/java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:723)
+		at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:77)
+		... 31 more
+
+[ERROR] tw.connectfour.online.OnlineRoomV7IT.expiredCommand(String, String, int)[8] -- Time elapsed: 0.096 s <<< FAILURE!
+org.opentest4j.MultipleFailuresError: 
+BE-33 ready 對手最後在線 1000 (1 failure)
+	java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  200
+to be between:
+  [400, 499]
+
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:80)
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:44)
+	at org.junit.jupiter.api.Assertions.assertAll(Assertions.java:2961)
+	at tw.connectfour.online.OnlineRoomV7IT.expiredCommand(OnlineRoomV7IT.java:315)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.Optional.ifPresent(Optional.java:178)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.ReferencePipeline$Head.forEach(ReferencePipeline.java:803)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	Suppressed: java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  200
+to be between:
+  [400, 499]
+
+		at tw.connectfour.online.OnlineRoomV7IT.lambda$expiredCommand$0(OnlineRoomV7IT.java:316)
+		at org.junit.jupiter.api.AssertAll.lambda$assertAll$0(AssertAll.java:68)
+		at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+		at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:1024)
+		at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+		at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+		at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+		at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+		at java.base/java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:723)
+		at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:77)
+		... 31 more
+
+[ERROR] tw.connectfour.online.OnlineRoomV7IT.expiredCommand(String, String, int)[9] -- Time elapsed: 0.102 s <<< FAILURE!
+org.opentest4j.MultipleFailuresError: 
+BE-33 ready 對手最後在線 0 (1 failure)
+	java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  200
+to be between:
+  [400, 499]
+
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:80)
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:44)
+	at org.junit.jupiter.api.Assertions.assertAll(Assertions.java:2961)
+	at tw.connectfour.online.OnlineRoomV7IT.expiredCommand(OnlineRoomV7IT.java:315)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.Optional.ifPresent(Optional.java:178)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.ReferencePipeline$Head.forEach(ReferencePipeline.java:803)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	Suppressed: java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  200
+to be between:
+  [400, 499]
+
+		at tw.connectfour.online.OnlineRoomV7IT.lambda$expiredCommand$0(OnlineRoomV7IT.java:316)
+		at org.junit.jupiter.api.AssertAll.lambda$assertAll$0(AssertAll.java:68)
+		at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+		at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:1024)
+		at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+		at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+		at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+		at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+		at java.base/java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:723)
+		at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:77)
+		... 31 more
+
+[ERROR] tw.connectfour.online.OnlineRoomV7IT.expiredCommand(String, String, int)[10] -- Time elapsed: 0.114 s <<< FAILURE!
+org.opentest4j.MultipleFailuresError: 
+BE-44 messages 對手最後在線 29000 (2 failures)
+	java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  200
+to be between:
+  [400, 499]
+
+	java.lang.AssertionError: [到期不得新增訊息] 
+Expecting empty but was: [Message[messageNumber=1, senderMemberId=def9752d-fc39-4224-aee0-94228c07bc34, nickname=小周, body=好棋, sentAt=2026-12-19T00:00:30Z]]
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:80)
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:44)
+	at org.junit.jupiter.api.Assertions.assertAll(Assertions.java:2961)
+	at tw.connectfour.online.OnlineRoomV7IT.expiredCommand(OnlineRoomV7IT.java:315)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.Optional.ifPresent(Optional.java:178)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.ReferencePipeline$Head.forEach(ReferencePipeline.java:803)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	Suppressed: java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  200
+to be between:
+  [400, 499]
+
+		at tw.connectfour.online.OnlineRoomV7IT.lambda$expiredCommand$0(OnlineRoomV7IT.java:316)
+		at org.junit.jupiter.api.AssertAll.lambda$assertAll$0(AssertAll.java:68)
+		at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+		at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:1024)
+		at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+		at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+		at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+		at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+		at java.base/java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:723)
+		at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:77)
+		... 31 more
+	Suppressed: java.lang.AssertionError: [到期不得新增訊息] 
+Expecting empty but was: [Message[messageNumber=1, senderMemberId=def9752d-fc39-4224-aee0-94228c07bc34, nickname=小周, body=好棋, sentAt=2026-12-19T00:00:30Z]]
+		at tw.connectfour.online.OnlineRoomV7IT.lambda$expiredCommand$1(OnlineRoomV7IT.java:317)
+		at org.junit.jupiter.api.AssertAll.lambda$assertAll$0(AssertAll.java:68)
+		at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+		at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:1024)
+		at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+		at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+		at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+		at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+		at java.base/java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:723)
+		at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:77)
+		... 31 more
+
+[ERROR] tw.connectfour.online.OnlineRoomV7IT.expiredCommand(String, String, int)[11] -- Time elapsed: 0.099 s <<< FAILURE!
+org.opentest4j.MultipleFailuresError: 
+BE-44 messages 對手最後在線 1000 (2 failures)
+	java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  200
+to be between:
+  [400, 499]
+
+	java.lang.AssertionError: [到期不得新增訊息] 
+Expecting empty but was: [Message[messageNumber=1, senderMemberId=e8f3c0be-8153-48b5-800b-7b2baea7496c, nickname=小周, body=好棋, sentAt=2026-12-19T00:00:30Z]]
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:80)
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:44)
+	at org.junit.jupiter.api.Assertions.assertAll(Assertions.java:2961)
+	at tw.connectfour.online.OnlineRoomV7IT.expiredCommand(OnlineRoomV7IT.java:315)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.Optional.ifPresent(Optional.java:178)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.ReferencePipeline$Head.forEach(ReferencePipeline.java:803)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	Suppressed: java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  200
+to be between:
+  [400, 499]
+
+		at tw.connectfour.online.OnlineRoomV7IT.lambda$expiredCommand$0(OnlineRoomV7IT.java:316)
+		at org.junit.jupiter.api.AssertAll.lambda$assertAll$0(AssertAll.java:68)
+		at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+		at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:1024)
+		at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+		at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+		at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+		at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+		at java.base/java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:723)
+		at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:77)
+		... 31 more
+	Suppressed: java.lang.AssertionError: [到期不得新增訊息] 
+Expecting empty but was: [Message[messageNumber=1, senderMemberId=e8f3c0be-8153-48b5-800b-7b2baea7496c, nickname=小周, body=好棋, sentAt=2026-12-19T00:00:30Z]]
+		at tw.connectfour.online.OnlineRoomV7IT.lambda$expiredCommand$1(OnlineRoomV7IT.java:317)
+		at org.junit.jupiter.api.AssertAll.lambda$assertAll$0(AssertAll.java:68)
+		at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+		at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:1024)
+		at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+		at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+		at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+		at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+		at java.base/java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:723)
+		at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:77)
+		... 31 more
+
+[ERROR] tw.connectfour.online.OnlineRoomV7IT.expiredCommand(String, String, int)[12] -- Time elapsed: 0.091 s <<< FAILURE!
+org.opentest4j.MultipleFailuresError: 
+BE-44 messages 對手最後在線 0 (2 failures)
+	java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  200
+to be between:
+  [400, 499]
+
+	java.lang.AssertionError: [到期不得新增訊息] 
+Expecting empty but was: [Message[messageNumber=1, senderMemberId=77bef159-8c13-4cc3-abe2-07b37078d150, nickname=小周, body=好棋, sentAt=2026-12-19T00:00:30Z]]
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:80)
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:44)
+	at org.junit.jupiter.api.Assertions.assertAll(Assertions.java:2961)
+	at tw.connectfour.online.OnlineRoomV7IT.expiredCommand(OnlineRoomV7IT.java:315)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.Optional.ifPresent(Optional.java:178)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:186)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.ReferencePipeline$Head.forEach(ReferencePipeline.java:803)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.stream.ReferencePipeline$7$1FlatMap.accept(ReferencePipeline.java:293)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1716)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:153)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:176)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:632)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	Suppressed: java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  200
+to be between:
+  [400, 499]
+
+		at tw.connectfour.online.OnlineRoomV7IT.lambda$expiredCommand$0(OnlineRoomV7IT.java:316)
+		at org.junit.jupiter.api.AssertAll.lambda$assertAll$0(AssertAll.java:68)
+		at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+		at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:1024)
+		at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+		at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+		at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+		at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+		at java.base/java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:723)
+		at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:77)
+		... 31 more
+	Suppressed: java.lang.AssertionError: [到期不得新增訊息] 
+Expecting empty but was: [Message[messageNumber=1, senderMemberId=77bef159-8c13-4cc3-abe2-07b37078d150, nickname=小周, body=好棋, sentAt=2026-12-19T00:00:30Z]]
+		at tw.connectfour.online.OnlineRoomV7IT.lambda$expiredCommand$1(OnlineRoomV7IT.java:317)
+		at org.junit.jupiter.api.AssertAll.lambda$assertAll$0(AssertAll.java:68)
+		at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+		at java.base/java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:1024)
+		at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+		at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+		at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+		at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+		at java.base/java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:723)
+		at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:77)
+		... 31 more
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   OnlineRoomV7IT.expiredCommand:315 BE-44 messages 對手最後在線 29000 (2 failures)
+	java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  200
+to be between:
+  [400, 499]
+
+	java.lang.AssertionError: [到期不得新增訊息] 
+Expecting empty but was: [Message[messageNumber=1, senderMemberId=def9752d-fc39-4224-aee0-94228c07bc34, nickname=小周, body=好棋, sentAt=2026-12-19T00:00:30Z]]
+[ERROR]   OnlineRoomV7IT.expiredCommand:315 BE-44 messages 對手最後在線 1000 (2 failures)
+	java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  200
+to be between:
+  [400, 499]
+
+	java.lang.AssertionError: [到期不得新增訊息] 
+Expecting empty but was: [Message[messageNumber=1, senderMemberId=e8f3c0be-8153-48b5-800b-7b2baea7496c, nickname=小周, body=好棋, sentAt=2026-12-19T00:00:30Z]]
+[ERROR]   OnlineRoomV7IT.expiredCommand:315 BE-44 messages 對手最後在線 0 (2 failures)
+	java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  200
+to be between:
+  [400, 499]
+
+	java.lang.AssertionError: [到期不得新增訊息] 
+Expecting empty but was: [Message[messageNumber=1, senderMemberId=77bef159-8c13-4cc3-abe2-07b37078d150, nickname=小周, body=好棋, sentAt=2026-12-19T00:00:30Z]]
+[ERROR]   OnlineRoomV7IT.expiredCommand:315 BE-32 leave 對手最後在線 29000 (1 failure)
+	java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  200
+to be between:
+  [400, 499]
+
+[ERROR]   OnlineRoomV7IT.expiredCommand:315 BE-32 leave 對手最後在線 1000 (1 failure)
+	java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  500
+to be between:
+  [400, 499]
+
+[ERROR]   OnlineRoomV7IT.expiredCommand:315 BE-32 leave 對手最後在線 0 (1 failure)
+	java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  200
+to be between:
+  [400, 499]
+
+[ERROR]   OnlineRoomV7IT.expiredCommand:315 BE-33 ready 對手最後在線 29000 (1 failure)
+	java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  200
+to be between:
+  [400, 499]
+
+[ERROR]   OnlineRoomV7IT.expiredCommand:315 BE-33 ready 對手最後在線 1000 (1 failure)
+	java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  200
+to be between:
+  [400, 499]
+
+[ERROR]   OnlineRoomV7IT.expiredCommand:315 BE-33 ready 對手最後在線 0 (1 failure)
+	java.lang.AssertionError: [到期命令必須明確拒絕] 
+Expecting actual:
+  200
+to be between:
+  [400, 499]
+
+[INFO] 
+[ERROR] Tests run: 115, Failures: 9, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jacoco:0.8.14:report (report) @ connect-four ---
+[INFO] Loading execution data file /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend/target/jacoco.exec
+[INFO] Analyzed bundle 'connect-four' with 65 classes
+[INFO] 
+[INFO] --- failsafe:3.5.6:verify (default) @ connect-four ---
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:26 min
+[INFO] Finished at: 2026-12-19T21:35:53+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-failsafe-plugin:3.5.6:verify (default) on project connect-four: There are test failures.
+[ERROR] 
+[ERROR] See /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend/target/failsafe-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

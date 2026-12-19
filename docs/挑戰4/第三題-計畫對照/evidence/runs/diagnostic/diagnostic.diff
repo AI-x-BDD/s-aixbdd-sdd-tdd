@@ -1,0 +1,74 @@
+--- OnlineV7Fixture
++++ OnlineV7Fixture-diagnostic
+@@ -10,6 +10,7 @@
+ import java.time.*;
+ import java.util.*;
+ import java.util.concurrent.TimeUnit;
++import java.util.concurrent.ConcurrentHashMap;
+ import org.junit.jupiter.api.*;
+ import org.springframework.context.ConfigurableApplicationContext;
+ import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
+@@ -22,7 +23,7 @@
+     static final String ROOMS = "/api/online/rooms";
+     private final SecureRandom random = new SecureRandom();
+     private final ObjectMapper json = new ObjectMapper();
+-    private OnlineTestEnvironment environment;
++    OnlineTestEnvironment environment;
+     private ConfigurableApplicationContext app;
+     private HttpClient http;
+     private URI base;
+@@ -72,7 +73,9 @@
+         }
+     }
+ 
++    private final Set<Object> keys = ConcurrentHashMap.newKeySet();
+     Reply post(String path, String token, Map<String, Object> input) throws Exception {
++        if (input.containsKey("operationId") && !keys.add(input.get("operationId"))) throw new AssertionError("duplicate key");
+         var request = HttpRequest.newBuilder(base.resolve(path)).timeout(Duration.ofSeconds(45))
+                 .header("Authorization", "Bearer " + token).header("Content-Type", "application/json")
+                 .POST(input.isEmpty() ? HttpRequest.BodyPublishers.noBody()
+--- OnlineRoomV7IT
++++ OnlineRoomV7IT-diagnostic
+@@ -286,7 +286,7 @@
+ 
+     @ParameterizedTest(name="{0} {1} 對手最後在線毫秒={2}")
+     @CsvSource({
+-        "BE-31,moves,29000", "BE-31,moves,1000", "BE-31,moves,0",
++        "BE-32-clock,leave,1000",
+         "BE-32,leave,29000", "BE-32,leave,1000", "BE-32,leave,0",
+         "BE-33,ready,29000", "BE-33,ready,1000", "BE-33,ready,0",
+         "BE-44,messages,29000", "BE-44,messages,1000", "BE-44,messages,0"
+@@ -304,8 +304,32 @@
+         at(30000);
+ 
+         // Act
+-        var reply=command(m,m.guest(),op);
++        var key=UUID.randomUUID();
++        assertThat(seen(m,m.second())).isEqualTo(T0);
++        assertThat(seen(m,m.first())).isEqualTo(T0.plusMillis(last));
++        System.out.printf("PRE %s other=%d originalGuest=%s host=%s newKey=%s guestSeen=%s hostSeen=%s target=%s input=%s%n",
++            id,last,m.second(),m.first(),key,seen(m,m.second()),seen(m,m.first()),T0.plusSeconds(30),op.equals("messages")?"好棋":op);
++        long begin=System.nanoTime();
++        Reply reply;
++        if (op.equals("leave") && last==1000) {
++            try (var worker=Executors.newSingleThreadExecutor()) {
++                var pending=worker.submit(() -> command(m,m.guest(),op,key));
++                Thread.sleep(800);
++                try (var c=environment.connect(); var q=c.prepareStatement("SELECT status FROM online_rooms WHERE id=? FOR UPDATE NOWAIT")) {
++                    c.setAutoCommit(false);
++                    q.setString(1,m.room().toString());
++                    try (var rs=q.executeQuery()) {
++                        rs.next();
++                        System.out.printf("LOCK %s pending=%s NOWAIT=acquired state=%s at=30000%n",id,!pending.isDone(),rs.getString(1));
++                    } finally { c.rollback(); }
++                }
++                if (id.equals("BE-32-clock")) at(31000);
++                reply=pending.get(40,TimeUnit.SECONDS);
++            }
++        } else reply=command(m,m.guest(),op,key);
+         var saved=read(m);
++        System.out.printf("POST %s other=%d elapsedMs=%d code=%d receipt=%s game=%s result=%s winner=%s messages=%s%n",
++             id,last,(System.nanoTime()-begin)/1000000,reply.status(),reply.body().path("receipt"),saved.id(),saved.result(),saved.winner(),store.messages(m.room()));
+         var messages=store.messages(m.room());
+         var lastSeen=seen(m,m.second());
+ 

@@ -125,6 +125,9 @@ public final class OnlineRoomStore {
             if (prior.isPresent()) {
                 receipt = prior.get();
             } else {
+                if (hasLostPlayingRights(connection, roomId, row, member.get(), now)) {
+                    return Optional.empty();
+                }
                 long number = appendMessage(connection, roomId, member.get(), body, now);
                 receipt = new ReceiptData("MESSAGE_SENT", null, null, null, null, roomId, null, number);
                 saveReceipt(connection, tokenHash, operationId, requestHash, roomId, "send_message", receipt, now);
@@ -482,6 +485,9 @@ public final class OnlineRoomStore {
                 return Optional.of(new Membership(
                         roomSnapshot(connection, roomId, locked),
                         member, savedGame(connection, roomId).orElse(null), prior.orElseThrow()));
+            }
+            if (hasLostPlayingRights(connection, roomId, locked, member, now)) {
+                return Optional.empty();
             }
             boolean changed = markReady(connection, member);
             var members = members(connection, roomId);
@@ -903,6 +909,19 @@ public final class OnlineRoomStore {
 
     public static final class GamePaused extends IllegalStateException {}
 
+    // 先在房間交易內裁定，再拒絕新命令。讓 writeCommand 提交狀態和原有的拒絕回執。
+    private boolean hasLostPlayingRights(Connection connection, UUID roomId, LockedRoom row,
+            UUID member, Instant now) throws SQLException {
+        // assess 已完成本次期限評估，只有暫停中或因期限終局的房間可能有到期席位。
+        if (row.status().equals("finished")) {
+            var game = savedGame(connection, roomId).orElseThrow();
+            return "voided".equals(game.result())
+                    || ("timeout".equals(game.result()) && !member.equals(game.winner()));
+        }
+        return row.status().equals("paused") && members(connection, roomId).stream()
+                .anyMatch(seat -> seat.id().equals(member) && OnlineRoom.expired(seat.lastSeenAt(), now));
+    }
+
     private LockedRoom assess(Connection connection, UUID roomId, LockedRoom row, Instant now, UUID member) throws SQLException {
         var seats = members(connection, roomId);
         boolean active = row.status().equals("playing") || row.status().equals("paused");
@@ -973,6 +992,17 @@ public final class OnlineRoomStore {
         var first = seats.get(0).id().equals(saved.firstMemberId()) ? seats.get(0) : seats.get(1);
         var second = first == seats.get(0) ? seats.get(1) : seats.get(0);
         return game.checkIn(member, first.lastSeenAt(), second.lastSeenAt(), now).game();
+    }
+
+    /** 讀取已提交房態，不報到、不觸發期限評估。 */
+    public Optional<String> savedRoomStatus(UUID roomId) throws SQLException {
+        try (var connection = connections.open();
+                var query = connection.prepareStatement("SELECT status FROM online_rooms WHERE id = ?")) {
+            query.setString(1, roomId.toString());
+            try (var row = query.executeQuery()) {
+                return row.next() ? Optional.of(row.getString(1)) : Optional.empty();
+            }
+        }
     }
 
     public Optional<SavedGame> savedGame(UUID roomId) throws SQLException {

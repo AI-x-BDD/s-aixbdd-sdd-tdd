@@ -1,0 +1,138 @@
+--- /Volumes/data/Projects-practice/wsa-tdd/docs/挑戰4/第三題-計畫對照/evidence/close/before/OnlineRoomV7IT.java	2026-12-19 22:01:51
++++ connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomV7IT.java	2026-12-19 22:05:30
+@@ -287,11 +287,10 @@
+     @ParameterizedTest(name="{0} {1} 對手最後在線毫秒={2}")
+     @CsvSource({
+         "BE-31,moves,29000", "BE-31,moves,1000", "BE-31,moves,0",
+-        "BE-32,leave,29000", "BE-32,leave,1000", "BE-32,leave,0",
+         "BE-33,ready,29000", "BE-33,ready,1000", "BE-33,ready,0",
+         "BE-44,messages,29000", "BE-44,messages,1000", "BE-44,messages,0"
+     })
+-    @DisplayName("BE-31、BE-32、BE-33、BE-44 到期者操作遭拒時仍須依對手狀態保存裁定")
++    @DisplayName("BE-31、BE-33、BE-44 到期者操作遭拒時仍須依對手狀態保存裁定")
+     void expiredCommand(String id, String op, int last) throws Exception {
+         // Arrange
+         var m=match(4);
+@@ -304,8 +303,10 @@
+         at(30000);
+ 
+         // Act
+-        var reply=command(m,m.guest(),op);
++        var key=UUID.randomUUID();
++        var reply=command(m,m.guest(),op,key);
+         var saved=read(m);
++        var status=store.savedRoomStatus(m.room()).orElseThrow();
+         var messages=store.messages(m.room());
+         var lastSeen=seen(m,m.second());
+ 
+@@ -314,13 +315,110 @@
+                 id,op,last,reply.status(),saved.result(),saved.winner(),messages.size(),lastSeen);
+         assertAll(id+" "+op+" 對手最後在線 "+last,
+             () -> assertThat(reply.status()).as("到期命令必須明確拒絕").isBetween(400,499),
++            () -> assertThat(status).isEqualTo(last == 1000 ? "paused" : "finished"),
+             () -> assertThat(messages).as("到期不得新增訊息").isEmpty(),
+             () -> assertThat(saved.result()).isEqualTo(last==0 ? "voided" : last==1000 ? null : "timeout"),
+             () -> assertThat(saved.winner()).isEqualTo(last==29000 ? m.first():null),
+             () -> assertThat(lastSeen).isEqualTo(T0),
+             () -> oneMove(m,saved));
++        if (!op.equals("moves")) reply.reject(404, "ROOM_NOT_FOUND");
++        var repeated = command(m, m.guest(), op, key);
++        assertThat(repeated).as("同鍵重送保留拒絕").isEqualTo(reply);
++        assertThat(read(m)).isEqualTo(saved);
++        assertThat(store.messages(m.room())).isEmpty();
++        assertThat(seen(m,m.second())).isEqualTo(T0);
++    }
++
++    @ParameterizedTest
++    @ValueSource(strings={"ready", "messages"})
++    @DisplayName("BE-33、BE-44 到期後重送已完成的操作只回放原收據")
++    void replayAfterExpiry(String op) throws Exception {
++        // Arrange
++        var m = match(4);
++        var key = UUID.randomUUID();
++        var original = command(m, m.guest(), op, key).expect(200).required("receipt");
++        var messages = store.messages(m.room());
++        at(29000);
++        sync(m, m.host());
++        at(30000);
++
++        // Act
++        var replay = command(m, m.guest(), op, key);
++        var saved = read(m);
++
++        // Assert
++        assertThat(replay.expect(200).required("receipt")).isEqualTo(original);
++        assertThat(saved.result()).isEqualTo("timeout");
++        assertThat(saved.winner()).isEqualTo(m.first());
++        assertThat(seen(m, m.second())).isEqualTo(T0);
++        assertThat(store.messages(m.room())).isEqualTo(messages);
++        oneMove(m, saved);
++        command(m, m.guest(), op).reject(404, "ROOM_NOT_FOUND");
++        assertThat(store.messages(m.room())).isEqualTo(messages);
++        assertThat(read(m)).isEqualTo(saved);
++    }
++
++    @ParameterizedTest(name="BE-32 對手最後在線毫秒={0}")
++    @ValueSource(ints={29000, 1000, 0})
++    @DisplayName("BE-32 到期者離房等待裁定並重送原終局收據")
++    void leaveAfterExpiry(int last) throws Exception {
++        // Arrange
++        var m = match(4);
++        if (last != 0) {
++            at(last);
++            sync(m, m.host());
++        }
++        assertThat(read(m).result()).isNull();
++        assertThat(seen(m, m.second())).isEqualTo(T0);
++        var key = UUID.randomUUID();
++        at(30000);
++
++        // Act
++        Reply reply;
++        if (last == 1000) {
++            try (var worker = Executors.newSingleThreadExecutor()) {
++                var pending = worker.submit(() -> command(m, m.guest(), "leave", key));
++                try {
++                    awaitPendingLeave(m, pending);
++                } finally {
++                    // t=1 最後報到的另一席在 t=31 才到期。
++                    at(31000);
++                }
++                reply = pending.get(5, TimeUnit.SECONDS);
++            }
++        } else {
++            reply = command(m, m.guest(), "leave", key);
++        }
++        var saved = read(m);
++
++        // Assert
++        var receipt = reply.expect(200).required("receipt");
++        assertThat(receipt.required("outcomeCode").asText()).isEqualTo("GAME_FINISHED");
++        assertThat(receipt.required("operationId").asText()).isEqualTo(key.toString());
++        assertThat(receipt.required("gameId").asText()).isEqualTo(m.game().toString());
++        assertThat(saved.result()).isEqualTo(last == 29000 ? "timeout" : "voided");
++        assertThat(receipt.required("result").asText()).isEqualTo(saved.result());
++        assertThat(saved.winner()).isEqualTo(last == 29000 ? m.first() : null);
++        assertThat(receipt.path("winnerMemberId").asText(null))
++                .isEqualTo(last == 29000 ? m.first().toString() : null);
++        assertThat(seen(m, m.second())).isEqualTo(T0);
++        oneMove(m, saved);
++        assertThat(command(m, m.guest(), "leave", key).expect(200).required("receipt")).isEqualTo(receipt);
+     }
+ 
++    private void awaitPendingLeave(Match m, Future<Reply> pending) throws Exception {
++        // 等到房間交易確實已將狀態從 playing 改為 paused，避免在請求進入前推進時鐘。
++        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
++        while (!store.savedRoomStatus(m.room()).orElseThrow().equals("paused")) {
++            if (pending.isDone() || System.nanoTime() >= deadline) {
++                Assertions.fail("到期離房應先進入等待狀態");
++            }
++            Thread.sleep(10);
++        }
++        Assertions.assertThrows(TimeoutException.class, () -> pending.get(500, TimeUnit.MILLISECONDS));
++        assertThat(read(m).result()).isNull();
++    }
++
+     @ParameterizedTest(name="{0} {1} 對手最後在線毫秒={2}")
+     @CsvSource({
+         "BE-34,ready,29000", "BE-34,ready,1000", "BE-34,ready,0",

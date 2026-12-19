@@ -1,0 +1,79 @@
+/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/four-frontend.KIYJ9l0XgL/connect-four/frontend
+npx playwright test --config playwright.online.config.js 
+[WebServer] WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+[WebServer] WARNING: sun.misc.Unsafe::staticFieldBase has been called by com.google.inject.internal.aop.HiddenClassDefiner (file:/opt/homebrew/opt/maven/libexec/lib/guice-5.1.0-classes.jar)
+[WebServer] WARNING: Please consider reporting this to the maintainers of class com.google.inject.internal.aop.HiddenClassDefiner
+[WebServer] WARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release
+[WebServer] (node:61967) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 29 tests using 2 workers
+
+(node:61969) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:61970) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 e2e/online/lobby.spec.js:3:1 › UI-02 線上模式切換後，手機版暱稱與聊天輸入區維持深色且可操作 (896ms)
+  ✓   2 e2e/online/online-game.spec.js:66:1 › FE-01 準備大廳的按鈕在兩種寬度及狀態下都有間距 (1.6s)
+  ✓   3 e2e/online/online-game.spec.js:92:1 › FE-01 兩頁從開房完成直連四 (9.2s)
+NF-01 {"timings":[{"turn":1,"milliseconds":714},{"turn":2,"milliseconds":210},{"turn":3,"milliseconds":504},{"turn":4,"milliseconds":103},{"turn":5,"milliseconds":504},{"turn":6,"milliseconds":716},{"turn":7,"milliseconds":1010},{"turn":8,"milliseconds":713},{"turn":9,"milliseconds":503},{"turn":10,"milliseconds":0}],"passed":true}
+  ✓   4 e2e/online/online-game.spec.js:140:1 › NF-01 落子與回合的雙頁同步時限 (10.5s)
+  ✓   5 e2e/online/online-game.spec.js:175:1 › FE-03 同一棋局經短暫斷線恢復後可認輸 (7.8s)
+  ✓   6 e2e/online/online-game.spec.js:236:1 › FE-03 重連逾時後雙方看見各自的結果 (31.8s)
+  ✓   7 e2e/online/online-game.spec.js:265:1 › FE-04 等待回合時仍可聊天並重讀 (2.1s)
+  ✓   8 e2e/online/online-game.spec.js:327:3 › FE-01 回應遺失後重試建房沿用原操作 (1.2s)
+  ✓   9 e2e/online/online-game.spec.js:327:3 › FE-01 回應遺失後重試加入沿用原操作 (1.7s)
+  ✓  10 e2e/online/online-game.spec.js:368:3 › FE-01 明確拒絕後保留輸入：無法確認你的身分 (678ms)
+  ✓  11 e2e/online/online-game.spec.js:368:3 › FE-01 明確拒絕後保留輸入：已有房間紀錄 (667ms)
+  ✓  12 e2e/online/online-game.spec.js:368:3 › FE-01 明確拒絕後保留輸入：操作內容已變更 (575ms)
+  ✓  13 e2e/online/online-game.spec.js:394:1 › FE-04 訊息衝突同步後保留草稿 (789ms)
+  ✓  14 e2e/online/online-game.spec.js:409:1 › FE-01 同名玩家能辨認空席、準備、補位及先後手 (3.3s)
+  ✓  15 e2e/online/online-game.spec.js:433:1 › FE-01 檢查暱稱與房碼邊界並保留原輸入 (633ms)
+  ✓  16 e2e/online/online-game.spec.js:454:1 › FE-01 窄畫面落子拒絕原因出現在棋盤上方 (1.8s)
+  ✓  17 e2e/online/online-game.spec.js:474:1 › FE-04 聊天已寫入但回應為 502 時重送只保留一則 (1.5s)
+  ✓  18 e2e/online/online-game.spec.js:493:1 › FE-04 移除巢狀範本標籤時保留內文及順序 (631ms)
+  ✓  19 e2e/online/online-game.spec.js:503:1 › FE-03 同步請求無回應時停用落子，恢復後重讀原回合 (7.4s)
+{ width: 1280, before: 160, during: 160 }
+1280 [
+  { depth: 4.77482, tilt: 0, recovery: true, bounced: true },
+  { depth: 4.36466, tilt: 0, recovery: true, bounced: true },
+  { depth: 4.7773, tilt: -0.00667032, recovery: true, bounced: true },
+  { depth: 4.77557, tilt: 0.0066679, recovery: true, bounced: true }
+] 0
+雙頁輸出 1280 { count: 8, peak: 0.37608686089515686 }
+1280 [
+  { depth: 4.77606, tilt: 0, recovery: true, bounced: true },
+  { depth: 4.358, tilt: 0, recovery: true, bounced: true },
+  { depth: 4.77842, tilt: -0.00667188, recovery: true, bounced: true },
+  { depth: 4.78272, tilt: 0.00667789, recovery: true, bounced: true }
+] 0
+雙頁輸出 1280 { count: 8, peak: 0.37608686089515686 }
+  ✓  20 e2e/online/online-game.spec.js:537:3 › FE-01 雙頁確認、撞擊與復原：1280 雙頁確認時外框固定，只有新落子帶來撞擊 (5.8s)
+{ width: 390, before: 160, during: 160 }
+390 [
+  { depth: 4.77823, tilt: 0, recovery: true, bounced: true },
+  { depth: 4.35646, tilt: 0, recovery: true, bounced: true },
+  { depth: 4.77662, tilt: -0.00666937, recovery: true, bounced: true },
+  { depth: 4.78107, tilt: 0.00667558, recovery: true, bounced: true }
+] 0
+雙頁輸出 390 { count: 8, peak: 0.37608686089515686 }
+390 [
+  { depth: 4.77916, tilt: 0, recovery: true, bounced: true },
+  { depth: 4.35697, tilt: 0, recovery: true, bounced: true },
+  { depth: 4.78137, tilt: -0.00667601, recovery: true, bounced: true },
+  { depth: 4.77743, tilt: 0.0066705, recovery: true, bounced: true }
+] 0
+雙頁輸出 390 { count: 8, peak: 0.37608686089515686 }
+  ✓  21 e2e/online/online-game.spec.js:537:3 › FE-01 雙頁確認、撞擊與復原：390 雙頁確認時外框固定，只有新落子帶來撞擊 (5.5s)
+失敗與重連 { delta: 0, hits: 0, sounds: 0 }
+  ✓  22 e2e/online/online-game.spec.js:631:1 › FE-01 雙頁確認、撞擊與復原：拒絕、提示換行及短暫失聯不產生位移或補播 (2.8s)
+  ✓  23 e2e/online/online-game.spec.js:666:3 › FE-01 雙頁確認、撞擊與復原：從大廳直接收到第一手（繼續） (3.6s)
+  ✓  24 e2e/online/online-game.spec.js:666:3 › FE-01 雙頁確認、撞擊與復原：從大廳直接收到第一手（認輸） (2.9s)
+  ✓  25 e2e/online/online-game.spec.js:718:1 › FE-01 雙頁確認、撞擊與復原：對手恢復後立刻下棋仍能看到新手 (8.9s)
+  ✓  26 e2e/online/online-game.spec.js:752:1 › FE-01 雙頁確認、撞擊與復原：重整不補播，允許播放時能聽見對手下一手 (3.7s)
+  ✓  27 e2e/online/online-game.spec.js:783:1 › FE-02 雙方確認同一勝方：關閉後及重整不重播 (10.8s)
+  ✓  28 e2e/online/online-game.spec.js:857:1 › FE-02 雙方確認同一勝方：同名認輸以席位區分 (2.8s)
+  ✓  29 e2e/online/online-game.spec.js:878:1 › FE-02 雙方確認同一勝方：作廢不標記勝方 (34.2s)
+
+  29 passed (2.8m)
+exit=0

@@ -1,0 +1,518 @@
+/Volumes/data/Projects-practice/wsa-tdd/connect-four/backend
+mvn -B -Ponline-tests clean verify 
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::staticFieldBase has been called by com.google.inject.internal.aop.HiddenClassDefiner (file:/opt/homebrew/opt/maven/libexec/lib/guice-5.1.0-classes.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.inject.internal.aop.HiddenClassDefiner
+WARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------------< tw.connectfour:connect-four >---------------------
+[INFO] Building connect-four 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.4.1:clean (default-clean) @ connect-four ---
+[INFO] Deleting /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend/target
+[INFO] 
+[INFO] --- jacoco:0.8.14:prepare-agent (default) @ connect-four ---
+[INFO] argLine set to -javaagent:/Users/steve/.m2/repository/org/jacoco/org.jacoco.agent/0.8.14/org.jacoco.agent-0.8.14-runtime.jar=destfile=/Volumes/data/Projects-practice/wsa-tdd/connect-four/backend/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ connect-four ---
+[INFO] Copying 2 resources from src/main/resources to target/classes
+[INFO] Copying 3 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ connect-four ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 14 source files with javac [debug parameters release 25] to target/classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ connect-four ---
+[INFO] skip non existing resourceDirectory /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ connect-four ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 12 source files with javac [debug parameters release 25] to target/test-classes
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ connect-four ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running tw.connectfour.BoardTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.081 s -- in tw.connectfour.BoardTest
+[INFO] Running tw.connectfour.GameTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in tw.connectfour.GameTest
+[INFO] Running tw.connectfour.RobotStrategyTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.043 s -- in tw.connectfour.RobotStrategyTest
+[INFO] Running tw.connectfour.online.OnlineRoomTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in tw.connectfour.online.OnlineRoomTest
+[INFO] Running tw.connectfour.ApplicationSmokeTest
+22:05:33.332 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [tw.connectfour.ApplicationSmokeTest]: ApplicationSmokeTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+22:05:33.397 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration tw.connectfour.ConnectFourApplication for test class tw.connectfour.ApplicationSmokeTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-19T22:05:33.623+08:00  INFO 61347 --- [           main] tw.connectfour.ApplicationSmokeTest      : Starting ApplicationSmokeTest using Java 25.0.4 with PID 61347 (started by steve in /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend)
+2026-12-19T22:05:33.624+08:00  INFO 61347 --- [           main] tw.connectfour.ApplicationSmokeTest      : No active profile set, falling back to 1 default profile: "default"
+2026-12-19T22:05:34.082+08:00  INFO 61347 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-19T22:05:34.092+08:00  INFO 61347 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-19T22:05:34.092+08:00  INFO 61347 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-12-19T22:05:34.114+08:00  INFO 61347 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-19T22:05:34.114+08:00  INFO 61347 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 477 ms
+2026-12-19T22:05:34.377+08:00  INFO 61347 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 53260 (http) with context path '/'
+2026-12-19T22:05:34.382+08:00  INFO 61347 --- [           main] tw.connectfour.ApplicationSmokeTest      : Started ApplicationSmokeTest in 0.912 seconds (process running for 1.693)
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (/Users/steve/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+2026-12-19T22:05:34.859+08:00  INFO 61347 --- [1-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-19T22:05:34.859+08:00  INFO 61347 --- [1-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-19T22:05:34.860+08:00  INFO 61347 --- [1-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.678 s -- in tw.connectfour.ApplicationSmokeTest
+[INFO] Running tw.connectfour.GameHttpTest
+2026-12-19T22:05:34.934+08:00  INFO 61347 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration tw.connectfour.ConnectFourApplication for test class tw.connectfour.GameHttpTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-19T22:05:34.945+08:00  INFO 61347 --- [           main] tw.connectfour.GameHttpTest              : Starting GameHttpTest using Java 25.0.4 with PID 61347 (started by steve in /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend)
+2026-12-19T22:05:34.946+08:00  INFO 61347 --- [           main] tw.connectfour.GameHttpTest              : No active profile set, falling back to 1 default profile: "default"
+2026-12-19T22:05:35.025+08:00  INFO 61347 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-19T22:05:35.026+08:00  INFO 61347 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-19T22:05:35.026+08:00  INFO 61347 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-12-19T22:05:35.032+08:00  INFO 61347 --- [           main] o.a.c.c.C.[Tomcat-1].[localhost].[/]     : Initializing Spring embedded WebApplicationContext
+2026-12-19T22:05:35.032+08:00  INFO 61347 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 85 ms
+2026-12-19T22:05:35.070+08:00  INFO 61347 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 53265 (http) with context path '/'
+2026-12-19T22:05:35.072+08:00  INFO 61347 --- [           main] tw.connectfour.GameHttpTest              : Started GameHttpTest in 0.136 seconds (process running for 2.383)
+2026-12-19T22:05:35.080+08:00  INFO 61347 --- [1-auto-2-exec-1] o.a.c.c.C.[Tomcat-1].[localhost].[/]     : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-19T22:05:35.080+08:00  INFO 61347 --- [1-auto-2-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-19T22:05:35.081+08:00  INFO 61347 --- [1-auto-2-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.315 s -- in tw.connectfour.GameHttpTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 31, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ connect-four ---
+[INFO] Building jar: /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend/target/connect-four-0.1.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- spring-boot:3.5.16:repackage (repackage) @ connect-four ---
+[INFO] Replacing main artifact /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend/target/connect-four-0.1.0-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend/target/connect-four-0.1.0-SNAPSHOT.jar.original
+[INFO] 
+[INFO] --- failsafe:3.5.6:integration-test (default) @ connect-four ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running tw.connectfour.online.OnlineRoomHttpIT
+22:05:36.844 [main] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+22:05:36.847 [main] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+22:05:36.853 [main] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+22:05:37.028 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+22:05:37.197 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+22:05:37.198 [main] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+22:05:37.209 [main] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.10.1
+  API Version: 1.57
+  Operating System: Docker Desktop
+  Total Memory: 7834 MB
+  Labels: 
+    com.docker.desktop.address=unix:///Users/steve/Library/Containers/com.docker.docker/Data/docker-cli.sock
+22:05:37.224 [main] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
+22:05:37.340 [main] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: 0af6a7398c31242e8d853b81eea089eb0e5f586fc405896fb348fc9f153fc477
+22:05:37.470 [main] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.245467S
+22:05:37.474 [main] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+22:05:37.474 [main] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+22:05:37.475 [main] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+22:05:37.477 [main] INFO tc.mysql:8.4 -- Creating container for image: mysql:8.4
+22:05:37.509 [main] INFO tc.mysql:8.4 -- Container mysql:8.4 is starting: e52a6716d6bd67ca641350a63a47128b841818bbf7edc16ffa6349f7b4631466
+22:05:37.571 [main] INFO tc.mysql:8.4 -- Waiting for database connection to become available at jdbc:mysql://localhost:53286/connect_four_test using query 'SELECT 1'
+22:05:42.338 [main] INFO tc.mysql:8.4 -- Container mysql:8.4 started in PT4.861645S
+22:05:42.338 [main] INFO tc.mysql:8.4 -- Container is started (JDBC URL: jdbc:mysql://localhost:53286/connect_four_test)
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-19T22:05:42.614+08:00  INFO 61412 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.6 using Java 25.0.4 with PID 61412 (started by steve in /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend)
+2026-12-19T22:05:42.615+08:00  INFO 61412 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : The following 1 profile is active: "online"
+2026-12-19T22:05:43.194+08:00  INFO 61412 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-19T22:05:43.207+08:00  INFO 61412 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-19T22:05:43.207+08:00  INFO 61412 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-12-19T22:05:43.230+08:00  INFO 61412 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-19T22:05:43.231+08:00  INFO 61412 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 598 ms
+2026-12-19T22:05:43.642+08:00  INFO 61412 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://localhost:53286/connect_four_test (MySQL 8.4)
+2026-12-19T22:05:43.677+08:00  WARN 61412 --- [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: MySQL 8.4 is newer than this version of Flyway and support has not been tested. The latest supported version of MySQL is 8.1.
+2026-12-19T22:05:43.701+08:00  INFO 61412 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table `connect_four_test`.`flyway_schema_history` does not exist yet
+2026-12-19T22:05:43.704+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.017s)
+2026-12-19T22:05:43.727+08:00  INFO 61412 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table `connect_four_test`.`flyway_schema_history` ...
+2026-12-19T22:05:43.767+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `connect_four_test`: << Empty Schema >>
+2026-12-19T22:05:43.776+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `connect_four_test` to version "1 - online rooms"
+2026-12-19T22:05:43.837+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `connect_four_test` to version "2 - online games"
+2026-12-19T22:05:43.873+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `connect_four_test` to version "3 - online messages"
+2026-12-19T22:05:43.899+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema `connect_four_test`, now at version v3 (execution time 00:00.075s)
+2026-12-19T22:05:43.936+08:00  INFO 61412 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 53383 (http) with context path '/'
+2026-12-19T22:05:43.942+08:00  INFO 61412 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 1.548 seconds (process running for 7.748)
+2026-12-19T22:05:44.055+08:00  INFO 61412 --- [1-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-19T22:05:44.055+08:00  INFO 61412 --- [1-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-19T22:05:44.055+08:00  INFO 61412 --- [1-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-12-19T22:05:53.601+08:00  INFO 61412 --- [           main] tc.mysql:8.4                             : Creating container for image: mysql:8.4
+2026-12-19T22:05:53.631+08:00  INFO 61412 --- [           main] tc.mysql:8.4                             : Container mysql:8.4 is starting: e82a7bda7aad96173d823a0e5348055f972c9ce240ece381261c148d4cddc215
+2026-12-19T22:05:53.729+08:00  INFO 61412 --- [           main] tc.mysql:8.4                             : Waiting for database connection to become available at jdbc:mysql://localhost:54053/connect_four_test using query 'SELECT 1'
+2026-12-19T22:06:01.112+08:00  INFO 61412 --- [           main] tc.mysql:8.4                             : Container mysql:8.4 started in PT7.511224S
+2026-12-19T22:06:01.112+08:00  INFO 61412 --- [           main] tc.mysql:8.4                             : Container is started (JDBC URL: jdbc:mysql://localhost:54053/connect_four_test)
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-19T22:06:01.124+08:00  INFO 61412 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.6 using Java 25.0.4 with PID 61412 (started by steve in /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend)
+2026-12-19T22:06:01.124+08:00  INFO 61412 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : The following 1 profile is active: "online"
+2026-12-19T22:06:01.240+08:00  INFO 61412 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-19T22:06:01.241+08:00  INFO 61412 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-19T22:06:01.241+08:00  INFO 61412 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-12-19T22:06:01.254+08:00  INFO 61412 --- [           main] o.a.c.c.C.[Tomcat-1].[localhost].[/]     : Initializing Spring embedded WebApplicationContext
+2026-12-19T22:06:01.254+08:00  INFO 61412 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 128 ms
+2026-12-19T22:06:01.320+08:00  INFO 61412 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://localhost:54053/connect_four_test (MySQL 8.4)
+2026-12-19T22:06:01.329+08:00  WARN 61412 --- [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: MySQL 8.4 is newer than this version of Flyway and support has not been tested. The latest supported version of MySQL is 8.1.
+2026-12-19T22:06:01.336+08:00  INFO 61412 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table `connect_four_test`.`flyway_schema_history` does not exist yet
+2026-12-19T22:06:01.336+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.005s)
+2026-12-19T22:06:01.347+08:00  INFO 61412 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table `connect_four_test`.`flyway_schema_history` ...
+2026-12-19T22:06:01.367+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `connect_four_test`: << Empty Schema >>
+2026-12-19T22:06:01.375+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `connect_four_test` to version "1 - online rooms"
+2026-12-19T22:06:01.416+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `connect_four_test` to version "2 - online games"
+2026-12-19T22:06:01.444+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `connect_four_test` to version "3 - online messages"
+2026-12-19T22:06:01.467+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema `connect_four_test`, now at version v3 (execution time 00:00.059s)
+2026-12-19T22:06:01.478+08:00  INFO 61412 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 54294 (http) with context path '/'
+2026-12-19T22:06:01.480+08:00  INFO 61412 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 0.367 seconds (process running for 25.285)
+2026-12-19T22:06:01.489+08:00  INFO 61412 --- [1-auto-2-exec-2] o.a.c.c.C.[Tomcat-1].[localhost].[/]     : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-19T22:06:01.489+08:00  INFO 61412 --- [1-auto-2-exec-2] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-19T22:06:01.490+08:00  INFO 61412 --- [1-auto-2-exec-2] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-12-19T22:06:01.506+08:00  INFO 61412 --- [           main] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-19T22:06:01.507+08:00  INFO 61412 --- [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+2026-12-19T22:06:03.136+08:00  INFO 61412 --- [           main] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-19T22:06:03.136+08:00  INFO 61412 --- [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+[INFO] Tests run: 50, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 26.66 s -- in tw.connectfour.online.OnlineRoomHttpIT
+[INFO] Running tw.connectfour.online.OnlineRoomStoreIT
+2026-12-19T22:06:03.278+08:00  INFO 61412 --- [           main] tc.mysql:8.4                             : Creating container for image: mysql:8.4
+2026-12-19T22:06:03.331+08:00  INFO 61412 --- [           main] tc.mysql:8.4                             : Container mysql:8.4 is starting: 6c9d0da3c8d8704d7ad3ef9ebdb0d99be52f15d2642f7ebc145e1c259f77cf8a
+2026-12-19T22:06:03.411+08:00  INFO 61412 --- [           main] tc.mysql:8.4                             : Waiting for database connection to become available at jdbc:mysql://localhost:54462/connect_four_test using query 'SELECT 1'
+2026-12-19T22:06:10.217+08:00  INFO 61412 --- [           main] tc.mysql:8.4                             : Container mysql:8.4 started in PT6.939694S
+2026-12-19T22:06:10.218+08:00  INFO 61412 --- [           main] tc.mysql:8.4                             : Container is started (JDBC URL: jdbc:mysql://localhost:54462/connect_four_test)
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-19T22:06:10.230+08:00  INFO 61412 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.6 using Java 25.0.4 with PID 61412 (started by steve in /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend)
+2026-12-19T22:06:10.230+08:00  INFO 61412 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : The following 1 profile is active: "online"
+2026-12-19T22:06:10.303+08:00  INFO 61412 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-19T22:06:10.303+08:00  INFO 61412 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-19T22:06:10.303+08:00  INFO 61412 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-12-19T22:06:10.308+08:00  INFO 61412 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-19T22:06:10.308+08:00  INFO 61412 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 76 ms
+2026-12-19T22:06:10.348+08:00  INFO 61412 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://localhost:54462/connect_four_test (MySQL 8.4)
+2026-12-19T22:06:10.352+08:00  WARN 61412 --- [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: MySQL 8.4 is newer than this version of Flyway and support has not been tested. The latest supported version of MySQL is 8.1.
+2026-12-19T22:06:10.356+08:00  INFO 61412 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table `connect_four_test`.`flyway_schema_history` does not exist yet
+2026-12-19T22:06:10.358+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.005s)
+2026-12-19T22:06:10.413+08:00  INFO 61412 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table `connect_four_test`.`flyway_schema_history` ...
+2026-12-19T22:06:10.510+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `connect_four_test`: << Empty Schema >>
+2026-12-19T22:06:10.513+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `connect_four_test` to version "1 - online rooms"
+2026-12-19T22:06:10.569+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `connect_four_test` to version "2 - online games"
+2026-12-19T22:06:10.606+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `connect_four_test` to version "3 - online messages"
+2026-12-19T22:06:10.622+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema `connect_four_test`, now at version v3 (execution time 00:00.077s)
+2026-12-19T22:06:10.635+08:00  INFO 61412 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 54710 (http) with context path '/'
+2026-12-19T22:06:10.636+08:00  INFO 61412 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 0.418 seconds (process running for 34.442)
+2026-12-19T22:06:10.797+08:00  INFO 61412 --- [           main] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-19T22:06:10.797+08:00  INFO 61412 --- [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-19T22:06:10.806+08:00  INFO 61412 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.6 using Java 25.0.4 with PID 61412 (started by steve in /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend)
+2026-12-19T22:06:10.806+08:00  INFO 61412 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : The following 1 profile is active: "online"
+2026-12-19T22:06:10.855+08:00  INFO 61412 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-19T22:06:10.855+08:00  INFO 61412 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-19T22:06:10.856+08:00  INFO 61412 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-12-19T22:06:10.860+08:00  INFO 61412 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-19T22:06:10.860+08:00  INFO 61412 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 53 ms
+2026-12-19T22:06:10.897+08:00  INFO 61412 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://localhost:54462/connect_four_test (MySQL 8.4)
+2026-12-19T22:06:10.900+08:00  WARN 61412 --- [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: MySQL 8.4 is newer than this version of Flyway and support has not been tested. The latest supported version of MySQL is 8.1.
+2026-12-19T22:06:10.905+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.003s)
+2026-12-19T22:06:10.911+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `connect_four_test`: 3
+2026-12-19T22:06:10.911+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbMigrate      : Schema `connect_four_test` is up to date. No migration necessary.
+2026-12-19T22:06:10.918+08:00  INFO 61412 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 54735 (http) with context path '/'
+2026-12-19T22:06:10.919+08:00  INFO 61412 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 0.12 seconds (process running for 34.725)
+2026-12-19T22:06:11.010+08:00  INFO 61412 --- [           main] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-19T22:06:11.011+08:00  INFO 61412 --- [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.897 s -- in tw.connectfour.online.OnlineRoomStoreIT
+[INFO] Running tw.connectfour.online.OnlineDeadlineV7IT
+2026-12-19T22:06:11.175+08:00  INFO 61412 --- [           main] tc.mysql:8.4                             : Creating container for image: mysql:8.4
+2026-12-19T22:06:11.220+08:00  INFO 61412 --- [           main] tc.mysql:8.4                             : Container mysql:8.4 is starting: 83f92a56e6482815d1d7e31c8d8093a5eeab5b701d80cdb3d9682995ac5dffe2
+2026-12-19T22:06:11.285+08:00  INFO 61412 --- [           main] tc.mysql:8.4                             : Waiting for database connection to become available at jdbc:mysql://localhost:54757/connect_four_test using query 'SELECT 1'
+2026-12-19T22:06:16.896+08:00  INFO 61412 --- [           main] tc.mysql:8.4                             : Container mysql:8.4 started in PT5.72014S
+2026-12-19T22:06:16.896+08:00  INFO 61412 --- [           main] tc.mysql:8.4                             : Container is started (JDBC URL: jdbc:mysql://localhost:54757/connect_four_test)
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-19T22:06:16.906+08:00  INFO 61412 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.6 using Java 25.0.4 with PID 61412 (started by steve in /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend)
+2026-12-19T22:06:16.906+08:00  INFO 61412 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : The following 1 profile is active: "online"
+2026-12-19T22:06:16.960+08:00  INFO 61412 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-19T22:06:16.960+08:00  INFO 61412 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-19T22:06:16.961+08:00  INFO 61412 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-12-19T22:06:16.966+08:00  INFO 61412 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-19T22:06:16.966+08:00  INFO 61412 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 59 ms
+2026-12-19T22:06:17.004+08:00  INFO 61412 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://localhost:54757/connect_four_test (MySQL 8.4)
+2026-12-19T22:06:17.009+08:00  WARN 61412 --- [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: MySQL 8.4 is newer than this version of Flyway and support has not been tested. The latest supported version of MySQL is 8.1.
+2026-12-19T22:06:17.012+08:00  INFO 61412 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table `connect_four_test`.`flyway_schema_history` does not exist yet
+2026-12-19T22:06:17.013+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.003s)
+2026-12-19T22:06:17.020+08:00  INFO 61412 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table `connect_four_test`.`flyway_schema_history` ...
+2026-12-19T22:06:17.037+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `connect_four_test`: << Empty Schema >>
+2026-12-19T22:06:17.039+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `connect_four_test` to version "1 - online rooms"
+2026-12-19T22:06:17.078+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `connect_four_test` to version "2 - online games"
+2026-12-19T22:06:17.101+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `connect_four_test` to version "3 - online messages"
+2026-12-19T22:06:17.115+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema `connect_four_test`, now at version v3 (execution time 00:00.054s)
+2026-12-19T22:06:17.121+08:00  INFO 61412 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 54861 (http) with context path '/'
+2026-12-19T22:06:17.124+08:00  INFO 61412 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 0.227 seconds (process running for 40.93)
+v7 scheduler terminated before requests: true
+2026-12-19T22:06:17.133+08:00  INFO 61412 --- [1-auto-5-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-19T22:06:17.133+08:00  INFO 61412 --- [1-auto-5-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-19T22:06:17.133+08:00  INFO 61412 --- [1-auto-5-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-12-19T22:06:17.411+08:00  INFO 61412 --- [           main] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-19T22:06:17.411+08:00  INFO 61412 --- [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.385 s -- in tw.connectfour.online.OnlineDeadlineV7IT
+[INFO] Running tw.connectfour.online.OnlineRoomV7IT
+2026-12-19T22:06:17.561+08:00  INFO 61412 --- [           main] tc.mysql:8.4                             : Creating container for image: mysql:8.4
+2026-12-19T22:06:17.601+08:00  INFO 61412 --- [           main] tc.mysql:8.4                             : Container mysql:8.4 is starting: afbec9a1f8522d5ba18941524e96ee6a66bf4081747c4e5427db61fa11c448d3
+2026-12-19T22:06:17.682+08:00  INFO 61412 --- [           main] tc.mysql:8.4                             : Waiting for database connection to become available at jdbc:mysql://localhost:54896/connect_four_test using query 'SELECT 1'
+2026-12-19T22:06:22.542+08:00  INFO 61412 --- [           main] tc.mysql:8.4                             : Container mysql:8.4 started in PT4.981502S
+2026-12-19T22:06:22.543+08:00  INFO 61412 --- [           main] tc.mysql:8.4                             : Container is started (JDBC URL: jdbc:mysql://localhost:54896/connect_four_test)
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-19T22:06:22.550+08:00  INFO 61412 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.6 using Java 25.0.4 with PID 61412 (started by steve in /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend)
+2026-12-19T22:06:22.550+08:00  INFO 61412 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : The following 1 profile is active: "online"
+2026-12-19T22:06:22.601+08:00  INFO 61412 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-19T22:06:22.602+08:00  INFO 61412 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-19T22:06:22.602+08:00  INFO 61412 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-12-19T22:06:22.607+08:00  INFO 61412 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-19T22:06:22.607+08:00  INFO 61412 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 56 ms
+2026-12-19T22:06:22.640+08:00  INFO 61412 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://localhost:54896/connect_four_test (MySQL 8.4)
+2026-12-19T22:06:22.644+08:00  WARN 61412 --- [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: MySQL 8.4 is newer than this version of Flyway and support has not been tested. The latest supported version of MySQL is 8.1.
+2026-12-19T22:06:22.647+08:00  INFO 61412 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table `connect_four_test`.`flyway_schema_history` does not exist yet
+2026-12-19T22:06:22.648+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.002s)
+2026-12-19T22:06:22.655+08:00  INFO 61412 --- [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table `connect_four_test`.`flyway_schema_history` ...
+2026-12-19T22:06:22.671+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `connect_four_test`: << Empty Schema >>
+2026-12-19T22:06:22.674+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `connect_four_test` to version "1 - online rooms"
+2026-12-19T22:06:22.726+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `connect_four_test` to version "2 - online games"
+2026-12-19T22:06:22.752+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `connect_four_test` to version "3 - online messages"
+2026-12-19T22:06:22.767+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema `connect_four_test`, now at version v3 (execution time 00:00.070s)
+2026-12-19T22:06:22.774+08:00  INFO 61412 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 54988 (http) with context path '/'
+2026-12-19T22:06:22.775+08:00  INFO 61412 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 0.232 seconds (process running for 46.581)
+v7 scheduler terminated before requests: true
+2026-12-19T22:06:22.784+08:00  INFO 61412 --- [1-auto-6-exec-2] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-19T22:06:22.784+08:00  INFO 61412 --- [1-auto-6-exec-2] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-19T22:06:22.784+08:00  INFO 61412 --- [1-auto-6-exec-2] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-12-19T22:06:23.815+08:00  INFO 61412 --- [           main] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-19T22:06:23.816+08:00  INFO 61412 --- [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-19T22:06:23.824+08:00  INFO 61412 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.6 using Java 25.0.4 with PID 61412 (started by steve in /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend)
+2026-12-19T22:06:23.824+08:00  INFO 61412 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : The following 1 profile is active: "online"
+2026-12-19T22:06:23.871+08:00  INFO 61412 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-19T22:06:23.871+08:00  INFO 61412 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-19T22:06:23.871+08:00  INFO 61412 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-12-19T22:06:23.876+08:00  INFO 61412 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-19T22:06:23.876+08:00  INFO 61412 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 52 ms
+2026-12-19T22:06:23.906+08:00  INFO 61412 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://localhost:54896/connect_four_test (MySQL 8.4)
+2026-12-19T22:06:23.909+08:00  WARN 61412 --- [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: MySQL 8.4 is newer than this version of Flyway and support has not been tested. The latest supported version of MySQL is 8.1.
+2026-12-19T22:06:23.913+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.002s)
+2026-12-19T22:06:23.917+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `connect_four_test`: 3
+2026-12-19T22:06:23.917+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbMigrate      : Schema `connect_four_test` is up to date. No migration necessary.
+2026-12-19T22:06:23.924+08:00  INFO 61412 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 55045 (http) with context path '/'
+2026-12-19T22:06:23.925+08:00  INFO 61412 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 0.107 seconds (process running for 47.73)
+v7 scheduler terminated before requests: true
+2026-12-19T22:06:23.938+08:00  INFO 61412 --- [1-auto-7-exec-2] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-19T22:06:23.938+08:00  INFO 61412 --- [1-auto-7-exec-2] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-19T22:06:23.938+08:00  INFO 61412 --- [1-auto-7-exec-2] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+BE-31 op=moves other=29000 status=409 result=timeout winner=44a36b87-8dc0-4d9c-8487-48c4a3c630a4 messages=0 lastSeen=2026-12-19T00:00:00Z
+BE-31 op=moves other=1000 status=409 result=null winner=null messages=0 lastSeen=2026-12-19T00:00:00Z
+BE-31 op=moves other=0 status=409 result=voided winner=null messages=0 lastSeen=2026-12-19T00:00:00Z
+BE-33 op=ready other=29000 status=404 result=timeout winner=00bcdec2-d3f3-4148-9d99-a0a4620f308d messages=0 lastSeen=2026-12-19T00:00:00Z
+BE-33 op=ready other=1000 status=404 result=null winner=null messages=0 lastSeen=2026-12-19T00:00:00Z
+BE-33 op=ready other=0 status=404 result=voided winner=null messages=0 lastSeen=2026-12-19T00:00:00Z
+BE-44 op=messages other=29000 status=404 result=timeout winner=4c2e4723-d9e6-4039-bb0e-88002efea91b messages=0 lastSeen=2026-12-19T00:00:00Z
+BE-44 op=messages other=1000 status=404 result=null winner=null messages=0 lastSeen=2026-12-19T00:00:00Z
+BE-44 op=messages other=0 status=404 result=voided winner=null messages=0 lastSeen=2026-12-19T00:00:00Z
+2026-12-19T22:06:27.716+08:00  INFO 61412 --- [           main] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-19T22:06:27.717+08:00  INFO 61412 --- [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-19T22:06:27.726+08:00  INFO 61412 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.6 using Java 25.0.4 with PID 61412 (started by steve in /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend)
+2026-12-19T22:06:27.727+08:00  INFO 61412 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : The following 1 profile is active: "online"
+2026-12-19T22:06:27.771+08:00  INFO 61412 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-19T22:06:27.771+08:00  INFO 61412 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-19T22:06:27.772+08:00  INFO 61412 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-12-19T22:06:27.776+08:00  INFO 61412 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-19T22:06:27.776+08:00  INFO 61412 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 48 ms
+2026-12-19T22:06:27.805+08:00  INFO 61412 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://localhost:54896/connect_four_test (MySQL 8.4)
+2026-12-19T22:06:27.808+08:00  WARN 61412 --- [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: MySQL 8.4 is newer than this version of Flyway and support has not been tested. The latest supported version of MySQL is 8.1.
+2026-12-19T22:06:27.813+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.003s)
+2026-12-19T22:06:27.816+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `connect_four_test`: 3
+2026-12-19T22:06:27.817+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbMigrate      : Schema `connect_four_test` is up to date. No migration necessary.
+2026-12-19T22:06:27.822+08:00  INFO 61412 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 55500 (http) with context path '/'
+2026-12-19T22:06:27.823+08:00  INFO 61412 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 0.104 seconds (process running for 51.628)
+v7 scheduler terminated before requests: true
+2026-12-19T22:06:27.925+08:00  INFO 61412 --- [1-auto-8-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-19T22:06:27.925+08:00  INFO 61412 --- [1-auto-8-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-19T22:06:27.926+08:00  INFO 61412 --- [1-auto-8-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-12-19T22:06:28.008+08:00  INFO 61412 --- [           main] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-19T22:06:28.008+08:00  INFO 61412 --- [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-19T22:06:28.017+08:00  INFO 61412 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.6 using Java 25.0.4 with PID 61412 (started by steve in /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend)
+2026-12-19T22:06:28.017+08:00  INFO 61412 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : The following 1 profile is active: "online"
+2026-12-19T22:06:28.057+08:00  INFO 61412 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-19T22:06:28.057+08:00  INFO 61412 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-19T22:06:28.057+08:00  INFO 61412 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-12-19T22:06:28.061+08:00  INFO 61412 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-19T22:06:28.061+08:00  INFO 61412 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 44 ms
+2026-12-19T22:06:28.090+08:00  INFO 61412 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://localhost:54896/connect_four_test (MySQL 8.4)
+2026-12-19T22:06:28.093+08:00  WARN 61412 --- [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: MySQL 8.4 is newer than this version of Flyway and support has not been tested. The latest supported version of MySQL is 8.1.
+2026-12-19T22:06:28.097+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.002s)
+2026-12-19T22:06:28.101+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `connect_four_test`: 3
+2026-12-19T22:06:28.101+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbMigrate      : Schema `connect_four_test` is up to date. No migration necessary.
+2026-12-19T22:06:28.106+08:00  INFO 61412 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 55530 (http) with context path '/'
+2026-12-19T22:06:28.107+08:00  INFO 61412 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 0.097 seconds (process running for 51.913)
+v7 scheduler terminated before requests: true
+2026-12-19T22:06:28.109+08:00  INFO 61412 --- [1-auto-9-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-19T22:06:28.109+08:00  INFO 61412 --- [1-auto-9-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-19T22:06:28.109+08:00  INFO 61412 --- [1-auto-9-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-12-19T22:06:28.136+08:00  INFO 61412 --- [           main] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-19T22:06:28.137+08:00  INFO 61412 --- [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-19T22:06:28.145+08:00  INFO 61412 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.6 using Java 25.0.4 with PID 61412 (started by steve in /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend)
+2026-12-19T22:06:28.145+08:00  INFO 61412 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : The following 1 profile is active: "online"
+2026-12-19T22:06:28.187+08:00  INFO 61412 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-19T22:06:28.187+08:00  INFO 61412 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-19T22:06:28.187+08:00  INFO 61412 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-12-19T22:06:28.191+08:00  INFO 61412 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-19T22:06:28.191+08:00  INFO 61412 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 46 ms
+2026-12-19T22:06:28.218+08:00  INFO 61412 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://localhost:54896/connect_four_test (MySQL 8.4)
+2026-12-19T22:06:28.221+08:00  WARN 61412 --- [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: MySQL 8.4 is newer than this version of Flyway and support has not been tested. The latest supported version of MySQL is 8.1.
+2026-12-19T22:06:28.224+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.002s)
+2026-12-19T22:06:28.228+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `connect_four_test`: 3
+2026-12-19T22:06:28.228+08:00  INFO 61412 --- [           main] o.f.core.internal.command.DbMigrate      : Schema `connect_four_test` is up to date. No migration necessary.
+2026-12-19T22:06:28.234+08:00  INFO 61412 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 55538 (http) with context path '/'
+2026-12-19T22:06:28.235+08:00  INFO 61412 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 0.096 seconds (process running for 52.041)
+v7 scheduler terminated before requests: true
+2026-12-19T22:06:28.350+08:00  INFO 61412 --- [-auto-10-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-19T22:06:28.350+08:00  INFO 61412 --- [-auto-10-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-19T22:06:28.351+08:00  INFO 61412 --- [-auto-10-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-12-19T22:06:29.757+08:00  INFO 61412 --- [           main] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-19T22:06:29.758+08:00  INFO 61412 --- [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+[INFO] Tests run: 60, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.38 s -- in tw.connectfour.online.OnlineRoomV7IT
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 117, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jacoco:0.8.14:report (report) @ connect-four ---
+[INFO] Loading execution data file /Volumes/data/Projects-practice/wsa-tdd/connect-four/backend/target/jacoco.exec
+[INFO] Analyzed bundle 'connect-four' with 65 classes
+[INFO] 
+[INFO] --- failsafe:3.5.6:verify (default) @ connect-four ---
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  59.395 s
+[INFO] Finished at: 2026-12-19T22:06:30+08:00
+[INFO] ------------------------------------------------------------------------
+exit=0

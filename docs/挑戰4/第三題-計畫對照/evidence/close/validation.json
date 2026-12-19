@@ -1,0 +1,84 @@
+{
+  "links": [
+    [
+      "改善點.md",
+      96
+    ],
+    [
+      "九組紅燈.md",
+      43
+    ],
+    [
+      "舊案反查.md",
+      95
+    ],
+    [
+      "新案逐項.md",
+      215
+    ],
+    [
+      "人工補強覆核.md",
+      45
+    ],
+    [
+      "來源.md",
+      18
+    ],
+    [
+      "第三題-客製化說明.md",
+      44
+    ]
+  ],
+  "cases": 63,
+  "candidate_rows": 123,
+  "reviewed": {
+    "DB-01": "DB-01",
+    "DB-02": "DB-02",
+    "BE-01": "BE-01",
+    "BE-07": "BE-08",
+    "BE-18": "BE-01",
+    "FE-01": "FE-01",
+    "FE-02": "FE-03",
+    "NF-01": "NF-01",
+    "DB-03": "DB-03",
+    "DO-01": "DO-01",
+    "DO-02": "DO-02",
+    "BE-22": "BE-23",
+    "BE-25": "BE-21",
+    "BE-28": "BE-37",
+    "DB-04": "DB-04",
+    "BE-31": "BE-41",
+    "FE-04": "FE-07"
+  },
+  "backend": {
+    "surefire": {
+      "tests": 31,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "failsafe": {
+      "tests": 117,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "exit_codes": {
+    "mysql-stop.log": 0,
+    "online.log": 0,
+    "playwright.log": 0,
+    "intent-ready.log": 1,
+    "red.log": 1,
+    "check-formal.log": 0,
+    "node.log": 0,
+    "intent-messages.log": 1,
+    "green.log": 0,
+    "mysql-start.log": 0,
+    "refactor.log": 0,
+    "plan-final.log": 0,
+    "restored.log": 0,
+    "check-reviewed.log": 0,
+    "build.log": 0
+  }
+}

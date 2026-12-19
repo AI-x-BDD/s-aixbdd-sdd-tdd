@@ -1,0 +1,176 @@
+// Data Model: 四子棋線上雙人對戰
+// Spec: specs/006-connect-four-online-pvp/spec.md
+// Date: 2026-12-13
+
+Project "connect-four-online-pvp" {
+  database_type: 'MySQL'
+  Note: 'MySQL 8.4 InnoDB。所有時間值以 UTC 保存。同房操作先鎖定房間，再讀取及更新相關資料。可見狀態與版本在同一交易提交。只有報到時間更新且畫面狀態未變時，房間版本維持原值。'
+}
+
+// ---------- Enums ----------
+
+Enum online_room_status {
+  waiting [note: '房間還未開局']
+  playing [note: '已開局且可落子']
+  paused [note: '暫停落子，等待重連']
+  finished [note: '棋局已結束，保留結果']
+  closed [note: '開局前最後一位玩家離開，房碼失效']
+}
+
+Enum online_seat {
+  a
+  b
+}
+
+Enum online_game_result {
+  connect_four [note: '連四獲勝']
+  draw [note: '滿盤且無連四']
+  resignation [note: '一方主動認輸']
+  timeout [note: '一方逾時，另一方獲勝']
+  voided [note: '雙方都逾時，棋局作廢']
+}
+
+Enum online_operation_kind {
+  create_room
+  join_room
+  ready
+  play_move
+  leave_room
+  send_message
+}
+
+// ---------- Tables ----------
+
+// D1 房間、訪客座位與準備
+Table online_rooms {
+  id char(36) [pk]
+  room_code varchar(16) [not null, unique, note: '依邀請碼查房間，是否可加入由房間狀態與席位決定']
+  status online_room_status [not null, default: 'waiting', note: '轉換：初始 waiting（FR-001）；waiting → playing（FR-003）；waiting → closed（FR-007）；playing → paused（FR-009）；playing → finished（FR-006、FR-008、FR-010）；paused → playing（FR-010）；paused → finished（FR-008、FR-010）；終態 finished、closed。']
+  revision bigint [not null, default: 0, note: '比較同一房間的畫面快照先後。座位、準備、落子、可見在線狀態、結局與訊息有變化時在房間鎖內遞增']
+  created_at datetime(6) [not null]
+
+  indexes {
+    (status, id) [name: 'idx_online_rooms_status_id']
+  }
+
+  Note: 'D1：Key Entities 房間與座位；FR-001 建房；FR-002 入房；FR-003 準備與開局；FR-004 畫面先後；FR-007 釋出座位；FR-016 交易序列化。逾時排程查詢進行或暫停的房間，取得鎖後重讀再判定。'
+}
+
+Table online_room_members {
+  id char(36) [pk]
+  room_id char(36) [not null]
+  nickname varchar(255) [not null, note: '驗證：必須有非空白字元（FR-001）。']
+  token_hash binary(32) [not null, unique, note: '訪客憑證的 SHA-256 雜湊，原始憑證不落庫']
+  assigned_seat online_seat [not null, note: '穩定的席位識別，棋局先手抽選時再對應到棋色']
+  active_seat online_seat [note: '開局前離開時清為 null，歷史資料仍可供原操作收據參照']
+  ready boolean [not null, default: false]
+  joined_at datetime(6) [not null]
+  left_at datetime(6) [note: '開局前離開時填入以撤銷房間成員資格。對戰中認輸的讀回依已終局狀態，不能改寫結果']
+
+  indexes {
+    (room_id, active_seat) [unique, name: 'uq_online_members_room_active_seat']
+    (room_id, id) [unique, name: 'uq_online_members_room_id']
+  }
+
+  Note: 'D1：Key Entities 訪客玩家、房間與座位；FR-001 暱稱與座位；FR-002 每房最多兩席；FR-003 準備；FR-007 離房釋位；FR-011 恢復原身分；FR-016 驗證座位權限。跨欄位：未離房時 active_seat 等於 assigned_seat，開局前離房後 active_seat 為 null 且 ready 為 false（online_room_members.active_seat、online_room_members.assigned_seat、online_room_members.left_at、online_room_members.ready；FR-002、FR-003、FR-007）。MySQL 允許唯一索引有多筆 null，歷史席位不占用 A 或 B。'
+}
+
+Table online_operation_receipts {
+  actor_token_hash binary(32) [not null, note: '操作者憑證雜湊。建房及加入可在尚未獲得席位時識別同一個操作']
+  operation_id char(36) [not null]
+  operation_kind online_operation_kind [not null]
+  request_hash binary(32) [not null, note: '包含目標與有效輸入的摘要。同憑證及操作編號若帶不同輸入則拒絕']
+  room_id char(36) [note: '可定位房間時關聯該房，不存在的房碼可以只有拒絕收據']
+  outcome_code varchar(64) [not null, note: '保存已確定的業務結果']
+  outcome_data json [note: '僅保存重現原操作結果所需資料，不保存憑證明文或整份房間快照']
+  recorded_at datetime(6) [not null]
+
+  indexes {
+    (actor_token_hash, operation_id) [pk]
+    room_id [name: 'idx_online_receipts_room']
+  }
+
+  Note: 'D1：FR-001 開房與入房；FR-003 只開一局；FR-005 同一手一次；FR-007、FR-008 離房結果；FR-012 聊天；FR-015 回讀；FR-016 操作重送。收據與業務結果一起提交。同鍵競爭時只保留一筆，重送取原業務結果，房間畫面另行同步。'
+}
+
+// D2 線上棋局、落子與結果
+Table online_games {
+  id char(36) [pk]
+  room_id char(36) [not null, unique, note: '本期每房最多一局']
+  first_member_id char(36) [not null]
+  winner_member_id char(36)
+  result online_game_result
+  started_at datetime(6) [not null]
+  ended_at datetime(6)
+
+  Note: 'D2：Key Entities 棋局與落子；FR-003 開局先手；FR-006 終局；FR-008 認輸；FR-010 逾時及作廢；FR-015 還原結果；FR-016 終局只寫一次。跨欄位：結局為連四、認輸或逾時時必須記錄勝方，和局、作廢及未結束時勝方為 null（online_games.result、online_games.winner_member_id；FR-006、FR-008、FR-010）。跨欄位：結局已確定時必須記錄結束時間，未結束時為 null（online_games.result、online_games.ended_at；FR-006、FR-008、FR-010、FR-015）。'
+}
+
+Table online_moves {
+  game_id char(36) [not null]
+  turn_number tinyint [not null, note: '驗證：1 到 42（FR-005、FR-006）。']
+  column_number tinyint [not null, note: '驗證：1 到 7（FR-005）。']
+
+  indexes {
+    (game_id, turn_number) [pk]
+  }
+
+  Note: 'D2：Key Entities 棋局與落子；FR-005 只保存合法棋步；FR-006 支援終局判定；FR-015 還原棋盤與手數；FR-016、SC-003 同一手只生效一次。依先手及手數順序重播欄位，以既有棋局規則還原落點、顏色、棋盤和當前玩家。'
+}
+
+// D3 報到與重連期限
+Table online_room_presence {
+  member_id char(36) [pk]
+  last_seen_at datetime(6) [not null, note: '最後一次確認在線。滿 5 秒暫離，滿 30 秒逾時，由最後一次在線時間推得']
+
+  Note: 'D3：Key Entities 房間與座位；FR-009 暫離；FR-010 重連與逾時；FR-011 重啟後沿用期限；FR-015 保存當局。排程、操作與報到都先鎖定房間，再比較兩席原有時間，最後才更新仍可重連玩家的報到時間。棋局結果與房間狀態在同一交易確定。'
+}
+
+// D4 聊天與訊息讀回
+Table online_messages {
+  room_id char(36) [not null]
+  message_number bigint [not null, note: '房間鎖內分配順序，依序讀回']
+  sender_member_id char(36) [not null]
+  body varchar(100) [not null, note: '驗證：必須有非空白字元（FR-013）。保存文字原樣，畫面以純文字顯示']
+  sent_at datetime(6) [not null]
+
+  indexes {
+    (room_id, message_number) [pk]
+    (room_id, sender_member_id) [name: 'idx_online_messages_sender']
+  }
+
+  Note: 'D4：Key Entities 房內訊息；FR-012 保存發送者與順序；FR-013 房間隔離；FR-014 純文字；FR-015 回讀；FR-016 重送不追加第二則。'
+}
+
+// ---------- Table Groups ----------
+
+TableGroup d1_online_room [note: 'D1 房間、訪客座位與準備'] {
+  online_rooms
+  online_room_members
+  online_operation_receipts
+}
+
+TableGroup d2_online_game [note: 'D2 線上棋局、落子與結果'] {
+  online_games
+  online_moves
+}
+
+TableGroup d3_online_presence [note: 'D3 報到與重連期限'] {
+  online_room_presence
+}
+
+TableGroup d4_online_chat [note: 'D4 聊天與訊息讀回'] {
+  online_messages
+}
+
+// ---------- Relationships ----------
+
+Ref: online_room_members.room_id > online_rooms.id
+Ref: online_operation_receipts.room_id > online_rooms.id
+Ref: online_rooms.id - online_games.room_id
+Ref: online_games.(room_id, first_member_id) > online_room_members.(room_id, id)
+Ref: online_games.(room_id, winner_member_id) > online_room_members.(room_id, id)
+Ref: online_moves.game_id > online_games.id
+Ref: online_room_members.id - online_room_presence.member_id
+Ref: online_messages.room_id > online_rooms.id
+Ref: online_messages.(room_id, sender_member_id) > online_room_members.(room_id, id)
