@@ -1,58 +1,73 @@
-# <repo 名稱>
+# AI × TDD 實作｜從 1A2B 到四子棋
 
-> 用這份 README 當範例，改成你自己的版本。repo 名稱請當成自己的作品集來命名。各節都可以改寫或刪除，只有文末的官方區塊要保留。
+這是我在水球軟體學院《AI x BDD》道館四的作品。我先用 1A2B 建立開發流程，再用這套流程完成四子棋，最後從線上對戰的逾時錯誤改進測試計畫。
 
-## 關於這個 repo
+## 第一題｜從需求到可執行的測試
 
-我在這個 repo 整理了 <主題> 相關的 skills，用來解決 <開發過程中遇到的問題>。
+我把需求拆成使用者故事，再把每個測試案例交給 AI 依序寫測試、實作、重構。完整的 [Skill 套件](.agents/skills/)和 [Workflow 說明](docs/workflow/AI-x-TDD-Workflow說明.md)列出每一步的輸入、產出及確認時機。
 
-<!-- 範例：我在這個 repo 整理了從撰寫規格到 TDD 實作的 skills，做法來自水球軟體學院《AI x BDD》課程，讓 AI 產出的程式碼能逐條對應回規格。 -->
+1. `/s-specify` 撰寫需求，`/technical-research` 確認技術選擇。
+2. `/system-analysis` 依需要呼叫 `/api-plan`、`/data-plan` 和 `/ui-plan`。
+3. `/testplan` 規劃案例。確認後，`/tasks` 拆出可執行的任務。
+4. `/implement` 依任務呼叫 `/tdd`，逐案執行紅燈、綠燈與重構，再跑完整驗收。
 
-## 道館 4 各題的作品
+以 1A2B 的 [004 進場效果](specs/004-grand-entrance-effects/)為例，可以從[測試計畫](specs/004-grand-entrance-effects/testplan.md)追到[實作任務](specs/004-grand-entrance-effects/tasks.md)。根目錄的 [backend](backend/) 和 [frontend](frontend/) 屬於 1A2B。
 
-- 第一題（做出自己的 AI x TDD Workflow）：跟著課程用 1A2B 線上對戰（`specs/001`～`004`、`backend/`、`frontend/`）做出並實跑 Workflow。
-- 第二題（用 Workflow 完成全端開發）：[四子棋](connect-four/)提供同機雙人、人機對戰與線上雙人對戰。
-  - Spring Boot 後端位於 [`connect-four/backend/`](connect-four/backend/)，Vue 前端位於 [`connect-four/frontend/`](connect-four/frontend/)。
-  - 規劃文件位於 [`specs/005-connect-four/`](specs/005-connect-four/)，包含 [`spec.md`](specs/005-connect-four/spec.md)、[`testplan.md`](specs/005-connect-four/testplan.md)與 [`tasks.md`](specs/005-connect-four/tasks.md)。
-  - 線上雙人規劃位於 [006](specs/006-connect-four-online-pvp/)，包含[需求](specs/006-connect-four-online-pvp/spec.md)、[測試計畫](specs/006-connect-four-online-pvp/testplan.md)及[任務清單](specs/006-connect-four-online-pvp/tasks.md)。
-  - 依[同機與機器人模式](connect-four/README.md#同機與機器人模式)啟動前後端，開啟 `http://127.0.0.1:5191`。依[線上雙人模式](connect-four/README.md#線上雙人模式)啟動 MySQL 和線上前後端，以兩個獨立視窗開啟 `http://127.0.0.1:5193`，使用房碼對戰。另見[完整測試及後端覆蓋率](connect-four/README.md#完整測試與覆蓋率)。
+## 第二題｜四子棋
 
-## 結構說明
+[四子棋](connect-four/README.md)提供同機雙人、人機和線上雙人三種玩法。程式分為 [Spring Boot 後端](connect-four/backend/)與 [Vue 前端](connect-four/frontend/)。從 [005 基本玩法](specs/005-connect-four/)到 [006 線上對戰](specs/006-connect-four-online-pvp/)、[007 落子回饋](specs/007-connect-four-drop-feedback/)與 [008 終局提示](specs/008-connect-four-finale/)，每個目錄都保留測試計畫與任務。
 
-| 路徑 | 內容 |
-|---|---|
-| `.claude/skills/` | Claude Code 格式的 skills |
-| `.agents/skills/` | Codex／.agents 格式的 skills |
-| `VERSION` | template 版本 |
+### 啟動遊戲
 
-> 以上路徑是《AI x BDD》課程平台抓取與展示 skills 的固定位置，請勿更名、搬移或刪除。
+安裝 JDK 25、Maven、Node.js 與 npm。線上模式及整合測試另需啟動 Docker 並備妥 Docker Compose。以下各組命令都從專案根目錄開始。
 
-## 道館作業
+1. 開一個終端機，執行 `cd connect-four/backend`，再執行 `mvn -B spring-boot:run`。
+2. 另開終端機，執行 `cd connect-four/frontend`、`npm ci`、`npm run dev`。
+3. 開啟 `http://127.0.0.1:5191`，選擇同機雙人或人機對戰。
 
-<!-- 若本 repo 不是道館作業，可刪除本節。 -->
+要玩[線上雙人模式](connect-four/README.md#線上雙人模式)，後端改用 `mvn -B spring-boot:run -Dspring-boot.run.profiles=online`，前端改用 `npm run dev -- --mode online`。用一般與無痕視窗開啟 `http://127.0.0.1:5193`，一人開房，另一人輸入房碼加入。
 
-本 repo 用於繳交 <道館名稱>：
+### 驗證四子棋
 
-1. 我依《AI x BDD》課程平台道館頁列出的題目與完成條件，完成該館要求的 skills。
-2. 我錄製了一支 3 分鐘內的 demo 影片，呈現 skill 的實際執行過程。
-3. 我在《AI x BDD》課程平台的道館頁貼上本 repo 連結與影片連結，完成繳交。
+後端使用真實 MySQL 容器執行線上整合測試。
 
-## Skills 與設計想法
+```sh
+cd connect-four/backend
+mvn -B -Ponline-tests clean verify
+```
 
-以下說明這個 repo 收錄的 skills，以及我設計時的考量。
+前端先建置，再執行 Node 測試與原模式的 Playwright 測試。
 
-<!-- 以下為範例，請替換成你自己的 skill；每個 skill 一則，維持用途／使用時機／設計想法／驗證狀態四項。 -->
+```sh
+cd connect-four/frontend
+npm ci
+npm run build
+npx playwright install chromium
+node --test test/*.test.js
+npx playwright test
+```
 
-### `gherkin-rule-check`
+線上雙頁測試使用獨立的 MySQL。測試結束後停止該服務。
 
-- **用途**：檢查 `.feature` 檔中每個 Scenario 是否只驗證一條規則，列出需要拆分的 Scenario。
-- **使用時機**：寫完規格、交給 AI 產生測試程式碼之前。
-- **設計想法**：一個 Scenario 混入多條規則時，AI 產生的測試容易漏掉其中一條。我先把規則拆開，後續的測試與實作就能逐條對應回規格。
-- **驗證狀態**：已在個人專案中實際使用。
+```sh
+docker compose -f connect-four/compose.online.yml --profile e2e up -d --wait mysql-e2e
+(cd connect-four/frontend && npx playwright test --config playwright.online.config.js)
+docker compose -f connect-four/compose.online.yml --profile e2e stop mysql-e2e
+```
 
-## 交流
+[最近一次完整驗證](docs/挑戰4/第三題-計畫對照/改善點.md#L50)通過後端 148 項、前端 72 項。各次執行結果與版本見[完成狀況分析](docs/挑戰4/完成狀況分析.md)。
 
-這些 skills 歡迎直接取用，或依你的專案調整。如果有使用上的問題或改進建議，歡迎開 issue 與我討論。
+## 第三題｜改進 testplan
+
+對手剛好離線滿 30 秒時，系統可能拒絕落子，卻漏存逾時勝方。若測試先同步再檢查，這次同步就可能把結果補上。我改寫 [testplan](.agents/skills/testplan/)，讓每個候選情境記錄「誰在什麼時候操作、何時檢查，以及由哪個案例負責」。
+
+- [規劃步驟](.agents/skills/testplan/SKILL.md#L20)與[規則](.agents/skills/testplan/rules/測試計劃-格式規範.md#L387)要求選案前釐清結果，合併後逐列反查。
+- [樣板](.agents/skills/testplan/templates/testplan.md#L11)、[範例](.agents/skills/testplan/templates/testplan.example.md#L12)與[查核腳本](.agents/skills/testplan/scripts/check_testplan.py#L445)保留並檢查候選情境的去向。
+- [客製化說明](docs/挑戰4/第三題-客製化說明.md)與[計畫對照](docs/挑戰4/第三題-計畫對照/)記錄實際成效與限制。原稿完整保留 25/42 個舊案，人工補強後才達 42/42。
+
+## 繳交狀態
+
+三題作品已完成。依[六項繳交證據](docs/挑戰4/完成狀況分析.md#六項繳交證據)，尚待完成一分鐘介紹影片，並在課程平台提交作業 repo 與影片連結。
 
 ---
 
