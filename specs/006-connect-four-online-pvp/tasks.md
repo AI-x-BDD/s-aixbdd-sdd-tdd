@@ -1,15 +1,15 @@
 ---
 
-description: "四子棋線上雙人對戰實作任務清單"
+description: "四子棋線上雙人對戰正式計畫任務對照"
 ---
 
 # Tasks: 四子棋線上雙人對戰 (Connect Four Online PvP)
 
-**Input**: 設計文件取自 `/specs/006-connect-four-online-pvp/`（依下方 Reference Loading Contract 按任務載入）
+這是[正式計畫](testplan.md)的逐案任務對照表。所有方框保留空白，代表本表沒有重新執行紅綠循環。請勿整批重做已交付的功能。先查[實測與補強紀錄](../../docs/挑戰4/第三題-計畫對照/改善點.md)，只有缺少的行為才需要新任務。
 
-**Tests**: 依 `testplan.md` 開發。User Story Phase 中，testplan.md 的每個 TDD Slice 與 Acceptance Journey 拆成 `/tdd 紅燈`、`/tdd 綠燈`、`/tdd 重構` 三個任務。NFR 驗證案例、環境設定與文件標成 `[非 TDD]`，並寫出原因。線上模式新增獨立入口與測試檔。現有模式的名稱、落子行為與回應維持原合約。若實作後證實有既有測試依賴的行為變動，先修正規格，再在同一 Phase 排入明確的相依測試更新。Polish 重跑原套件作回歸。所有新測試名稱以案例編號開頭，程式註解採臺灣繁體中文。
-
-**Organization**: User Story Phase 依 testplan.md「開發順序」排列（US1 → US2 → US3）。每個 Phase 內依 testplan.md 的案例順序分組：資料庫 → 後端 → Acceptance Journey → 前端 → NFR 驗證；組標題列出介面編號。每個任務下方以 Must Read／Optional 列出執行時要讀的文件部位。
+- 查原開發紀錄時，搭配[原始任務](tasks-original.md)與[舊計畫](../../docs/挑戰4/第三題-計畫對照/舊計畫-HEAD.md)閱讀。兩版的任務號及案例號各自獨立。
+- 從[逐案索引](../../docs/挑戰4/第三題-計畫對照/正式任務對照.md)查詢新舊對應。以現行規格為準，特別注意 BE-32 等待裁定後回傳原終局收據。
+- 每案先核對既有測試的輸入、觀測時機及斷言。已覆蓋時記錄佐證，保留首次結果。缺口才補測，確認因預期行為缺失而失敗後才修正。每次重構後重跑，驗收旅程按步驟推進。
 
 ## Reference Loading Contract
 
@@ -34,8 +34,8 @@ description: "四子棋線上雙人對戰實作任務清單"
 
 ## Format: `[ID] [P?] [Story] 步驟 Description`
 
-- **[P]**: 任務修改不同檔案且彼此沒有相依關係時，可平行執行。
-- **[Story]**: 標示任務所屬的使用者故事，例如 US1、US2、US3。
+- **[P]**: Can run in parallel (different files, no dependencies)
+- **[Story]**: Which user story this task belongs to (e.g., US1, US2, US3)
 - **步驟**：每個任務恰好一個：
   - `/tdd 紅燈 <案例編號>`：只寫這個案例的測試，執行後確認失敗原因是行為尚不存在。不寫實作，只允許加入沒有行為的空殼。
   - `/tdd 綠燈 <案例編號>`：只寫讓這個案例通過的最少實作，全部測試通過。TDD Slice 在本步驟做意圖驗證；Acceptance Journey 在本步驟逐步推進。
@@ -43,7 +43,7 @@ description: "四子棋線上雙人對戰實作任務清單"
   - `[非 TDD]`：不呼叫 `tdd`。描述最後寫「原因：…」。
 - 同一個案例的紅燈、綠燈、重構任務一定相鄰，依序執行，不標 [P]。
 - 綠燈任務寫出要修改的實作檔。第一次需要共用程式（連線池、錯誤回應格式）的綠燈任務，在描述中寫出要一併建立的共用檔。
-- 在任務說明中列出完整的檔案路徑。
+- Include exact file paths in descriptions
 
 ## Path Conventions
 
@@ -55,930 +55,1014 @@ description: "四子棋線上雙人對戰實作任務清單"
 
 ## Phase 1: Setup (Shared Infrastructure)
 
-**Purpose**: 初始化專案並建立基本結構。
+**Purpose**: 核對既有後端及前端路徑。
 
-- [X] T001 [非 TDD] 在 `connect-four/backend/pom.xml` 配置 Spring JDBC、Flyway MySQL、MySQL Connector/J、Testcontainers MySQL 與 online-tests 整合測試執行設定；保留預設 Maven 測試及 JaCoCo（research §1、§3、§5）。原因：後端建置與測試設定
+- [ ] T001 [非 TDD] 核對 `connect-four/backend/pom.xml`、`connect-four/frontend/package.json` 和線上 profile。原因：沿用基礎建置。
   - **Must Read**
-    - `research.md` → §1、§3、§5 — Why：依既有版本配置線上相依、測試 profile 與覆蓋率
-
-- [X] T002 [非 TDD] 在 `connect-four/compose.online.yml` 定義開發與 E2E 中可分開啟動的 MySQL 8.4，查驗 3308、3309 與兩個資料卷；在 `connect-four/.gitignore` 確認忽略資料與測試輸出（research §3、§5）。原因：資料庫執行環境設定
-  - **Must Read**
-    - `research.md` → §3、§5 — Why：MySQL 版本、專用埠和資料隔離
-
-- [X] T003 [非 TDD] 設定 `connect-four/frontend/vite.config.js` 線上模式的 5193 與 5194 代理，建立 `connect-four/frontend/playwright.online.config.js` 使用 8194 與獨立資料庫；以 `connect-four/frontend/playwright.config.js` 明確排除 `connect-four/frontend/e2e/online/`，保持原有測試入口及命令（research §1、§5）。原因：前端建置與隔離的 E2E 環境設定
-  - **Must Read**
-    - `research.md` → §1、§5 — Why：埠、profile 及雙套瀏覽器設定
-
----
+    - `plan.md` → Source Code — Why：核對現有專案目錄
 
 ## Phase 2: Foundational (Blocking Prerequisites)
 
-**Purpose**: 只放測試與執行環境。連線池、錯誤回應格式等共用程式不在這裡預先寫，由第一個需要它的綠燈任務建立。
+**Purpose**: 核對隔離資料、時鐘與獨立連線。
 
-**⚠️ CRITICAL**: 完成此階段後，才能開始任何使用者故事的實作。
-
-- [X] T004 [非 TDD] 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineTestEnvironment.java` 建立共用試驗環境：真 MySQL、固定測試時鐘、固定先手、個別案例可取得的空白資料及真 HTTP 啟動方式；只提供測試環境（research §5）。原因：測試環境準備
-  - **Must Read**
-    - `testplan.md` → 環境「真 MySQL」、環境「真 HTTP」、環境「時間」、環境「固定先手」 — Why：隔離資料、服務與時鐘
-
-- [X] T005 [非 TDD] 在 `connect-four/backend/pom.xml` 及 `connect-four/frontend/playwright.online.config.js` 檢驗測試進入點。確認 MySQL 可連線，Chromium 可經線上 Vite 讀既有健康探針；建房煙霧驗收在 BE-01 綠燈執行（research §5）。原因：測試環境煙霧驗證
-  - **Must Read**
-    - `testplan.md` → 環境「兩個瀏覽器情境」、環境「真 HTTP」 — Why：核對代理、容器、測試程序及稍後以真實房間驗證的範圍
-
-**Checkpoint**: 測試環境就緒，可以開始第一個紅燈任務
-
----
-
-## Phase 3: User Story 1 - 邀請朋友並完成一局線上對戰 (Priority: P1，開發順序 1) 🎯 MVP
-
-**Goal**: 兩頁開局和完成一局直連四
-
-**Independent Test**: 執行 testplan.md 的 FE-01。
-
-### 資料庫（D1、D2、D3）
-
-- [X] T006 [US1] /tdd 紅燈 DB-01 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomStoreIT.java` 寫「房間座位容量由資料庫保護」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-002、FR-016、US1 驗收情境 2）
-  - **Must Read**
-    - `testplan.md` → DB-01 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-
-- [X] T007 [US1] /tdd 綠燈 DB-01 在 `connect-four/backend/src/main/resources/db/migration/V1__online_rooms.sql`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 建立房間、座位、共用操作收據、初始報到的遷移與公開儲存方法，保護最後一席的競爭寫入，依案例驗證綠燈（FR-002、FR-016、US1 驗收情境 2）
-  - **Must Read**
-    - `testplan.md` → DB-01 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `data/data-model.dbml` → Table online_rooms — Why：依表用途、關聯與索引處理資料
-    - `data/data-model.dbml` → Table online_room_members — Why：依表用途、關聯與索引處理資料
-    - `data/data-model.dbml` → Table online_operation_receipts — Why：依表用途、關聯與索引處理資料
-    - `data/data-model.dbml` → `online_rooms.status` — Why：在遷移或寫入實作欄位驗證及狀態約束
-    - `data/data-model.dbml` → `online_room_members.nickname` — Why：在遷移或寫入實作欄位驗證及狀態約束
-    - `data/data-model.dbml` → `online_room_members.active_seat` — Why：在遷移或寫入實作欄位驗證及狀態約束
-    - `data/data-model.dbml` → `online_room_members.assigned_seat` — Why：在遷移或寫入實作欄位驗證及狀態約束
-    - `data/data-model.dbml` → `online_room_members.left_at` — Why：在遷移或寫入實作欄位驗證及狀態約束
-    - `data/data-model.dbml` → `online_room_members.ready` — Why：在遷移或寫入實作欄位驗證及狀態約束
-    - `data/data-model.dbml` → Table online_room_presence — Why：依表用途、關聯與索引處理資料
-    - `research.md` → §3 — Why：依同房鎖與操作收據交易設計寫入
-
-- [X] T008 [US1] /tdd 重構 DB-01 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomStoreIT.java` 與 `connect-four/backend/src/main/resources/db/migration/V1__online_rooms.sql`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 的本案變更，維持所有測試通過（FR-002、FR-016、US1 驗收情境 2）
-  - **Must Read**
-    - `testplan.md` → DB-01 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-
-- [X] T009 [US1] /tdd 紅燈 DB-02 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomStoreIT.java` 寫「同局手數具有唯一性」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-015、FR-016、US1 驗收情境 5）
+- [ ] T002 [非 TDD] 核對 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineTestEnvironment.java` 的時鐘、先手、真 MySQL 與房間鍵。原因：共用測試環境。
   - **Must Read**
-    - `testplan.md` → DB-02 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → 環境「資料庫」、環境「邊界時間」 — Why：確定隔離條件
+    - `data/data-model.dbml` → `online_rooms.status`、`online_room_members.nickname`、`online_room_members.active_seat`、`online_room_members.assigned_seat`、`online_room_members.left_at`、`online_room_members.ready`、`online_games.result`、`online_games.winner_member_id`、`online_games.ended_at`、`online_moves.turn_number`、`online_moves.column_number`、`online_messages.body` — Why：確認約束與資料前提
 
-- [X] T010 [US1] /tdd 綠燈 DB-02 在 `connect-four/backend/src/main/resources/db/migration/V2__online_games.sql`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 建立棋局、棋步遷移及公開寫入方法，拒絕重複的同局手數，依案例驗證綠燈（FR-015、FR-016、US1 驗收情境 5）
-  - **Must Read**
-    - `testplan.md` → DB-02 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `data/data-model.dbml` → Table online_games — Why：依表用途、關聯與索引處理資料
-    - `data/data-model.dbml` → Table online_moves — Why：依表用途、關聯與索引處理資料
-    - `data/data-model.dbml` → `online_games.result` — Why：在遷移或寫入實作欄位驗證及狀態約束
-    - `data/data-model.dbml` → `online_games.winner_member_id` — Why：在遷移或寫入實作欄位驗證及狀態約束
-    - `data/data-model.dbml` → `online_games.ended_at` — Why：在遷移或寫入實作欄位驗證及狀態約束
-    - `data/data-model.dbml` → `online_moves.turn_number` — Why：在遷移或寫入實作欄位驗證及狀態約束
-    - `data/data-model.dbml` → `online_moves.column_number` — Why：在遷移或寫入實作欄位驗證及狀態約束
-    - `research.md` → §3 — Why：依同房鎖與操作收據交易設計寫入
-
-- [X] T011 [US1] /tdd 重構 DB-02 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomStoreIT.java` 與 `connect-four/backend/src/main/resources/db/migration/V2__online_games.sql`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 的本案變更，維持所有測試通過（FR-015、FR-016、US1 驗收情境 5）
-  - **Must Read**
-    - `testplan.md` → DB-02 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-
-### 後端（B1、B2、B3、B4、B5）
-
-- [X] T012 [US1] /tdd 紅燈 BE-01 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「建立線上房間」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-001、US1 驗收情境 1）
-  - **Must Read**
-    - `testplan.md` → BE-01 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `createOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
-
-- [X] T013 [US1] /tdd 綠燈 BE-01 在 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomErrorHandler.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/resources/application-online.properties` 建立客戶端憑證的房間席位綁定、共享回覆與錯誤映射，成功回覆 201（POST /api/online/rooms `createOnlineRoom`），依案例驗證綠燈（FR-001、US1 驗收情境 1）
-  - **Must Read**
-    - `testplan.md` → BE-01 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `createOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
-    - `data/data-model.dbml` → Table online_rooms — Why：依表用途、關聯與索引處理資料
-    - `data/data-model.dbml` → Table online_room_members — Why：依表用途、關聯與索引處理資料
-    - `data/data-model.dbml` → Table online_operation_receipts — Why：依表用途、關聯與索引處理資料
-    - `research.md` → §3 — Why：依同房鎖與操作收據交易設計寫入
-    - `research.md` → §2 — Why：依身分、REST 回覆或同步次序實作
+**Checkpoint**: 環境與輸入核對完成後才可跑案例。
 
-- [X] T014 [US1] /tdd 重構 BE-01 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomErrorHandler.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/resources/application-online.properties` 的本案變更，維持所有測試通過（FR-001、US1 驗收情境 1）
-  - **Must Read**
-    - `testplan.md` → BE-01 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-
-- [X] T015 [US1] /tdd 紅燈 BE-02 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「用房碼加入朋友的房間」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-001、US1 驗收情境 1）
-  - **Must Read**
-    - `testplan.md` → BE-02 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `joinOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
-
-- [X] T016 [US1] /tdd 綠燈 BE-02 在 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 以房碼查找並加入同一房間，回覆 ROOM_JOINED（POST /api/online/rooms/join `joinOnlineRoom`），依案例驗證綠燈（FR-001、US1 驗收情境 1）
-  - **Must Read**
-    - `testplan.md` → BE-02 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `joinOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
-    - `data/data-model.dbml` → Table online_rooms — Why：依表用途、關聯與索引處理資料
-    - `data/data-model.dbml` → Table online_room_members — Why：依表用途、關聯與索引處理資料
-    - `data/data-model.dbml` → Table online_operation_receipts — Why：依表用途、關聯與索引處理資料
-    - `research.md` → §3 — Why：依同房鎖與操作收據交易設計寫入
+## Phase 3: User Story 1 - 邀請朋友並完成一局線上對戰 (Priority: P1，開發順序 1)
 
-- [X] T017 [US1] /tdd 重構 BE-02 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 的本案變更，維持所有測試通過（FR-001、US1 驗收情境 1）
-  - **Must Read**
-    - `testplan.md` → BE-02 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+**Goal**: 邀請朋友並完成一局線上對戰
 
-- [X] T018 [US1] /tdd 紅燈 BE-03 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「查不到房碼時拒絕加入」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-002、US1 驗收情境 2）
-  - **Must Read**
-    - `testplan.md` → BE-03 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `joinOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
+**Independent Test**: FE-01
 
-- [X] T019 [US1] /tdd 綠燈 BE-03 在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomErrorHandler.java` 回覆 ROOM_NOT_FOUND，不新增房間（POST /api/online/rooms/join `joinOnlineRoom`），依案例驗證綠燈（FR-002、US1 驗收情境 2）
-  - **Must Read**
-    - `testplan.md` → BE-03 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `joinOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
+### 資料庫（D1、D2）
 
-- [X] T020 [US1] /tdd 重構 BE-03 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomErrorHandler.java` 的本案變更，維持所有測試通過（FR-002、US1 驗收情境 2）
+- [ ] T003 [US1] /tdd 紅燈 DB-01 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomStoreIT.java` 核對「房間座位容量由資料庫保護」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → BE-03 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → DB-01 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-002、FR-016 — Why：確認適用需求
 
-- [X] T021 [US1] /tdd 紅燈 BE-04 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「最後一席只有一位訪客能加入」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-002、FR-016、US1 驗收情境 2）
+- [ ] T004 [US1] /tdd 綠燈 DB-01 依「房間座位容量由資料庫保護」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → BE-04 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `joinOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → DB-01 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-002、FR-016 — Why：確認適用需求
 
-- [X] T022 [US1] /tdd 綠燈 BE-04 在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 依房間鎖序列化最後空席競爭，敗方回覆 ROOM_FULL（POST /api/online/rooms/join `joinOnlineRoom`），依案例驗證綠燈（FR-002、FR-016、US1 驗收情境 2）
+- [ ] T005 [US1] /tdd 重構 DB-01 整理 `connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 與對應測試，重跑「房間座位容量由資料庫保護」及相關回歸。
   - **Must Read**
-    - `testplan.md` → BE-04 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `joinOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
-    - `data/data-model.dbml` → Table online_rooms — Why：依表用途、關聯與索引處理資料
-    - `data/data-model.dbml` → Table online_room_members — Why：依表用途、關聯與索引處理資料
-    - `data/data-model.dbml` → Table online_operation_receipts — Why：依表用途、關聯與索引處理資料
-    - `research.md` → §3 — Why：依同房鎖與操作收據交易設計寫入
+    - `testplan.md` → DB-01 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-002、FR-016 — Why：確認適用需求
 
-- [X] T023 [US1] /tdd 重構 BE-04 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 的本案變更，維持所有測試通過（FR-002、FR-016、US1 驗收情境 2）
+- [ ] T006 [US1] /tdd 紅燈 DB-02 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomStoreIT.java` 核對「同局手數具有唯一性」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → BE-04 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → DB-02 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-015、FR-016 — Why：確認適用需求
 
-- [X] T024 [US1] /tdd 紅燈 BE-05 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「單方準備保持等待」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-003、US1 驗收情境 3）
+- [ ] T007 [US1] /tdd 綠燈 DB-02 依「同局手數具有唯一性」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → BE-05 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `readyOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → DB-02 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-015、FR-016 — Why：確認適用需求
 
-- [X] T025 [US1] /tdd 綠燈 BE-05 在 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 更新本席準備，另一席未就緒時維持 waiting（POST /api/online/rooms/{roomId}/ready `readyOnlineRoom`），依案例驗證綠燈（FR-003、US1 驗收情境 3）
+- [ ] T008 [US1] /tdd 重構 DB-02 整理 `connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 與對應測試，重跑「同局手數具有唯一性」及相關回歸。
   - **Must Read**
-    - `testplan.md` → BE-05 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `readyOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
-    - `data/data-model.dbml` → Table online_rooms — Why：依表用途、關聯與索引處理資料
-    - `data/data-model.dbml` → Table online_room_members — Why：依表用途、關聯與索引處理資料
-    - `data/data-model.dbml` → Table online_operation_receipts — Why：依表用途、關聯與索引處理資料
-    - `research.md` → §3 — Why：依同房鎖與操作收據交易設計寫入
+    - `testplan.md` → DB-02 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-015、FR-016 — Why：確認適用需求
 
-- [X] T026 [US1] /tdd 重構 BE-05 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 的本案變更，維持所有測試通過（FR-003、US1 驗收情境 3）
-  - **Must Read**
-    - `testplan.md` → BE-05 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+### 後端（B1、B2、B3、B4、B5、D1、D2）
 
-- [X] T027 [US1] /tdd 紅燈 BE-06 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「雙方準備後只開一局」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-003、FR-016、US1 驗收情境 3）
+- [ ] T009 [US1] /tdd 紅燈 BE-01 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 核對「防止建房未分配房碼或第一席」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → BE-06 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `readyOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → BE-01 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-001、FR-016 — Why：確認適用需求
 
-- [X] T028 [US1] /tdd 綠燈 BE-06 在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 兩席皆準備後確定單局、隨機先手及相同開局結果（POST /api/online/rooms/{roomId}/ready `readyOnlineRoom`），依案例驗證綠燈（FR-003、FR-016、US1 驗收情境 3）
+- [ ] T010 [US1] /tdd 綠燈 BE-01 依「防止建房未分配房碼或第一席」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → BE-06 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `readyOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
-    - `data/data-model.dbml` → Table online_games — Why：依表用途、關聯與索引處理資料
-    - `data/data-model.dbml` → Table online_moves — Why：依表用途、關聯與索引處理資料
-    - `research.md` → §3 — Why：依同房鎖與操作收據交易設計寫入
+    - `testplan.md` → BE-01 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-001、FR-016 — Why：確認適用需求
 
-- [X] T029 [US1] /tdd 重構 BE-06 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 的本案變更，維持所有測試通過（FR-003、FR-016、US1 驗收情境 3）
+- [ ] T011 [US1] /tdd 重構 BE-01 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「防止建房未分配房碼或第一席」及相關回歸。
   - **Must Read**
-    - `testplan.md` → BE-06 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → BE-01 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-001、FR-016 — Why：確認適用需求
 
-- [X] T030 [US1] /tdd 紅燈 BE-07 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「房外身分不能取得房間」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-016、US1 驗收情境 1）
+- [ ] T012 [US1] /tdd 紅燈 BE-02 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 核對「防止合法訪客未取得第二席」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → BE-07 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `syncOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → BE-02 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-001、FR-002、FR-016 — Why：確認適用需求
 
-- [X] T031 [US1] /tdd 綠燈 BE-07 在 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomErrorHandler.java` 依 Bearer 座位查驗權限，房外回覆 ROOM_NOT_FOUND（POST /api/online/rooms/{roomId}/sync `syncOnlineRoom`），依案例驗證綠燈（FR-016、US1 驗收情境 1）
+- [ ] T013 [US1] /tdd 綠燈 BE-02 依「防止合法訪客未取得第二席」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → BE-07 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `syncOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
-    - `research.md` → §2 — Why：依身分、REST 回覆或同步次序實作
+    - `testplan.md` → BE-02 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-001、FR-002、FR-016 — Why：確認適用需求
 
-- [X] T032 [US1] /tdd 重構 BE-07 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomErrorHandler.java` 的本案變更，維持所有測試通過（FR-016、US1 驗收情境 1）
+- [ ] T014 [US1] /tdd 重構 BE-02 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「防止合法訪客未取得第二席」及相關回歸。
   - **Must Read**
-    - `testplan.md` → BE-07 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → BE-02 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-001、FR-002、FR-016 — Why：確認適用需求
 
-- [X] T033 [US1] /tdd 紅燈 BE-08 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「首手落到第 4 欄最低格」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-004、FR-005、US1 驗收情境 4）
+- [ ] T015 [US1] /tdd 紅燈 BE-03 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 核對「防止兩名訪客取得同一末席」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → BE-08 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `playOnlineMove` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → BE-03 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-002、FR-016 — Why：確認適用需求
 
-- [X] T034 [US1] /tdd 綠燈 BE-08 在 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 檢查棋局識別值與預期手數，透過 Game 寫入棋步與回傳盤面（POST /api/online/rooms/{roomId}/moves `playOnlineMove`），依案例驗證綠燈（FR-004、FR-005、US1 驗收情境 4）
+- [ ] T016 [US1] /tdd 綠燈 BE-03 依「防止兩名訪客取得同一末席」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → BE-08 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `playOnlineMove` — Why：採用該操作的請求、結果與拒絕語意
-    - `data/data-model.dbml` → Table online_games — Why：依表用途、關聯與索引處理資料
-    - `data/data-model.dbml` → Table online_moves — Why：依表用途、關聯與索引處理資料
-    - `research.md` → §3 — Why：依同房鎖與操作收據交易設計寫入
+    - `testplan.md` → BE-03 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-002、FR-016 — Why：確認適用需求
 
-- [X] T035 [US1] /tdd 重構 BE-08 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 的本案變更，維持所有測試通過（FR-004、FR-005、US1 驗收情境 4）
+- [ ] T017 [US1] /tdd 重構 BE-03 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「防止兩名訪客取得同一末席」及相關回歸。
   - **Must Read**
-    - `testplan.md` → BE-08 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → BE-03 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-002、FR-016 — Why：確認適用需求
 
-- [X] T036 [US1] /tdd 紅燈 BE-09 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「非回合玩家被拒絕」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-005、FR-016、US1 驗收情境 5）
+- [ ] T018 [US1] /tdd 紅燈 BE-04 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 核對「防止不存在的房碼建立房間」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → BE-09 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `playOnlineMove` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → BE-04 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-002 — Why：確認適用需求
 
-- [X] T037 [US1] /tdd 綠燈 BE-09 在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomErrorHandler.java` 阻止非當前席位提交，回覆 WRONG_TURN（POST /api/online/rooms/{roomId}/moves `playOnlineMove`），依案例驗證綠燈（FR-005、FR-016、US1 驗收情境 5）
+- [ ] T019 [US1] /tdd 綠燈 BE-04 依「防止不存在的房碼建立房間」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → BE-09 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `playOnlineMove` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → BE-04 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-002 — Why：確認適用需求
 
-- [X] T038 [US1] /tdd 重構 BE-09 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomErrorHandler.java` 的本案變更，維持所有測試通過（FR-005、FR-016、US1 驗收情境 5）
+- [ ] T020 [US1] /tdd 重構 BE-04 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「防止不存在的房碼建立房間」及相關回歸。
   - **Must Read**
-    - `testplan.md` → BE-09 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → BE-04 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-002 — Why：確認適用需求
 
-- [X] T039 [US1] /tdd 紅燈 BE-10 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「滿欄維持原回合」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-005、US1 驗收情境 5）
+- [ ] T021 [US1] /tdd 紅燈 BE-05 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomV7IT.java` 核對「建房暱稱的長度與內容限制」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → BE-10 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `playOnlineMove` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → BE-05 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-001 — Why：確認適用需求
 
-- [X] T040 [US1] /tdd 綠燈 BE-10 在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomErrorHandler.java` 轉譯現有的滿欄判定為 COLUMN_FULL（POST /api/online/rooms/{roomId}/moves `playOnlineMove`），依案例驗證綠燈（FR-005、US1 驗收情境 5）
+- [ ] T022 [US1] /tdd 綠燈 BE-05 依「建房暱稱的長度與內容限制」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → BE-10 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `playOnlineMove` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → BE-05 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-001 — Why：確認適用需求
 
-- [X] T041 [US1] /tdd 重構 BE-10 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomErrorHandler.java` 的本案變更，維持所有測試通過（FR-005、US1 驗收情境 5）
+- [ ] T023 [US1] /tdd 重構 BE-05 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「建房暱稱的長度與內容限制」及相關回歸。
   - **Must Read**
-    - `testplan.md` → BE-10 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → BE-05 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-001 — Why：確認適用需求
 
-- [X] T042 [US1] /tdd 紅燈 BE-11 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「越界欄位遭拒」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-005、US1 驗收情境 5）
+- [ ] T024 [US1] /tdd 紅燈 BE-06 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomV7IT.java` 核對「入房碼格式限制」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → BE-11 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `playOnlineMove` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → BE-06 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-002 — Why：確認適用需求
 
-- [X] T043 [US1] /tdd 綠燈 BE-11 在 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomErrorHandler.java` 回覆 INVALID_COLUMN，不寫入落子（POST /api/online/rooms/{roomId}/moves `playOnlineMove`），依案例驗證綠燈（FR-005、US1 驗收情境 5）
+- [ ] T025 [US1] /tdd 綠燈 BE-06 依「入房碼格式限制」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → BE-11 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `playOnlineMove` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → BE-06 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-002 — Why：確認適用需求
 
-- [X] T044 [US1] /tdd 重構 BE-11 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomErrorHandler.java` 的本案變更，維持所有測試通過（FR-005、US1 驗收情境 5）
+- [ ] T026 [US1] /tdd 重構 BE-06 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「入房碼格式限制」及相關回歸。
   - **Must Read**
-    - `testplan.md` → BE-11 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → BE-06 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-002 — Why：確認適用需求
 
-- [X] T045 [US1] /tdd 紅燈 BE-12 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「同手競爭只增加一顆」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-005、FR-016、SC-003、US1 驗收情境 5）
+- [ ] T027 [US1] /tdd 紅燈 BE-07 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomV7IT.java` 核對「防止準備操作提前或重複開局」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → BE-12 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `playOnlineMove` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → BE-07 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-003、FR-016 — Why：確認適用需求
 
-- [X] T046 [US1] /tdd 綠燈 BE-12 在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 在房間交易中比對預期手數，保證只有一筆 MOVE_ACCEPTED（POST /api/online/rooms/{roomId}/moves `playOnlineMove`），依案例驗證綠燈（FR-005、FR-016、SC-003、US1 驗收情境 5）
+- [ ] T028 [US1] /tdd 綠燈 BE-07 依「防止準備操作提前或重複開局」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → BE-12 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `playOnlineMove` — Why：採用該操作的請求、結果與拒絕語意
-    - `data/data-model.dbml` → Table online_games — Why：依表用途、關聯與索引處理資料
-    - `data/data-model.dbml` → Table online_moves — Why：依表用途、關聯與索引處理資料
-    - `research.md` → §3 — Why：依同房鎖與操作收據交易設計寫入
+    - `testplan.md` → BE-07 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-003、FR-016 — Why：確認適用需求
 
-- [X] T047 [US1] /tdd 重構 BE-12 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 的本案變更，維持所有測試通過（FR-005、FR-016、SC-003、US1 驗收情境 5）
+- [ ] T029 [US1] /tdd 重構 BE-07 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「防止準備操作提前或重複開局」及相關回歸。
   - **Must Read**
-    - `testplan.md` → BE-12 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → BE-07 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-003、FR-016 — Why：確認適用需求
 
-- [X] T048 [US1] /tdd 紅燈 BE-13 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「已提交落子可重送」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-015、FR-016、US1 驗收情境 5）
+- [ ] T030 [US1] /tdd 紅燈 BE-08 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomV7IT.java` 核對「防止同步回傳錯誤座位或可見狀態」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → BE-13 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `playOnlineMove` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → BE-08 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-004、FR-011、FR-016 — Why：確認適用需求
 
-- [X] T049 [US1] /tdd 綠燈 BE-13 在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 用 operationId 讀取原落子收據，原樣回覆結果（POST /api/online/rooms/{roomId}/moves `playOnlineMove`），依案例驗證綠燈（FR-015、FR-016、US1 驗收情境 5）
+- [ ] T031 [US1] /tdd 綠燈 BE-08 依「防止同步回傳錯誤座位或可見狀態」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → BE-13 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `playOnlineMove` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → BE-08 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-004、FR-011、FR-016 — Why：確認適用需求
 
-- [X] T050 [US1] /tdd 重構 BE-13 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 的本案變更，維持所有測試通過（FR-015、FR-016、US1 驗收情境 5）
+- [ ] T032 [US1] /tdd 重構 BE-08 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「防止同步回傳錯誤座位或可見狀態」及相關回歸。
   - **Must Read**
-    - `testplan.md` → BE-13 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → BE-08 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-004、FR-011、FR-016 — Why：確認適用需求
 
-- [X] T051 [US1] /tdd 紅燈 BE-14 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「線上連四結算一致」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-006、US1 驗收情境 6）
+- [ ] T033 [US1] /tdd 紅燈 BE-09 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 核對「防止合法落子違反重力或換手」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → BE-14 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `playOnlineMove` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → BE-09 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-004、FR-005 — Why：確認適用需求
 
-- [X] T052 [US1] /tdd 綠燈 BE-14 在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 以 Game 結算並同步 connect_four 結果（POST /api/online/rooms/{roomId}/moves `playOnlineMove`），依案例驗證綠燈（FR-006、US1 驗收情境 6）
+- [ ] T034 [US1] /tdd 綠燈 BE-09 依「防止合法落子違反重力或換手」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → BE-14 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `playOnlineMove` — Why：採用該操作的請求、結果與拒絕語意
-    - `data/data-model.dbml` → Table online_games — Why：依表用途、關聯與索引處理資料
-    - `data/data-model.dbml` → Table online_moves — Why：依表用途、關聯與索引處理資料
-    - `research.md` → §3 — Why：依同房鎖與操作收據交易設計寫入
+    - `testplan.md` → BE-09 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-004、FR-005 — Why：確認適用需求
 
-- [X] T053 [US1] /tdd 重構 BE-14 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 的本案變更，維持所有測試通過（FR-006、US1 驗收情境 6）
+- [ ] T035 [US1] /tdd 重構 BE-09 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「防止合法落子違反重力或換手」及相關回歸。
   - **Must Read**
-    - `testplan.md` → BE-14 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → BE-09 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-004、FR-005 — Why：確認適用需求
 
-- [X] T054 [US1] /tdd 紅燈 BE-15 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「未連四的最後一格結束為和局」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-006、US1 驗收情境 6）
+- [ ] T036 [US1] /tdd 紅燈 BE-10 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 核對「防止不合法落子改動原局」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → BE-15 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `playOnlineMove` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → BE-10 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-005 — Why：確認適用需求
 
-- [X] T055 [US1] /tdd 綠燈 BE-15 在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 以 Game 結算 draw 並同步終局（POST /api/online/rooms/{roomId}/moves `playOnlineMove`），依案例驗證綠燈（FR-006、US1 驗收情境 6）
+- [ ] T037 [US1] /tdd 綠燈 BE-10 依「防止不合法落子改動原局」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → BE-15 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `playOnlineMove` — Why：採用該操作的請求、結果與拒絕語意
-    - `data/data-model.dbml` → Table online_games — Why：依表用途、關聯與索引處理資料
-    - `data/data-model.dbml` → Table online_moves — Why：依表用途、關聯與索引處理資料
-    - `research.md` → §3 — Why：依同房鎖與操作收據交易設計寫入
+    - `testplan.md` → BE-10 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-005 — Why：確認適用需求
 
-- [X] T056 [US1] /tdd 重構 BE-15 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 的本案變更，維持所有測試通過（FR-006、US1 驗收情境 6）
+- [ ] T038 [US1] /tdd 重構 BE-10 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「防止不合法落子改動原局」及相關回歸。
   - **Must Read**
-    - `testplan.md` → BE-15 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → BE-10 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-005 — Why：確認適用需求
 
-- [X] T057 [US1] /tdd 紅燈 BE-16 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「最後一手連四先判勝」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-006、US1 驗收情境 6）
+- [ ] T039 [US1] /tdd 紅燈 BE-11 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 核對「防止競爭的同一手生效兩次」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → BE-16 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `playOnlineMove` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → BE-11 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-005、FR-016、SC-003 — Why：確認適用需求
 
-- [X] T058 [US1] /tdd 綠燈 BE-16 在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 讓最後一格的連四優先於和局（POST /api/online/rooms/{roomId}/moves `playOnlineMove`），依案例驗證綠燈（FR-006、US1 驗收情境 6）
+- [ ] T040 [US1] /tdd 綠燈 BE-11 依「防止競爭的同一手生效兩次」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → BE-16 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `playOnlineMove` — Why：採用該操作的請求、結果與拒絕語意
-    - `data/data-model.dbml` → Table online_games — Why：依表用途、關聯與索引處理資料
-    - `data/data-model.dbml` → Table online_moves — Why：依表用途、關聯與索引處理資料
-    - `research.md` → §3 — Why：依同房鎖與操作收據交易設計寫入
+    - `testplan.md` → BE-11 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-005、FR-016、SC-003 — Why：確認適用需求
 
-- [X] T059 [US1] /tdd 重構 BE-16 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 的本案變更，維持所有測試通過（FR-006、US1 驗收情境 6）
+- [ ] T041 [US1] /tdd 重構 BE-11 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「防止競爭的同一手生效兩次」及相關回歸。
   - **Must Read**
-    - `testplan.md` → BE-16 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → BE-11 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-005、FR-016、SC-003 — Why：確認適用需求
 
-- [X] T060 [US1] /tdd 紅燈 BE-17 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「終局後拒絕落子」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-005、FR-006、US1 驗收情境 6）
+- [ ] T042 [US1] /tdd 紅燈 BE-12 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 核對「防止重送已確認落子新增棋子」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → BE-17 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `playOnlineMove` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → BE-12 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-005、FR-015、FR-016 — Why：確認適用需求
 
-- [X] T061 [US1] /tdd 綠燈 BE-17 在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomErrorHandler.java` 終局拒絕落子並回覆 GAME_UNAVAILABLE（POST /api/online/rooms/{roomId}/moves `playOnlineMove`），依案例驗證綠燈（FR-005、FR-006、US1 驗收情境 6）
+- [ ] T043 [US1] /tdd 綠燈 BE-12 依「防止重送已確認落子新增棋子」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → BE-17 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `playOnlineMove` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → BE-12 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-005、FR-015、FR-016 — Why：確認適用需求
 
-- [X] T062 [US1] /tdd 重構 BE-17 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomErrorHandler.java` 的本案變更，維持所有測試通過（FR-005、FR-006、US1 驗收情境 6）
+- [ ] T044 [US1] /tdd 重構 BE-12 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「防止重送已確認落子新增棋子」及相關回歸。
   - **Must Read**
-    - `testplan.md` → BE-17 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → BE-12 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-005、FR-015、FR-016 — Why：確認適用需求
 
-- [X] T063 [US1] /tdd 紅燈 BE-18 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「重送建房維持原房碼」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-001、FR-016、US1 驗收情境 1）
+- [ ] T045 [US1] /tdd 紅燈 BE-13 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomV7IT.java` 核對「防止合法末手結算為錯誤結果」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → BE-18 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `createOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → BE-13 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-005、FR-006、FR-015 — Why：確認適用需求
 
-- [X] T064 [US1] /tdd 綠燈 BE-18 在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 在建立房間前檢索重送收據，回覆原房與席位（POST /api/online/rooms `createOnlineRoom`），依案例驗證綠燈（FR-001、FR-016、US1 驗收情境 1）
+- [ ] T046 [US1] /tdd 綠燈 BE-13 依「防止合法末手結算為錯誤結果」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → BE-18 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `createOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
-    - `data/data-model.dbml` → Table online_rooms — Why：依表用途、關聯與索引處理資料
-    - `data/data-model.dbml` → Table online_room_members — Why：依表用途、關聯與索引處理資料
-    - `data/data-model.dbml` → Table online_operation_receipts — Why：依表用途、關聯與索引處理資料
-    - `research.md` → §3 — Why：依同房鎖與操作收據交易設計寫入
+    - `testplan.md` → BE-13 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-005、FR-006、FR-015 — Why：確認適用需求
 
-- [X] T065 [US1] /tdd 重構 BE-18 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 的本案變更，維持所有測試通過（FR-001、FR-016、US1 驗收情境 1）
+- [ ] T047 [US1] /tdd 重構 BE-13 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「防止合法末手結算為錯誤結果」及相關回歸。
   - **Must Read**
-    - `testplan.md` → BE-18 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → BE-13 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-005、FR-006、FR-015 — Why：確認適用需求
 
-- [X] T066 [US1] /tdd 紅燈 BE-19 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「相同操作識別值不得更改落子內容」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-005、FR-016、US1 驗收情境 5）
+- [ ] T048 [US1] /tdd 紅燈 BE-14 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 核對「防止終局後再接受落子」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → BE-19 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `playOnlineMove` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → BE-14 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-005、FR-006 — Why：確認適用需求
 
-- [X] T067 [US1] /tdd 綠燈 BE-19 在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomErrorHandler.java` 同憑證與 operationId 搭配不同輸入時回覆 OPERATION_MISMATCH（POST /api/online/rooms/{roomId}/moves `playOnlineMove`），依案例驗證綠燈（FR-005、FR-016、US1 驗收情境 5）
+- [ ] T049 [US1] /tdd 綠燈 BE-14 依「防止終局後再接受落子」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → BE-19 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `playOnlineMove` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → BE-14 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-005、FR-006 — Why：確認適用需求
 
-- [X] T068 [US1] /tdd 重構 BE-19 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomErrorHandler.java` 的本案變更，維持所有測試通過（FR-005、FR-016、US1 驗收情境 5）
+- [ ] T050 [US1] /tdd 重構 BE-14 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「防止終局後再接受落子」及相關回歸。
   - **Must Read**
-    - `testplan.md` → BE-19 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → BE-14 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-005、FR-006 — Why：確認適用需求
 
 ### Acceptance Journey（F1、F2、F3）
 
-- [X] T069 [US1] /tdd 紅燈 FE-01 在 `connect-four/frontend/e2e/online/online-game.spec.js` 寫「兩頁從開房完成直連四」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-001、FR-003、FR-004、FR-006、SC-001、US1 驗收情境 1、3、4、6）
+- [ ] T051 [US1] /tdd 紅燈 FE-01 在 `connect-four/frontend/e2e/online/online-game.spec.js` 核對「雙頁無法用房碼完成同一場直連四」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → FE-01 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `ui/plan.md` → §3.3、§4、§5 — Why：使用操作名稱、狀態和回饋文字
+    - `testplan.md` → FE-01 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-001、FR-003、FR-004、FR-005、FR-006、NFR-001、SC-001、SC-002 — Why：確認適用需求
 
-- [X] T070 [US1] /tdd 綠燈 FE-01 在 `connect-four/frontend/src/App.vue`、`connect-four/frontend/src/components/OnlineRoom.vue`、`connect-four/frontend/src/onlineGameApi.js` 新增「線上雙人」，依次接上「建立房間」「加入房間」「準備」、第一手同步與直連四結算。共用棋盤元件。暫只接正常順序的同步回覆，見 Notes 待確認 1，依案例驗證綠燈（FR-001、FR-003、FR-004、FR-006、SC-001、US1 驗收情境 1、3、4、6）
+- [ ] T052 [US1] /tdd 綠燈 FE-01 依「雙頁無法用房碼完成同一場直連四」的預期輸出，在 `connect-four/frontend/src/components/OnlineRoom.vue` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → FE-01 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `ui/plan.md` → §3.3、§4、§5 — Why：使用操作名稱、狀態和回饋文字
-    - `research.md` → §2 — Why：依身分、REST 回覆或同步次序實作
-    - `plan.md` → Source Code — Why：確認線上 UI 與共用棋盤、既有模式的邊界
+    - `testplan.md` → FE-01 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-001、FR-003、FR-004、FR-005、FR-006、NFR-001、SC-001、SC-002 — Why：確認適用需求
 
-- [X] T071 [US1] /tdd 重構 FE-01 整理 `connect-four/frontend/e2e/online/online-game.spec.js` 與 `connect-four/frontend/src/App.vue`、`connect-four/frontend/src/components/OnlineRoom.vue`、`connect-four/frontend/src/onlineGameApi.js` 的本案變更，維持所有測試通過（FR-001、FR-003、FR-004、FR-006、SC-001、US1 驗收情境 1、3、4、6）
+- [ ] T053 [US1] /tdd 重構 FE-01 整理 `connect-four/frontend/src/components/OnlineRoom.vue` 與對應測試，重跑「雙頁無法用房碼完成同一場直連四」及相關回歸。
   - **Must Read**
-    - `testplan.md` → FE-01 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → FE-01 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-001、FR-003、FR-004、FR-005、FR-006、NFR-001、SC-001、SC-002 — Why：確認適用需求
 
-### 前端（F3）
+### 前端（F1、F2、F3）
 
-- [X] T072 [US1] /tdd 紅燈 FE-02 在 `connect-four/frontend/test/onlineRoomSnapshot.test.js` 寫「舊快照晚到不回退」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-004、US1 驗收情境 5）
+- [ ] T054 [US1] /tdd 紅燈 FE-02 在 `connect-four/frontend/e2e/online/lobby.spec.js` 核對「入房表單隱去失效與房滿原因」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → FE-02 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `ui/plan.md` → §3.3、§4、§5 — Why：使用操作名稱、狀態和回饋文字
+    - `testplan.md` → FE-02 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-002 — Why：確認適用需求
 
-- [X] T073 [US1] /tdd 綠燈 FE-02 在 `connect-four/frontend/src/onlineRoomSnapshot.js`、`connect-four/frontend/src/components/OnlineRoom.vue` 抽出並套用快照版本比較，拒絕「舊畫面晚到」，依案例驗證綠燈（FR-004、US1 驗收情境 5）
+- [ ] T055 [US1] /tdd 綠燈 FE-02 依「入房表單隱去失效與房滿原因」的預期輸出，在 `connect-four/frontend/src/components/OnlineRoom.vue` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → FE-02 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `ui/plan.md` → §3.3、§4、§5 — Why：使用操作名稱、狀態和回饋文字
-    - `research.md` → §2 — Why：依身分、REST 回覆或同步次序實作
+    - `testplan.md` → FE-02 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-002 — Why：確認適用需求
 
-- [X] T074 [US1] /tdd 重構 FE-02 整理 `connect-four/frontend/test/onlineRoomSnapshot.test.js` 與 `connect-four/frontend/src/onlineRoomSnapshot.js`、`connect-four/frontend/src/components/OnlineRoom.vue` 的本案變更，維持所有測試通過（FR-004、US1 驗收情境 5）
+- [ ] T056 [US1] /tdd 重構 FE-02 整理 `connect-four/frontend/src/components/OnlineRoom.vue` 與對應測試，重跑「入房表單隱去失效與房滿原因」及相關回歸。
   - **Must Read**
-    - `testplan.md` → FE-02 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → FE-02 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-002 — Why：確認適用需求
+
+- [ ] T057 [US1] /tdd 紅燈 FE-03 在 `connect-four/frontend/e2e/online/online-game.spec.js` 核對「舊回覆逆轉已確認盤面」，補測缺口並保留首跑結果。
+  - **Must Read**
+    - `testplan.md` → FE-03 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-004、FR-005 — Why：確認適用需求
+
+- [ ] T058 [US1] /tdd 綠燈 FE-03 依「舊回覆逆轉已確認盤面」的預期輸出，在 `connect-four/frontend/src/onlineRoomSnapshot.js` 做最小修正，驗證斷言能抓錯。
+  - **Must Read**
+    - `testplan.md` → FE-03 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-004、FR-005 — Why：確認適用需求
+
+- [ ] T059 [US1] /tdd 重構 FE-03 整理 `connect-four/frontend/src/onlineRoomSnapshot.js` 與對應測試，重跑「舊回覆逆轉已確認盤面」及相關回歸。
+  - **Must Read**
+    - `testplan.md` → FE-03 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-004、FR-005 — Why：確認適用需求
 
 ### NFR 驗證（F3）
 
-- [X] T075 [US1] [非 TDD] NF-01 在 `connect-four/frontend/e2e/online/online-game.spec.js` 用兩個頁面量測 10 次落子至對手更新，保存每筆耗時及是否全數達門檻（NFR-001、SC-002、US1 驗收情境 4）。原因：雙頁延遲量測
+- [ ] T060 [US1] [非 TDD] NF-01 在 `connect-four/frontend/e2e/online/online-game.spec.js` 量測十手雙頁同步，逐筆確認不超過 2 秒。原因：屬效能驗收。
   - **Must Read**
-    - `testplan.md` → NF-01 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `ui/plan.md` → §4 — Why：確認實際盤面和回合出現的時點
+    - `testplan.md` → NF-01 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → NFR-001、SC-002 — Why：確認適用需求
 
-**Checkpoint**: 同房配對、回合同步、勝負、版本及競態檢查通過。
-
----
+**Checkpoint**: 逐案核對行為與證據，分開記錄已驗證與未執行範圍。
 
 ## Phase 4: User Story 2 - 離開、斷線或重新整理時取得一致結果 (Priority: P1，開發順序 2)
 
-**Goal**: 重連恢復、認輸與逾時
+**Goal**: 離開、斷線或重新整理時取得一致結果
 
-**Independent Test**: 執行 testplan.md 的 FE-03。
+**Independent Test**: FE-04
 
 ### 資料庫（D2、D3）
 
-- [X] T076 [US2] /tdd 紅燈 DB-03 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomStoreIT.java` 寫「重啟後保留已提交的落子」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-011、FR-015、SC-004、US2 驗收情境 5）
+- [ ] T061 [US2] /tdd 紅燈 DB-03 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomStoreIT.java` 核對「重啟後保留已提交的落子」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → DB-03 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → DB-03 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-011、FR-015、SC-004 — Why：確認適用需求
 
-- [X] T077 [US2] /tdd 綠燈 DB-03 在 `connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 以同一持久資料來源的公開查詢還原有效席位與棋局，保留重啟後的原報到時間，依案例驗證綠燈（FR-011、FR-015、SC-004、US2 驗收情境 5）
+- [ ] T062 [US2] /tdd 綠燈 DB-03 依「重啟後保留已提交的落子」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → DB-03 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `data/data-model.dbml` → Table online_games — Why：依表用途、關聯與索引處理資料
-    - `data/data-model.dbml` → Table online_moves — Why：依表用途、關聯與索引處理資料
-    - `data/data-model.dbml` → `online_games.result` — Why：在遷移或寫入實作欄位驗證及狀態約束
-    - `data/data-model.dbml` → `online_games.winner_member_id` — Why：在遷移或寫入實作欄位驗證及狀態約束
-    - `data/data-model.dbml` → `online_games.ended_at` — Why：在遷移或寫入實作欄位驗證及狀態約束
-    - `data/data-model.dbml` → `online_moves.turn_number` — Why：在遷移或寫入實作欄位驗證及狀態約束
-    - `data/data-model.dbml` → `online_moves.column_number` — Why：在遷移或寫入實作欄位驗證及狀態約束
-    - `data/data-model.dbml` → Table online_room_presence — Why：依表用途、關聯與索引處理資料
-    - `research.md` → §3 — Why：依同房鎖與操作收據交易設計寫入
+    - `testplan.md` → DB-03 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-011、FR-015、SC-004 — Why：確認適用需求
 
-- [X] T078 [US2] /tdd 重構 DB-03 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomStoreIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 的本案變更，維持所有測試通過（FR-011、FR-015、SC-004、US2 驗收情境 5）
+- [ ] T063 [US2] /tdd 重構 DB-03 整理 `connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 與對應測試，重跑「重啟後保留已提交的落子」及相關回歸。
   - **Must Read**
-    - `testplan.md` → DB-03 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → DB-03 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-011、FR-015、SC-004 — Why：確認適用需求
 
-### 後端（B2、B3、B5、B6、D2）
+### 後端（B2、B3、B4、B5、B6、D1、D2、D3）
 
-- [X] T079 [US2] /tdd 紅燈 BE-20 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「開局前離開釋出座位」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-007、US2 驗收情境 1）
+- [ ] T064 [US2] /tdd 紅燈 DO-01 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomTest.java` 核對「線上房間用可控制時鐘判定暫離」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → BE-20 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `leaveOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → DO-01 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-009 — Why：確認適用需求
 
-- [X] T080 [US2] /tdd 綠燈 BE-20 在 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 經 leaveOnlineRoom 釋出開局前的席位，清除準備狀態（POST /api/online/rooms/{roomId}/leave `leaveOnlineRoom`），依案例驗證綠燈（FR-007、US2 驗收情境 1）
+- [ ] T065 [US2] /tdd 綠燈 DO-01 依「線上房間用可控制時鐘判定暫離」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → BE-20 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `leaveOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
-    - `data/data-model.dbml` → Table online_rooms — Why：依表用途、關聯與索引處理資料
-    - `data/data-model.dbml` → Table online_room_members — Why：依表用途、關聯與索引處理資料
-    - `data/data-model.dbml` → Table online_operation_receipts — Why：依表用途、關聯與索引處理資料
-    - `research.md` → §3 — Why：依同房鎖與操作收據交易設計寫入
+    - `testplan.md` → DO-01 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-009 — Why：確認適用需求
 
-- [X] T081 [US2] /tdd 重構 BE-20 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 的本案變更，維持所有測試通過（FR-007、US2 驗收情境 1）
+- [ ] T066 [US2] /tdd 重構 DO-01 整理 `connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 與對應測試，重跑「線上房間用可控制時鐘判定暫離」及相關回歸。
   - **Must Read**
-    - `testplan.md` → BE-20 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → DO-01 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-009 — Why：確認適用需求
 
-- [X] T082 [US2] /tdd 紅燈 BE-21 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「對戰中離開判認輸」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-008、FR-016、US2 驗收情境 2）
+- [ ] T067 [US2] /tdd 紅燈 DO-02 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomTest.java` 核對「線上房間用可控制時鐘裁定雙方逾時」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → BE-21 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `leaveOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → DO-02 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-010 — Why：確認適用需求
 
-- [X] T083 [US2] /tdd 綠燈 BE-21 在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 寫入 resignation 終局並停止接受後續落子（POST /api/online/rooms/{roomId}/leave `leaveOnlineRoom`），依案例驗證綠燈（FR-008、FR-016、US2 驗收情境 2）
+- [ ] T068 [US2] /tdd 綠燈 DO-02 依「線上房間用可控制時鐘裁定雙方逾時」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → BE-21 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `leaveOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
-    - `data/data-model.dbml` → Table online_games — Why：依表用途、關聯與索引處理資料
-    - `data/data-model.dbml` → Table online_moves — Why：依表用途、關聯與索引處理資料
-    - `research.md` → §3 — Why：依同房鎖與操作收據交易設計寫入
+    - `testplan.md` → DO-02 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-010 — Why：確認適用需求
 
-- [X] T084 [US2] /tdd 重構 BE-21 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 的本案變更，維持所有測試通過（FR-008、FR-016、US2 驗收情境 2）
+- [ ] T069 [US2] /tdd 重構 DO-02 整理 `connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 與對應測試，重跑「線上房間用可控制時鐘裁定雙方逾時」及相關回歸。
   - **Must Read**
-    - `testplan.md` → BE-21 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → DO-02 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-010 — Why：確認適用需求
 
-- [X] T085 [US2] /tdd 紅燈 DO-01 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomTest.java` 寫「線上房間用可控制時鐘判定暫離」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-009、US2 驗收情境 3）
+- [ ] T070 [US2] /tdd 紅燈 BE-15 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 核對「開局前離房後座位未釋出」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → DO-01 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `syncOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → BE-15 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-007、FR-016 — Why：確認適用需求
 
-- [X] T086 [US2] /tdd 綠燈 DO-01 在 `connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 以明確時間輸入判定暫離邊界，不直接讀取機器時鐘（POST /api/online/rooms/{roomId}/sync `syncOnlineRoom`），依案例驗證綠燈（FR-009、US2 驗收情境 3）
+- [ ] T071 [US2] /tdd 綠燈 BE-15 依「開局前離房後座位未釋出」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → DO-01 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `syncOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
-    - `research.md` → §4 — Why：依時鐘與交易內的裁定順序處理報到和終局
+    - `testplan.md` → BE-15 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-007、FR-016 — Why：確認適用需求
 
-- [X] T087 [US2] /tdd 重構 DO-01 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomTest.java` 與 `connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 的本案變更，維持所有測試通過（FR-009、US2 驗收情境 3）
+- [ ] T072 [US2] /tdd 重構 BE-15 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「開局前離房後座位未釋出」及相關回歸。
   - **Must Read**
-    - `testplan.md` → DO-01 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → BE-15 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-007、FR-016 — Why：確認適用需求
 
-- [X] T088 [US2] /tdd 紅燈 DO-02 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomTest.java` 寫「線上房間用可控制時鐘裁定雙方逾時」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-010、US2 驗收情境 4、6）
+- [ ] T073 [US2] /tdd 紅燈 BE-16 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 核對「最後一人離房後房碼仍可用」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → DO-02 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `syncOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → BE-16 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-002、FR-007 — Why：確認適用需求
 
-- [X] T089 [US2] /tdd 綠燈 DO-02 在 `connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 兩席均逾時時先確定 voided，不讓遲到的報到重設期限（POST /api/online/rooms/{roomId}/sync `syncOnlineRoom`），依案例驗證綠燈（FR-010、US2 驗收情境 4、6）
+- [ ] T074 [US2] /tdd 綠燈 BE-16 依「最後一人離房後房碼仍可用」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → DO-02 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `syncOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
-    - `research.md` → §4 — Why：依時鐘與交易內的裁定順序處理報到和終局
+    - `testplan.md` → BE-16 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-002、FR-007 — Why：確認適用需求
 
-- [X] T090 [US2] /tdd 重構 DO-02 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomTest.java` 與 `connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 的本案變更，維持所有測試通過（FR-010、US2 驗收情境 4、6）
+- [ ] T075 [US2] /tdd 重構 BE-16 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「最後一人離房後房碼仍可用」及相關回歸。
   - **Must Read**
-    - `testplan.md` → DO-02 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → BE-16 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-002、FR-007 — Why：確認適用需求
 
-- [X] T091 [US2] /tdd 紅燈 BE-22 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「暫離後禁止落子」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-009、US2 驗收情境 3）
+- [ ] T076 [US2] /tdd 紅燈 BE-17 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomV7IT.java` 核對「對戰中離房未保存認輸終局」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → BE-22 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `syncOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
-    - `contracts/openapi.yaml` → `playOnlineMove` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → BE-17 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-005、FR-008、FR-015、FR-016 — Why：確認適用需求
 
-- [X] T092 [US2] /tdd 綠燈 BE-22 在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomErrorHandler.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlinePresenceScheduler.java` 將報到時間、暫停狀態與落子拒絕接上房間交易，回覆 GAME_PAUSED（POST /api/online/rooms/{roomId}/sync `syncOnlineRoom`、POST /api/online/rooms/{roomId}/moves `playOnlineMove`），依案例驗證綠燈（FR-009、US2 驗收情境 3）
+- [ ] T077 [US2] /tdd 綠燈 BE-17 依「對戰中離房未保存認輸終局」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → BE-22 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `syncOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
-    - `contracts/openapi.yaml` → `playOnlineMove` — Why：採用該操作的請求、結果與拒絕語意
-    - `data/data-model.dbml` → Table online_room_presence — Why：依表用途、關聯與索引處理資料
-    - `research.md` → §3 — Why：依同房鎖與操作收據交易設計寫入
-    - `research.md` → §4 — Why：依時鐘與交易內的裁定順序處理報到和終局
+    - `testplan.md` → BE-17 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-005、FR-008、FR-015、FR-016 — Why：確認適用需求
 
-- [X] T093 [US2] /tdd 重構 BE-22 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomErrorHandler.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlinePresenceScheduler.java` 的本案變更，維持所有測試通過（FR-009、US2 驗收情境 3）
+- [ ] T078 [US2] /tdd 重構 BE-17 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「對戰中離房未保存認輸終局」及相關回歸。
   - **Must Read**
-    - `testplan.md` → BE-22 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → BE-17 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-005、FR-008、FR-015、FR-016 — Why：確認適用需求
 
-- [X] T094 [US2] /tdd 紅燈 BE-23 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「到期前返回原席並可繼續」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-010、FR-011、SC-004、US2 驗收情境 3、5）
+- [ ] T079 [US2] /tdd 紅燈 BE-18 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomV7IT.java` 核對「報到在暫離界線轉換錯誤」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → BE-23 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `syncOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → BE-18 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-009、FR-010 — Why：確認適用需求
 
-- [X] T095 [US2] /tdd 綠燈 BE-23 在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 以原憑證在期限內回到原房並解除暫停（POST /api/online/rooms/{roomId}/sync `syncOnlineRoom`），依案例驗證綠燈（FR-010、FR-011、SC-004、US2 驗收情境 3、5）
+- [ ] T080 [US2] /tdd 綠燈 BE-18 依「報到在暫離界線轉換錯誤」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → BE-23 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `syncOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
-    - `data/data-model.dbml` → Table online_room_presence — Why：依表用途、關聯與索引處理資料
-    - `research.md` → §3 — Why：依同房鎖與操作收據交易設計寫入
-    - `research.md` → §4 — Why：依時鐘與交易內的裁定順序處理報到和終局
+    - `testplan.md` → BE-18 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-009、FR-010 — Why：確認適用需求
 
-- [X] T096 [US2] /tdd 重構 BE-23 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 的本案變更，維持所有測試通過（FR-010、FR-011、SC-004、US2 驗收情境 3、5）
+- [ ] T081 [US2] /tdd 重構 BE-18 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「報到在暫離界線轉換錯誤」及相關回歸。
   - **Must Read**
-    - `testplan.md` → BE-23 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → BE-18 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-009、FR-010 — Why：確認適用需求
 
-- [X] T097 [US2] /tdd 紅燈 BE-24 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「恰好 30 秒返回已逾時」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-010、US2 驗收情境 4、6）
+- [ ] T082 [US2] /tdd 紅燈 BE-19 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 核對「未滿 30 秒報到未回原席與原局」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → BE-24 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `syncOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → BE-19 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-010、FR-011、FR-015、SC-004 — Why：確認適用需求
 
-- [X] T098 [US2] /tdd 綠燈 BE-24 在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 依原報到時間裁定 timeout，再處理來晚的報到（POST /api/online/rooms/{roomId}/sync `syncOnlineRoom`），依案例驗證綠燈（FR-010、US2 驗收情境 4、6）
+- [ ] T083 [US2] /tdd 綠燈 BE-19 依「未滿 30 秒報到未回原席與原局」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → BE-24 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `syncOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
-    - `data/data-model.dbml` → Table online_room_presence — Why：依表用途、關聯與索引處理資料
-    - `research.md` → §3 — Why：依同房鎖與操作收據交易設計寫入
-    - `research.md` → §4 — Why：依時鐘與交易內的裁定順序處理報到和終局
+    - `testplan.md` → BE-19 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-010、FR-011、FR-015、SC-004 — Why：確認適用需求
 
-- [X] T099 [US2] /tdd 重構 BE-24 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 的本案變更，維持所有測試通過（FR-010、US2 驗收情境 4、6）
+- [ ] T084 [US2] /tdd 重構 BE-19 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「未滿 30 秒報到未回原席與原局」及相關回歸。
   - **Must Read**
-    - `testplan.md` → BE-24 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → BE-19 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-010、FR-011、FR-015、SC-004 — Why：確認適用需求
 
-- [X] T100 [US2] /tdd 紅燈 BE-25 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「兩個期限都滿時作廢」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-010、US2 驗收情境 4）
+- [ ] T085 [US2] /tdd 紅燈 BE-20 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomV7IT.java` 核對「到期報到仍可續期」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → BE-25 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `syncOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → BE-20 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-009、FR-010、FR-011 — Why：確認適用需求
 
-- [X] T101 [US2] /tdd 綠燈 BE-25 在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlinePresenceScheduler.java` 在房間排程和同步路徑裁定雙方逾時作廢（POST /api/online/rooms/{roomId}/sync `syncOnlineRoom`），依案例驗證綠燈（FR-010、US2 驗收情境 4）
+- [ ] T086 [US2] /tdd 綠燈 BE-20 依「到期報到仍可續期」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → BE-25 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `syncOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
-    - `data/data-model.dbml` → Table online_games — Why：依表用途、關聯與索引處理資料
-    - `data/data-model.dbml` → Table online_moves — Why：依表用途、關聯與索引處理資料
-    - `data/data-model.dbml` → Table online_room_presence — Why：依表用途、關聯與索引處理資料
-    - `research.md` → §3 — Why：依同房鎖與操作收據交易設計寫入
-    - `research.md` → §4 — Why：依時鐘與交易內的裁定順序處理報到和終局
+    - `testplan.md` → BE-20 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-009、FR-010、FR-011 — Why：確認適用需求
 
-- [X] T102 [US2] /tdd 重構 BE-25 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlinePresenceScheduler.java` 的本案變更，維持所有測試通過（FR-010、US2 驗收情境 4）
+- [ ] T087 [US2] /tdd 重構 BE-20 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「到期報到仍可續期」及相關回歸。
   - **Must Read**
-    - `testplan.md` → BE-25 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → BE-20 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-009、FR-010、FR-011 — Why：確認適用需求
 
-- [X] T103 [US2] /tdd 紅燈 BE-26 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「先到期而對手短暫離線時等待」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-010、US2 驗收情境 4）
+- [ ] T088 [US2] /tdd 紅燈 BE-21 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomV7IT.java` 核對「同步過早判定雙離線的勝負」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → BE-26 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `syncOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → BE-21 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-009、FR-010 — Why：確認適用需求
 
-- [X] T104 [US2] /tdd 綠燈 BE-26 在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 一方逾時且另一方仍可回來時保留等待狀態（POST /api/online/rooms/{roomId}/sync `syncOnlineRoom`），依案例驗證綠燈（FR-010、US2 驗收情境 4）
+- [ ] T089 [US2] /tdd 綠燈 BE-21 依「同步過早判定雙離線的勝負」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → BE-26 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `syncOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
-    - `data/data-model.dbml` → Table online_room_presence — Why：依表用途、關聯與索引處理資料
-    - `research.md` → §3 — Why：依同房鎖與操作收據交易設計寫入
-    - `research.md` → §4 — Why：依時鐘與交易內的裁定順序處理報到和終局
+    - `testplan.md` → BE-21 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-009、FR-010 — Why：確認適用需求
 
-- [X] T105 [US2] /tdd 重構 BE-26 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java` 的本案變更，維持所有測試通過（FR-010、US2 驗收情境 4）
+- [ ] T090 [US2] /tdd 重構 BE-21 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「同步過早判定雙離線的勝負」及相關回歸。
   - **Must Read**
-    - `testplan.md` → BE-26 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → BE-21 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-009、FR-010 — Why：確認適用需求
 
-- [X] T106 [US2] /tdd 紅燈 BE-27 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「終局與認輸競爭只確定一次」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-008、FR-016、US2 驗收情境 6）
+- [ ] T091 [US2] /tdd 紅燈 BE-22 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomV7IT.java` 核對「重啟後遺失原席或重設期限」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → BE-27 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `playOnlineMove` — Why：採用該操作的請求、結果與拒絕語意
-    - `contracts/openapi.yaml` → `leaveOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → BE-22 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-010、FR-011、FR-015、SC-004 — Why：確認適用需求
 
-- [X] T107 [US2] /tdd 綠燈 BE-27 在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 把終局與認輸置於同房交易，同局只能確定一個結果（POST /api/online/rooms/{roomId}/moves `playOnlineMove`、POST /api/online/rooms/{roomId}/leave `leaveOnlineRoom`），依案例驗證綠燈（FR-008、FR-016、US2 驗收情境 6）
+- [ ] T092 [US2] /tdd 綠燈 BE-22 依「重啟後遺失原席或重設期限」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → BE-27 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `playOnlineMove` — Why：採用該操作的請求、結果與拒絕語意
-    - `contracts/openapi.yaml` → `leaveOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
-    - `data/data-model.dbml` → Table online_games — Why：依表用途、關聯與索引處理資料
-    - `data/data-model.dbml` → Table online_moves — Why：依表用途、關聯與索引處理資料
-    - `research.md` → §3 — Why：依同房鎖與操作收據交易設計寫入
+    - `testplan.md` → BE-22 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-010、FR-011、FR-015、SC-004 — Why：確認適用需求
 
-- [X] T108 [US2] /tdd 重構 BE-27 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 的本案變更，維持所有測試通過（FR-008、FR-016、US2 驗收情境 6）
+- [ ] T093 [US2] /tdd 重構 BE-22 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「重啟後遺失原席或重設期限」及相關回歸。
   - **Must Read**
-    - `testplan.md` → BE-27 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → BE-22 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-010、FR-011、FR-015、SC-004 — Why：確認適用需求
 
-- [X] T109 [US2] /tdd 紅燈 BE-28 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「最後一手撞上逾時仍只有單一結局」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-010、FR-016、US2 驗收情境 6）
+- [ ] T094 [US2] /tdd 紅燈 BE-23 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomV7IT.java` 核對「對手剛暫離時原合法落子未拒絕」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → BE-28 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `syncOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
-    - `contracts/openapi.yaml` → `playOnlineMove` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → BE-23 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-005、FR-009、FR-015 — Why：確認適用需求
 
-- [X] T110 [US2] /tdd 綠燈 BE-28 在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 以同一房間鎖處理到期裁定與落子結算，保留先確定的終局（POST /api/online/rooms/{roomId}/sync `syncOnlineRoom`、POST /api/online/rooms/{roomId}/moves `playOnlineMove`），依案例驗證綠燈（FR-010、FR-016、US2 驗收情境 6）
+- [ ] T095 [US2] /tdd 綠燈 BE-23 依「對手剛暫離時原合法落子未拒絕」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → BE-28 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `syncOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
-    - `contracts/openapi.yaml` → `playOnlineMove` — Why：採用該操作的請求、結果與拒絕語意
-    - `data/data-model.dbml` → Table online_games — Why：依表用途、關聯與索引處理資料
-    - `data/data-model.dbml` → Table online_moves — Why：依表用途、關聯與索引處理資料
-    - `research.md` → §3 — Why：依同房鎖與操作收據交易設計寫入
-    - `research.md` → §4 — Why：依時鐘與交易內的裁定順序處理報到和終局
+    - `testplan.md` → BE-23 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-005、FR-009、FR-015 — Why：確認適用需求
 
-- [X] T111 [US2] /tdd 重構 BE-28 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 的本案變更，維持所有測試通過（FR-010、FR-016、US2 驗收情境 6）
+- [ ] T096 [US2] /tdd 重構 BE-23 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「對手剛暫離時原合法落子未拒絕」及相關回歸。
   - **Must Read**
-    - `testplan.md` → BE-28 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → BE-23 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-005、FR-009、FR-015 — Why：確認適用需求
 
-- [X] T112 [US2] /tdd 紅燈 BE-29 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「最後一人離房使房碼失效」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-002、FR-007、US2 驗收情境 1）
+- [ ] T097 [US2] /tdd 紅燈 BE-24 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomV7IT.java` 核對「期限內的當前席落子未計為返回」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → BE-29 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `leaveOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
-    - `contracts/openapi.yaml` → `joinOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → BE-24 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-005、FR-009、FR-010 — Why：確認適用需求
 
-- [X] T113 [US2] /tdd 綠燈 BE-29 在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 最後一人離房時將房間改為 closed（POST /api/online/rooms/{roomId}/leave `leaveOnlineRoom`、POST /api/online/rooms/join `joinOnlineRoom`），依案例驗證綠燈（FR-002、FR-007、US2 驗收情境 1）
+- [ ] T098 [US2] /tdd 綠燈 BE-24 依「期限內的當前席落子未計為返回」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → BE-29 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `leaveOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
-    - `contracts/openapi.yaml` → `joinOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
-    - `data/data-model.dbml` → Table online_rooms — Why：依表用途、關聯與索引處理資料
-    - `data/data-model.dbml` → Table online_room_members — Why：依表用途、關聯與索引處理資料
-    - `data/data-model.dbml` → Table online_operation_receipts — Why：依表用途、關聯與索引處理資料
-    - `research.md` → §3 — Why：依同房鎖與操作收據交易設計寫入
+    - `testplan.md` → BE-24 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-005、FR-009、FR-010 — Why：確認適用需求
 
-- [X] T114 [US2] /tdd 重構 BE-29 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 的本案變更，維持所有測試通過（FR-002、FR-007、US2 驗收情境 1）
+- [ ] T099 [US2] /tdd 重構 BE-24 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「期限內的當前席落子未計為返回」及相關回歸。
   - **Must Read**
-    - `testplan.md` → BE-29 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → BE-24 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-005、FR-009、FR-010 — Why：確認適用需求
 
-### Acceptance Journey（F4）
-
-- [X] T115 [US2] /tdd 紅燈 FE-03 在 `connect-four/frontend/e2e/online/online-game.spec.js` 寫「同一棋局經短暫斷線恢復後可認輸」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-008、FR-009、FR-010、FR-011、FR-015、SC-004、US2 驗收情境 2、3、5）
+- [ ] T100 [US2] /tdd 紅燈 BE-25 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomV7IT.java` 核對「返回被落子資格拒絕一併取消」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → FE-03 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `ui/plan.md` → §3.3、§4、§5 — Why：使用操作名稱、狀態和回饋文字
+    - `testplan.md` → BE-25 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-005、FR-009、FR-010 — Why：確認適用需求
 
-- [X] T116 [US2] /tdd 綠燈 FE-03 在 `connect-four/frontend/src/components/OnlineRoom.vue`、`connect-four/frontend/src/onlineGameApi.js`、`connect-four/frontend/src/App.vue` 接上「等待對手重連」「重新連線中」，以及「離開對局」的確認和結算，見 Notes 待確認 1，依案例驗證綠燈（FR-008、FR-009、FR-010、FR-011、FR-015、SC-004、US2 驗收情境 2、3、5）
+- [ ] T101 [US2] /tdd 綠燈 BE-25 依「返回被落子資格拒絕一併取消」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → FE-03 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `ui/plan.md` → §3.3、§4、§5 — Why：使用操作名稱、狀態和回饋文字
-    - `research.md` → §2 — Why：依身分、REST 回覆或同步次序實作
+    - `testplan.md` → BE-25 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-005、FR-009、FR-010 — Why：確認適用需求
 
-- [X] T117 [US2] /tdd 重構 FE-03 整理 `connect-four/frontend/e2e/online/online-game.spec.js` 與 `connect-four/frontend/src/components/OnlineRoom.vue`、`connect-four/frontend/src/onlineGameApi.js`、`connect-four/frontend/src/App.vue` 的本案變更，維持所有測試通過（FR-008、FR-009、FR-010、FR-011、FR-015、SC-004、US2 驗收情境 2、3、5）
+- [ ] T102 [US2] /tdd 重構 BE-25 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「返回被落子資格拒絕一併取消」及相關回歸。
   - **Must Read**
-    - `testplan.md` → FE-03 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → BE-25 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-005、FR-009、FR-010 — Why：確認適用需求
 
-**Checkpoint**: 獨立重啟與兩頁重連確認同一局，終局只確定一次。
+- [ ] T103 [US2] /tdd 紅燈 BE-26 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineDeadlineV7IT.java` 核對「對手剛到期時合法落子未先完成逾時裁定」，補測缺口並保留首跑結果。
+  - **Must Read**
+    - `testplan.md` → BE-26 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-009、FR-010、FR-015、FR-016、FR-005 — Why：確認適用需求
 
----
+- [ ] T104 [US2] /tdd 綠燈 BE-26 依「對手剛到期時合法落子未先完成逾時裁定」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
+  - **Must Read**
+    - `testplan.md` → BE-26 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-009、FR-010、FR-015、FR-016、FR-005 — Why：確認適用需求
+
+- [ ] T105 [US2] /tdd 重構 BE-26 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「對手剛到期時合法落子未先完成逾時裁定」及相關回歸。
+  - **Must Read**
+    - `testplan.md` → BE-26 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-009、FR-010、FR-015、FR-016、FR-005 — Why：確認適用需求
+
+- [ ] T106 [US2] /tdd 紅燈 BE-27 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomV7IT.java` 核對「期限內離房未先承認返回」，補測缺口並保留首跑結果。
+  - **Must Read**
+    - `testplan.md` → BE-27 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-008、FR-010、FR-015 — Why：確認適用需求
+
+- [ ] T107 [US2] /tdd 綠燈 BE-27 依「期限內離房未先承認返回」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
+  - **Must Read**
+    - `testplan.md` → BE-27 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-008、FR-010、FR-015 — Why：確認適用需求
+
+- [ ] T108 [US2] /tdd 重構 BE-27 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「期限內離房未先承認返回」及相關回歸。
+  - **Must Read**
+    - `testplan.md` → BE-27 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-008、FR-010、FR-015 — Why：確認適用需求
+
+- [ ] T109 [US2] /tdd 紅燈 BE-28 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomV7IT.java` 核對「對手到期時離房錯判成認輸」，補測缺口並保留首跑結果。
+  - **Must Read**
+    - `testplan.md` → BE-28 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-008、FR-010、FR-015 — Why：確認適用需求
+
+- [ ] T110 [US2] /tdd 綠燈 BE-28 依「對手到期時離房錯判成認輸」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
+  - **Must Read**
+    - `testplan.md` → BE-28 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-008、FR-010、FR-015 — Why：確認適用需求
+
+- [ ] T111 [US2] /tdd 重構 BE-28 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「對手到期時離房錯判成認輸」及相關回歸。
+  - **Must Read**
+    - `testplan.md` → BE-28 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-008、FR-010、FR-015 — Why：確認適用需求
+
+- [ ] T112 [US2] /tdd 紅燈 BE-29 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomV7IT.java` 核對「暫離玩家離房時漏計返回並錯過逾時勝」，補測缺口並保留首跑結果。
+  - **Must Read**
+    - `testplan.md` → BE-29 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-008、FR-010、FR-015 — Why：確認適用需求
+
+- [ ] T113 [US2] /tdd 綠燈 BE-29 依「暫離玩家離房時漏計返回並錯過逾時勝」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
+  - **Must Read**
+    - `testplan.md` → BE-29 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-008、FR-010、FR-015 — Why：確認適用需求
+
+- [ ] T114 [US2] /tdd 重構 BE-29 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「暫離玩家離房時漏計返回並錯過逾時勝」及相關回歸。
+  - **Must Read**
+    - `testplan.md` → BE-29 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-008、FR-010、FR-015 — Why：確認適用需求
+
+- [ ] T115 [US2] /tdd 紅燈 BE-30 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomV7IT.java` 核對「離房覆寫已保存的終局」，補測缺口並保留首跑結果。
+  - **Must Read**
+    - `testplan.md` → BE-30 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-006、FR-008、FR-016 — Why：確認適用需求
+
+- [ ] T116 [US2] /tdd 綠燈 BE-30 依「離房覆寫已保存的終局」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
+  - **Must Read**
+    - `testplan.md` → BE-30 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-006、FR-008、FR-016 — Why：確認適用需求
+
+- [ ] T117 [US2] /tdd 重構 BE-30 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「離房覆寫已保存的終局」及相關回歸。
+  - **Must Read**
+    - `testplan.md` → BE-30 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-006、FR-008、FR-016 — Why：確認適用需求
+
+- [ ] T118 [US2] /tdd 紅燈 BE-31 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomV7IT.java` 核對「到期者落子遭拒時遺漏依對手狀態保存裁定」，補測缺口並保留首跑結果。
+  - **Must Read**
+    - `testplan.md` → BE-31 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-009、FR-010、FR-015、FR-016、FR-005 — Why：確認適用需求
+
+- [ ] T119 [US2] /tdd 綠燈 BE-31 依「到期者落子遭拒時遺漏依對手狀態保存裁定」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
+  - **Must Read**
+    - `testplan.md` → BE-31 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-009、FR-010、FR-015、FR-016、FR-005 — Why：確認適用需求
+
+- [ ] T120 [US2] /tdd 重構 BE-31 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「到期者落子遭拒時遺漏依對手狀態保存裁定」及相關回歸。
+  - **Must Read**
+    - `testplan.md` → BE-31 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-009、FR-010、FR-015、FR-016、FR-005 — Why：確認適用需求
+
+- [ ] T121 [US2] /tdd 紅燈 BE-32 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomV7IT.java` 核對「到期者離房等待裁定並重送原終局收據」，補測缺口並保留首跑結果。
+  - **Must Read**
+    - `testplan.md` → BE-32 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-009、FR-010、FR-015、FR-016、FR-008 — Why：確認適用需求
+
+- [ ] T122 [US2] /tdd 綠燈 BE-32 依「到期者離房等待裁定並重送原終局收據」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
+  - **Must Read**
+    - `testplan.md` → BE-32 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-009、FR-010、FR-015、FR-016、FR-008 — Why：確認適用需求
+
+- [ ] T123 [US2] /tdd 重構 BE-32 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「到期者離房等待裁定並重送原終局收據」及相關回歸。
+  - **Must Read**
+    - `testplan.md` → BE-32 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-009、FR-010、FR-015、FR-016、FR-008 — Why：確認適用需求
+
+- [ ] T124 [US2] /tdd 紅燈 BE-33 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomV7IT.java` 核對「到期者再次準備遭拒時遺漏依對手狀態保存裁定」，補測缺口並保留首跑結果。
+  - **Must Read**
+    - `testplan.md` → BE-33 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-009、FR-010、FR-015、FR-016、FR-003 — Why：確認適用需求
+
+- [ ] T125 [US2] /tdd 綠燈 BE-33 依「到期者再次準備遭拒時遺漏依對手狀態保存裁定」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
+  - **Must Read**
+    - `testplan.md` → BE-33 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-009、FR-010、FR-015、FR-016、FR-003 — Why：確認適用需求
+
+- [ ] T126 [US2] /tdd 重構 BE-33 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「到期者再次準備遭拒時遺漏依對手狀態保存裁定」及相關回歸。
+  - **Must Read**
+    - `testplan.md` → BE-33 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-009、FR-010、FR-015、FR-016、FR-003 — Why：確認適用需求
+
+- [ ] T127 [US2] /tdd 紅燈 BE-34 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomV7IT.java` 核對「期限內的再次準備未先承認返回」，補測缺口並保留首跑結果。
+  - **Must Read**
+    - `testplan.md` → BE-34 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-010、FR-015、FR-003、FR-016 — Why：確認適用需求
+
+- [ ] T128 [US2] /tdd 綠燈 BE-34 依「期限內的再次準備未先承認返回」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
+  - **Must Read**
+    - `testplan.md` → BE-34 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-010、FR-015、FR-003、FR-016 — Why：確認適用需求
+
+- [ ] T129 [US2] /tdd 重構 BE-34 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「期限內的再次準備未先承認返回」及相關回歸。
+  - **Must Read**
+    - `testplan.md` → BE-34 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-010、FR-015、FR-003、FR-016 — Why：確認適用需求
+
+- [ ] T130 [US2] /tdd 紅燈 BE-35 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomV7IT.java` 核對「在線者再次準備回應未帶原局逾時勝」，補測缺口並保留首跑結果。
+  - **Must Read**
+    - `testplan.md` → BE-35 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-003、FR-010、FR-015、FR-016 — Why：確認適用需求
+
+- [ ] T131 [US2] /tdd 綠燈 BE-35 依「在線者再次準備回應未帶原局逾時勝」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
+  - **Must Read**
+    - `testplan.md` → BE-35 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-003、FR-010、FR-015、FR-016 — Why：確認適用需求
+
+- [ ] T132 [US2] /tdd 重構 BE-35 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「在線者再次準備回應未帶原局逾時勝」及相關回歸。
+  - **Must Read**
+    - `testplan.md` → BE-35 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-003、FR-010、FR-015、FR-016 — Why：確認適用需求
+
+- [ ] T133 [US2] /tdd 紅燈 BE-36 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 核對「裁定順序讓末手和離房各自確定終局」，補測缺口並保留首跑結果。
+  - **Must Read**
+    - `testplan.md` → BE-36 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-005、FR-006、FR-008、FR-016 — Why：確認適用需求
+
+- [ ] T134 [US2] /tdd 綠燈 BE-36 依「裁定順序讓末手和離房各自確定終局」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
+  - **Must Read**
+    - `testplan.md` → BE-36 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-005、FR-006、FR-008、FR-016 — Why：確認適用需求
+
+- [ ] T135 [US2] /tdd 重構 BE-36 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「裁定順序讓末手和離房各自確定終局」及相關回歸。
+  - **Must Read**
+    - `testplan.md` → BE-36 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-005、FR-006、FR-008、FR-016 — Why：確認適用需求
+
+- [ ] T136 [US2] /tdd 紅燈 BE-37 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineDeadlineV7IT.java` 核對「逾時與制勝落子讓棋局出現第二終局」，補測缺口並保留首跑結果。
+  - **Must Read**
+    - `testplan.md` → BE-37 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-005、FR-006、FR-010、FR-016 — Why：確認適用需求
+
+- [ ] T137 [US2] /tdd 綠燈 BE-37 依「逾時與制勝落子讓棋局出現第二終局」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
+  - **Must Read**
+    - `testplan.md` → BE-37 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-005、FR-006、FR-010、FR-016 — Why：確認適用需求
+
+- [ ] T138 [US2] /tdd 重構 BE-37 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「逾時與制勝落子讓棋局出現第二終局」及相關回歸。
+  - **Must Read**
+    - `testplan.md` → BE-37 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-005、FR-006、FR-010、FR-016 — Why：確認適用需求
+
+- [ ] T139 [US2] /tdd 紅燈 BE-38 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomV7IT.java` 核對「再次準備更新後的期限可跨過原期限」，補測缺口並保留首跑結果。
+  - **Must Read**
+    - `testplan.md` → BE-38 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-010、FR-015 — Why：確認適用需求
+
+- [ ] T140 [US2] /tdd 綠燈 BE-38 依「再次準備更新後的期限可跨過原期限」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
+  - **Must Read**
+    - `testplan.md` → BE-38 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-010、FR-015 — Why：確認適用需求
+
+- [ ] T141 [US2] /tdd 重構 BE-38 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「再次準備更新後的期限可跨過原期限」及相關回歸。
+  - **Must Read**
+    - `testplan.md` → BE-38 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-010、FR-015 — Why：確認適用需求
+
+### Acceptance Journey（F2、F3、F4）
+
+- [ ] T142 [US2] /tdd 紅燈 FE-04 在 `connect-four/frontend/e2e/online/online-game.spec.js` 核對「暫離、返回和重啟後兩頁未取得一致結果」，補測缺口並保留首跑結果。
+  - **Must Read**
+    - `testplan.md` → FE-04 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-008、FR-009、FR-010、FR-011、FR-015、SC-004 — Why：確認適用需求
+
+- [ ] T143 [US2] /tdd 綠燈 FE-04 依「暫離、返回和重啟後兩頁未取得一致結果」的預期輸出，在 `connect-four/frontend/src/components/OnlineRoom.vue` 做最小修正，驗證斷言能抓錯。
+  - **Must Read**
+    - `testplan.md` → FE-04 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-008、FR-009、FR-010、FR-011、FR-015、SC-004 — Why：確認適用需求
+
+- [ ] T144 [US2] /tdd 重構 FE-04 整理 `connect-four/frontend/src/components/OnlineRoom.vue` 與對應測試，重跑「暫離、返回和重啟後兩頁未取得一致結果」及相關回歸。
+  - **Must Read**
+    - `testplan.md` → FE-04 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-008、FR-009、FR-010、FR-011、FR-015、SC-004 — Why：確認適用需求
+
+### 前端（F2、F3、F4）
+
+- [ ] T145 [US2] /tdd 紅燈 FE-05 在 `connect-four/frontend/e2e/online/lobby.spec.js` 核對「開局前退出後留下者沒有回到候客」，補測缺口並保留首跑結果。
+  - **Must Read**
+    - `testplan.md` → FE-05 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-007 — Why：確認適用需求
+
+- [ ] T146 [US2] /tdd 綠燈 FE-05 依「開局前退出後留下者沒有回到候客」的預期輸出，在 `connect-four/frontend/src/components/OnlineRoom.vue` 做最小修正，驗證斷言能抓錯。
+  - **Must Read**
+    - `testplan.md` → FE-05 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-007 — Why：確認適用需求
+
+- [ ] T147 [US2] /tdd 重構 FE-05 整理 `connect-four/frontend/src/components/OnlineRoom.vue` 與對應測試，重跑「開局前退出後留下者沒有回到候客」及相關回歸。
+  - **Must Read**
+    - `testplan.md` → FE-05 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-007 — Why：確認適用需求
+
+- [ ] T148 [US2] /tdd 紅燈 FE-06 在 `connect-four/frontend/e2e/online/online-game.spec.js` 核對「離開確認的取消仍觸發認輸」，補測缺口並保留首跑結果。
+  - **Must Read**
+    - `testplan.md` → FE-06 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-008 — Why：確認適用需求
+
+- [ ] T149 [US2] /tdd 綠燈 FE-06 依「離開確認的取消仍觸發認輸」的預期輸出，在 `connect-four/frontend/src/components/OnlineRoom.vue` 做最小修正，驗證斷言能抓錯。
+  - **Must Read**
+    - `testplan.md` → FE-06 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-008 — Why：確認適用需求
+
+- [ ] T150 [US2] /tdd 重構 FE-06 整理 `connect-four/frontend/src/components/OnlineRoom.vue` 與對應測試，重跑「離開確認的取消仍觸發認輸」及相關回歸。
+  - **Must Read**
+    - `testplan.md` → FE-06 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-008 — Why：確認適用需求
+
+**Checkpoint**: 逐案核對行為與證據，分開記錄已驗證與未執行範圍。
 
 ## Phase 5: User Story 3 - 在同一間房聊天 (Priority: P2，開發順序 3)
 
-**Goal**: 房內純文字聊天
+**Goal**: 在同一間房聊天
 
-**Independent Test**: 執行 testplan.md 的 FE-04。
+**Independent Test**: FE-07
 
 ### 資料庫（D4）
 
-- [X] T118 [US3] /tdd 紅燈 DB-04 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomStoreIT.java` 寫「訊息同操作重送只寫一次」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-015、FR-016、US3 驗收情境 1、3）
+- [ ] T151 [US3] /tdd 紅燈 DB-04 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomStoreIT.java` 核對「訊息同操作重送只寫一次」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → DB-04 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → DB-04 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-015、FR-016 — Why：確認適用需求
 
-- [X] T119 [US3] /tdd 綠燈 DB-04 在 `connect-four/backend/src/main/resources/db/migration/V3__online_messages.sql`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 建立房內訊息遷移與公開儲存方法，透過操作收據防止同一操作追加兩則，依案例驗證綠燈（FR-015、FR-016、US3 驗收情境 1、3）
+- [ ] T152 [US3] /tdd 綠燈 DB-04 依「訊息同操作重送只寫一次」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → DB-04 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `data/data-model.dbml` → Table online_messages — Why：依表用途、關聯與索引處理資料
-    - `data/data-model.dbml` → `online_messages.body` — Why：在遷移或寫入實作欄位驗證及狀態約束
-    - `research.md` → §3 — Why：依同房鎖與操作收據交易設計寫入
+    - `testplan.md` → DB-04 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-015、FR-016 — Why：確認適用需求
 
-- [X] T120 [US3] /tdd 重構 DB-04 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomStoreIT.java` 與 `connect-four/backend/src/main/resources/db/migration/V3__online_messages.sql`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 的本案變更，維持所有測試通過（FR-015、FR-016、US3 驗收情境 1、3）
+- [ ] T153 [US3] /tdd 重構 DB-04 整理 `connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java` 與對應測試，重跑「訊息同操作重送只寫一次」及相關回歸。
   - **Must Read**
-    - `testplan.md` → DB-04 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → DB-04 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-015、FR-016 — Why：確認適用需求
 
-### 後端（B3、B7）
+### 後端（B3、B7、D4）
 
-- [X] T121 [US3] /tdd 紅燈 BE-30 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「第三人無法讀寫房內訊息」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-013、FR-016、SC-005、US3 驗收情境 2）
+- [ ] T154 [US3] /tdd 紅燈 BE-39 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomV7IT.java` 核對「未輪到的原席無法合法聊天」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → BE-30 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `syncOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
-    - `contracts/openapi.yaml` → `sendOnlineMessage` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → BE-39 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-012、FR-013、FR-015 — Why：確認適用需求
 
-- [X] T122 [US3] /tdd 綠燈 BE-30 在 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomErrorHandler.java` 房外讀取或送出房內訊息時回覆 ROOM_NOT_FOUND（POST /api/online/rooms/{roomId}/sync `syncOnlineRoom`、POST /api/online/rooms/{roomId}/messages `sendOnlineMessage`），依案例驗證綠燈（FR-013、FR-016、SC-005、US3 驗收情境 2）
+- [ ] T155 [US3] /tdd 綠燈 BE-39 依「未輪到的原席無法合法聊天」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → BE-30 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `syncOnlineRoom` — Why：採用該操作的請求、結果與拒絕語意
-    - `contracts/openapi.yaml` → `sendOnlineMessage` — Why：採用該操作的請求、結果與拒絕語意
-    - `data/data-model.dbml` → Table online_messages — Why：依表用途、關聯與索引處理資料
-    - `research.md` → §3 — Why：依同房鎖與操作收據交易設計寫入
+    - `testplan.md` → BE-39 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-012、FR-013、FR-015 — Why：確認適用需求
 
-- [X] T123 [US3] /tdd 重構 BE-30 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomErrorHandler.java` 的本案變更，維持所有測試通過（FR-013、FR-016、SC-005、US3 驗收情境 2）
+- [ ] T156 [US3] /tdd 重構 BE-39 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「未輪到的原席無法合法聊天」及相關回歸。
   - **Must Read**
-    - `testplan.md` → BE-30 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → BE-39 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-012、FR-013、FR-015 — Why：確認適用需求
 
-- [X] T124 [US3] /tdd 紅燈 BE-31 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 寫「空白與超長訊息遭拒」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-013、US3 驗收情境 2）
+- [ ] T157 [US3] /tdd 紅燈 BE-40 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 核對「房外訪客取得或寫入聊天」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → BE-31 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `sendOnlineMessage` — Why：採用該操作的請求、結果與拒絕語意
+    - `testplan.md` → BE-40 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-013、FR-016 — Why：確認適用需求
 
-- [X] T125 [US3] /tdd 綠燈 BE-31 在 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomErrorHandler.java` 拒絕空白或超限的文字並回覆 INVALID_MESSAGE（POST /api/online/rooms/{roomId}/messages `sendOnlineMessage`），依案例驗證綠燈（FR-013、US3 驗收情境 2）
+- [ ] T158 [US3] /tdd 綠燈 BE-40 依「房外訪客取得或寫入聊天」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → BE-31 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `contracts/openapi.yaml` → `sendOnlineMessage` — Why：採用該操作的請求、結果與拒絕語意
-    - `data/data-model.dbml` → Table online_messages — Why：依表用途、關聯與索引處理資料
-    - `research.md` → §3 — Why：依同房鎖與操作收據交易設計寫入
+    - `testplan.md` → BE-40 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-013、FR-016 — Why：確認適用需求
 
-- [X] T126 [US3] /tdd 重構 BE-31 整理 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java` 與 `connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomErrorHandler.java` 的本案變更，維持所有測試通過（FR-013、US3 驗收情境 2）
+- [ ] T159 [US3] /tdd 重構 BE-40 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「房外訪客取得或寫入聊天」及相關回歸。
   - **Must Read**
-    - `testplan.md` → BE-31 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → BE-40 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-013、FR-016 — Why：確認適用需求
 
-### Acceptance Journey（F5）
-
-- [X] T127 [US3] /tdd 紅燈 FE-04 在 `connect-four/frontend/e2e/online/online-game.spec.js` 寫「等待回合時仍可聊天並重讀」測試，依案例撰寫可觀察斷言並驗證紅燈（FR-012、FR-013、FR-014、FR-015、SC-005、US3 驗收情境 1、2、3）
+- [ ] T160 [US3] /tdd 紅燈 BE-41 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomV7IT.java` 核對「無效文字仍進入聊天紀錄」，補測缺口並保留首跑結果。
   - **Must Read**
-    - `testplan.md` → FE-04 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `ui/plan.md` → §3.3、§4、§5 — Why：使用操作名稱、狀態和回饋文字
+    - `testplan.md` → BE-41 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-013 — Why：確認適用需求
 
-- [X] T128 [US3] /tdd 綠燈 FE-04 在 `connect-four/frontend/src/components/OnlineRoom.vue`、`connect-four/frontend/src/onlineGameApi.js`、`connect-four/frontend/src/components/OnlineChat.vue` 以純文字呈現房內訊息，接上「訊息」「傳送」及重新整理後的讀回，見 Notes 待確認 1，依案例驗證綠燈（FR-012、FR-013、FR-014、FR-015、SC-005、US3 驗收情境 1、2、3）
+- [ ] T161 [US3] /tdd 綠燈 BE-41 依「無效文字仍進入聊天紀錄」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
   - **Must Read**
-    - `testplan.md` → FE-04 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
-    - `ui/plan.md` → §3.3、§4、§5 — Why：使用操作名稱、狀態和回饋文字
-    - `research.md` → §2 — Why：依身分、REST 回覆或同步次序實作
+    - `testplan.md` → BE-41 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-013 — Why：確認適用需求
 
-- [X] T129 [US3] /tdd 重構 FE-04 整理 `connect-four/frontend/e2e/online/online-game.spec.js` 與 `connect-four/frontend/src/components/OnlineRoom.vue`、`connect-four/frontend/src/onlineGameApi.js`、`connect-four/frontend/src/components/OnlineChat.vue` 的本案變更，維持所有測試通過（FR-012、FR-013、FR-014、FR-015、SC-005、US3 驗收情境 1、2、3）
+- [ ] T162 [US3] /tdd 重構 BE-41 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「無效文字仍進入聊天紀錄」及相關回歸。
   - **Must Read**
-    - `testplan.md` → FE-04 — Why：以意圖、輸入、斷言及預期 Red 界定本案例
+    - `testplan.md` → BE-41 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-013 — Why：確認適用需求
 
-**Checkpoint**: 等待時可傳訊息，房外被拒且重讀不重複。
+- [ ] T163 [US3] /tdd 紅燈 BE-42 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomV7IT.java` 核對「發訊失去回應或重啟後重送造成重複訊息」，補測缺口並保留首跑結果。
+  - **Must Read**
+    - `testplan.md` → BE-42 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-012、FR-015、FR-016 — Why：確認適用需求
 
----
+- [ ] T164 [US3] /tdd 綠燈 BE-42 依「發訊失去回應或重啟後重送造成重複訊息」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
+  - **Must Read**
+    - `testplan.md` → BE-42 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-012、FR-015、FR-016 — Why：確認適用需求
+
+- [ ] T165 [US3] /tdd 重構 BE-42 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「發訊失去回應或重啟後重送造成重複訊息」及相關回歸。
+  - **Must Read**
+    - `testplan.md` → BE-42 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-012、FR-015、FR-016 — Why：確認適用需求
+
+- [ ] T166 [US3] /tdd 紅燈 BE-43 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomV7IT.java` 核對「期限內的發訊未先承認返回」，補測缺口並保留首跑結果。
+  - **Must Read**
+    - `testplan.md` → BE-43 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-010、FR-015、FR-012 — Why：確認適用需求
+
+- [ ] T167 [US3] /tdd 綠燈 BE-43 依「期限內的發訊未先承認返回」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
+  - **Must Read**
+    - `testplan.md` → BE-43 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-010、FR-015、FR-012 — Why：確認適用需求
+
+- [ ] T168 [US3] /tdd 重構 BE-43 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「期限內的發訊未先承認返回」及相關回歸。
+  - **Must Read**
+    - `testplan.md` → BE-43 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-010、FR-015、FR-012 — Why：確認適用需求
+
+- [ ] T169 [US3] /tdd 紅燈 BE-44 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomV7IT.java` 核對「到期者發訊遭拒時遺漏依對手狀態保存裁定」，補測缺口並保留首跑結果。
+  - **Must Read**
+    - `testplan.md` → BE-44 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-009、FR-010、FR-015、FR-016、FR-012 — Why：確認適用需求
+
+- [ ] T170 [US3] /tdd 綠燈 BE-44 依「到期者發訊遭拒時遺漏依對手狀態保存裁定」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
+  - **Must Read**
+    - `testplan.md` → BE-44 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-009、FR-010、FR-015、FR-016、FR-012 — Why：確認適用需求
+
+- [ ] T171 [US3] /tdd 重構 BE-44 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「到期者發訊遭拒時遺漏依對手狀態保存裁定」及相關回歸。
+  - **Must Read**
+    - `testplan.md` → BE-44 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-009、FR-010、FR-015、FR-016、FR-012 — Why：確認適用需求
+
+- [ ] T172 [US3] /tdd 紅燈 BE-45 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomV7IT.java` 核對「在線者發訊時漏掉剛到期的裁定」，補測缺口並保留首跑結果。
+  - **Must Read**
+    - `testplan.md` → BE-45 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-010、FR-012、FR-015 — Why：確認適用需求
+
+- [ ] T173 [US3] /tdd 綠燈 BE-45 依「在線者發訊時漏掉剛到期的裁定」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
+  - **Must Read**
+    - `testplan.md` → BE-45 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-010、FR-012、FR-015 — Why：確認適用需求
+
+- [ ] T174 [US3] /tdd 重構 BE-45 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「在線者發訊時漏掉剛到期的裁定」及相關回歸。
+  - **Must Read**
+    - `testplan.md` → BE-45 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-010、FR-012、FR-015 — Why：確認適用需求
+
+- [ ] T175 [US3] /tdd 紅燈 BE-46 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomV7IT.java` 核對「發訊更新後的期限可跨過原期限」，補測缺口並保留首跑結果。
+  - **Must Read**
+    - `testplan.md` → BE-46 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-010、FR-015 — Why：確認適用需求
+
+- [ ] T176 [US3] /tdd 綠燈 BE-46 依「發訊更新後的期限可跨過原期限」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
+  - **Must Read**
+    - `testplan.md` → BE-46 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-010、FR-015 — Why：確認適用需求
+
+- [ ] T177 [US3] /tdd 重構 BE-46 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「發訊更新後的期限可跨過原期限」及相關回歸。
+  - **Must Read**
+    - `testplan.md` → BE-46 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-010、FR-015 — Why：確認適用需求
+
+- [ ] T178 [US3] /tdd 紅燈 BE-47 在 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomV7IT.java` 核對「同時發訊的房內順序一致」，補測缺口並保留首跑結果。
+  - **Must Read**
+    - `testplan.md` → BE-47 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-012、FR-015、FR-016 — Why：確認適用需求
+
+- [ ] T179 [US3] /tdd 綠燈 BE-47 依「同時發訊的房內順序一致」的預期輸出，在 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 做最小修正，驗證斷言能抓錯。
+  - **Must Read**
+    - `testplan.md` → BE-47 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-012、FR-015、FR-016 — Why：確認適用需求
+
+- [ ] T180 [US3] /tdd 重構 BE-47 整理 `connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java` 與對應測試，重跑「同時發訊的房內順序一致」及相關回歸。
+  - **Must Read**
+    - `testplan.md` → BE-47 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-012、FR-015、FR-016 — Why：確認適用需求
+
+### Acceptance Journey（F3、F5）
+
+- [ ] T181 [US3] /tdd 紅燈 FE-07 在 `connect-four/frontend/e2e/online/online-game.spec.js` 核對「房內聊天無法跨頁保存或洩漏到外房」，補測缺口並保留首跑結果。
+  - **Must Read**
+    - `testplan.md` → FE-07 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-012、FR-013、FR-014、FR-015、SC-004、SC-005 — Why：確認適用需求
+
+- [ ] T182 [US3] /tdd 綠燈 FE-07 依「房內聊天無法跨頁保存或洩漏到外房」的預期輸出，在 `connect-four/frontend/src/components/OnlineRoom.vue` 做最小修正，驗證斷言能抓錯。
+  - **Must Read**
+    - `testplan.md` → FE-07 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-012、FR-013、FR-014、FR-015、SC-004、SC-005 — Why：確認適用需求
+
+- [ ] T183 [US3] /tdd 重構 FE-07 整理 `connect-four/frontend/src/components/OnlineRoom.vue` 與對應測試，重跑「房內聊天無法跨頁保存或洩漏到外房」及相關回歸。
+  - **Must Read**
+    - `testplan.md` → FE-07 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-012、FR-013、FR-014、FR-015、SC-004、SC-005 — Why：確認適用需求
+
+### 前端（F3、F5）
+
+- [ ] T184 [US3] /tdd 紅燈 FE-08 在 `connect-four/frontend/e2e/online/online-game.spec.js` 核對「舊快照抹去聊天訊息」，補測缺口並保留首跑結果。
+  - **Must Read**
+    - `testplan.md` → FE-08 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-004、FR-012、FR-015 — Why：確認適用需求
+
+- [ ] T185 [US3] /tdd 綠燈 FE-08 依「舊快照抹去聊天訊息」的預期輸出，在 `connect-four/frontend/src/onlineRoomSnapshot.js` 做最小修正，驗證斷言能抓錯。
+  - **Must Read**
+    - `testplan.md` → FE-08 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-004、FR-012、FR-015 — Why：確認適用需求
+
+- [ ] T186 [US3] /tdd 重構 FE-08 整理 `connect-four/frontend/src/onlineRoomSnapshot.js` 與對應測試，重跑「舊快照抹去聊天訊息」及相關回歸。
+  - **Must Read**
+    - `testplan.md` → FE-08 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-004、FR-012、FR-015 — Why：確認適用需求
+
+- [ ] T187 [US3] /tdd 紅燈 FE-09 在 `connect-four/frontend/e2e/online/online-game.spec.js` 核對「無效聊天缺少可理解的提示」，補測缺口並保留首跑結果。
+  - **Must Read**
+    - `testplan.md` → FE-09 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-013 — Why：確認適用需求
+
+- [ ] T188 [US3] /tdd 綠燈 FE-09 依「無效聊天缺少可理解的提示」的預期輸出，在 `connect-four/frontend/src/components/OnlineRoom.vue` 做最小修正，驗證斷言能抓錯。
+  - **Must Read**
+    - `testplan.md` → FE-09 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-013 — Why：確認適用需求
+
+- [ ] T189 [US3] /tdd 重構 FE-09 整理 `connect-four/frontend/src/components/OnlineRoom.vue` 與對應測試，重跑「無效聊天缺少可理解的提示」及相關回歸。
+  - **Must Read**
+    - `testplan.md` → FE-09 — Why：核對操作、觀測時點與預期結果
+    - `spec.md` → FR-013 — Why：確認適用需求
+
+**Checkpoint**: 逐案核對行為與證據，分開記錄已驗證與未執行範圍。
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-**Purpose**: 執行涉及多個使用者故事的改善工作。
-
-- [X] T130 [非 TDD] 實際依 `connect-four/README.md` 的既有指令跑 `connect-four/backend/pom.xml` 預設測試及 `connect-four/frontend/e2e/game.spec.js`、`connect-four/frontend/e2e/smoke.spec.js` 的完整原模式回歸，記錄試驗數量與狀態（research §5）。原因：既有模式完整回歸
+- [ ] T190 [非 TDD] 核對 `connect-four/backend`、`connect-four/frontend` 的回歸報告及舊案對照。原因：跨故事查驗，禁止以未執行項當成已通過。
   - **Must Read**
-    - `testplan.md` → 測試組「後端測試」、測試組「前端畫面測試」 — Why：對照原模式的實際回歸與執行範圍
-
-- [X] T131 [非 TDD] 更新 `connect-four/README.md`，記錄線上模式啟動、獨立 MySQL 設定、真 HTTP 與雙頁測試命令，執行含線上模式的完整測試及 JaCoCo，記錄實際結果（research §1、§5）。原因：執行指南與整體驗收紀錄
-  - **Must Read**
-    - `research.md` → §1、§5 — Why：文件命令與試驗環境
-    - `testplan.md` → NF-01 — Why：對照兩頁同步驗證結果
-
----
+    - `plan.md` → 系統介面盤點 — Why：逐介面比對
 
 ## Dependencies & Execution Order
 
-### 各階段的相依關係
-
-- **Setup (Phase 1)**: 無前置任務，可立即開始。
-- **Foundational (Phase 2)**: 須先完成 Setup。所有使用者故事都須等此階段完成後才能開始。
-- **User Stories (Phase 3～5)**: 依 testplan.md「開發順序」循序進行：US1 → US2 → US3。先完成雙頁的第一手再沿同條旅程完成直連四，接著驗證恢復與聊天。
-- **Polish (Final Phase)**: 須先完成所有使用者故事。
-
-### 使用者故事之間的相依關係
-
-- **User Story 1 (P1，開發順序 1)**: 無。
-- **User Story 2 (P1，開發順序 2)**: 依賴 US1 的線上房間與棋局。
-- **User Story 3 (P2，開發順序 3)**: 依賴 US1 房間和 US2 重新整理恢復。
-
-### 各使用者故事的執行順序
-
-- 同一個案例：紅燈 → 綠燈 → 重構，一定循序
-- 下一個案例的紅燈，在上一個案例的重構完成後才開始
-- 案例順序依 testplan.md：資料庫 → 後端 → Acceptance Journey → 前端 → NFR 驗證
-
-### 可平行執行的任務
-
-- 依 Phase 和案例順序執行。本清單不使用 [P]。
-
----
-
-## 實作策略
-
-### 優先完成 MVP（開發順序 1 的使用者故事）
-
-1. 完成 Phase 1 的 Setup。
-2. 完成 Phase 2 的 Foundational。這是所有使用者故事的必要前置條件。
-3. 完成 Phase 3 的 User Story 1（開發順序 1）。
-4. **暫停並驗證**： 執行 testplan.md 的 FE-01、FE-02、NF-01，先觀察第一手同步，再驗證完整直連四與量測。
-5. 準備就緒後即可部署或展示。
-
-### 增量交付
-
-1. 完成 Setup 與 Foundational，備妥基礎環境。
-2. 實作 User Story 1 → 獨立測試 → 部署或展示（MVP：兩個頁面完成同一局）。
-3. 實作 User Story 2 → 獨立測試 → 部署或展示（棋局恢復及結算）。
-4. 實作 User Story 3 → 獨立測試 → 部署或展示（房內聊天）。
-5. 每個使用者故事都應增加產品價值，並維持先前故事的功能。
-
----
-
-## Notes
-
-- [P] 表示各任務修改不同檔案，且彼此沒有相依關係。
-- [Story] 標籤用於追溯任務所屬的使用者故事。
-- 每個使用者故事都應能獨立完成及測試。
-- 可在任何檢查點暫停，獨立驗證該使用者故事。
-- 避免任務描述含糊、修改同一檔案造成衝突，以及妨礙各故事獨立完成的跨故事相依關係。
-- 補具體檔名的理由：plan 的 Source Code 以目錄列出檔案責任。線上 HTTP 控制器、服務、資料儲存、領域、排程及 UI 元件依該結構命名。獨立 SQL 遷移、Java 測試環境、線上 E2E 與快照單元檔各自置於對應目錄。
-- 為隔離開發與 E2E 的 MySQL，依 research §5 新增 `connect-four/compose.online.yml` 與 `connect-four/frontend/playwright.online.config.js`。同一應用沿用 `pom.xml`、`vite.config.js`、`application-online.properties`、`.gitignore`、`README.md` 與既有測試入口。
-- 讀過既有 `connect-four/frontend/e2e/game.spec.js` 的 FE-01、FE-02、FE-04、FE-06 與既有 `connect-four/backend/src/test/java/tw/connectfour/GameHttpTest.java` 的 BE-11～BE-16、BE-21～BE-22。它們以原有按鈕與 API 斷言行為，線上入口不改這些行為。
-
-- 待確認 1：`contracts/openapi.yaml` 的 Error.code 包含 MISSING_CREDENTIAL、OPERATION_MISMATCH、SEAT_ALREADY_BOUND 等狀態。`ui/plan.md` §5 目前主要描述房碼、棋步、訊息及重連結果，未逐一描述這些錯誤。影響 T070、T116、T128。補齊 UI 回饋前，保留目前已確認的操作與回退路徑，服務拒絕時使用合約的繁體中文訊息，暫不自行定義重試或清除身分的行為。
-
----
-
-## Phase 7: Convergence
-
-**Purpose**: 處理 `convergence.md` 第 2 輪的附加任務（G14、G15、G16、G17、G18、G19、G20、G21、G22、G23、G24、G25）
-
-- [X] T132 [非 TDD] 依模式標示版面測試案例編號。修改 `connect-four/frontend/e2e/game.spec.js`（FR-004、G14）。原因：convergence 缺口
-  - **Must Read**
-    - `convergence.md` → G14 — Why：game.spec.js 的處理位置與剩餘工作，依模式標示版面測試案例編號
-    - `ui/plan.md` → §2 — Why：核對該項上游規則與驗收範圍
-    - `spec.md` → FR-004 — Why：確認適用行為
-- [X] T133 [非 TDD] 補齊線上測試的繁中情境註解。修改 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java`、`connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomStoreIT.java`、`connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomTest.java`、`connect-four/frontend/e2e/online/online-game.spec.js`（FR-016、G15）。原因：convergence 缺口
-  - **Must Read**
-    - `convergence.md` → G15 — Why：OnlineRoomHttpIT.java 的處理位置與剩餘工作，補齊線上測試的繁中情境註解
-    - `testplan.md` → BE-20、DB-03、DO-01、FE-03 — Why：核對該項上游規則與驗收範圍
-    - `spec.md` → FR-016 — Why：確認適用行為
-- [X] T134 [非 TDD] 失席後只回放原準備回執。修改 `connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java`（FR-007、FR-016、G16）。原因：convergence 缺口
-  - **Must Read**
-    - `convergence.md` → G16 — Why：OnlineRoomStore.java 的處理位置與剩餘工作，失席後只回放原準備回執
-    - `contracts/openapi.yaml` → readyOnlineRoom — Why：核對該項上游規則與驗收範圍
-    - `spec.md` → FR-007、FR-016 — Why：確認適用行為
-- [X] T135 [非 TDD] 失席後只回放原聊天回執。修改 `connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java`（FR-012、FR-013、FR-015、FR-016、G17）。原因：convergence 缺口
-  - **Must Read**
-    - `convergence.md` → G17 — Why：OnlineRoomStore.java 的處理位置與剩餘工作，失席後只回放原聊天回執
-    - `contracts/openapi.yaml` → sendOnlineMessage — Why：核對該項上游規則與驗收範圍
-    - `spec.md` → FR-012、FR-013、FR-015、FR-016 — Why：確認適用行為
-- [X] T136 [非 TDD] 房滿拒絕後重送維持原結果。修改 `connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java`（FR-002、FR-016、G18）。原因：convergence 缺口
-  - **Must Read**
-    - `convergence.md` → G18 — Why：OnlineRoomStore.java 的處理位置與剩餘工作，房滿拒絕後重送維持原結果
-    - `contracts/openapi.yaml` → joinOnlineRoom — Why：核對該項上游規則與驗收範圍
-    - `spec.md` → FR-002、FR-016 — Why：確認適用行為
-- [X] T137 [非 TDD] 建房與加入結果未明時沿用原操作並支援稍後處理。修改 `connect-four/frontend/src/App.vue`、`connect-four/frontend/src/components/OnlineRoom.vue`、`connect-four/frontend/src/onlineGameApi.js`、`connect-four/frontend/e2e/online/online-game.spec.js`（FR-001、FR-016、G19）。原因：convergence 缺口
-  - **Must Read**
-    - `convergence.md` → G19 — Why：App.vue 的處理位置與剩餘工作，建房與加入結果未明時沿用原操作並支援稍後處理
-    - `ui/plan.md` → §3.3、§4、§5 — Why：核對該項上游規則與驗收範圍
-    - `spec.md` → FR-001、FR-016 — Why：確認適用行為
-- [X] T138 [非 TDD] 依明確拒絕原因保留輸入並提供恢復操作。修改 `connect-four/frontend/src/App.vue`、`connect-four/frontend/src/components/OnlineRoom.vue`、`connect-four/frontend/src/onlineGameApi.js`、`connect-four/frontend/src/components/OnlineChat.vue`、`connect-four/frontend/e2e/online/online-game.spec.js`（FR-011、FR-016、G20）。原因：convergence 缺口
-  - **Must Read**
-    - `convergence.md` → G20 — Why：App.vue 的處理位置與剩餘工作，依明確拒絕原因保留輸入並提供恢復操作
-    - `ui/plan.md` → §3.3、§4、§5 — Why：核對該項上游規則與驗收範圍
-    - `spec.md` → FR-011、FR-016 — Why：確認適用行為
-- [X] T139 [非 TDD] 標示雙席身分、準備狀態與先後手。修改 `connect-four/frontend/src/components/OnlineRoom.vue`、`connect-four/frontend/e2e/online/online-game.spec.js`（FR-003、FR-004、G21）。原因：convergence 缺口
-  - **Must Read**
-    - `convergence.md` → G21 — Why：OnlineRoom.vue 的處理位置與剩餘工作，標示雙席身分、準備狀態與先後手
-    - `ui/plan.md` → §4 — Why：核對該項上游規則與驗收範圍
-    - `spec.md` → FR-003、FR-004 — Why：確認適用行為
-- [X] T140 [非 TDD] 暱稱及房碼錯誤在欄下回饋。修改 `connect-four/frontend/src/components/OnlineRoom.vue`、`connect-four/frontend/e2e/online/online-game.spec.js`（FR-001、FR-002、G22）。原因：convergence 缺口
-  - **Must Read**
-    - `convergence.md` → G22 — Why：OnlineRoom.vue 的處理位置與剩餘工作，暱稱及房碼錯誤在欄下回饋
-    - `ui/plan.md` → §5 — Why：核對該項上游規則與驗收範圍
-    - `spec.md` → FR-001、FR-002 — Why：確認適用行為
-- [X] T141 [非 TDD] 發訊及再次準備先在鎖內裁定原期限。修改 `connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java`、`connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java`、`connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java`（FR-009、FR-010、G23）。原因：convergence 缺口
-  - **Must Read**
-    - `convergence.md` → G23 — Why：OnlineRoomStore.java 的處理位置與剩餘工作，發訊及再次準備先在鎖內裁定原期限
-    - `research.md` → §4 — Why：核對該項上游規則與驗收範圍
-    - `spec.md` → FR-009、FR-010 — Why：確認適用行為
-- [X] T142 [非 TDD] 將落子錯誤顯示於棋盤上方。修改 `connect-four/frontend/src/components/OnlineRoom.vue`、`connect-four/frontend/e2e/online/online-game.spec.js`（FR-004、FR-005、G24）。原因：convergence 缺口
-  - **Must Read**
-    - `convergence.md` → G24 — Why：OnlineRoom.vue 的處理位置與剩餘工作，將落子錯誤顯示於棋盤上方
-    - `ui/plan.md` → §5 — Why：核對該項上游規則與驗收範圍
-    - `spec.md` → FR-004、FR-005 — Why：確認適用行為
-- [X] T143 [非 TDD] 隔離無效房碼情境並核對房間與席位數。修改 `connect-four/backend/src/test/java/tw/connectfour/online/OnlineRoomHttpIT.java`、`connect-four/backend/src/test/java/tw/connectfour/online/OnlineTestEnvironment.java`（FR-002、G25）。原因：convergence 缺口
-  - **Must Read**
-    - `convergence.md` → G25 — Why：OnlineRoomHttpIT.java 的處理位置與剩餘工作，隔離無效房碼情境並核對房間與席位數
-    - `testplan.md` → BE-03 — Why：核對該項上游規則與驗收範圍
-    - `spec.md` → FR-002 — Why：確認適用行為
-
-**Checkpoint**: convergence.md 第 2 輪的附加任務完成，可以再執行 converge
+Setup → Foundational → US1 → US2 → US3 → Polish。每案先比對現有測試再做紅燈。

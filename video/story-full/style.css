@@ -1,0 +1,20 @@
+#top,header,#sub,#rail{z-index:10}
+#wipe{z-index:8}
+#ring{top:650px;left:398px;width:104px;height:104px}
+#sub{font-size:49px}
+.page{position:absolute;inset:0;overflow:hidden}
+.tag{font:700 36px Menlo,"PingFang TC";letter-spacing:4px;color:#69ebe1}
+.type{position:absolute;white-space:nowrap;line-height:1.22}
+.mono{font-family:Menlo,"PingFang TC",monospace}
+.grey{color:#a9bfd1}
+.cyan{color:#48f1e2}
+.gold{color:#ffdd54}
+.red{color:#ff698b}
+.beam{position:absolute;height:6px;transform-origin:left;background:#33505f}
+.disc{position:absolute;border-radius:50%;background:radial-gradient(circle at 39% 34%,#dfffff,#39e4d5 36%,#01757e 65%,#042b36 69%);border:4px solid #5cf8f5;box-shadow:0 0 45px #21fff660}
+.empty{background:#0a1e2d;box-shadow:none;border:4px dashed #6f899c}
+.miss{background:#341424;border:4px dashed #ff5476;box-shadow:0 0 28px #ff547633}
+.redchip{filter:hue-rotate(170deg)}
+#hero p{font-size:50px}
+#frozen:after,.replay:after{content:"";position:absolute;left:401px;top:656px;width:91px;height:91px;border-radius:50%;background:radial-gradient(circle at 39% 34%,#dfffff,#39e4d5 36%,#01757e 65%,#042b36 69%);border:4px solid #5cf8f5;box-shadow:0 0 28px #21fff680}
+#ring{left:521px;top:654px}

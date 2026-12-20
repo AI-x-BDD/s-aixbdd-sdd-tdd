@@ -2,6 +2,13 @@
 
 這是我在水球軟體學院《AI x BDD》道館四的作品。我先用 1A2B 建立開發流程，再用這套流程完成四子棋，最後從線上對戰的逾時錯誤改進測試計畫。
 
+## 影片導覽
+
+| YouTube 影片 | 片長 | 內容 |
+| --- | --- | --- |
+| [道館四實作｜AI 寫的測試全部通過，就能放心了嗎？](https://youtu.be/hGOc1H6A2a4) | 2:06 | 對手斷線滿 30 秒，系統拒絕落子，卻漏存勝負。看我如何改進 AI 的測試計畫，讓測試抓到這個錯誤。 |
+| [四子棋遊戲展示｜換你落子！](https://youtu.be/4LtukX_-h0U) | 1:02 | 看人機對戰、同機雙人和線上對戰。最後用分割畫面展示兩位玩家的棋盤如何同步。 |
+
 ## 第一題｜從需求到可執行的測試
 
 我把需求拆成使用者故事，再把每個測試案例交給 AI 依序寫測試、實作、重構。完整的 [Skill 套件](.agents/skills/)和 [Workflow 說明](docs/workflow/AI-x-TDD-Workflow說明.md)列出每一步的輸入、產出及確認時機。
@@ -16,6 +23,8 @@
 ## 第二題｜四子棋
 
 [四子棋](connect-four/README.md)提供同機雙人、人機和線上雙人三種玩法。程式分為 [Spring Boot 後端](connect-four/backend/)與 [Vue 前端](connect-four/frontend/)。從 [005 基本玩法](specs/005-connect-four/)到 [006 線上對戰](specs/006-connect-four-online-pvp/)、[007 落子回饋](specs/007-connect-four-drop-feedback/)與 [008 終局提示](specs/008-connect-four-finale/)，每個目錄都保留測試計畫與任務。
+
+006 線上對戰曾改寫測試計畫。從[逐案對照](docs/挑戰4/第三題-計畫對照/正式任務對照.md)可查每個現行案例的任務、原始開發紀錄與前後差異。
 
 ### 啟動遊戲
 
@@ -67,7 +76,7 @@ docker compose -f connect-four/compose.online.yml --profile e2e stop mysql-e2e
 
 ## 繳交狀態
 
-三題作品已完成。依[六項繳交證據](docs/挑戰4/完成狀況分析.md#六項繳交證據)，尚待完成一分鐘介紹影片，並在課程平台提交作業 repo 與影片連結。
+[六項繳交證據](docs/挑戰4/完成狀況分析.md#六項繳交證據)已備妥，兩支影片已上傳至 YouTube，見[影片導覽](#影片導覽)。課程平台的提交狀態尚未確認。
 
 ---
 

@@ -1,5 +1,7 @@
 # 一致性分析報告：四子棋線上雙人對戰
 
+> 歷史紀錄。以下任務號與行號對應[原始任務](tasks-original.md)和[舊計畫](../../docs/挑戰4/第三題-計畫對照/舊計畫-HEAD.md)。現行版本請看[正式任務對照](../../docs/挑戰4/第三題-計畫對照/正式任務對照.md)。
+
 - **Spec 目錄**：`specs/006-connect-four-online-pvp`
 - **分析日期**：2026-12-13
 - **已分析文件**：`spec.md`、`research.md`、`techstack.md`、`plan.md`、`testplan.md`、`tasks.md`、`data/data-model.dbml`、`contracts/openapi.yaml`、`ui/plan.md`、`ui/index.html`。
