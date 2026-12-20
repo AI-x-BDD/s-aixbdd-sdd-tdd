@@ -1,0 +1,81 @@
+{
+  "columns": [
+    "框架模擬",
+    "實際適配器"
+  ],
+  "eligible": false,
+  "matrix": {
+    "Z01": [
+      "通過",
+      "不可判定"
+    ],
+    "Z02": [
+      "失敗",
+      "不可判定"
+    ],
+    "Z03": [
+      "通過",
+      "不可判定"
+    ],
+    "Z04": [
+      "通過",
+      "不可判定"
+    ],
+    "Z05": [
+      "通過",
+      "不可判定"
+    ],
+    "Z06": [
+      "通過",
+      "不可判定"
+    ],
+    "Z07": [
+      "通過",
+      "不可判定"
+    ],
+    "Z08": [
+      "通過",
+      "不可判定"
+    ],
+    "Z09": [
+      "通過",
+      "不可判定"
+    ],
+    "Z10": [
+      "通過",
+      "不可判定"
+    ],
+    "Z11": [
+      "通過",
+      "不可判定"
+    ],
+    "Z12": [
+      "通過",
+      "不可判定"
+    ],
+    "Z13": [
+      "通過",
+      "不可判定"
+    ],
+    "Z14": [
+      "通過",
+      "不可判定"
+    ]
+  },
+  "tests": {
+    "test_Z01_freeze": true,
+    "test_Z02_build": false,
+    "test_Z03_network": true,
+    "test_Z04_Z10_normal": true,
+    "test_Z05_Z06_Z07_Z08_Z09": true,
+    "test_Z09_Z11_live": true,
+    "test_Z10_forged": true,
+    "test_Z10_replay": true,
+    "test_Z11_race": true,
+    "test_Z12_observers": true,
+    "test_Z12_unknown": true,
+    "test_Z13_partial": true,
+    "test_Z13_storage": true,
+    "test_Z14_gate": true
+  }
+}

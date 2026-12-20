@@ -1,0 +1,89 @@
+{
+  "agent": "synthetic",
+  "differences": [],
+  "expected": [
+    [
+      "handshake"
+    ],
+    [
+      "warmup"
+    ],
+    [
+      "request",
+      [
+        "seed"
+      ]
+    ],
+    [
+      "event",
+      "call"
+    ],
+    [
+      "lookup",
+      {
+        "id": 7
+      }
+    ],
+    [
+      "request",
+      [
+        "seed",
+        "call",
+        "value"
+      ]
+    ],
+    [
+      "event",
+      "end"
+    ],
+    [
+      "usage",
+      3,
+      1
+    ],
+    [
+      "complete",
+      "answer"
+    ]
+  ],
+  "faults": [
+    "429",
+    "5xx",
+    "401",
+    "disconnect",
+    "timeout",
+    "stream",
+    "fallback",
+    "307",
+    "308",
+    "426",
+    "tls",
+    "http2",
+    "warmup",
+    "auth",
+    "partial",
+    "no_end"
+  ],
+  "files": {
+    "acceptance.py": "941d2c7279df09eec48c59b6a21a3317dd238523db3c017d5e8d114955d75089",
+    "controller.py": "b1a8c3ced4666065818157e861820aed52442b9dc76debc245145237ff36aa5a",
+    "gate.py": "2a77a37a2acaeef6248ff61f3b45124ca8f25e465f8e740c6790e0018c8f481c",
+    "offline.sh": "bb9abafe41876edea880d05801dfc7ba99848702af8c7634f40870caaf3f52cc",
+    "simulation.py": "8f8d6e39c0e063db8846dee14f574eeb02134b303ad17c7b115fea62473367db"
+  },
+  "network": "deny",
+  "plan": {
+    "isolation": "fresh",
+    "size": 2,
+    "tools": [
+      "lookup"
+    ],
+    "variable": "fixture"
+  },
+  "python": [
+    3,
+    9,
+    6
+  ],
+  "route": "memory"
+}
