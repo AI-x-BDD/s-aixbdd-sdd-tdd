@@ -133,8 +133,12 @@ paths:
 - 目標 spec 目錄有 `data/data-model.dbml` 時，對應資料表欄位的 request、response 與事件 schema 欄位，必須使用資料模型的同一個字詞、同一種型別與同一組 Enum 值。名稱可以依合約的命名風格轉換大小寫與底線（例如 `loan_no` 寫成 `loanNo`）；不得換字詞（`loan_no` 寫成 `loanNumber`）、換型別（Enum `status` 寫成布林 `isAvailable`），也不得換值（`on_loan` 寫成 `ON_LOAN`）。
 - 合約需要保存在資料庫、資料模型卻沒有的欄位或 Enum 值，或資料模型和 `research.md`／spec 不一致時，不得修改 `data-model.dbml`；合約依第 1～3 點與 spec 撰寫，並記為一項上游衝突，上游位置寫 `data-model.dbml` 的資料表與欄位，建議處理 Skill 為 `data-plan`。不保存在資料庫、由後端計算的回應欄位（例如可否續借）不算。
 - spec 要求向下相容，且合約延續其他 spec 目錄的既有合約時，既有合約已有的欄位必須沿用既有的名稱、型別與 Enum 值，不依前兩點修改。這些沿用欄位仍必須逐一和 `data-model.dbml` 的對應欄位比對；字詞、型別或 Enum 值不同時，每個欄位各記為一項上游衝突，上游位置寫 `data-model.dbml` 的資料表與欄位，建議處理 Skill 為 `data-plan`。和既有合約一致，不代表和資料模型一致。
-- 每項上游衝突必須寫出四件事：衝突內容、上游位置（`research.md` 的 § 編號、spec 的需求編號或前面 Wave 產出的檔案與位置；第 2 點的情況必須同時寫出 `research.md` 的 § 編號與 spec 的需求編號）、合約中受影響的 `operationId`，以及建議的處理 Skill（`research.md` 為 `technical-research`，spec 為 `clarify-over-specs`，前面 Wave 的產出為產出它的 Planner）。
-- 補上 `research.md`、spec 與資料模型都沒有規定的細節（例如錯誤碼、檢查先後、計算出的回應欄位），且沒有與上游相反時，不算上游衝突。spec 的必須／不得規則要求、`Decision` 卻漏列的操作、檢查、執行路徑或鎖不算細節，必須依第 2 點處理；需要保存、資料模型卻沒有的欄位也不算細節，必須依前面的資料模型條列處理。
+- 每項上游衝突必須寫出四件事：衝突內容、上游位置（`research.md` 的 § 編號、spec 的需求編號、`plan.md` 的介面列，或前面 Wave 產出的檔案與位置；第 2 點的情況必須同時寫出 `research.md` 的 § 編號與 spec 的需求編號）、合約中受影響的 `operationId`，以及建議的處理 Skill（`research.md` 為 `technical-research`，spec 為 `clarify-over-specs`，`plan.md` 為 `system-analysis`，前面 Wave 的產出為產出它的 Planner）。
+- 補上 `research.md`、spec 與資料模型都沒有規定的細節（例如錯誤碼、檢查先後、計算出的回應欄位），且沒有與上游相反、也不改變對外行為或必要持久效果時，不算上游衝突。spec 的必須／不得規則要求、`Decision` 卻漏列的操作、檢查、執行路徑或鎖不算細節，必須依第 2 點處理；需要保存、資料模型卻沒有的欄位也不算細節，必須依前面的資料模型條列處理。
+
+- 若不同處理方式會改變可見結果、結果歸屬、授權、資料、費用、通知、操作收據或提交時點，必須視為產品決定。不得當作可自行補上的實作細節。
+- 若 `plan.md` 的介面列漏引明確的規格要求，必須在已負責的 operation 依規格寫出行為，並記為上游衝突。不得為補漏而超出已核准的介面範圍。
+- 若來源互斥或欠缺必要政策，必須只寫已有依據的行為，並以上游衝突回報可觀察差異及欠缺的決定。不得自訂優先序、把未決語意寫成既定承諾，或另建根層衝突檔。
 
 ## Good Example
 
@@ -254,6 +258,26 @@ paths:
    上游位置：`data-model.dbml` → `Table books` 的 `status` 值 `on_loan`、spec FR-015；受影響 operation：getLoan；建議處理 Skill：data-plan。
 ```
 
+### Example 5
+
+- 假設 FR-12 明定授權到期不得下載，已負責的下載介面 B2 漏引 FR-12。合約補上明確的限制，並回報盤點漏列。
+
+```yaml
+paths:
+  /downloads/{itemId}:
+    post:
+      operationId: downloadItem
+      description: 依 FR-12，授權到期時拒絕下載。
+```
+
+```text
+上游衝突
+內容：下載介面漏引到期規則，合約已依 FR-12 寫入拒絕行為。
+上游位置：plan.md 的 B2、spec FR-12。
+受影響 operationId：downloadItem。
+建議處理 Skill：system-analysis。
+```
+
 ## Bad Example
 
 ### Example 1
@@ -321,6 +345,19 @@ paths:
 上游衝突：無。`getLoan` 和第 1 版合約逐欄比對一致。
 ```
 
+
+### Example 5
+
+- 同一下載需求未決定遭拒是否扣除使用次數。先扣除再拒絕會改變可見餘額，卻被當成實作細節寫入合約。
+
+```yaml
+paths:
+  /downloads/{itemId}:
+    post:
+      operationId: downloadItem
+      description: 依 FR-12，授權到期時拒絕下載。服務先扣除一次使用次數，再檢查是否到期。
+```
+
 # Rule 4 - 同一 operation 的同一分支不得寫出相反的行為
 
 - 同一份合約中，`info.description`、operation 的 `description` 與 response 的 `description` 對同一個 operation 的同一個分支（同一種請求條件、狀態值或回應）描述的行為必須一致，不得一處寫要做、另一處寫不做，也不得寫出兩種不同結果。
@@ -374,7 +411,25 @@ paths:
 - 語意的實作機制依 Rule 3 處理；`research.md` 沒有決定機制時，只寫 spec 要求的結果，不自行選定機制。
 - spec 沒有要求上述語意時，不得自行加入冪等鍵、重試次數、逾時秒數、版本協商參數等機制或數值。
 
+- 必須比對規格、技術決策及前面 Wave 的設計，找出各 operation 或事件適用的規則。不得只依 `plan.md` 介面列的引用集合判定。
+- 必須在現有描述交代下表中有依據且適用的項目。無關項必須省略，必要政策未決時依 Rule 3 回報。
+
+| 項目 | 必須交代的合約語意 |
+| --- | --- |
+| 範圍與條件 | 適用的操作、角色、資源、狀態及明確例外。 |
+| 生效時點 | 生效的事件或時間、適用的邊界是否含等於，以及對外可見的時點。 |
+| 提交責任 | 由誰完成哪些效果，以及回應、確認事件、延後完成或下一次讀取時各自承諾的狀態。 |
+| 拒絕與不變 | 被拒絕的請求不會造成哪些變更，以及獨立生效的規則仍要求哪些效果。 |
+| 規則交集 | 同時成立、重送或已有結果時的優先序、可否覆寫，以及只會發生一次的效果。 |
+
+- 使用 `info.description` 承載共用語意時，必須說明適用範圍，並依 Rule 1 在各 operation 保留需求引用。局部例外依 Rule 4 處理，必須核對同一分支的回應、事件與錯誤說明。
+- 同一規則適用 OpenAPI 與 AsyncAPI 時，兩份合約必須引用相同需求，各自說明該合約適用的責任。
+- 沒有依據時，不得加入同步保存、一律先拒絕或統一由背景程序處理等政策。
+- 合約不得指定測法、測試順序或自行加入程式實作細節。
+
 ## Good Example
+
+### Example 1
 
 - 圖書館借閱 spec FR-012「同一張借書證對同一館藏重複送出預約時，不建立第二筆預約」、Clarifications「預約保留 3 天，逾時自動取消」。`createHold` 的 `description` 寫出重複送出時回 200 並回傳既有預約（FR-012），以及保留 3 天、逾時取消（Clarifications）；spec 沒有要求重試，合約不寫重試。
 
@@ -384,6 +439,18 @@ paths:
     post:
       operationId: createHold
       description: 依 FR-012，同一張借書證對同一館藏重複送出預約時，不建立第二筆預約，回 200 並回傳既有預約；依 Clarifications，預約保留 3 天，逾時自動取消。
+```
+
+### Example 2
+
+- 假設 FR-12 明定下載遭拒時不扣次數，授權失效仍須在回應前可查。合約分開兩項效果，提交時點依規格。若規格只承諾下一批次可查，描述應採該承諾時點。
+
+```yaml
+paths:
+  /downloads/{itemId}:
+    post:
+      operationId: downloadItem
+      description: 依 FR-12，授權到期時拒絕下載，不扣使用次數。回應前須保存授權失效結果，供授權查詢讀取。
 ```
 
 ## Bad Example
@@ -415,4 +482,16 @@ paths:
           in: header
           required: true
           schema: { type: string }
+```
+
+### Example 3
+
+- 同一份 FR-12 只寫成「拒絕時狀態不變」，把不扣次數和失效應可查混在一起。若規格只承諾下一批次可查，將失效寫成一律在回應前保存也會改變承諾。
+
+```yaml
+paths:
+  /downloads/{itemId}:
+    post:
+      operationId: downloadItem
+      description: 依 FR-12，授權到期時拒絕下載，拒絕時狀態不變。
 ```
