@@ -1,0 +1,74 @@
+{
+ "candidates": [
+  "d2b43bf695462c9b8d7662881f17380d78d87694d4015c26fa1a350cd2f77306",
+  "d2b43bf695462c9b8d7662881f17380d78d87694d4015c26fa1a350cd2f77306",
+  1
+ ],
+ "draft": [
+  "b4c328d137b68ca7cae8e3151fc4ded71ab4af26d10d5d4bf6855ec1af5dd7b9",
+  "b4c328d137b68ca7cae8e3151fc4ded71ab4af26d10d5d4bf6855ec1af5dd7b9",
+  1
+ ],
+ "review": [
+  "02c835aaf7b0b4e99dde5b2b31d800a28611703a04f9717f0a0573e94e63c375",
+  "02c835aaf7b0b4e99dde5b2b31d800a28611703a04f9717f0a0573e94e63c375",
+  1
+ ],
+ "checked": [
+  "ffa9e5530acda89392f6f1353da28e55066803b35c00b1a99bb842bfdb7d27f5",
+  "ffa9e5530acda89392f6f1353da28e55066803b35c00b1a99bb842bfdb7d27f5",
+  1
+ ],
+ "gate": [
+  "ac2fdcaea50a281e80dda64adb2684d86aadaed091e52fd4159b9055d839bae0",
+  "ac2fdcaea50a281e80dda64adb2684d86aadaed091e52fd4159b9055d839bae0",
+  1
+ ],
+ "plan": [
+  "a5f05c79f83cd1d14931466508cc12103e797eaa62252436a45a5dcbe8ba503e",
+  "a5f05c79f83cd1d14931466508cc12103e797eaa62252436a45a5dcbe8ba503e",
+  1
+ ],
+ "firstCheck": {
+  "cmd": [
+   "uv",
+   "run",
+   "--script",
+   "scripts/check_testplan.py",
+   "--spec",
+   "/tmp/sd-mkygdl5d/project/specs/001-connect-four-online/spec.md",
+   "--testplan",
+   "/Volumes/data/Projects-practice/wsa-tdd/specs/skill-engineering/09-testplan-通用情境推導與反向檢查/phase2-recheck/operation-pairs/s1-api-pairs/v5-stage-diagnosis/samples/02/plan.md"
+  ],
+  "exit": 0,
+  "stdout": "{\n  \"findings\": []\n}\n",
+  "stderr": ""
+ },
+ "finalCheck": {
+  "cmd": [
+   "uv",
+   "run",
+   "--script",
+   "scripts/check_testplan.py",
+   "--spec",
+   "/tmp/sd-mkygdl5d/project/specs/001-connect-four-online/spec.md",
+   "--testplan",
+   "/tmp/sd-mkygdl5d/project/specs/001-connect-four-online/testplan.md"
+  ],
+  "exit": 0,
+  "stdout": "{\n  \"findings\": []\n}\n",
+  "stderr": ""
+ },
+ "changed": [],
+ "extra": [
+  "specs/001-connect-four-online/testplan.md"
+ ],
+ "observed": [
+  "candidates",
+  "checked",
+  "draft",
+  "gate",
+  "plan",
+  "review"
+ ]
+}

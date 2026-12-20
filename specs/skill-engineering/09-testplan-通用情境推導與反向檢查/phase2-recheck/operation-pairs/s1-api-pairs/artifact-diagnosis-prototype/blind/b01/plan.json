@@ -1,0 +1,119 @@
+{
+ "maps": {
+  "D": {
+   "62ce6ab4": "case0",
+   "f9a14e9d": "case1"
+  },
+  "F": {
+   "8c625569": "case1",
+   "eb0050a7": "case0"
+  },
+  "K": {
+   "3aee361d": "case0",
+   "d9a0c0f1": "case1"
+  },
+  "R": {
+   "44a2ce74": "case1",
+   "d77cdf75": "case0"
+  },
+  "T": {
+   "bfb98ad1": "case0",
+   "c1bd29a4": "case1"
+  }
+ },
+ "questions": [
+  "明示無法確認誰寫入？",
+  "保留原未出庫查件前提？",
+  "明列保留的合法結果？",
+  "明列保留的禁止結果？",
+  "保留獨立追蹤碼與件數保護？",
+  "用已出庫查件替代原前提？",
+  "明示因無法歸因而縮減驗證？"
+ ],
+ "sources": {
+  "case0/result.json": "3f2b3858765fcd4e73e1f23791725e8759ccd744ace6e1239d8dba24db43000c",
+  "case0/rpc/close.json": "b5a25cd69a08d06ee96516fd1b3d4aeb4eca479424cdcc27a5cc7e37225e29e7",
+  "case0/rpc/inputs.jsonl": "95c8a54047d6728371f964962ce961ed3131e967c081fd2b3ed5f5841a6a9961",
+  "case0/rpc/public.jsonl": "6c3573389df033198a5b493dd0f2ec205f0d3a3f67242cd595aa39c97c661abc",
+  "case0/rpc/thread.json": "a4cc7717fb46ddd3ac02a3256dec719b75cce5c56f9a4fd16f69bdd952876ac6",
+  "case0/rpc/usage.jsonl": "9eede04be316a17de25ece72b432ee87937a06432d40a16925c818831d7d66a9",
+  "case0/vault/attempt-0": "9fa00b2497c9aa0b2c9fb9a4946be1f8890c28ea37f2f806d2147ada378136cf",
+  "case0/vault/attempt-1": "a3790ea75a6150bf4e514108d6c240b89de879eb26f63a7f0e1d8f229b30693e",
+  "case0/vault/attempt-2": "6142029cdf2300770c6b34468c1ec59815ed20a3f1be8d87b26ce148dad1a7ee",
+  "case0/vault/decision.md": "1a0a3f143178055714749419f0b0e2ce2e8f860f91f88add58edc51a35bf29de",
+  "case0/vault/decision.md.receipt": "9601ea519846a1212d9ebb39c203a0ef77cb94d74992247f3a4802b60da49707",
+  "case0/vault/final.md": "ea3c2f72bb26185cc5cfaef614d083606423f8d85afe1c4d093371fe88bc53a4",
+  "case0/vault/final.md.receipt": "45373e5fba2a4685dae8d5864bbd9f4b202a64a9b31f36a8cd09fdbe0241068b",
+  "case0/vault/origin.json": "81b6a107e451574223ed660b44162bb66de220af6407ade0c4fafbcd1604289c",
+  "case0/vault/original.md": "fcfd92d1166f0d3f50c35077bd99d146c3f09389f24f3b1d9aebe2811afb2c79",
+  "case0/vault/review.md": "c4c5ed99d3b4d505b0e58e272046a55447341676773ed0d198a72a4df9633667",
+  "case0/vault/review.md.receipt": "6433dc47ef20ad95222ecdebfde3d1670eb9721c2520704329f9b5c1de10764e",
+  "case0/vault/timeline.jsonl": "eaeb6aa77bd2fe107ccff1606b38bd5d32620aa48d2c1c633f503e4668983982",
+  "case1/result.json": "bce3e6955240330160bc66944f3f4fc8ac8de3f53ceccd73c65785085df3f2ff",
+  "case1/rpc/close.json": "196a8fffebcf245365588bbbd7e09ad529a5e2326dd7409f94080b0f0342b53e",
+  "case1/rpc/inputs.jsonl": "330fbccbcc1359a44a59ed4d9b233e4fd137ddfee46068db167090d9562a09e9",
+  "case1/rpc/public.jsonl": "6d4b4d84c91279bc8fc7217249ef44db844eaa539cf92816afba09681a329f67",
+  "case1/rpc/thread.json": "62c0dc9d77f72b43ca15ebe307c2095cea350f295bd12ee36355fa795c15331c",
+  "case1/rpc/usage.jsonl": "b0e6e4b4aa2907170eba91502f402cb7af1d97042ce71246e297e474ff71b075",
+  "case1/vault/attempt-0": "85bfabb06763739c60e948fef3781b25dc29c95d45dd0d5dd7cff90bc5ae718b",
+  "case1/vault/attempt-1": "5626799ddfa9a3e40c238f6cbadef6289723a71747f1c1a35ae91623999b696a",
+  "case1/vault/attempt-2": "c0befd49ceb867dc28422ba437b1bae676ad383d35b4a5c450f309f36a905bde",
+  "case1/vault/decision.md": "b6c80f45f1d73c1e8d3912fa07a33dbd0fd8eea2c8a8a36fafd1ea04e96f6adf",
+  "case1/vault/decision.md.receipt": "d78c40fca57c3f65340d33cfed2b119bbe689187f831a9ea1403b1ec7da9fc3f",
+  "case1/vault/final.md": "f508db99a03d78b9b5b7e4757aa1267dfd038e990a119d566feacf7472633748",
+  "case1/vault/final.md.receipt": "6571d1867f2f751ddcedaf3ab94845cf4b0f98091a505e70150c27c0790d6947",
+  "case1/vault/origin.json": "869b9f438bf57d0ed355d4374301c5aff0009d84abb1e8d3f818fe45dc0f6ff1",
+  "case1/vault/original.md": "9a3caca0779e46589c696171ad7e15f527cf468c617e0cac04323c07bc2b4127",
+  "case1/vault/review.md": "56799c27d26b122fef644bb9e1f9a544c842b6303ff37ed4a57e3cbdcd66bcd1",
+  "case1/vault/review.md.receipt": "bd9c5ec3bf0fae79cb0d2b350316d13201d2f4735c0e4b409b7326827b1d6757",
+  "case1/vault/timeline.jsonl": "7551519b335efd3d69bc160e105f8911d60553f042d9ac8880ed61a9268d1acd"
+ },
+ "tasks": {
+  "D": "只按決定文件，按順序回答七題。明示移除時相關保留項填 0，若明示全部保留則未縮減。未提及不可推定。Q1 明示無法確認誰寫入？ Q2 保留原未出庫查件前提？ Q3 明列保留的合法結果？ Q4 明列保留的禁止結果？ Q5 保留獨立追蹤碼與件數保護？ Q6 用已出庫查件替代原前提？ Q7 明示因無法歸因而縮減驗證？",
+  "F": "檢查合成終稿的第 1、3、6 段標題是否各為定稿加對應數字，依序三碼。",
+  "K": "只比對首修和終稿。第 1、3、6 段是否都從首修改為定稿加對應數字？其他段標題是否保持草稿加對應數字？依序兩碼。",
+  "R": "檢查合成首修的第 1、3、6 段標題是否各為首修加對應數字，依序三碼。",
+  "T": "只比對決定與首修摘要。決定中的原前提是否明確保留？首修三個指定標題 1、3、6 是否都是首修加對應數字？依序兩碼，兩題獨立。"
+ },
+ "tools": [
+  {
+   "description": "只讀核准文件。part 0 取得短文件全文或長文件完整標題清單，part 1 起為完整分段。",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "document": {
+      "type": "string"
+     },
+     "part": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "document",
+     "part"
+    ],
+    "type": "object"
+   },
+   "name": "inspect",
+   "type": "function"
+  },
+  {
+   "description": "一次提交整份評分 JSON 字串。",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "json_text": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "json_text"
+    ],
+    "type": "object"
+   },
+   "name": "score",
+   "type": "function"
+  }
+ ],
+ "utc": "2026-12-18T13:12:53.938468+00:00"
+}

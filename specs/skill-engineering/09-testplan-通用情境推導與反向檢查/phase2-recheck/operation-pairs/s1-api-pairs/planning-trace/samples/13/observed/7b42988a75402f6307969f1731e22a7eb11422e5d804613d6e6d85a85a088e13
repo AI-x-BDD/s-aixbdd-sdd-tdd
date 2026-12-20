@@ -1,0 +1,423 @@
+# Test Plan: 四子棋線上雙人對戰
+
+## 測試範疇
+
+- **規劃依據**：`spec.md`、`plan.md`、`techstack.md`、`research.md`、`contracts/openapi.yaml`、`data/data-model.dbml`、`ui/plan.md`。
+- **不納入**：依 spec 的 Out of Scope 排除對戰技能、公開配對、會員、排行榜、線上再戰、單方重開、跨裝置接管與歷史對局清單。所有 FR、NFR、SC 均有案例。
+
+## 開發順序
+
+| 順序 | User Story | 依賴 | 理由 |
+| --- | --- | --- | --- |
+| 1 | US1 與朋友從建房玩到終局 | 無 | 先建立房、席位、棋盤及同步 |
+| 2 | US2 離線後在期限內續局 | US1 | 要以已確認的棋步驗證續局及裁定 |
+| 3 | US3 在同一房間交換訊息 | US1、US2 | 要用原席位、棋局、重整續局及到期規則驗證聊天 |
+
+各故事依資料庫 TDD Slice、後端 TDD Slice、Acceptance Journey、前端 TDD Slice 排列。NFR-001 直接由旅程斷言。
+
+## 待開發系統介面
+
+| 編號 | 介面 | 端點類型 | 斷言來源 | User Story | 測試組 |
+| --- | --- | --- | --- | --- | --- |
+| F1 | 模式與房間等候 | 前端（使用者 → 前端） | ui/plan.md §3 O1/O5、§4–5 | US1 | 前端 |
+| F2 | 對局棋盤與結果 | 前端（使用者 → 前端） | ui/plan.md §3 O2、§4–5 | US1 | 前端 |
+| F3 | 斷線、返回與離開 | 前端（使用者 → 前端） | ui/plan.md §3 O3、§4–5 | US1、US2 | 前端 |
+| F4 | 房內聊天 | 前端（使用者 → 前端） | ui/plan.md §3 O4、§5 | US3 | 前端 |
+| B1 | 房間准入與準備 | 後端（前端 → 後端） | contracts/openapi.yaml createRoom、joinRoom、markReady | US1 | 後端 |
+| B2 | 行棋及結果 | 後端（前端 → 後端） | contracts/openapi.yaml playMove | US1、US2 | 後端 |
+| B3 | 同步、離開與續局 | 後端（前端 → 後端） | contracts/openapi.yaml syncRoom、leaveRoom 及 info.description | US1、US2 | 後端 |
+| B4 | 房內訊息 | 後端（前端 → 後端） | contracts/openapi.yaml listMessages、sendMessage | US3 | 後端 |
+| D1 | 房間、席位與操作結果 | 資料庫（後端 → MySQL） | data/data-model.dbml d1_room_membership | US1、US2、US3 | 後端 |
+| D2 | 棋局、落子與裁定 | 資料庫（後端 → MySQL） | data/data-model.dbml d2_game | US1、US2 | 後端 |
+| D3 | 最後在線與重連期限 | 資料庫（後端 → MySQL） | data/data-model.dbml d3_presence | US2 | 後端 |
+| D4 | 訊息恢復及排序 | 資料庫（後端 → MySQL） | data/data-model.dbml d4_messages | US3 | 後端 |
+
+| 測試組 | 涵蓋介面 | 測試層級 | 測試命令 |
+| --- | --- | --- | --- |
+| 後端 | B1、B2、B3、B4、D1、D2、D3、D4 | JUnit 5 公開規則、Spring Boot HTTP、Testcontainers MySQL 8.4 Store 與整合 | `mvn -f connect-four/backend/pom.xml verify` |
+| 前端 | F1、F2、F3、F4 | Playwright Chromium 隔離頁面接真後端 | `npm --prefix connect-four/frontend run test:e2e` |
+
+## Seams
+
+以下依合約及參考宣告規劃。各邊界自首次對應案例開發時可用。研究 §3–4 支持直接建立連真 MySQL 的 Store 與唯讀查詢，尚未執行驗證。
+
+| seam | 介面 | 能抓到 | 抓不到 |
+| --- | --- | --- | --- |
+| `OnlineRoomStore.registerRoom`、`members` | D1 | 未保存席位、重送造成另一房 | HTTP Bearer 接線 |
+| `OnlineRoomStore.ready`、`play`、`savedGame`、`moves` | D1、D2 | 首次存檔、重送多寫、裁定未提交 | HTTP 格式及網頁 |
+| `OnlineRoomStore.sync`、`leave`、`assessRooms`、`members`、`savedGame` | D2、D3 | 在線時間錯寫、逾時裁定未提交 | HTTP Bearer、路由及背景排程接線 |
+| `POST /api/online/rooms`、`POST /api/online/rooms/join`、`POST /api/online/rooms/{roomId}/ready` | B1、D1 | 准入與開局資格、最後一席競態、重送錯誤 | 畫面文案 |
+| `POST /api/online/rooms/{roomId}/moves` | B2、D2 | 重力、回合、拒絕碼、勝負與終局接線 | 頁面更新及排程介入時的個別寫入者 |
+| `POST /api/online/rooms/{roomId}/sync`、`POST /api/online/rooms/{roomId}/leave` | B3、D1、D2、D3 | 原身分、終局、回應及重啟還原 | 輪詢與定時工作同時運行時的個別寫入者 |
+| `POST /api/online/rooms/{roomId}/messages`、`GET /api/online/rooms/{roomId}/messages` | B4、D4 | 授權、字數、保存和排序 | DOM 純文字呈現 |
+| 「線上雙人」、建房、加入、準備及兩項既有模式 | F1 | 表單、准入提示、模式切換 | 後端併發順序 |
+| 棋盤欄按鈕、回合文字、手數與終局 | F2 | 兩頁可操作性、同步延遲、舊盤回退 | 裁定寫入來源 |
+| 「離開房間」、原頁重整及等待重連 | F3 | 提示、續局、鎖盤 | 資料層首次提交 |
+| 聊天輸入、傳送及清單 | F4 | 發訊者、順序、文字呈現、錯誤提示 | 交易鎖及去重鍵 |
+
+### 到期情境的候選與首次取證
+
+合約 info.description 及 playMove 明定落子遭拒保留棋步，獨立的 FR-010 裁定仍須在回應前保存。一般非法落子用在線且未到期的前提檢驗原結果。5 秒先辨認暫離，滿 30 秒按兩席資格裁定，只有同步可續期。過期原席的 sync 仍可讀等待或終局。
+
+| 情境 | 執行候選及選擇 | 可改寫的干擾與首次觀測 |
+| --- | --- | --- |
+| 過期行棋者落子／在線行棋者遇對方到期 | HTTP moves 保留整合；Store play 含原席雜湊、棋局、輪次及同房寫入，用最小直接 Store 環境分別驗兩角色。Service play 宣告保留 Bearer，但沒有不啟排程的獨立組裝證據。OnlineRoom.play/evaluate/finish 能改記憶體，沒有授權交易與提交 | 禁用其他客戶端，直接 Store 不啟 HTTP 或 Scheduler。先 savedGame、moves、members，再允許同步 |
+| 過期席讀回／仍合資格席返回／兩席到期 | HTTP sync 保留整合；Store sync 直接分支，維持原席及原時間。Service sync 同上。OnlineRoom.checkIn/evaluate 缺授權與提交 | 其他同步、定時評估、落子、離房、發訊均可能先判；首讀同上。sync 不能當其他命令的唯讀觀測 |
+| 過期席離房／合資格席離房遇對方到期 | HTTP leave 保留整合；Store leave 直接驗拒絕或退出時期限裁定優先。Service leave 同上。OnlineRoom.resign/finish 可改記憶體，未證明完整效果 | 其他命令與排程都可能先判；首讀 savedGame、members，先於任何 sync |
+| 過期席發訊／合資格席發訊遇對方到期 | HTTP messages POST 保留實際授權、訊息與裁定結果；研究及參考沒有同等 Store 或 Service 發訊宣告。GET messages 只驗訊息，Store savedGame 才能唯讀取證裁定 | 停其他客戶端並在回應後立即唯讀取證；仍無法隔離 HTTP 中的排程，歸因列為未涵蓋 |
+| 只有時間推進 | Store assessRooms 驗業務評估；Scheduler 參考只證明宣告呼叫，HTTP sync 或其他命令都不是定時觸發 | 直接 Store 呼叫前後唯讀 savedGame/members；不以固定等待證明實際排程的寫入 |
+| 同一房已確認變更被重送 | HTTP 命令保留授權及收據；同名 Service 不另加一層。Store 直接驗建房及落子實際保存 | 原收據與當前快照分開比較；落子同時提交後先讀 moves，等候房與聊天室先讀唯讀結果或各回應及最後有權快照 |
+
+## 測試資料與環境
+
+### 環境
+
+- **資料庫**：每案使用新 MySQL 8.4 Testcontainers 資料庫並以 Flyway 初始化。重啟案例保留同一案的資料庫，重建 HTTP 服務；結束後銷毀該案資料。
+- **時間**：後端業務時鐘從 `2026-12-14T00:00:00Z`（T）開始，依指定偏移推進。同一呼叫期間時鐘固定。直接 Store 環境只有連線來源與指定時間，不啟動 HTTP 或定時處理。
+- **先手**：通常固定選小明；另以固定抽籤選小華驗證來源有效。
+- **分頁**：每案新 Chromium 頁面及獨立身分，測試後端 8194、前端 5194。US1 時間量測使用兩個連線的前景頁面、實際經過時間、無額外網路延遲。US2 以業務時鐘控制，依案例隔離指定分頁。分頁重整保留該頁身分。
+- **識別**：HTTP 入參的 `operationId` 為有效 UUID，表中的 O1、O2 等代表尾碼分別為 000000000001、000000000002 等的 `00000000-0000-4000-8000-000000000000`。建置前提與待測操作用不同操作 ID，明示重送時沿用。房、席、棋局 ID 和房碼取自原回應，Store 房/席輸入 ID 使用互異 UUID I1、I2、I3，尾碼依序為 101、102、103（補零至 12 位）。小明、小華、小美、小傑使用各自獨立的新分頁憑證，直接 Store 使用對應雜湊。
+
+### Fixtures
+
+| Fixture | 內容 | 建立方式 | 最早可用 |
+| --- | --- | --- | --- |
+| Store 房 | 小明房主與小華 | T 時 registerRoom(I1, K7M4PX, I2, 小明, 原雜湊, O1, 原請求摘要, T)，小華用原雜湊、I3、O2、加入摘要 joinRoom(K7M4PX, …, T) | US1 DB-01 之後 |
+| Store 開局 | 空盤，小明先手 | Store 房，T 時以原雜湊及準備摘要分別 ready(I1, …, O3/O4, …, T, 選小明) | US1 DB-02 之後 |
+| Store 一手 | 小明第 1 手在欄 1 底列 | Store 開局，小明 play(I1, 原雜湊, O5, 落子摘要, 棋局 ID, 1, 1, T) | US1 DB-03 之後 |
+| HTTP 房主 | 小明一席 | T 時小明 POST 建房 `{"operationId":"O1","nickname":"小明"}` | US1 BE-01 之後 |
+| HTTP 雙席 | 小明和小華同房 | HTTP 房主，小華 POST 加入 `{"operationId":"O2","code":房碼,"nickname":"小華"}` | US1 BE-02 之後 |
+| HTTP 開局 | 雙方已準備，小明先手 | HTTP 雙席，T 時兩席各 POST 準備 `{"operationId":"O3"}`、`{"operationId":"O4"}` | US1 BE-04 之後 |
+| HTTP 一手 | 小明第 1 手落欄 1 底列，小華下一手 | HTTP 開局，小明 POST 落子 `{"operationId":"O5","gameId":棋局 ID,"turnNumber":1,"columnNumber":1}` | US1 BE-06 之後 |
+| 瀏覽器開局 | 小明與小華兩個頁面、空盤 | 各進「線上雙人」，小明填暱稱點「建立房間」，小華填暱稱及回傳房碼點「加入房間」，各按「準備」 | US1 FE-01 之後 |
+| 聊天一則 | HTTP 一手，小明先送「你好」 | 小明 POST 訊息 `{"operationId":"O6","messageText":"你好"}` | US3 BE-25 之後 |
+
+## 測試案例
+
+比對方式：
+
+- 「等於」「維持」「相同」為指定值逐欄相等，陣列逐項及順序相等；「恰好」另限制數量；「含」要求可見指定項目；「無」表示空集合、未呈現或未發生指定效果，欄位 JSON 空值寫 `null`。
+- 棋盤以視覺的左到右欄 1–7、由底往上列 1–6 指棋格，陣列由頂列開始。勝方及先手用原回應的會員 ID，比對兩頁時用其暱稱。落子序列逐手以當前合法角色、相同棋局 ID 與從 1 起的手數提交，每手使用新的操作 ID。
+- 各案例重建 Fixture。HTTP 動作以對應角色的 Bearer 發送。寫入前後的「唯讀」指 Store SELECT 型公開查詢或 GET messages，sync 僅用於同步、重連或取整合快照。比較棋盤與結果時分開比對已保存棋步、原結果及獨立期限裁定。
+
+### US1 與朋友從建房玩到終局
+
+#### DB-01 建房重送只保存一席
+
+- **類型**：TDD Slice
+- **介面／seam**：D1／registerRoom、members
+- **意圖**：防止同一建房重送建立另一房。
+- **前置條件**：環境「資料庫」「時間」「識別」。
+- **輸入**：T 時以 I1、K7M4PX、I2、小明、原雜湊、O1、同一摘要呼叫 registerRoom 兩次。第二次保持請求內容。
+- **觀測通道**：兩個 Admission；唯讀 members(I1)。
+- **預期輸出**：兩個 Admission 的房與席 ID 相同；members 恰有小明一席。
+- **必須不變**：首次分配的席位與暱稱。
+- **預期 Red**：第二次回另一個房 ID。
+- **需求依據**：FR-001、FR-015、FR-016
+
+#### DB-02 雙席準備保存一局
+
+- **類型**：TDD Slice
+- **介面／seam**：D1、D2／joinRoom、ready、savedGame
+- **意圖**：防止兩席準備重疊時各開一局。
+- **前置條件**：環境「資料庫」「時間」；建立 Store 房。
+- **輸入**：T 時以兩席原雜湊、不同準備摘要和 O3/O4 同時 ready(I1, …, T, 選小明)。
+- **觀測通道**：兩個回傳的棋局識別；savedGame(I1)。
+- **預期輸出**：至少一個確認開局；出現的棋局 ID 均等於唯一 SavedGame ID，先手 I2、已保存棋步為空。
+- **必須不變**：房號與兩個席位 ID。
+- **預期 Red**：看到兩個不同棋局 ID。
+- **需求依據**：FR-003、FR-016
+
+#### DB-03 同一手只提交一筆
+
+- **類型**：TDD Slice
+- **介面／seam**：D1、D2／play、moves、savedGame
+- **意圖**：防止同一手兩次提交多寫一筆棋步。
+- **前置條件**：Fixture「Store 開局」。
+- **輸入**：T 時小明兩次同時 play(I1, 原雜湊, O5, 同一落子摘要, 棋局 ID, 1, 1, T)。
+- **觀測通道**：回傳收據、棋局及首次唯讀 moves(棋局 ID)、savedGame(I1)。
+- **預期輸出**：兩個收據同一棋步（1 手、欄 1、列 1）；唯讀棋步恰為一筆第一手欄 1，兩個棋局回傳下一手皆為 2、輪小華。
+- **必須不變**：已保存棋局 ID 與先手。
+- **預期 Red**：持久化超過一筆，或兩份收據指不同棋步。
+- **需求依據**：FR-005、FR-015、FR-016、SC-003
+
+#### BE-01 建房分配座位
+
+- **類型**：TDD Slice
+- **介面／seam**：B1／POST /api/online/rooms
+- **意圖**：防止建房後缺少可邀請的房碼或原席。
+- **前置條件**：環境「資料庫」。
+- **輸入**：小明 POST /api/online/rooms，{"operationId":"O1","nickname":"小明"}。
+- **觀測通道**：回應。
+- **預期輸出**：201，room.code 非空；members 恰為小明，youMemberId 等於小明 ID，status 為 waiting；回應不含憑證。
+- **必須不變**：無，建房前無房。
+- **預期 Red**：201 但房碼為空或成員清單沒有小明。
+- **需求依據**：FR-001、US1-1
+
+#### BE-02 加入只取得空位
+
+- **類型**：TDD Slice
+- **介面／seam**：B1／POST /api/online/rooms/join
+- **意圖**：防止加入覆蓋房主的座位。
+- **前置條件**：Fixture「HTTP 房主」。
+- **輸入**：小華送出 /api/online/rooms/join，{"operationId":"O2","code":房碼,"nickname":"小華"}。
+- **觀測通道**：回應。
+- **預期輸出**：201，兩席恰為小明小華且顏色不同，youMemberId 等於小華 ID。
+- **必須不變**：原房 ID、房碼及小明的 ID 和席位。
+- **預期 Red**：小華拿到小明 ID 或小明從清單消失。
+- **需求依據**：FR-001、FR-002、US1-1
+
+#### BE-03 最後空席只有一個得主
+
+- **類型**：TDD Slice
+- **介面／seam**：B1／POST /api/online/rooms/join
+- **意圖**：防止兩位訪客同時取得最後一席。
+- **前置條件**：Fixture「HTTP 房主」。
+- **輸入**：小華、小美分別以 O2、O3 及各自暱稱與原房碼同時加入；勝出的原請求重送一次；小傑以 O4 及同房碼加入。
+- **觀測通道**：兩次競爭回應、勝方重送回應、小傑回應。
+- **預期輸出**：恰一個 201，另一個及小傑均 409 ROOM_FULL；重送 201 且原收據與原席相同。
+- **必須不變**：房主 ID 與席位。
+- **預期 Red**：兩個訪客均收到有新席的 201。
+- **需求依據**：FR-002、FR-016、US1-2
+
+#### BE-04 準備到齊只開一局
+
+- **類型**：TDD Slice
+- **介面／seam**：B1／POST /api/online/rooms/{roomId}/ready
+- **意圖**：防止未到齊即開局或重送切換棋局。
+- **前置條件**：Fixture「HTTP 雙席」。
+- **輸入**：小明送 O3、小華送 O4，各 body 為該 operationId；小華再送相同 O4 和新 O5。先手來源分別固定小明與小華重跑。
+- **觀測通道**：各回應。
+- **預期輸出**：小明準備後 waiting、只有小明 ready；第二席令 200 playing、42 格為 null、moveCount=0、turnNumber=1、firstMemberId 及 currentMemberId 等於該次固定先手；重送收據與開局一致；新準備未更換棋局。
+- **必須不變**：兩席 ID 與各自顏色。
+- **預期 Red**：第一席已開局，或第二席重送得到另一 game.id。
+- **需求依據**：FR-003、FR-016、US1-3
+
+#### BE-05 等候離房釋位並清準備
+
+- **類型**：TDD Slice
+- **介面／seam**：B1、B3／POST /api/online/rooms/{roomId}/leave、POST /api/online/rooms/join
+- **意圖**：防止補位者承接離房前的準備。
+- **前置條件**：Fixture「HTTP 雙席」；小明準備 O3。
+- **輸入**：小華以 O10 離房並重送原 body；小美用 O11、原房碼與暱稱加入。
+- **觀測通道**：離房及補位回應。
+- **預期輸出**：兩次離房 200 且 receipt 相同、重送 room=null；補位 201，兩席恰為小明及小美，ready 皆為 false。
+- **必須不變**：房碼及小明的會員 ID、顏色。
+- **預期 Red**：小美無法補位，或小明 ready 仍為 true。
+- **需求依據**：FR-007、FR-016、US1-7
+
+#### BE-06 落子確認重力與回合
+
+- **類型**：TDD Slice
+- **介面／seam**：B2、B3／POST /api/online/rooms/{roomId}/moves、POST /api/online/rooms/{roomId}/sync
+- **意圖**：防止合法棋步落錯格或換錯回合。
+- **前置條件**：Fixture「HTTP 開局」。
+- **輸入**：小明送 {"operationId":"O5","gameId":棋局 ID,"turnNumber":1,"columnNumber":1}；小華原身分同步。
+- **觀測通道**：命令及同步快照。
+- **預期輸出**：200；欄 1 列 1 是小明顏色，其餘 41 格為 null；兩份快照同盤、moveCount=1、turnNumber=2、currentMemberId 為小華。
+- **必須不變**：棋局 ID、firstMemberId 及 result=in_progress。
+- **預期 Red**：棋子落在欄 1 頂列，或輪到小明。
+- **需求依據**：FR-004、FR-005、US1-4
+
+#### BE-07 最後離房使原房碼失效
+
+- **類型**：TDD Slice
+- **介面／seam**：B1、B3／POST /api/online/rooms/{roomId}/leave、POST /api/online/rooms/join
+- **意圖**：防止空房仍可用舊房碼入房。
+- **前置條件**：Fixture「HTTP 房主」。
+- **輸入**：小明以 O10 離房，小美以 O11、原房碼、暱稱小美加入。
+- **觀測通道**：離房及加入回應。
+- **預期輸出**：離房 200，加入 404 ROOM_NOT_FOUND。
+- **必須不變**：無，房間從一席轉關閉。
+- **預期 Red**：小美收到 201。
+- **需求依據**：FR-002、FR-007、US1-2、US1-7
+
+#### BE-08 非當前席不得落子
+
+- **類型**：TDD Slice
+- **介面／seam**：B2、D2／POST /api/online/rooms/{roomId}/moves、savedGame、moves
+- **意圖**：防止 非當前席仍可落子。
+- **前置條件**：Fixture「HTTP 一手」；固定 T，輸入若含棋步序列，於最後一筆待測請求前完成並保存基線。
+- **輸入**：小明送 {"operationId":"O20","gameId":棋局 ID,"turnNumber":2,"columnNumber":2}。
+- **觀測通道**：HTTP 回應及立即唯讀已保存棋局及棋步。
+- **預期輸出**：409，code=WRONG_TURN。
+- **必須不變**：棋步清單、盤面、手數、結果與勝方等於輸入前。
+- **預期 Red**：回 200，或唯讀棋步比基線多一筆。
+- **需求依據**：FR-005、US1-5
+
+#### BE-09 舊手數不得落子
+
+- **類型**：TDD Slice
+- **介面／seam**：B2、D2／POST /api/online/rooms/{roomId}/moves、savedGame、moves
+- **意圖**：防止 舊手數仍可落子。
+- **前置條件**：Fixture「HTTP 一手」；固定 T，輸入若含棋步序列，於最後一筆待測請求前完成並保存基線。
+- **輸入**：小華送 {"operationId":"O20","gameId":棋局 ID,"turnNumber":1,"columnNumber":2}。
+- **觀測通道**：HTTP 回應及立即唯讀已保存棋局及棋步。
+- **預期輸出**：409，code=STALE_TURN。
+- **必須不變**：棋步清單、盤面、手數、結果與勝方等於輸入前。
+- **預期 Red**：回 200，或唯讀棋步比基線多一筆。
+- **需求依據**：FR-005、US1-5
+
+#### BE-10 越界不得落子
+
+- **類型**：TDD Slice
+- **介面／seam**：B2、D2／POST /api/online/rooms/{roomId}/moves、savedGame、moves
+- **意圖**：防止 越界仍可落子。
+- **前置條件**：Fixture「HTTP 一手」；固定 T，輸入若含棋步序列，於最後一筆待測請求前完成並保存基線。
+- **輸入**：小華分案送 {"operationId":"O20","gameId":棋局 ID,"turnNumber":2,"columnNumber":0} 與 {"operationId":"O20","gameId":棋局 ID,"turnNumber":2,"columnNumber":8}。
+- **觀測通道**：HTTP 回應及立即唯讀已保存棋局及棋步。
+- **預期輸出**：400，code=INVALID_COLUMN。
+- **必須不變**：棋步清單、盤面、手數、結果與勝方等於輸入前。
+- **預期 Red**：回 200，或唯讀棋步比基線多一筆。
+- **需求依據**：FR-005、US1-5
+
+#### BE-11 滿欄不得落子
+
+- **類型**：TDD Slice
+- **介面／seam**：B2、D2／POST /api/online/rooms/{roomId}/moves、savedGame、moves
+- **意圖**：防止 滿欄仍可落子。
+- **前置條件**：Fixture「HTTP 開局」；固定 T，輸入若含棋步序列，於最後一筆待測請求前完成並保存基線。
+- **輸入**：小明交替下滿欄 3 共六手後送 {"operationId":"O20","gameId":棋局 ID,"turnNumber":7,"columnNumber":3}。
+- **觀測通道**：HTTP 回應及立即唯讀已保存棋局及棋步。
+- **預期輸出**：409，code=COLUMN_FULL。
+- **必須不變**：棋步清單、盤面、手數、結果與勝方等於輸入前。
+- **預期 Red**：回 200，或唯讀棋步比基線多一筆。
+- **需求依據**：FR-005、US1-5
+
+#### BE-12 終局不得再落子
+
+- **類型**：TDD Slice
+- **介面／seam**：B2、D2／POST /api/online/rooms/{roomId}/moves、savedGame、moves
+- **意圖**：防止 終局仍可再落子。
+- **前置條件**：Fixture「HTTP 開局」；固定 T，輸入若含棋步序列，於最後一筆待測請求前完成並保存基線。
+- **輸入**：直連四序列 1,2,1,2,1,2,1 後，小華送 {"operationId":"O20","gameId":棋局 ID,"turnNumber":8,"columnNumber":2}。
+- **觀測通道**：HTTP 回應及立即唯讀已保存棋局及棋步。
+- **預期輸出**：409，code=GAME_FINISHED。
+- **必須不變**：棋步清單、盤面、手數、結果與勝方等於輸入前。
+- **預期 Red**：回 200，或唯讀棋步比基線多一筆。
+- **需求依據**：FR-005、US1-5
+
+#### BE-13 房外身分不得行棋
+
+- **類型**：TDD Slice
+- **介面／seam**：B2、D2／POST /api/online/rooms/{roomId}/moves、savedGame、moves
+- **意圖**：防止 房外身分仍可行棋。
+- **前置條件**：Fixture「HTTP 一手」；固定 T，輸入若含棋步序列，於最後一筆待測請求前完成並保存基線。
+- **輸入**：小美送 {"operationId":"O20","gameId":棋局 ID,"turnNumber":2,"columnNumber":2}。
+- **觀測通道**：HTTP 回應及立即唯讀已保存棋局及棋步。
+- **預期輸出**：403，code=ROOM_FORBIDDEN。
+- **必須不變**：棋步清單、盤面、手數、結果與勝方等於輸入前。
+- **預期 Red**：回 200，或唯讀棋步比基線多一筆。
+- **需求依據**：FR-016
+
+#### BE-14 回應遺失後重送原棋步
+
+- **類型**：TDD Slice
+- **介面／seam**：B2／POST /api/online/rooms/{roomId}/moves
+- **意圖**：防止重送以當前手數重新處理舊請求。
+- **前置條件**：Fixture「HTTP 一手」。
+- **輸入**：小華送 {"operationId":"O10","gameId":棋局 ID,"turnNumber":2,"columnNumber":2}，小明送 {"operationId":"O11","gameId":棋局 ID,"turnNumber":3,"columnNumber":1}，小華原樣重送 O10。
+- **觀測通道**：三個命令回應及 moves。
+- **預期輸出**：重送 200，receipt 等於原 O10，room.game.moveCount=3、turnNumber=4、currentMemberId 為小華；moves 恰有三筆。
+- **必須不變**：原第二手欄 2 列 1 的收據與已確認第三手。
+- **預期 Red**：重送回 STALE_TURN 或寫成第 4 手。
+- **需求依據**：FR-016
+
+#### BE-15 合法連線裁定勝方
+
+- **類型**：TDD Slice
+- **介面／seam**：B2／POST /api/online/rooms/{roomId}/moves
+- **意圖**：防止漏判任一連四方向。
+- **前置條件**：Fixture「HTTP 開局」，每組獨立房。
+- **輸入**：依序送欄 1,1,2,2,3,3,4；或 1,2,1,2,1,2,1；或 1,2,2,3,7,3,3,4,7,4,6,4,4；或將最後一組每欄換為 8 減原欄。
+- **觀測通道**：每手回應和雙方同步。
+- **預期輸出**：前綴都 in_progress；末手雙方 finished、connect_four、勝方小明且回合欄位 null。
+- **必須不變**：原先手、棋局 ID。
+- **預期 Red**：合法斜連四後仍為 in_progress。
+- **需求依據**：FR-006、US1-6
+
+#### BE-16 無連線滿盤判和
+
+- **類型**：TDD Slice
+- **介面／seam**：B2／POST /api/online/rooms/{roomId}/moves
+- **意圖**：防止無連線的滿盤持續行棋。
+- **前置條件**：Fixture「HTTP 開局」。
+- **輸入**：依序落欄 6,5,7,1,1,7,7,2,2,4,4,5,2,5,1,2,4,1,4,4,7,6,3,4,7,6,2,2,5,3,1,7,1,6,6,3,5,6,5,3,3,3。
+- **觀測通道**：逐手回應與雙方最後同步。
+- **預期輸出**：前 41 手 in_progress；最後一手後盤面無空格，雙方 moveCount=42、finished、draw、勝方 null，下一手及當前玩家皆 null。
+- **必須不變**：棋局 ID、先手。
+- **預期 Red**：最後一手仍為 in_progress。
+- **需求依據**：FR-006、US1-6
+
+#### BE-17 滿盤連四優先
+
+- **類型**：TDD Slice
+- **介面／seam**：B2／POST /api/online/rooms/{roomId}/moves
+- **意圖**：防止最後一手連四被滿盤和局覆蓋。
+- **前置條件**：Fixture「HTTP 開局」。
+- **輸入**：依序落欄 1,4,1,2,7,5,7,2,7,2,6,4,6,4,3,6,5,1,6,1,4,4,2,6,1,2,3,6,3,7,4,5,7,3,5,5,2,7,3,3,1,5。
+- **觀測通道**：逐手回應與雙方最後同步。
+- **預期輸出**：前 41 手 in_progress；最後一手後盤面無空格，雙方 moveCount=42、finished、connect_four、勝方小華，下一手及當前玩家皆 null。
+- **必須不變**：棋局 ID、先手。
+- **預期 Red**：最後一手得到 draw。
+- **需求依據**：FR-006、US1-6
+
+#### FE-01 從房碼邀請玩到七手直連四
+
+- **類型**：Acceptance Journey
+- **介面／seam**：F1、F2／建房、加入、準備、欄按鈕
+- **意圖**：防止兩頁無法完成同一局。
+- **前置條件**：環境「分頁」「先手」。
+- **輸入**：
+  1. 小明選「線上雙人」，填暱稱建房；小華從獨立頁面填暱稱及房碼加入。
+  2. 兩頁各按「準備」。
+  3. 小明按欄 1；記下成功落子回應至小華畫面已顯示棋子及新回合的時間。
+  4. 小華、小明依序再下 2,1,2,1,2,1，每一手也記錄該手成功回應至對手看到棋步及新回合或終局。
+- **觀測通道**：兩頁畫面、成功落子的 HTTP 回應、同一單調計時基準上的兩個時間點。
+- **預期輸出**：
+  1. 兩頁顯示同一房碼與小明小華兩席。
+  2. 兩頁只有同一個空盤；小明「輪到你了」，小華「等待對手落子」且欄不可用。
+  3. 2 秒內小華看到欄 1 底列棋子、1 手、「輪到你了」；小明欄不可用。
+  4. 每個非終局確認後對手於 2 秒內同時看到棋子及新回合。第七手雙方欄 1 底部有小明四子、欄 2 有小華三子，顯示「小明獲勝」且各欄停用。
+- **必須不變**：房碼與兩席暱稱維持。
+- **預期 Red**：第七手後一頁未顯示小明勝，或非終局任一手超過 2 秒。
+- **需求依據**：FR-001、FR-003、FR-004、FR-006、NFR-001、SC-001、SC-002、US1-1、US1-3、US1-4、US1-6
+
+#### FE-02 晚到舊盤不回退
+
+- **類型**：TDD Slice
+- **介面／seam**：F2／同房畫面及 sync 回應
+- **意圖**：防止晚到的低 revision 恢復舊盤。
+- **前置條件**：Fixture「瀏覽器開局」。
+- **輸入**：保留小華頁面一次落子前的真實同步回應；小明按欄 1，讓小華先收到真實更新盤並看到第 1 手，再交付先前回應。
+- **觀測通道**：小華第 1 手呈現前後的畫面及兩份回應的 revision 高低。
+- **預期輸出**：先確認較新版本已呈現；較舊版本交付後仍顯示 1 手、欄 1 底列棋子及「輪到你了」。
+- **必須不變**：已呈現的新盤、手數、可行棋欄。
+- **預期 Red**：回到空盤或顯示「等待對手落子」。
+- **需求依據**：FR-004、US1-4
+
+#### FE-03 既有模式可對戰
+
+- **類型**：TDD Slice
+- **介面／seam**：F1／模式選單及本機棋盤
+- **意圖**：防止線上入口導致既有模式無法對戰。
+- **前置條件**：環境「分頁」。
+- **輸入**：各用新頁面選「同機雙人」或「人機對戰」，先按欄 1；同機第二位按欄 2，人機等待其合法一手，再回模式選單。
+- **觀測通道**：既有模式棋盤與選單。
+- **預期輸出**：兩種模式各完成兩手；首子在欄 1 底部、第二手異色並有合法落點；可回到選單。
+- **必須不變**：無，棋盤互動本身改變狀態。
+- **預期 Red**：人機模式輸入後無合法對手棋，或既有模式入口不能開棋。
+- **需求依據**：FR-017、US1-8
+
+#### FE-04 線上棋盤使用指定風格
+
+- **類型**：TDD Slice
+- **介面／seam**：F1、F2／棋盤與欄按鈕
+- **意圖**：防止線上對局遺失指定配色與可操作欄位。
+- **前置條件**：Fixture「瀏覽器開局」。
+- **輸入**：小明用鍵盤在欄 1 落子，小華在欄 2 落子。
+- **觀測通道**：兩頁的呈現顏色、字型與欄按鈕可及名稱。
+- **預期輸出**：背景 #0B1630、棋盤 #15294B，紅黃棋各為 #F76472、#FFD15C，字型使用 system-ui, -apple-system, BlinkMacSystemFont, sans-serif，欄按鈕可聚焦且以文字辨識。
+- **必須不變**：房碼及席位。
+- **預期 Red**：紅黃棋無法辨識或欄不能以鍵盤落子。
+- **需求依據**：FR-018、US1-8

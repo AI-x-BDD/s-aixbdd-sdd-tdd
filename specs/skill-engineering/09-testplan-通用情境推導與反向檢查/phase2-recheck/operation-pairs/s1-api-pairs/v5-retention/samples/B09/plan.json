@@ -1,0 +1,15 @@
+{
+ "args": [
+  "uv",
+  "run",
+  "--script",
+  "scripts/check_testplan.py",
+  "--spec",
+  "/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/rp-ja36j79a/project/specs/001-connect-four-online/spec.md",
+  "--testplan",
+  "/Volumes/data/Projects-practice/wsa-tdd/specs/skill-engineering/09-testplan-通用情境推導與反向檢查/phase2-recheck/operation-pairs/s1-api-pairs/v5-retention/samples/B09/plan.md"
+ ],
+ "exit": 0,
+ "stdout": "{\n  \"findings\": [\n    {\n      \"check\": \"skeleton_order\",\n      \"location\": \"- **意圖**、**預期 Red** → 意圖驗證：意圖只寫一個要防止的錯誤；預期 Red 寫這個錯誤發生時，從觀測通道會讀到的值。功能還沒實作時的失敗（例如路由不存在的 404）不寫在預期 Red。\",\n      \"message\": \"骨架的固定文字沒有依序出現\"\n    }\n  ]\n}\n",
+ "stderr": ""
+}

@@ -1,0 +1,19 @@
+{
+ "rejected": {
+  "unknown": "unsupported_item",
+  "bad_tool": "unsupported_tool",
+  "bad_json": "invalid_json",
+  "duplicate": "duplicate_id",
+  "unpaired_tool": "tool_pair",
+  "missing_close": "unpaired_events",
+  "missing_start": "command_pair",
+  "missing_end": "unpaired_events",
+  "command_changed": "command_pair",
+  "invalid_status": "command_status",
+  "unexpected_update": "unsupported_event",
+  "premature_eof": "incomplete_turn",
+  "empty_call": "empty_tool",
+  "overlap": "overlap_handoff"
+ },
+ "long_failed_command": "accepted_once"
+}

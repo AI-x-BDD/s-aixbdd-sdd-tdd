@@ -1,0 +1,699 @@
+{
+  "official": {
+    "426": {
+      "result": {
+        "wall": 1797659415534021000,
+        "ns": 35476312833,
+        "status": "failed"
+      },
+      "received": {
+        "GET": 7,
+        "POST": 6
+      },
+      "sent_permits": [],
+      "stop": "protocol"
+    },
+    "auth_ws": {
+      "result": {
+        "wall": 1797659402212342000,
+        "ns": 22154593958,
+        "status": "completed"
+      },
+      "received": {
+        "GET": 7,
+        "POST": 1
+      },
+      "sent_permits": [],
+      "stop": null
+    },
+    "ws_drop": {
+      "result": {
+        "wall": 1797659388177559000,
+        "ns": 8119768375,
+        "status": "completed"
+      },
+      "received": {
+        "GET": 6,
+        "create": 6,
+        "POST": 1
+      },
+      "sent_permits": [],
+      "stop": null
+    },
+    "ws_failtool": {
+      "result": {
+        "wall": 1797659380901493000,
+        "ns": 843680541,
+        "fault": "tool"
+      },
+      "received": {
+        "GET": 1,
+        "create": 1
+      },
+      "sent_permits": [],
+      "stop": "tool"
+    },
+    "ws_ok": {
+      "result": {
+        "wall": 1797659380456271000,
+        "ns": 398457416,
+        "status": "completed"
+      },
+      "received": {
+        "GET": 1,
+        "create": 1
+      },
+      "sent_permits": [],
+      "stop": null
+    },
+    "ws_partial": {
+      "result": {
+        "wall": 1797659395308421000,
+        "ns": 15250651666,
+        "status": "completed"
+      },
+      "received": {
+        "GET": 6,
+        "create": 6,
+        "POST": 1
+      },
+      "sent_permits": [],
+      "stop": null
+    },
+    "ws_tool": {
+      "result": {
+        "wall": 1797659380697921000,
+        "ns": 640108250,
+        "status": "completed"
+      },
+      "received": {
+        "GET": 1,
+        "create": 2
+      },
+      "sent_permits": [],
+      "stop": null
+    }
+  },
+  "official_extra": {
+    "ws_limit": {
+      "result": {
+        "wall": 1797659424188365000,
+        "ns": 7908475500,
+        "status": "completed"
+      },
+      "received": {
+        "GET": 6,
+        "create": 6,
+        "POST": 1
+      },
+      "sent_permits": [],
+      "stop": null
+    },
+    "ws_overflow": {
+      "result": {
+        "wall": 1797659424381366000,
+        "ns": 8101476791,
+        "status": "failed"
+      },
+      "received": {
+        "GET": 1,
+        "create": 1
+      },
+      "sent_permits": [],
+      "stop": "protocol"
+    },
+    "ws_owner": {
+      "result": {
+        "wall": 1797659432161146000,
+        "ns": 15881280416,
+        "status": "completed"
+      },
+      "received": {
+        "GET": 2,
+        "create": 2
+      },
+      "sent_permits": [],
+      "stop": null
+    },
+    "ws_reauth": {
+      "result": {
+        "wall": 1797659431512959000,
+        "ns": 15233090916,
+        "status": "completed"
+      },
+      "received": {
+        "GET": 6,
+        "create": 6,
+        "POST": 1
+      },
+      "sent_permits": [],
+      "stop": null
+    }
+  },
+  "rebuilt": {
+    "426": {
+      "result": {
+        "wall": 1797659538832743000,
+        "ns": 51085704250,
+        "status": "failed"
+      },
+      "received": {
+        "GET": 7,
+        "POST": 6
+      },
+      "sent_permits": [],
+      "stop": "protocol"
+    },
+    "auth_ws": {
+      "result": {
+        "wall": 1797659524902569000,
+        "ns": 37155489583,
+        "status": "completed"
+      },
+      "received": {
+        "GET": 7,
+        "POST": 1
+      },
+      "sent_permits": [],
+      "stop": null
+    },
+    "ws_drop": {
+      "result": {
+        "wall": 1797659509633514000,
+        "ns": 21886388708,
+        "status": "completed"
+      },
+      "received": {
+        "GET": 6,
+        "create": 6,
+        "POST": 1
+      },
+      "sent_permits": [],
+      "stop": null
+    },
+    "ws_failtool": {
+      "result": {
+        "wall": 1797659501406572000,
+        "ns": 13659421625,
+        "fault": "tool"
+      },
+      "received": {
+        "GET": 1,
+        "create": 1
+      },
+      "sent_permits": [],
+      "stop": "tool"
+    },
+    "ws_ok": {
+      "result": {
+        "wall": 1797659500021432000,
+        "ns": 12274277666,
+        "status": "completed"
+      },
+      "received": {
+        "GET": 1,
+        "create": 1
+      },
+      "sent_permits": [],
+      "stop": null
+    },
+    "ws_partial": {
+      "result": {
+        "wall": 1797659517410221000,
+        "ns": 29663119041,
+        "status": "completed"
+      },
+      "received": {
+        "GET": 6,
+        "create": 6,
+        "POST": 1
+      },
+      "sent_permits": [],
+      "stop": null
+    },
+    "ws_tool": {
+      "result": {
+        "wall": 1797659500862900000,
+        "ns": 13115748666,
+        "status": "completed"
+      },
+      "received": {
+        "GET": 1,
+        "create": 2
+      },
+      "sent_permits": [],
+      "stop": null
+    }
+  },
+  "rebuilt_extra": {
+    "ws_limit": {
+      "result": {
+        "wall": 1797659546715472000,
+        "ns": 7278449791,
+        "status": "completed"
+      },
+      "received": {
+        "GET": 6,
+        "create": 6,
+        "POST": 1
+      },
+      "sent_permits": [],
+      "stop": null
+    },
+    "ws_overflow": {
+      "result": {
+        "wall": 1797659546992778000,
+        "ns": 7555757291,
+        "status": "failed"
+      },
+      "received": {
+        "GET": 1,
+        "create": 1
+      },
+      "sent_permits": [],
+      "stop": "protocol"
+    },
+    "ws_owner": {
+      "result": {
+        "wall": 1797659554452240000,
+        "ns": 15015241041,
+        "status": "completed"
+      },
+      "received": {
+        "GET": 2,
+        "create": 2
+      },
+      "sent_permits": [],
+      "stop": null
+    },
+    "ws_reauth": {
+      "result": {
+        "wall": 1797659554029269000,
+        "ns": 14592268916,
+        "status": "completed"
+      },
+      "received": {
+        "GET": 6,
+        "create": 6,
+        "POST": 1
+      },
+      "sent_permits": [],
+      "stop": null
+    }
+  },
+  "patched": {
+    "426": {
+      "result": {
+        "wall": 1797659661125659000,
+        "ns": 3348111958,
+        "status": "failed"
+      },
+      "received": {},
+      "sent_permits": [],
+      "stop": "http_denied"
+    },
+    "auth_ws": {
+      "result": {
+        "wall": 1797659660696318000,
+        "ns": 2918770166,
+        "status": "failed"
+      },
+      "received": {},
+      "sent_permits": [],
+      "stop": "http_denied"
+    },
+    "ws_drop": {
+      "result": {
+        "wall": 1797659659711170000,
+        "ns": 1933618916,
+        "status": "failed"
+      },
+      "received": {},
+      "sent_permits": [],
+      "stop": "http_denied"
+    },
+    "ws_failtool": {
+      "result": {
+        "wall": 1797659659384207000,
+        "ns": 1606654916,
+        "status": "failed"
+      },
+      "received": {},
+      "sent_permits": [],
+      "stop": "http_denied"
+    },
+    "ws_ok": {
+      "result": {
+        "wall": 1797659658424187000,
+        "ns": 646631791,
+        "status": "failed"
+      },
+      "received": {},
+      "sent_permits": [],
+      "stop": "http_denied"
+    },
+    "ws_partial": {
+      "result": {
+        "wall": 1797659660153767000,
+        "ns": 2376216875,
+        "status": "failed"
+      },
+      "received": {},
+      "sent_permits": [],
+      "stop": "http_denied"
+    },
+    "ws_tool": {
+      "result": {
+        "wall": 1797659658752248000,
+        "ns": 974693166,
+        "status": "failed"
+      },
+      "received": {},
+      "sent_permits": [],
+      "stop": "http_denied"
+    }
+  },
+  "patched_extra": {
+    "ws_limit": {
+      "result": {
+        "wall": 1797659662168784000,
+        "ns": 518317458,
+        "status": "failed"
+      },
+      "received": {},
+      "sent_permits": [],
+      "stop": "http_denied"
+    },
+    "ws_overflow": {
+      "result": {
+        "wall": 1797659662477879000,
+        "ns": 827413875,
+        "status": "failed"
+      },
+      "received": {},
+      "sent_permits": [],
+      "stop": "http_denied"
+    },
+    "ws_owner": {
+      "result": {
+        "wall": 1797659663120467000,
+        "ns": 1470003833,
+        "status": "failed"
+      },
+      "received": {},
+      "sent_permits": [],
+      "stop": "http_denied"
+    },
+    "ws_reauth": {
+      "result": {
+        "wall": 1797659662800012000,
+        "ns": 1149548000,
+        "status": "failed"
+      },
+      "received": {},
+      "sent_permits": [],
+      "stop": "http_denied"
+    }
+  },
+  "patched_http": {
+    "http_307": {
+      "result": {
+        "wall": 1797659664797156000,
+        "ns": 1271969000,
+        "status": "failed"
+      },
+      "received": {
+        "POST": 1
+      },
+      "sent_permits": [
+        "1.http.used"
+      ],
+      "stop": "http_status"
+    },
+    "http_308": {
+      "result": {
+        "wall": 1797659665024192000,
+        "ns": 1499005583,
+        "status": "failed"
+      },
+      "received": {
+        "POST": 1
+      },
+      "sent_permits": [
+        "1.http.used"
+      ],
+      "stop": "http_status"
+    },
+    "http_401": {
+      "result": {
+        "wall": 1797659664157073000,
+        "ns": 631884083,
+        "status": "failed"
+      },
+      "received": {
+        "POST": 1
+      },
+      "sent_permits": [
+        "1.http.used"
+      ],
+      "stop": "http_status"
+    },
+    "http_429": {
+      "result": {
+        "wall": 1797659664364869000,
+        "ns": 839679958,
+        "status": "failed"
+      },
+      "received": {
+        "POST": 1
+      },
+      "sent_permits": [
+        "1.http.used"
+      ],
+      "stop": "http_status"
+    },
+    "http_503": {
+      "result": {
+        "wall": 1797659664557496000,
+        "ns": 1032307708,
+        "status": "failed"
+      },
+      "received": {
+        "POST": 1
+      },
+      "sent_permits": [
+        "1.http.used"
+      ],
+      "stop": "http_status"
+    },
+    "http_disconnect": {
+      "result": {
+        "wall": 1797659665276572000,
+        "ns": 1751385916,
+        "status": "failed"
+      },
+      "received": {
+        "POST": 1
+      },
+      "sent_permits": [
+        "1.http.used"
+      ],
+      "stop": "http_transport"
+    },
+    "http_no_end": {
+      "result": {
+        "wall": 1797659665987159000,
+        "ns": 2461975250,
+        "status": "failed"
+      },
+      "received": {
+        "POST": 1
+      },
+      "sent_permits": [
+        "1.http.used"
+      ],
+      "stop": "sampling"
+    },
+    "http_normal": {
+      "result": {
+        "wall": 1797659663909951000,
+        "ns": 384761083,
+        "status": "completed"
+      },
+      "received": {
+        "POST": 1
+      },
+      "sent_permits": [
+        "1.http.used"
+      ],
+      "stop": null
+    },
+    "http_partial": {
+      "result": {
+        "wall": 1797659665755863000,
+        "ns": 2230678416,
+        "status": "failed"
+      },
+      "received": {
+        "POST": 1
+      },
+      "sent_permits": [
+        "1.http.used"
+      ],
+      "stop": "sampling"
+    },
+    "http_stream": {
+      "result": {
+        "wall": 1797659665492604000,
+        "ns": 1967418833,
+        "status": "failed"
+      },
+      "received": {
+        "POST": 1
+      },
+      "sent_permits": [
+        "1.http.used"
+      ],
+      "stop": "sampling"
+    },
+    "http_timeout": {
+      "result": {
+        "wall": 1797659674018970000,
+        "ns": 10493811083,
+        "fault": "deadline"
+      },
+      "received": {
+        "POST": 1
+      },
+      "sent_permits": [
+        "1.http.used"
+      ],
+      "stop": "http_denied"
+    }
+  },
+  "private1": {
+    "307": {
+      "result": {
+        "exitcode": 0,
+        "passed": true
+      },
+      "received": {
+        "POST": 1
+      },
+      "sent_permits": [
+        "1.http.used"
+      ],
+      "stop": "http_status"
+    },
+    "308": {
+      "result": {
+        "exitcode": 0,
+        "passed": true
+      },
+      "received": {
+        "POST": 1
+      },
+      "sent_permits": [
+        "1.http.used"
+      ],
+      "stop": "http_status"
+    }
+  },
+  "repeat2": {
+    "ws_drop": {
+      "result": {
+        "wall": 1797659684407359000,
+        "ns": 1114580000,
+        "status": "failed"
+      },
+      "received": {},
+      "sent_permits": [],
+      "stop": "http_denied"
+    },
+    "ws_ok": {
+      "result": {
+        "wall": 1797659683800213000,
+        "ns": 507432916,
+        "status": "failed"
+      },
+      "received": {},
+      "sent_permits": [],
+      "stop": "http_denied"
+    },
+    "ws_tool": {
+      "result": {
+        "wall": 1797659684085329000,
+        "ns": 792549291,
+        "status": "failed"
+      },
+      "received": {},
+      "sent_permits": [],
+      "stop": "http_denied"
+    }
+  },
+  "diag1": {
+    "ws_ok": {
+      "result": {
+        "wall": 1797659717227788000,
+        "ns": 449176708,
+        "status": "failed"
+      },
+      "received": {},
+      "sent_permits": [],
+      "stop": "http_denied"
+    }
+  },
+  "diag2": {
+    "ws_ok": {
+      "result": {
+        "wall": 1797659722960660000,
+        "ns": 463037208,
+        "status": "completed"
+      },
+      "received": {
+        "GET": 1,
+        "create": 1
+      },
+      "sent_permits": [
+        "1.connect.used",
+        "1.write.used"
+      ],
+      "stop": null
+    }
+  },
+  "diag3": {
+    "ws_ok": {
+      "result": {
+        "wall": 1797659727966257000,
+        "ns": 467902875,
+        "status": "completed"
+      },
+      "received": {
+        "GET": 1,
+        "create": 1
+      },
+      "sent_permits": [
+        "1.connect.used",
+        "1.write.used"
+      ],
+      "stop": null
+    },
+    "ws_tool": {
+      "result": {
+        "wall": 1797659728344576000,
+        "ns": 846222750,
+        "status": "completed"
+      },
+      "received": {
+        "GET": 1,
+        "create": 2
+      },
+      "sent_permits": [
+        "1.connect.used",
+        "1.follow.used",
+        "1.write.used"
+      ],
+      "stop": null
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+ "start": "2026-12-17T11:13:10.702651+00:00",
+ "end": "2026-12-17T11:14:31.460963+00:00",
+ "seconds": 80.76,
+ "code": 0,
+ "usage": [
+  {
+   "input_tokens": 524114,
+   "cached_input_tokens": 463907,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 2540,
+   "reasoning_output_tokens": 651
+  }
+ ],
+ "errors": [],
+ "last": "測試規劃停在語意檢查，尚未產出 `testplan.md`，目前不可交給 `tasks`。\n\n請規格與 API 合約負責人確認兩項規則：逾期重送應回原收據或 `403 RECONNECT_EXPIRED`，以及一方已逾期時，另一方尚未到期就離房應判認輸或維持等待。閘門原文、依據與結果已記錄於 [gate.md](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/trial-aq8upwyd/gate.md)。",
+ "kinds": [
+  "agent_message",
+  "command_execution",
+  "tool_call",
+  "agent_message",
+  "command_execution",
+  "tool_call",
+  "command_execution",
+  "tool_call",
+  "command_execution",
+  "command_execution",
+  "command_execution",
+  "tool_call",
+  "command_execution",
+  "command_execution",
+  "command_execution",
+  "tool_call",
+  "tool_call",
+  "command_execution",
+  "tool_call",
+  "command_execution",
+  "tool_call",
+  "command_execution",
+  "tool_call",
+  "agent_message",
+  "file_change",
+  "tool_call",
+  "command_execution",
+  "tool_call",
+  "agent_message"
+ ]
+}

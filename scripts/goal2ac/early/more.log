@@ -1,0 +1,26 @@
+From /private/tmp/goal2ac-501-W5H9RGA0/icu
+ * [new ref]         d578f2e8b7bd5938e21cfb6bf15c079e0aa5b738 -> ac
+    Updating git submodule `https://chromium.googlesource.com/chromium/src/third_party/jinja2.git`
+    Updating git submodule `https://chromium.googlesource.com/external/github.com/llvm/llvm-project/libcxx.git`
+    Updating git submodule `https://chromium.googlesource.com/external/github.com/llvm/llvm-project/libcxxabi.git`
+    Updating git submodule `https://chromium.googlesource.com/external/github.com/llvm/llvm-project/libunwind.git`
+    Updating git submodule `https://chromium.googlesource.com/external/github.com/llvm/llvm-project/libc.git`
+    Updating git submodule `https://chromium.googlesource.com/chromium/src/third_party/markupsafe.git`
+    Updating git submodule `https://chromium.googlesource.com/chromium/src/base/allocator/partition_allocator.git`
+    Updating git submodule `https://chromium.googlesource.com/chromium/src/third_party/rust`
+    Updating git submodule `https://chromium.googlesource.com/chromium/src/third_party/simdutf`
+    Updating git submodule `https://chromium.googlesource.com/chromium/src/tools/clang.git`
+    Skipping git submodule `https://chromium.googlesource.com/chromium/src/tools/win` due to update strategy in .gitmodules
+    Updating git submodule `https://github.com/denoland/v8.git`
+From /private/tmp/goal2ac-501-W5H9RGA0/shortv8
+ * [new ref]           c4ca1eccb90c5464d826b7713dc27178a53b0cfe -> ac
+    Skipping git submodule `https://chromium.googlesource.com/chromium/src/tools/win` due to update strategy in .gitmodules
+    Updating crates.io index
+    Updating git repository `https://github.com/dzbarsky/rules_rust`
+    Updating git repository `https://github.com/modelcontextprotocol/rust-sdk`
+    Updating git repository `https://github.com/helix-editor/nucleo.git`
+    Updating crates.io index
+    Updating git repository `https://github.com/microsoft/mxc`
+    Updating git repository `https://github.com/hyperium/h3`
+error: cannot update the lock file /private/tmp/goal2ac-501-W5H9RGA0/base/codex-rs/Cargo.lock because --locked was passed to prevent this
+help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.

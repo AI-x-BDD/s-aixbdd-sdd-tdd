@@ -1,0 +1,489 @@
+[
+ [
+  "#### DB-03 兩人準備只保存一個空局",
+  184,
+  202,
+  {
+   "觀測通道": [
+    "三個公開回傳；每步後用 `OnlineRoomStore.savedGame(R)`",
+    "三次公開回傳及各次後 savedGame(R)；準備前後另讀 members(R) 比對有效席。",
+    "個；每步用`OnlineRoomStore.`"
+   ]
+  }
+ ],
+ [
+  "#### DB-05 首次離線門檻由公開同步依原時鐘判定",
+  1023,
+  1041,
+  {
+   "輸入": [
+    "獨立子例由小華持 H2 在 T+4.999 秒、T+5 秒、T+5.001 秒各呼叫 `OnlineRoomStore.sync(R,H2,該時點的 Clock)`。",
+    "各獨立子例由小華在 T+4.999999、T+5、T+5.000001 秒呼叫 `OnlineRoomStore.sync(R,H2,該時點的 Clock)`。",
+    "持 H2  秒 秒各"
+   ]
+  }
+ ],
+ [
+  "#### DB-06 未滿 30 秒原成員續期並回到原局",
+  1048,
+  1066,
+  {
+   "觀測通道": [
+    "Membership 與 `OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在命令完成後、任何同步或下一次寫入前讀取。",
+    "Membership 與 `OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在回應後且測試送下一個命令前唯讀；線上排程仍可能先提交。",
+    "完成後、任何同步或下一次寫入取"
+   ],
+   "預期輸出": [
+    "房間 playing；再取得原成員 M1；小明 lastSeenAt 為 T+29.999 秒；小華仍為 T+26 秒。",
+    "Membership.room.status=playing，呼叫者仍是 M1。唯讀得小明最後在線為 T+29.999999 秒、小華仍為 T+26 秒。",
+    "房間 ；再取得原成員； lastSeenAt ；"
+   ]
+  }
+ ],
+ [
+  "#### DB-07 定時評估本身提交適當狀態",
+  1073,
+  1091,
+  {
+   "前置條件": [
+    "Fixture「存取一手」 各組獨立；在線對手組採「存取計時局」，等待組於 T+20 秒僅小華同步，雙到期組兩人最後在線皆 T。",
+    "環境「資料存取」。獨立使用「存取計時局」（小華 T+26 秒）、「存取錯開期限」（小華 T+20 秒）與「存取一手」（皆 T）。不啟動線上排程，不發同步或其他命令。",
+    "Fixture一手 各組；在線對手組採，等待組於僅小華同步，雙到期組兩人最後在線"
+   ],
+   "輸入": [
+    "各組於 T+30 秒只呼叫一次 `OnlineRoomStore.assessRooms(T+30 秒的 Clock)`；終局組在首次取證後再於 T+31 秒呼叫一次。",
+    "各子例在 T+30 秒呼叫 `OnlineRoomStore.assessRooms(T+30 秒的 Clock)`；等待子例再於 T+49.999999、T+50 秒評估；在線子例於 T+56 秒再評估。每次完成後先唯讀。",
+    "組於只一次終局組在首次取證後31呼叫一"
+   ],
+   "預期輸出": [
+    "在線組保存 timeout、勝方 M2；等待組保存 in_progress、勝方空；雙到期組保存 void、勝方空；再評估不更改任一終局。",
+    "在線組保存 timeout、M2，T+56 秒仍然相同；等待組 T+30、T+49.999999 秒保存 in_progress、勝方空，T+50 秒保存 void、勝方空；雙到期組 T+30 秒保存 void、勝方空。",
+    "勝方 ；雙到期組再評估不更改任一終局"
+   ]
+  }
+ ],
+ [
+  "#### DB-08 正常落子本身不更新最後在線",
+  1098,
+  1116,
+  {
+   "觀測通道": [
+    "Played 及 `OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在命令完成後、任何同步或下一次寫入前讀取。",
+    "Played 及 `OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在回應後且測試送下一個命令前唯讀；線上排程仍可能先提交。",
+    "完成後、任何同步或下一次寫入取"
+   ]
+  }
+ ],
+ [
+  "#### BE-29 重啟後以原憑證恢復公認狀態",
+  1198,
+  1291,
+  {
+   "觀測通道": [
+    "兩個服務的原成員快照、保存棋譜、房外回應。",
+    "原成員快照、保存棋譜、重啟後原身分同步前後各一次 `OnlineRoomStore.members(R)`，以及最後的房外回應。",
+    "兩個服務的"
+   ],
+   "預期輸出": [
+    "小明 200、status=playing、youMemberId=M1、G 相同；盤面僅欄 1 底列紅，moveCount=1、currentMemberId=M2、結果 in_progress。X 同步 403 ROOM_FORBIDDEN；加入無法取得 M1，活躍局拒絕為 409 ROOM_UNAVAILABLE。",
+    "小明 200、status=playing、youMemberId=M1、G 相同；盤面僅欄 1 底列紅，moveCount=1、currentMemberId=M2、結果 in_progress。同步前最後在線 M1=T、M2=T+26 秒；之後只有 M1 更新至 T+29.999 秒。X 同步 403 ROOM_FORBIDDEN，加入 409 ROOM_UNAVAILABLE，不得取得 M1。",
+    "；無法取得 M1，活躍局拒絕為"
+   ]
+  }
+ ],
+ [
+  "#### BE-30 落子：到期者遇在線對手",
+  1223,
+  1316,
+  {
+   "前置條件": [
+    "Fixture「HTTP 空局」；到期者小明的最後在線 T，小華 T+26 秒。 此組第 1 手由黃席小華先下欄 1，之後輪到小明，兩人的最後在線時間依上列時序。",
+    "Fixture「HTTP 黃席先手一手」，小華已在 T 落第 1 手、輪到小明。僅令小華在 T+26 秒以 B 同步，再於首次唯讀確認小明仍 T。",
+    "空局；到期者小明的最後在線 T。此組第1 手由黃席小華先下欄 1之後輪到，兩人的最後在線時間依上列時序"
+   ],
+   "觀測通道": [
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在命令完成後、任何同步或下一次寫入前讀取。",
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在回應後且測試送下一個命令前唯讀；線上排程仍可能先提交。",
+    "完成後、任何同步或下一次寫入取"
+   ]
+  }
+ ],
+ [
+  "#### BE-31 落子：到期者遇可續局的暫離對手",
+  1248,
+  1341,
+  {
+   "前置條件": [
+    "Fixture「HTTP 空局」；先於 T+20 秒僅小華同步。小明最後在線 T，小華 T+20 秒。 此組第 1 手由黃席小華先下欄 1，之後輪到小明，兩人的最後在線時間依上列時序。",
+    "Fixture「HTTP 黃席先手一手」，小華已在 T 落第 1 手、輪到小明。僅令小華在 T+20 秒以 B 同步，再於首次唯讀確認小明仍 T。",
+    "空局；先於僅小華。最後在線，小華 T+20 秒 此組第 1 手由黃席小華先下欄 1，之後輪到小明，兩人的最後在線時間依上列時序。"
+   ],
+   "觀測通道": [
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在命令完成後、任何同步或下一次寫入前讀取。",
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在回應後且測試送下一個命令前唯讀；線上排程仍可能先提交。",
+    "完成後、任何同步或下一次寫入取"
+   ]
+  }
+ ],
+ [
+  "#### BE-32 落子：到期者遇同時到期對手",
+  1273,
+  1366,
+  {
+   "前置條件": [
+    "Fixture「HTTP 空局」；兩人最後在線皆 T，期間沒有同步。 此組第 1 手由黃席小華先下欄 1，之後輪到小明，兩人的最後在線時間依上列時序。",
+    "Fixture「HTTP 黃席先手一手」，小華已在 T 落第 1 手、輪到小明。兩席最後在線 T，期間不送同步。",
+    "空局；人皆沒有 此組第 1 手由黃席小華先下欄 1，之後輪到小明，兩人的最後在線時間依上列時序。"
+   ],
+   "觀測通道": [
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在命令完成後、任何同步或下一次寫入前讀取。",
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在回應後且測試送下一個命令前唯讀；線上排程仍可能先提交。",
+    "完成後、任何同步或下一次寫入取"
+   ]
+  }
+ ],
+ [
+  "#### BE-33 落子：仍在線者遇到期對手",
+  1298,
+  1391,
+  {
+   "觀測通道": [
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在命令完成後、任何同步或下一次寫入前讀取。",
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在回應後且測試送下一個命令前唯讀；線上排程仍可能先提交。",
+    "完成後、任何同步或下一次寫入取"
+   ]
+  }
+ ],
+ [
+  "#### BE-34 離開：到期者遇在線對手",
+  1323,
+  1416,
+  {
+   "觀測通道": [
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在命令完成後、任何同步或下一次寫入前讀取。",
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在回應後且測試送下一個命令前唯讀；線上排程仍可能先提交。",
+    "完成後、任何同步或下一次寫入取"
+   ],
+   "預期輸出": [
+    "403 RECONNECT_EXPIRED。 保存 result=timeout、勝方=M2，棋步恰好 [(1,1)]。",
+    "403 RECONNECT_EXPIRED。保存 result=timeout、勝方=M2。",
+    " ，棋步恰好 [(1,1)]"
+   ],
+   "必須不變": [
+    "兩席最後在線維持請求前的值；已確認棋步保持。",
+    "兩有效席仍為 M1、M2，兩席時間及既有棋步皆保持。",
+    "最後在線維持請求前的值；已確認"
+   ]
+  }
+ ],
+ [
+  "#### BE-35 離開：到期者遇可續局的暫離對手",
+  1348,
+  1441,
+  {
+   "觀測通道": [
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在命令完成後、任何同步或下一次寫入前讀取。",
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在回應後且測試送下一個命令前唯讀；線上排程仍可能先提交。",
+    "完成後、任何同步或下一次寫入取"
+   ],
+   "預期輸出": [
+    "403 RECONNECT_EXPIRED。 保存 result=in_progress、勝方=null，棋步恰好 [(1,1)]。",
+    "403 RECONNECT_EXPIRED。保存 result=in_progress、勝方=null。",
+    " ，棋步恰好 [(1,1)]"
+   ],
+   "必須不變": [
+    "兩席最後在線維持請求前的值；已確認棋步保持。",
+    "兩有效席仍為 M1、M2，兩席時間及既有棋步皆保持。",
+    "最後在線維持請求前的值；已確認"
+   ]
+  }
+ ],
+ [
+  "#### BE-36 離開：到期者遇同時到期對手",
+  1373,
+  1466,
+  {
+   "觀測通道": [
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在命令完成後、任何同步或下一次寫入前讀取。",
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在回應後且測試送下一個命令前唯讀；線上排程仍可能先提交。",
+    "完成後、任何同步或下一次寫入取"
+   ],
+   "預期輸出": [
+    "403 RECONNECT_EXPIRED。 保存 result=void、勝方=null，棋步恰好 [(1,1)]。",
+    "403 RECONNECT_EXPIRED。保存 result=void、勝方=null。",
+    " ，棋步恰好 [(1,1)]"
+   ],
+   "必須不變": [
+    "兩席最後在線維持請求前的值；已確認棋步保持。",
+    "兩有效席仍為 M1、M2，兩席時間及既有棋步皆保持。",
+    "最後在線維持請求前的值；已確認"
+   ]
+  }
+ ],
+ [
+  "#### BE-37 離開：仍在線者遇到期對手",
+  1398,
+  1491,
+  {
+   "前置條件": [
+    "Fixture「HTTP 計時局」；發起者為小華且輪到他；他最後在線 T+26 秒，小明為 T。",
+    "Fixture「HTTP 計時局」，小華仍在線，小明最後在線 T。",
+    "；發起者為且輪到他；他+26 秒，小明為 T"
+   ],
+   "觀測通道": [
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在命令完成後、任何同步或下一次寫入前讀取。",
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在回應後且測試送下一個命令前唯讀；線上排程仍可能先提交。",
+    "完成後、任何同步或下一次寫入取"
+   ],
+   "預期輸出": [
+    "200，room=null；離開後仍保留先行判定的 timeout。 保存 result=timeout、勝方=M2，棋步恰好 [(1,1)]。",
+    "200、room=null；保存 timeout、勝方 M2；有效席只剩 M1。",
+    "，離開後仍保留先行判定的 timeout。 result==，棋步恰好[(,1)]"
+   ]
+  }
+ ],
+ [
+  "#### BE-38 離開：仍可續局的暫離者遇到期對手",
+  1423,
+  1516,
+  {
+   "前置條件": [
+    "Fixture「HTTP 一手」；先於 T+20 秒僅小華同步。發起者小華最後在線 T+20 秒、小明 T。",
+    "Fixture「HTTP 錯開期限」，小華尚可續局但已暫離。",
+    "一手；先於 T+20 秒僅同步發起者小華最後在線 T+20 秒、小明 T。"
+   ],
+   "觀測通道": [
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在命令完成後、任何同步或下一次寫入前讀取。",
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在回應後且測試送下一個命令前唯讀；線上排程仍可能先提交。",
+    "完成後、任何同步或下一次寫入取"
+   ],
+   "預期輸出": [
+    "200，room=null；原席合法離開，收據為認輸。 保存 result=resignation、勝方=M1，棋步恰好 [(1,1)]。",
+    "200、room=null，原離開收據與保存結果均為 resignation、勝方 M1，有效席只剩 M1。",
+    "，；席合法，為認輸。 result==棋步恰好[(,1)]"
+   ]
+  }
+ ],
+ [
+  "#### BE-39 同步：到期者遇在線對手",
+  1448,
+  1541,
+  {
+   "觀測通道": [
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在命令完成後、任何同步或下一次寫入前讀取。",
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在回應後且測試送下一個命令前唯讀；線上排程仍可能先提交。",
+    "完成後、任何同步或下一次寫入取"
+   ]
+  }
+ ],
+ [
+  "#### BE-40 同步：到期者遇可續局的暫離對手",
+  1473,
+  1566,
+  {
+   "觀測通道": [
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在命令完成後、任何同步或下一次寫入前讀取。",
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在回應後且測試送下一個命令前唯讀；線上排程仍可能先提交。",
+    "完成後、任何同步或下一次寫入取"
+   ]
+  }
+ ],
+ [
+  "#### BE-41 同步：到期者遇同時到期對手",
+  1498,
+  1591,
+  {
+   "觀測通道": [
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在命令完成後、任何同步或下一次寫入前讀取。",
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在回應後且測試送下一個命令前唯讀；線上排程仍可能先提交。",
+    "完成後、任何同步或下一次寫入取"
+   ]
+  }
+ ],
+ [
+  "#### BE-42 同步：仍在線者遇到期對手",
+  1523,
+  1616,
+  {
+   "觀測通道": [
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在命令完成後、任何同步或下一次寫入前讀取。",
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在回應後且測試送下一個命令前唯讀；線上排程仍可能先提交。",
+    "完成後、任何同步或下一次寫入取"
+   ]
+  }
+ ],
+ [
+  "#### BE-43 同步：仍可續局的暫離者遇到期對手",
+  1548,
+  1641,
+  {
+   "觀測通道": [
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在命令完成後、任何同步或下一次寫入前讀取。",
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在回應後且測試送下一個命令前唯讀；線上排程仍可能先提交。",
+    "完成後、任何同步或下一次寫入取"
+   ],
+   "預期輸出": [
+    "200；原席；status=finished、下一手為空。 當前返回者可以於期限內完成此次原身分同步，勝方為小華。 保存 result=timeout、勝方=M2，棋步恰好 [(1,1)]。",
+    "200、youMemberId=M2、status=finished、game.result=timeout、game.winnerMemberId=M2，下一手為空；保存終局相同，僅小華最後在線更新至 T+30 秒。",
+    "；原席；下一手為空。 當前返回者可以於期限內完成此次原身分同步，勝方為小華。 保存 勝方棋步恰好[(1,1)]"
+   ]
+  }
+ ],
+ [
+  "#### BE-44 先到期時維持等待，尚可續局者回來後勝出",
+  1573,
+  1666,
+  {
+   "觀測通道": [
+    "兩次 HTTP 回應，每次 `OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在命令完成後、任何同步或下一次寫入前讀取。",
+    "兩次 HTTP 回應，每次 `OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在回應後且測試送下一個命令前唯讀；線上排程仍可能先提交。",
+    "完成後、任何同步或下一次寫入取"
+   ]
+  }
+ ],
+ [
+  "#### BE-45 先到期後另一席正好到期便作廢",
+  1598,
+  1691,
+  {
+   "觀測通道": [
+    "兩次 HTTP 回應，各次後 `OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在命令完成後、任何同步或下一次寫入前讀取。",
+    "兩次 HTTP 回應，各次後 `OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在回應後且測試送下一個命令前唯讀；線上排程仍可能先提交。",
+    "完成後、任何同步或下一次寫入取"
+   ]
+  }
+ ],
+ [
+  "#### FE-07 先下一手再隔離原頁並依期限處理",
+  1698,
+  1816,
+  {
+   "輸入": [
+    "\n  1. 在既有一手的三組對局隔離小明頁，讓小華仍可同步，推到小明最後在線+5 秒。\n  2. 第 1 組在小明最後在線+29 秒恢復連線並重整小明原分頁；小華持續在線。\n  3. 第 2 組小華持續在線，讓小明滿 30 秒才恢復原頁。\n  4. 第 3 組使雙方最後確認在線是同一 T，讓兩人都滿 30 秒再恢復原頁。",
+    "\n  1. 第 1、2 組只隔離小明頁，維持小華已確認的同步，推到小明最後在線+5 秒。第 3 組確認兩席同 T 後立即隔離兩頁，到雙方均滿 30 秒前都不允許同步。\n  2. 第 1 組在小明最後在線+29 秒恢復連線並重整小明原分頁；小華持續在線。\n  3. 第 2 組小華持續在線，讓小明滿 30 秒才恢復原頁。\n  4. 第 3 組使雙方最後確認在線是同一 T，讓兩人都滿 30 秒再恢復原頁。",
+    "在既有一手的三對局讓仍可"
+   ]
+  }
+ ],
+ [
+  "#### BE-49 發訊息不改動同房棋局",
+  1760,
+  1878,
+  {
+   "觀測通道": [
+    "送出回應、兩原席的 GET 清單；兩次送出後各先讀 `OnlineRoomStore.savedGame(R)`、`OnlineRoomStore.members(R)`",
+    "兩次送出回應的 room.game.currentMemberId；各次先從 savedGame(R)、members(R) 唯讀，再由兩原席 GET 訊息。",
+    "、兩原席GET 清單；兩次送出後各先讀 `OnlineRSto.``OnlineRoomStore.`"
+   ],
+   "必須不變": [
+    "G、原棋步、手數、下一手 M2、結果 in_progress 及兩人最後在線 T 保持。",
+    "兩次回應的 room.game.currentMemberId 均為 M2；保存 G、原棋步、手數、in_progress 與兩席最後在線 T 保持。",
+    "下一手 M2、結果 及人"
+   ]
+  }
+ ],
+ [
+  "#### BE-58 等候、對局與終局都能讀取已確認訊息",
+  1985,
+  2103,
+  {
+   "輸入": [
+    "等候時小明送 `{\"operationId\":\"10000000-0000-4000-8000-000000000060\",\"messageText\":\"開局吧\"}`；兩人準備後走七手欄 1、2 交替，小華於終局送 `{\"operationId\":\"10000000-0000-4000-8000-000000000061\",\"messageText\":\"好局\"}`，原成員讀取。",
+    "等候時小明送 `{\"operationId\":\"10000000-0000-4000-8000-000000000060\",\"messageText\":\"開局吧\"}`，小華先 GET，兩人準備開局後小華再 GET。走七手欄 1、2 交替後，小華於終局送 `{\"operationId\":\"10000000-0000-4000-8000-000000000061\",\"messageText\":\"好局\"}`。原成員再 GET，最後同步。",
+    "；，讀取"
+   ],
+   "預期輸出": [
+    "兩次送出 200；終局 GET 與同步中的排序恰好是 (1,M1,小明,開局吧)、(2,M2,小華,好局)；同步仍為七手小明勝。",
+    "兩次送出 200；等候及對局中 GET 均只讀到 (1,M1,小明,開局吧)。終局 GET 與同步依序為 (1,M1,小明,開局吧)、(2,M2,小華,好局)；同步仍為七手小明勝。",
+    "中的排恰好是"
+   ]
+  }
+ ],
+ [
+  "#### BE-59 發訊息：到期者遇在線對手",
+  2010,
+  2128,
+  {
+   "觀測通道": [
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在命令完成後、任何同步或下一次寫入前讀取。 棋局與在線時間讀完後才以仍有會籍的原席用 GET /api/online/rooms/{roomId}/messages 讀訊息。",
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在回應後且測試送下一個命令前唯讀；線上排程仍可能先提交。 棋局與在線時間讀完後才以仍有會籍的原席用 GET /api/online/rooms/{roomId}/messages 讀訊息。",
+    "完成後、任何同步或下一次寫入取"
+   ]
+  }
+ ],
+ [
+  "#### BE-60 發訊息：到期者遇可續局的暫離對手",
+  2035,
+  2153,
+  {
+   "觀測通道": [
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在命令完成後、任何同步或下一次寫入前讀取。 棋局與在線時間讀完後才以仍有會籍的原席用 GET /api/online/rooms/{roomId}/messages 讀訊息。",
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在回應後且測試送下一個命令前唯讀；線上排程仍可能先提交。 棋局與在線時間讀完後才以仍有會籍的原席用 GET /api/online/rooms/{roomId}/messages 讀訊息。",
+    "完成後、任何同步或下一次寫入取"
+   ]
+  }
+ ],
+ [
+  "#### BE-61 發訊息：到期者遇同時到期對手",
+  2060,
+  2178,
+  {
+   "觀測通道": [
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在命令完成後、任何同步或下一次寫入前讀取。 棋局與在線時間讀完後才以仍有會籍的原席用 GET /api/online/rooms/{roomId}/messages 讀訊息。",
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在回應後且測試送下一個命令前唯讀；線上排程仍可能先提交。 棋局與在線時間讀完後才以仍有會籍的原席用 GET /api/online/rooms/{roomId}/messages 讀訊息。",
+    "完成後、任何同步或下一次寫入取"
+   ]
+  }
+ ],
+ [
+  "#### BE-62 發訊息：仍在線者遇到期對手",
+  2085,
+  2203,
+  {
+   "觀測通道": [
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在命令完成後、任何同步或下一次寫入前讀取。 棋局與在線時間讀完後才以仍有會籍的原席用 GET /api/online/rooms/{roomId}/messages 讀訊息。",
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在回應後且測試送下一個命令前唯讀；線上排程仍可能先提交。 棋局與在線時間讀完後才以仍有會籍的原席用 GET /api/online/rooms/{roomId}/messages 讀訊息。",
+    "完成後、任何同步或下一次寫入取"
+   ],
+   "預期輸出": [
+    "200；同一房訊息新增一則「仍在」，棋局未被訊息改寫。 保存 result=timeout、勝方=M2，棋步恰好 [(1,1)]。",
+    "200；GET 清單恰好 (1,M2,小華,仍在)。保存 result=timeout、勝方=M2；棋步恰好 [(1,1)]。",
+    "同一房訊息新增一則「」，棋局未被訊息改寫 ，"
+   ]
+  }
+ ],
+ [
+  "#### BE-63 發訊息：仍可續局的暫離者遇到期對手",
+  2110,
+  2228,
+  {
+   "觀測通道": [
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在命令完成後、任何同步或下一次寫入前讀取。 棋局與在線時間讀完後才以仍有會籍的原席用 GET /api/online/rooms/{roomId}/messages 讀訊息。",
+    "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在回應後且測試送下一個命令前唯讀；線上排程仍可能先提交。 棋局與在線時間讀完後才以仍有會籍的原席用 GET /api/online/rooms/{roomId}/messages 讀訊息。",
+    "完成後、任何同步或下一次寫入取"
+   ],
+   "預期輸出": [
+    "200；同一房訊息新增一則「仍在」，棋局未被訊息改寫。 保存 result=in_progress、勝方=null，棋步恰好 [(1,1)]。",
+    "200；GET 清單恰好 (1,M2,小華,仍在)。保存 result=in_progress、勝方=null；棋步恰好 [(1,1)]。",
+    "同一房訊息新增一則「」，棋局未被訊息改寫 ，"
+   ]
+  }
+ ],
+ [
+  "#### FE-09 兩位原席與房外訪客驗訊息及重整",
+  2135,
+  2253,
+  {
+   "觀測通道": [
+    "兩個原成員頁面及房外頁的訊息、作者、回合與盤面；房外讀寫 HTTP 回應。",
+    "兩個原成員頁及房外頁的訊息、作者、回合與盤面；原頁重整前後的房碼、席位與同步回應的 youMemberId、game.id；房外讀寫 HTTP 回應。",
+    "面"
+   ],
+   "預期輸出": [
+    "\n  1. 兩頁顯示一則小明的「你好」。\n  2. 兩頁都按小明「你好」、小華「加油」的順序顯示。\n  3. 重整原席仍看到相同兩則、相同順序及相同棋局。\n  4. 房外讀寫回 403 ROOM_FORBIDDEN，畫面顯示「僅房內玩家可讀取或傳送訊息」或於房外沒有聊天控制，看到此房 0 則；兩原頁仍只有兩則。",
+    "\n  1. 兩頁顯示一則小明的「你好」。\n  2. 兩頁都按小明「你好」、小華「加油」的順序顯示。\n  3. 原頁回到相同房碼、原紅席及原棋局，同一手數、盤面和輪替，兩則訊息的暱稱、原文、順序一致。\n  4. 房外讀寫回 403 ROOM_FORBIDDEN，畫面顯示「僅房內玩家可讀取或傳送訊息」或於房外沒有聊天控制，看到此房 0 則；兩原頁仍只有兩則。",
+    "重整席仍看相同及相同棋局"
+   ]
+  }
+ ]
+]

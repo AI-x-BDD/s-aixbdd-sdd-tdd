@@ -1,0 +1,280 @@
+{
+ "2A": 24,
+ "dependencies": {
+  "decision-scope": 247,
+  "freeze": 17,
+  "input": 22,
+  "late-release": 439,
+  "locks": 5,
+  "rewrite-preservation": 216,
+  "rewrite-trace": 202,
+  "samples": 143,
+  "transition-scope": 309,
+  "v4": 305
+ },
+ "head": "98bc1cc87565007b7586e1e344a9a735e592b156",
+ "history": {
+  "artifact-diagnosis-autonomy": [
+   148,
+   "d501cafa10bef635ad679c380e394bfefe1b9c7d025f5d017137fae780357949"
+  ],
+  "artifact-diagnosis-prototype": [
+   298,
+   "701beda30fb8ab9ff0c720fafb7773e5d534153473072d490eee1aef490e56fc"
+  ],
+  "attribution-preservation": {
+   "freeze.json": [
+    14,
+    "ebd0c1e54425b1e02ee95c5077af7b3daca5bdf10e782b6d38a5a1b6c1ec490b"
+   ],
+   "manifest.json": [
+    22,
+    "45231ecf0102afd21c8766d602afae4116910e02e3dc5865fbd196738d117a1b"
+   ]
+  },
+  "attribution-preservation-controller-v2": [
+   67,
+   "ef70399faa6b3883f520b6353d736b9675ff7815dca37f84a1805646ab9f97f1"
+  ],
+  "attribution-preservation-controller-v3": {
+   "manifest.json": [
+    276,
+    "74e020afe8304d88ab4be59cb391cd788f408de0140fe39f268e8251b36c420c"
+   ]
+  },
+  "attribution-preservation-v2": {
+   "freeze.json": [
+    206,
+    "aba2bea6bc5d701e3bbfa469ecb6eb9c9ca0e7e5b76b09738a1b6c3d19acb58c"
+   ],
+   "manifest.json": [
+    230,
+    "7772cd23583504613f7b9721b0a0bf44d051c292e7efb71857d15aaed85ceeea"
+   ]
+  },
+  "transition-scope": {
+   "freeze.json": [
+    17,
+    "66a09549ab0d8f090ed497dc28679730ca676c5021597c7946b9ca8b171b9d56"
+   ],
+   "manifest.json": [
+    309,
+    "1dcc23baab609675dcb352996bbcd35bf8259774ca31e8e64c10ed1f4e4ec55c"
+   ]
+  }
+ },
+ "inputs": {
+  "draft.md": {
+   "bytes": 72706,
+   "chars": 41532,
+   "hash": "685663dccac71bfec70c68b742ad916dd0024b92f65232d7acd9994135b349fe",
+   "pages": [
+    "dfde0d18367145ac2617f7e0a6b6b073f37de5528a63a3089fc7201e96073bca",
+    "cd287aca2dd31cb2adef02c8a3462ea8de9d3f3457307a1c370c76ec2feea889",
+    "4add8580e80341cf413383c2435e7753831e20368c37a11a4f27644061cfe825",
+    "38c0890df0c56492811f3697b04509a3e822ff8537ed388fb332e0a0b20c3d8e",
+    "d7098dfa56e19d760bffc56974fa51286382ee7587226d53e3e6fd0a072e3406",
+    "3658063fb8a3640c4c4e946139ba705379726c8e9c38fa1f32c9f267961cf4ca",
+    "df49b26ebb276a23d6e9ef8cacb3c14421f8a62b52c4ccd0da85ad34b3747de8"
+   ]
+  },
+  "project/.agents/skills/testplan/SKILL.md": {
+   "bytes": 6692,
+   "chars": 3330,
+   "hash": "f07312a612f957187a7c725ca5c6d5d43489847e536ce0d4647cec529cf77834",
+   "pages": [
+    "f07312a612f957187a7c725ca5c6d5d43489847e536ce0d4647cec529cf77834"
+   ]
+  },
+  "project/.agents/skills/testplan/rules/測試計劃-格式規範.md": {
+   "bytes": 36050,
+   "chars": 17342,
+   "hash": "bbad7efc6150d92588a5e69fe8181dbd1fea1d65e3020e220a0ba3d89f7a7272",
+   "pages": [
+    "08bd3a65b60d2af24caced6efb76e8e6d5974ceb135d2e907156c3193f17d638",
+    "0778f0fba7888066db2b268d908dc4c50e75472aafdafe547d9a478176d2ece9",
+    "6a1a55307fda3af8ac628c5bcab9e497bbb7a35ffb2dcafbe174b078b6fd5746"
+   ]
+  },
+  "project/.agents/skills/testplan/scripts/check_testplan.py": {
+   "bytes": 17459,
+   "chars": 16549,
+   "hash": "3a21ac8ddc025584c9d129e9d3e38c9fbd4e4dafcbf2c6fee1db87b4721f48a8",
+   "pages": [
+    "aec34b86eebc260f381377ad27793b367cfbad9fdd4bc883eebda47feaae1052",
+    "c1ff837c9b64be02ca8d9d13b2b8c17ee957e8113415e3c3737fca7f8fa1463d",
+    "5ca228f023860fbad4d3bc9059ac0652dd13ff562c7db5ee788137c68f3015f0"
+   ]
+  },
+  "project/.agents/skills/testplan/templates/testplan.example.md": {
+   "bytes": 60271,
+   "chars": 34910,
+   "hash": "b3d2c888eeb14ab73e451ddb5ab8f8beb971a971a40e0456292d90a09e4327d3",
+   "pages": [
+    "081c057482cc563db2987091b99f6fbf1d81b46bcf15f1a197defa5e7785555c",
+    "07ea3e9ed7c6ede98052686000afe2f45fe047e963b13d0efdd7a18db2aa879d",
+    "ef1bf5e7b0512b3233f2a6b97fe17977594af5476fbea5aaaa3650bd85fb5b7f",
+    "3161e692f4d45f768a8f486fb39064956038cbbdda4aa1b84b755cd1f281d4ba",
+    "c76d2c4341ba0ec6aa9598f546fc1adf2e010d5cf35e04dab0c1f0bd3b0712c9",
+    "3284a905e8220e424331a8526d98c1f243c7824e89adf0fbbb08481238b05c55"
+   ]
+  },
+  "project/.agents/skills/testplan/templates/testplan.md": {
+   "bytes": 3318,
+   "chars": 2000,
+   "hash": "edde5820e7c345457f627d7101d35fd0258c6d5cd711dba92386c6bb7531ba8c",
+   "pages": [
+    "edde5820e7c345457f627d7101d35fd0258c6d5cd711dba92386c6bb7531ba8c"
+   ]
+  },
+  "project/reference/connect-four/backend/pom.xml": {
+   "bytes": 3523,
+   "chars": 3523,
+   "hash": "d87ecf7e89e43e303dc1b7826b4628e5a073b1c6bca085ab6f7a40d7c9b203c7",
+   "pages": [
+    "d87ecf7e89e43e303dc1b7826b4628e5a073b1c6bca085ab6f7a40d7c9b203c7"
+   ]
+  },
+  "project/reference/connect-four/backend/src/main/java/tw/connectfour/controller/OnlineRoomController.java.txt": {
+   "bytes": 1,
+   "chars": 1,
+   "hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+   "pages": [
+    "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+   ]
+  },
+  "project/reference/connect-four/backend/src/main/java/tw/connectfour/domain/OnlineRoom.java.txt": {
+   "bytes": 1110,
+   "chars": 1110,
+   "hash": "29afe2c390a4ad0cce1ae3303a53bd0bf4448a71292f6f8889e7fe3309e33b4d",
+   "pages": [
+    "29afe2c390a4ad0cce1ae3303a53bd0bf4448a71292f6f8889e7fe3309e33b4d"
+   ]
+  },
+  "project/reference/connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java.txt": {
+   "bytes": 6725,
+   "chars": 6725,
+   "hash": "04024895d018b0b1cbc033e4c1ea32c4fe6bc60da79f567b64fbe144dd65d3c5",
+   "pages": [
+    "006f55a89980735d9c7e06b03fc82892ffee5b989bb0b415f1d0d20f68995d71",
+    "268899280346575b430bfe61981b2578843e20f6fa4c4b93cb5d164b38b453aa"
+   ]
+  },
+  "project/reference/connect-four/backend/src/main/java/tw/connectfour/service/OnlinePresenceScheduler.java": {
+   "bytes": 625,
+   "chars": 625,
+   "hash": "97c5bc1f3c13e2ae3db2267cb9b075bf58ab890c4baaba49ad39895d5787ea92",
+   "pages": [
+    "97c5bc1f3c13e2ae3db2267cb9b075bf58ab890c4baaba49ad39895d5787ea92"
+   ]
+  },
+  "project/reference/connect-four/backend/src/main/java/tw/connectfour/service/OnlineRoomService.java.txt": {
+   "bytes": 1188,
+   "chars": 1188,
+   "hash": "f2bf19f86b24cc324843d621eedc78498ea754df3ab7873fcc810c6bce526278",
+   "pages": [
+    "f2bf19f86b24cc324843d621eedc78498ea754df3ab7873fcc810c6bce526278"
+   ]
+  },
+  "project/reference/connect-four/backend/src/test/java/tw/connectfour/online/OnlineTestEnvironment.java": {
+   "bytes": 3367,
+   "chars": 3323,
+   "hash": "2e433626b14660e44d4da7f6b07f185b903c628b88e06fddb71eecd73fcafe0a",
+   "pages": [
+    "2e433626b14660e44d4da7f6b07f185b903c628b88e06fddb71eecd73fcafe0a"
+   ]
+  },
+  "project/reference/connect-four/frontend/package.json": {
+   "bytes": 320,
+   "chars": 320,
+   "hash": "79206c1bec132fa6b0920aa2d2137eb1dea0170b7438cab5b8498f42e4477fde",
+   "pages": [
+    "79206c1bec132fa6b0920aa2d2137eb1dea0170b7438cab5b8498f42e4477fde"
+   ]
+  },
+  "project/reference/constraints.md": {
+   "bytes": 676,
+   "chars": 428,
+   "hash": "2223f0409ac5e11492df33e46ae756d156cb55929859017c83a11f10a5d3f0e2",
+   "pages": [
+    "2223f0409ac5e11492df33e46ae756d156cb55929859017c83a11f10a5d3f0e2"
+   ]
+  },
+  "project/specs/001-connect-four-online/contracts/openapi.yaml": {
+   "bytes": 20911,
+   "chars": 16645,
+   "hash": "0021841df447f287a1a98eb94be7967a6d62cd418a83cc6eee0c8e3e1c9fff81",
+   "pages": [
+    "c1fa282f8b02bfefa4b39aaa5f4886b0c13f8a41d86a7fff797455fbaa227485",
+    "6a02bc07be115efbd465531ded0b081790cf2c500c5f266d45eb94f7ab117ed0",
+    "bf978fff61b23bf2e908106ceb523242c44971c57a16111ff9e231a398ef29c4"
+   ]
+  },
+  "project/specs/001-connect-four-online/data/data-model.dbml": {
+   "bytes": 7930,
+   "chars": 5776,
+   "hash": "0e0755f535dd23b7204061edcae085712ae3aac3766738e3e9299ff046d9da18",
+   "pages": [
+    "0e0755f535dd23b7204061edcae085712ae3aac3766738e3e9299ff046d9da18"
+   ]
+  },
+  "project/specs/001-connect-four-online/plan.md": {
+   "bytes": 5394,
+   "chars": 3375,
+   "hash": "eea7ff987c7b9e0fbd6a64ae3cdbdeb665cc69459ad6028c2a9f6928c5b80b9b",
+   "pages": [
+    "eea7ff987c7b9e0fbd6a64ae3cdbdeb665cc69459ad6028c2a9f6928c5b80b9b"
+   ]
+  },
+  "project/specs/001-connect-four-online/research.md": {
+   "bytes": 6294,
+   "chars": 4109,
+   "hash": "aca37f9a5c010d064bb9f8be1f405ae8f1eebac4bd45934d6d7a8ed7d971f1fa",
+   "pages": [
+    "aca37f9a5c010d064bb9f8be1f405ae8f1eebac4bd45934d6d7a8ed7d971f1fa"
+   ]
+  },
+  "project/specs/001-connect-four-online/spec.md": {
+   "bytes": 12240,
+   "chars": 5801,
+   "hash": "14e68fb846899c5f2484138b247a78ff0ccfdbf54a27177b56e1348425c92f18",
+   "pages": [
+    "14e68fb846899c5f2484138b247a78ff0ccfdbf54a27177b56e1348425c92f18"
+   ]
+  },
+  "project/specs/001-connect-four-online/techstack.md": {
+   "bytes": 1116,
+   "chars": 829,
+   "hash": "c898de74f17b9ed7a9f97cf210eb0ec70d29a9d07f9f35e8b68909977dfb4ac0",
+   "pages": [
+    "c898de74f17b9ed7a9f97cf210eb0ec70d29a9d07f9f35e8b68909977dfb4ac0"
+   ]
+  },
+  "project/specs/001-connect-four-online/ui/plan.md": {
+   "bytes": 9821,
+   "chars": 5013,
+   "hash": "acb5a447be494690f15e692f746dba040770fd8e5764a2ef0bebb73e845d61dc",
+   "pages": [
+    "acb5a447be494690f15e692f746dba040770fd8e5764a2ef0bebb73e845d61dc"
+   ]
+  }
+ },
+ "previous_batch": false,
+ "start": "2026-12-18T14:10:06Z",
+ "status": [
+  " M ../../../../../../../.agents/skills/api-plan/rules/API合約-格式規範.md",
+  " M ../../../../../../../.agents/skills/system-analysis/rules/系統介面盤點-格式規範.md",
+  " M ../../../../../../../.agents/skills/technical-research/SKILL.md",
+  " M ../../../../../../../.agents/skills/technical-research/rules/技術決策-格式規範.md",
+  " M ../../../../../../../.agents/skills/testplan/SKILL.md",
+  " M ../../../../../../../.agents/skills/testplan/rules/測試計劃-格式規範.md",
+  " M ../../../../../../../.claude/skills/api-plan/rules/API合約-格式規範.md",
+  " M ../../../../../../../.claude/skills/system-analysis/rules/系統介面盤點-格式規範.md",
+  " M ../../../../../../../.claude/skills/technical-research/SKILL.md",
+  " M ../../../../../../../.claude/skills/technical-research/rules/技術決策-格式規範.md",
+  " M ../../../../../../../.claude/skills/testplan/SKILL.md",
+  " M ../../../../../../../.claude/skills/testplan/rules/測試計劃-格式規範.md",
+  "?? ../../../../"
+ ],
+ "version": "codex-cli 0.179.0"
+}

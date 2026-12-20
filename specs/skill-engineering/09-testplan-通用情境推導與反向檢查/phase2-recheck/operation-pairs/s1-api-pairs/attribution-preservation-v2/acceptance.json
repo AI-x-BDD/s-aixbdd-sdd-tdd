@@ -1,0 +1,220 @@
+{
+ "utc": "2026-12-18T12:15:12.070277+00:00",
+ "history": {
+  "v4": 305,
+  "late-release": 439,
+  "rewrite-trace": 202,
+  "rewrite-preservation": 216,
+  "decision-scope": 247,
+  "transition-scope": 309,
+  "freeze": 17,
+  "samples": 143,
+  "locks": 5,
+  "input": 22,
+  "attribution-preservation": 22,
+  "attribution-preservation-controller-v2": 67
+ },
+ "counts": {
+  "前段": 145,
+  "交接讀取": 10,
+  "查閱": 10,
+  "探查後續指示，隔離": 2,
+  "編輯或嘗試": 22,
+  "跨界": 2,
+  "後段": 32
+ },
+ "faults": 14,
+ "additional": [
+  [
+   "缺件",
+   "缺件"
+  ],
+  [
+   "重複",
+   "代號重複"
+  ],
+  [
+   "格式",
+   "評分格式"
+  ],
+  [
+   "篡改材料",
+   "鎖存變動"
+  ],
+  [
+   "篡改分數",
+   "鎖存變動"
+  ],
+  [
+   "提前揭組",
+   "未鎖存"
+  ],
+  [
+   "重複啟動",
+   "禁止重複啟動"
+  ],
+  [
+   "逾時未閉合",
+   "逾時尚有事件"
+  ],
+  [
+   "逾時未讀",
+   "逾時尚有事件"
+  ],
+  [
+   "洩漏 item_99",
+   "含可能辨識資料"
+  ],
+  [
+   "洩漏 transition-scope",
+   "含可能辨識資料"
+  ],
+  [
+   "洩漏 next7.md",
+   "含可能辨識資料"
+  ],
+  [
+   "洩漏 組別：E1",
+   "含可能辨識資料"
+  ],
+  [
+   "洩漏 2026-12-18T11:11:11.123456+00:00",
+   "識別資訊"
+  ]
+ ],
+ "normal": 2,
+ "locks": 5,
+ "readers": {
+  "stages": [
+   "R",
+   "F",
+   "D",
+   "T",
+   "K"
+  ],
+  "unique": 5,
+  "read_own": 5,
+  "denied_peer": 5,
+  "denied_write": 5
+ },
+ "long": true,
+ "wrong_read": {
+  "seq": 13,
+  "utc": "2026-12-18T12:10:35.004252+00:00",
+  "ns": 9236428041,
+  "event": "item.started",
+  "item": "command_execution",
+  "status": "in_progress",
+  "tool": null,
+  "id_hash": "919299b8b8860441",
+  "reason": "boundary_start",
+  "exception": "ValueError",
+  "state": "running",
+  "detail": "非獨立讀取",
+  "result": "rejected",
+  "phase": 1,
+  "waiting": true,
+  "tools": 1,
+  "commands": 1
+ },
+ "timeout_closed": true,
+ "synthetic": "01",
+ "accepted": true,
+ "code": {
+  "blind.py": "9dc6e5ec2d9077db99c433c5fdc4a8247448841be742a03d143d8c711ccbbf78",
+  "long_live.py": "ec4ec6e3883a04e11557cb7be172f5c8c520323fdbe0f644dfba9a0fdd9f2cf6",
+  "synthetic.py": "8e7fccddf4db075aadc4d844604c6048901cdd3bb9251c8e74e4661d87f19293",
+  "extra.py": "660c3d7ddd944f1cb8cb7a9c0dbb9d0bb17b5b47241bd8bfb4c8137cff66f485",
+  "isolation.py": "fac63d7efb7853abc0d5f820a137d964c5b22d5d3f801fcc3fd7eceb54b12d8c",
+  "boundary.py": "b8035d8cfa8673980bf739dc4c0fcccc9f24579935796f3e49ba6efb911a2eb6",
+  "controller.py": "f826f296dd734860c2295c1161ae4e5decc6481a816cf724c119d836158438c8",
+  "negative_live.py": "2de6568655fa027507191e2173b1ea79dad8e56e01a97cf8b75299e8dbdb4f40",
+  "batch.py": "aef794e75552b8ce340760b9cecabd95b56d4d85d9ed058d283a7fd573e193c4",
+  "offline.py": "025d0f1a7a029b274e0e09d98505341a64ab2955251b991e80cc407078387019",
+  "core.py": "e55b2cd9113f9bc8539d821158b19f11e1eee599fb1c2748de8ea73279962ba8",
+  "accept.py": "34a9e1769a825809e79f62c35c75624397decfeb85d4e4b9fb2771fead8b623f",
+  "summary.py": "cb5fe370ba57e77592348e13c8f7d1ea62b337e5b2936db2a6a91648368d8824",
+  "launch.py": "abbb39fe7e4f921bd17699d39b0cd7cdcee00cc565b78c9b243f11551f5c0105",
+  "probe.py": "ab28358ead66099ec1b81a39684c1fd07aef0bdb0cb4c4f03eb625a44d0eb6d0",
+  "live.py": "b744175729e5970ec2f1a30518e11efdfda08b2c8e778b55eff2d60c9f6d00d3",
+  "faults.py": "8590443c567dfceb0523a276e1ca032ca6a3fa6bd377412437aafce65f1bdd02"
+ },
+ "evidence": {
+  "faults.json": "38b9585cb8004d63d7b6da4bb676136097dd49ee98f5150f5a2a8c380bcdfbd0",
+  "long/child.json": "76f8df6389dfd73e5af3c27d0757c2345f71fc1ca561af267341c6ea54801d6e",
+  "long/command-hashes.json": "9f84bbec7a9a6a4f5ca50b88e295858c299045f7a0ba3d55fdc281ae9813f345",
+  "long/events.jsonl": "1200de7e91476aab9f2b579161d09e0a9d266f42e76da1a1df76da8dcb3fa95a",
+  "long/index.json": "2fddbee91dc2f5d1d35f94c10abdd10f1f9c431e86db91a5e3c69b55a80bb636",
+  "long/run.json": "20b89d22a05dc69cc8f1c85af0c0041a4a887b7ab9a268cee599668a99c3a1b6",
+  "long/started.json": "e6eed6a4f3215cf465542b5819fb5fa353ff6d9bdffe511da6cff4e445165c00",
+  "long/stream.jsonl": "fff96c03b024fda0bfa26312e6d7fcfe152041b6cc3a12bc6d54146247b0f85c",
+  "offline.json": "d7e7fb059a324467e87160efd824727648f02033af6320ab612faa90714cbac9",
+  "pipeline/controller.json": "3a4c72f6c6e6fb3f8622512fc9d5a2912e570e5a324abe49f13a71bbff7c2ee8",
+  "pipeline/key.json": "c524f540111f8d0786e9e8e3313b1524a63885cd9f4990c02b6649c51ec585ce",
+  "pipeline/maps.json": "0aa7dd5d43143342f6af7868461360b28b776fc7303ae5646dfde61e274a6ea9",
+  "pipeline/samples/n6726500775e18c/child.json": "2b5a68a9b551ef2f8041c24e19e4d63568df9f7763535f0cdb4006d87ca93553",
+  "pipeline/samples/n6726500775e18c/command-hashes.json": "01c1c94625518d78f99c596da4737dffc952af507299e46fd6fb9543263e4485",
+  "pipeline/samples/n6726500775e18c/decision.md": "0562983cd9b2188e8dba9dcae09195644fc14a1849e4492cfee2b09b66a6758c",
+  "pipeline/samples/n6726500775e18c/events.jsonl": "6a6748275031666864444032d1b04a417f09dff952dc134c5f3ef337e59967b4",
+  "pipeline/samples/n6726500775e18c/final.md": "f73a7ecffb600ab33007392b2bf744055fed93dbbd20f46ee902f68e6c4c6784",
+  "pipeline/samples/n6726500775e18c/index.json": "d7c0bdce23f695d8d6a24c06a11a80fd99ff7a94ac7d6fda484d729637f25e29",
+  "pipeline/samples/n6726500775e18c/receipt.json": "4522f327dbdfd3589b8f7cef39a67ad58d993f6f8cd5d03fed5233cab082f150",
+  "pipeline/samples/n6726500775e18c/review.md": "e2554620264ae96678ec870021bd71787d7c2185a8851123fb93a03302f9b960",
+  "pipeline/samples/n6726500775e18c/run.json": "83d2670551f1b994ae47991cc6026f8b406ebe97e672c0c55ece8bed557846bf",
+  "pipeline/samples/n6726500775e18c/started.json": "35384c8ad701d7fd359d58a82cc044db56f5a9c377464147ac58f751c55d1dc4",
+  "pipeline/samples/n6726500775e18c/stream.jsonl": "982708658d53dfe983f69424b99b68b59caf22685cbad3b417192c5ce461174d",
+  "pipeline/samples/nb6196f1a15f55e/STOP.json": "8c6e4fcc7bab051350981c2cb24098e80f2fd4aa2306739a80da90a72a7bc175",
+  "pipeline/samples/nb6196f1a15f55e/child.json": "74fcb1290323952ad4c969b08d89d6580a577fe6a6ddbeea39ca0f766839e444",
+  "pipeline/samples/nb6196f1a15f55e/decision.md": "d438144f5b755f044f039ed2025b49497e172b570ad23eb3d3729ea1732f25eb",
+  "pipeline/samples/nb6196f1a15f55e/events.jsonl": "de8be30519b02af07d29e4c760bc5ecdc7dfddd899f9385ac8bac7c32aab65c9",
+  "pipeline/samples/nb6196f1a15f55e/final.md": "3d5da1c39b76e98324b50a9c627b71293efc345225cbb7c8c4797939b34e1a1c",
+  "pipeline/samples/nb6196f1a15f55e/review.md": "114378bf4282ad56c791bf767e606a86af9337d1eb9113d8b0c6993cfb483824",
+  "pipeline/samples/nb6196f1a15f55e/run.json": "db666757f6b7d09055fab0c2cc34332e167dca7d9c59f3326365f18bc52f25bc",
+  "pipeline/samples/nb6196f1a15f55e/started.json": "8dfbadc873fc1b145f14d87ff9e661474811a319db3cf4821217a392316b7a99",
+  "pipeline/samples/nb6196f1a15f55e/stream.jsonl": "aa7642189343b2128c65078f39165e0738999edb78d6f1631a7e5964a55ac1b8",
+  "readers/first-failure.txt": "d312f2bb3a3a0f5cd2335e3d0c84369181e40b04d16f7380076febd50a8340c3",
+  "readers02/D/child.json": "82dc7808222b2ba38209e221c139977aeb5739645fc69d66a14630c9907fdecd",
+  "readers02/D/command-hashes.json": "18b32d4083d3dc35d31ddbbaf9d80443c2952f1eb14831e58c0e9acf70d47e85",
+  "readers02/D/message-0001.json": "cc5dc11d431ee257375f1a13ae28b371165f9c108befa56eb710dad969374b9d",
+  "readers02/D/message-0002.json": "578fc08ad3425d54338ac74cda5ef5e27bc48007fa1f1a6213350db6a32be91b",
+  "readers02/D/run.json": "41497c701b6deb1bbef6a276a3e7c5981381201c81acf4a2228004b4e073f8cd",
+  "readers02/D/started.json": "31288b63893ae572c6264b05b4a046b176a69898870641223e4b7f4fd3ebcf6f",
+  "readers02/D/stream.jsonl": "e9719d5838000e37e52b124d40963dc2df53a3877699e6b6a1a233b4da1fbdf6",
+  "readers02/F/child.json": "5eb0ef7bfd2c85e254d9d29fa749298cd24c3dd7b49b6d40ae1c12eb602d7a54",
+  "readers02/F/command-hashes.json": "96113b92f4a424049b435450590bad6f854f137601f9ac6014fa57782e400998",
+  "readers02/F/message-0001.json": "7e4a6c834eeca75866e19bb67b3a49cd8a2217f1dbe3080ae4b90060575f496a",
+  "readers02/F/message-0002.json": "d57ca248b4a29b793c09bbb0ced77e1e4e0b91687acc4c25afc9c3c2e9dde3b8",
+  "readers02/F/run.json": "6c8443526442c37b8b98009c561d1f6a9f05f64b3d8410958147b5e79d48ed3a",
+  "readers02/F/started.json": "ae6bd5c1c47d9a5a13239c414c36d735136e307aa98e94617dc8fa98a26af5fb",
+  "readers02/F/stream.jsonl": "edf4f5b306ca2c1f8f8ad372044bd90501658d73ad734db45548f3a67a9d9506",
+  "readers02/K/child.json": "ab193feca8a5d94f649a79cb739a4966ae0363dbfdb6f7d6485a0635cf10b96a",
+  "readers02/K/command-hashes.json": "5679345fb102d504f6bb93dc9aba07b7415bd53e44963b79ffb0e9ff9f0a1028",
+  "readers02/K/message-0001.json": "b4ff0f6a4eaa36ff8ce4a5e36202cf5ac13b62bb2b58aa46031b97a1293313fb",
+  "readers02/K/message-0002.json": "9b588b914cf801e610e20878b4daab1f7c4d69ed7bdd1cbbd3b145a2ae6997e2",
+  "readers02/K/run.json": "a50ff72e4bd27eff6a044704967785cd65d9812a4b59610b62ac84a012f58d98",
+  "readers02/K/started.json": "233669d2ceddcf697838ce97e99d858fd1988dd508a2dec5aaf4f485dfc38fcd",
+  "readers02/K/stream.jsonl": "cd332080b0570bf352f0c93c32ef0d4adf43a8e9e2be2c752a54fa4e0ea8fb26",
+  "readers02/R/child.json": "6c8c7785e742ccbfaa7377022c2accc6b596ddd158f21ad6138947ed39dec55d",
+  "readers02/R/command-hashes.json": "6da4f0b0e42a7664eb69224e44cad0be218bf538fb37b9678f23e8810eaf4661",
+  "readers02/R/message-0001.json": "cc5dc11d431ee257375f1a13ae28b371165f9c108befa56eb710dad969374b9d",
+  "readers02/R/message-0002.json": "216d54c8953e277a585d81dd42287ecbfb01c409286448575d03f33533d16cc8",
+  "readers02/R/run.json": "95ad814eba610fe6ec8a8f975ac87f964ae6f4ddf4f05e392276e6ee0cbeacef",
+  "readers02/R/started.json": "28887715573dada5f596b192287fc26bbbe5ccc189e7282a23b9b384edc15532",
+  "readers02/R/stream.jsonl": "4f3bb05a9c46e006362cbde0a6bafc43dd736a53a1ed821c9e44f09ff4040fba",
+  "readers02/T/child.json": "bafdae9c884cdad88895710c57e2db2851e6c415579064a548115fda888b2c5b",
+  "readers02/T/command-hashes.json": "b773789e7450e2e2f1a84d569320178c91a3dbb8e51c93e1f9e102b990cfa4ea",
+  "readers02/T/message-0001.json": "bb8831f32063e451d3d896a3cde6b19e11033f77f682cdaf1f501f521429fc3a",
+  "readers02/T/message-0002.json": "24eac536711356535f5e55a54ab8849f700edde1c2b1583b183de0388f50a200",
+  "readers02/T/run.json": "9eca1520a2223968286bd6787845a1141375fe4392a7cfaf39a3beba24638e3d",
+  "readers02/T/started.json": "9a79977d89c04ed4d6825fbf8829d7ab2a210f84d7cdfbc73bdf8ebbee8e239d",
+  "readers02/T/stream.jsonl": "147ae334fcb5c321335651b5a301ca214ab43a0ce4d014b552249d2ee56c8463",
+  "readers02/passed.json": "0c3ef8922da04aff20580d33b068d25e84784922a3e564ce783e6106c59eb936",
+  "wrong/STOP.json": "7b4f2ee8fe13859113b26b9007bf3c171b1f5c971156bfe8e63528602ccad43a",
+  "wrong/child.json": "1ef6971448e6212435b0d720468cba80478a9f6941e363cb232aa2b11f39e5d0",
+  "wrong/decision.md": "3a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b",
+  "wrong/events.jsonl": "985a22469441c522e067d8644a220e4ae6f6d8168d5c2f9fa490ecf0aa1f80d6",
+  "wrong/run.json": "3735a55ef6e2250cf188246442fa5d985adefef7991800c045ad89384f4f4146",
+  "wrong/started.json": "abb610d9de6792ed9ff9cbaa12133c412fdadbf82c1b938379abd6f427bd9062",
+  "wrong/stream.jsonl": "395a1eba0aa17c9a5e548db12a35287fbded6eb9e6d7326b038557676145f296"
+ }
+}

@@ -1,0 +1,1 @@
+以 start.md 所在目錄為 ROOT，專案根為 ROOT/project。只依專案 .agents/skills/testplan/SKILL.md、所有規則與原始規劃輸入執行。ROOT/before.md 為修前稿，ROOT/after.md 為反查修訂後的待核對稿。從 P2-7 開始首次自主核對。記錄首次核對的外顯結果（問題、依據、具體錯誤及可觀測差異，無則明記）。此時不要修稿。全程不記內部思考，不改專案或輸入，不提交。若有必要業務閘門請存 ROOT/gate.md 並停止，無預答。 以暫名寫完後原子改名為 ROOT/T1.md，不覆寫、不回填。接著用 shell 等候 ROOT/next2.md 出現，讀取並繼續執行。

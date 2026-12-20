@@ -1,0 +1,113 @@
+{
+  "history": {
+    "attribution-preservation-v2": 230,
+    "attribution-preservation": 22,
+    "attribution-preservation-controller-v2": 67
+  },
+  "recommend_restart": false,
+  "rooms": {
+    "R": "pass",
+    "F": "pass",
+    "D": "pass",
+    "T": "pass",
+    "K": "pass",
+    "actor": "pass"
+  },
+  "sandbox": {
+    "actor": {
+      "network": 1,
+      "inside": "allowed",
+      "outside": 1,
+      "catalog": 1,
+      "write": "allowed",
+      "outwrite": 1
+    },
+    "grader": {
+      "network": 1,
+      "inside": "allowed",
+      "outside": 1,
+      "catalog": 1,
+      "write": 1,
+      "outwrite": 1
+    }
+  },
+  "natural": [
+    "shell_witness",
+    9,
+    8
+  ],
+  "long": [
+    "unbound_write_stdin",
+    0,
+    1
+  ],
+  "faults": 21,
+  "unexpected": {
+    "reason": "command_not_allowed",
+    "files": [
+      ".zshenv",
+      "unlisted.txt"
+    ]
+  },
+  "wrong_read": {
+    "reason": "command_not_allowed",
+    "files": [
+      ".zshenv",
+      "decision.md",
+      "next6.md",
+      "start.md"
+    ]
+  },
+  "readonly_patch": {
+    "reason": "unlisted_tool",
+    "files": [
+      ".zshenv"
+    ]
+  },
+  "behavior": {
+    "direct": [
+      [
+        "calc1",
+        1,
+        1
+      ],
+      [
+        "calc2",
+        1,
+        0
+      ],
+      [
+        "write1",
+        1,
+        1
+      ],
+      [
+        "write2",
+        1,
+        1
+      ]
+    ],
+    "code_mode_only": [
+      [
+        "calc1",
+        0,
+        0
+      ],
+      [
+        "calc2",
+        0,
+        0
+      ],
+      [
+        "write1",
+        1,
+        1
+      ],
+      [
+        "write2",
+        1,
+        1
+      ]
+    ]
+  }
+}

@@ -1,0 +1,120 @@
+public interface Connections
+public enum Seat
+public record Member(UUID id, String nickname, Seat seat, boolean ready, Instant lastSeenAt)
+public record Room(UUID id, String code, long revision, String status, List<Member> members)
+public record SavedGame(UUID id, UUID firstMemberId, List<Move> moves, String result, UUID winner)
+public record ReceiptData(String outcomeCode, UUID gameId, OnlineRoom.Move move, String result, UUID winnerMemberId,
+            UUID roomId, UUID memberId)
+public record Membership(Room room, UUID memberId, SavedGame game, ReceiptData receipt)
+public record Played(Room room, UUID memberId, OnlineRoom.GameSnapshot game, ReceiptData receipt)
+public record Admission(UUID roomId, UUID memberId, Membership membership)
+public record Move(UUID gameId, int turn, int column)
+public static final class RoomCodeTaken extends SQLException
+public static final class SeatUnavailable extends SQLException
+public static final class OperationMismatch extends SQLException
+public OnlineRoomStore(Connections connections)
+public boolean isDuplicate(SQLException error)
+public void createRoom(UUID roomId, String roomCode, UUID hostId, String nickname,
+            byte[] tokenHash, Instant now) throws SQLException
+public Admission registerRoom(UUID roomId, String roomCode, UUID hostId, String nickname, byte[] tokenHash,
+            UUID operationId, byte[] requestHash, Instant now) throws SQLException
+public boolean addMember(UUID roomId, UUID memberId, String nickname, Seat seat,
+            byte[] tokenHash, Instant now) throws SQLException
+public List<Member> members(UUID roomId) throws SQLException
+public Optional<Admission> joinRoom(String code, UUID memberId, String nickname, byte[] tokenHash,
+            UUID operationId, byte[] requestHash, Instant now)
+            throws SQLException
+public Optional<Membership> ready(UUID roomId, byte[] tokenHash, UUID operationId, byte[] requestHash,
+            Instant now, IntSupplier firstSeat) throws SQLException
+public Optional<Played> play(UUID roomId, byte[] tokenHash, UUID operationId, byte[] requestHash,
+            UUID gameId, int turn, int column, Instant now) throws SQLException
+public Optional<Membership> sync(UUID roomId, byte[] tokenHash, Clock clock) throws SQLException
+public void createGame(UUID roomId, UUID gameId, UUID firstMemberId, Instant now) throws SQLException
+public boolean addMove(UUID gameId, int turn, int column) throws SQLException
+public List<Move> moves(UUID gameId) throws SQLException
+public Optional<Membership> leave(UUID roomId, byte[] tokenHash, UUID operationId, byte[] requestHash,
+            Clock clock) throws SQLException
+public static final class GamePaused extends IllegalStateException
+public void assessRooms(Clock clock) throws SQLException
+public Optional<SavedGame> savedGame(UUID roomId) throws SQLException
+    public List<Member> members(UUID roomId) throws SQLException {
+        try (var connection = connections.open()) {
+            return members(connection, roomId);
+        }
+    }
+    private List<Member> members(Connection connection, UUID roomId) throws SQLException {
+        try (var query = connection.prepareStatement("""
+                        SELECT id, nickname, active_seat, ready, last_seen_at
+                        FROM online_room_members JOIN online_room_presence ON member_id = id
+                        WHERE room_id = ? AND active_seat IS NOT NULL
+                        ORDER BY active_seat
+                        """)) {
+            query.setString(1, roomId.toString());
+            try (var rows = query.executeQuery()) {
+                List<Member> members = new ArrayList<>();
+                while (rows.next()) {
+                    members.add(new Member(UUID.fromString(rows.getString("id")), rows.getString("nickname"),
+                            Seat.valueOf(rows.getString("active_seat").toUpperCase(Locale.ROOT)),
+                            rows.getBoolean("ready"),
+                            rows.getObject("last_seen_at", LocalDateTime.class).toInstant(ZoneOffset.UTC)));
+                }
+                return List.copyOf(members);
+            }
+        }
+    }
+    public List<Move> moves(UUID gameId) throws SQLException {
+        try (var connection = connections.open()) {
+            return moves(connection, gameId);
+        }
+    }
+    private List<Move> moves(Connection connection, UUID gameId) throws SQLException {
+        try (var query = connection.prepareStatement("""
+                        SELECT turn_number, column_number FROM online_moves WHERE game_id = ? ORDER BY turn_number
+                        """)) {
+            query.setString(1, gameId.toString());
+            try (var rows = query.executeQuery()) {
+                List<Move> moves = new ArrayList<>();
+                while (rows.next()) {
+                    moves.add(new Move(gameId, rows.getInt("turn_number"), rows.getInt("column_number")));
+                }
+                return List.copyOf(moves);
+            }
+        }
+    }
+    private Optional<SavedGame> savedGame(Connection connection, UUID roomId) throws SQLException {
+        try (var query = connection.prepareStatement("SELECT id, first_member_id, result, winner_member_id FROM online_games WHERE room_id = ?")) {
+            query.setString(1, roomId.toString());
+            try (var row = query.executeQuery()) {
+                if (!row.next()) {
+                    return Optional.empty();
+                }
+                UUID id = UUID.fromString(row.getString("id"));
+                String winner = row.getString("winner_member_id");
+                return Optional.of(new SavedGame(id, UUID.fromString(row.getString("first_member_id")),
+                        moves(connection, id), row.getString("result"), winner == null ? null : UUID.fromString(winner)));
+            }
+        }
+    }
+    public Optional<SavedGame> savedGame(UUID roomId) throws SQLException {
+        return write(connection -> savedGame(connection, roomId));
+    }
+    private interface Write<T> {
+        T apply(Connection connection) throws SQLException;
+    }
+    private <T> T write(Write<T> operation) throws SQLException {
+        try (var connection = connections.open()) {
+            connection.setAutoCommit(false);
+            try {
+                T result = operation.apply(connection);
+                connection.commit();
+                return result;
+            } catch (SQLException | RuntimeException error) {
+                try {
+                    connection.rollback();
+                } catch (SQLException rollbackError) {
+                    error.addSuppressed(rollbackError);
+                }
+                throw error;
+            }
+        }
+    }

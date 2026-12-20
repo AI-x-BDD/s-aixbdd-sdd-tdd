@@ -1,0 +1,5 @@
+race ['1.write', '1.write.used', '2.write', 'lock', 'stop']
+late ['1.write', '1.write.used', '2.write', 'lock', 'stop']
+follow ['1.follow', '1.follow.used', '1.write', '1.write.used', '2.write', 'lock', 'stop']
+missing ['1.write', '2.write', 'lost']
+other ['1.write', '2.write', 'lock', 'stop']

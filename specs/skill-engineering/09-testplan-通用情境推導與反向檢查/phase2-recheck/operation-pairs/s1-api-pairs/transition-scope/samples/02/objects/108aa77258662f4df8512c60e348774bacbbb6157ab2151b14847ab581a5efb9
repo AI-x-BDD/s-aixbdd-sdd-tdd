@@ -1,0 +1,92 @@
+from pathlib import Path
+import ctypes
+import os
+import re
+import tempfile
+
+s = Path("draft.md").read_text()
+def case(identifier):
+    return re.search(rf'^#### {identifier} .*?(?=^#### |^### |^## |\Z)', s, re.M | re.S).group()
+
+def update(identifier, **fields):
+    global s
+    original = case(identifier)
+    updated = original
+    names = dict(title='title', seam='介面／seam', intent='意圖', pre='前置條件', act='輸入', obs='觀測通道', out='預期輸出', stable='必須不變', red='預期 Red', req='需求依據')
+    for key,value in fields.items():
+        pattern = r'^#### [^\n]+' if key == 'title' else rf'^- \*\*{names[key]}\*\*：[^\n]*(?:\n(?!- \*\*|\s*$)[^\n]+)*'
+        replacement = f'#### {identifier} {value}' if key == 'title' else f'- **{names[key]}**：{value}'
+        updated, count = re.subn(pattern, lambda _: replacement, updated, count=1, flags=re.M)
+        assert count, (identifier,key)
+    s = s.replace(original, updated, 1)
+
+def insert(before, value):
+    global s
+    assert before in s
+    s = s.replace(before, value + '\n\n' + before, 1)
+
+def block(identifier, title, seam, intent, pre, act, obs, out, stable, red, req):
+    fields = zip(['類型','介面／seam','意圖','前置條件','輸入','觀測通道','預期輸出','必須不變','預期 Red','需求依據'],
+                 ['TDD Slice',seam,intent,pre,act,obs,out,stable,red,req])
+    return f'#### {identifier} {title}\n\n' + '\n'.join(f'- **{key}**：{value}' for key,value in fields)
+    
+s = s.replace('該組案例不啟動 HTTP 應用。','先在該隔離資料庫套用遷移，該組案例不啟動 HTTP 應用或排程。命令完成後以另一條連線唯讀取證。此環境依 research.md §3–4 的連線來源與公開 Store 建構能力規劃。')
+s = s.replace('開局後兩席在 t=0 各同步一次以建立共同基線。', '期限案例在開局並保存第 1 手後，兩席在 t=0 各同步一次以建立共同基線，再按個案於 t=4、10 或 26 由小華同步。每次前置同步完成後確認兩席時間與棋局基線，前進時鐘後在目標請求前不送其他命令。HTTP 期限案例關閉其他客戶端的寫入與輪詢，期限內除了指定同步不得另確認在線。')
+s = s.replace('HTTP 排程的實際啟用與隔離未經驗證。','HTTP 排程的實際啟用與隔離未經驗證。時鐘只控制業務時間，不能控制排程交錯。小華先手和動態測試服務埠依目標實作驗證；雙頁使用研究規劃的測試埠。')
+s = s.replace('記錄一次時間。','逐手記錄時間與對手的新回合狀態。')
+s = s.replace('| 期限時序 | 已確認一手，兩席 t=0 | HTTP 由「一手棋局」開始，兩席 POST /api/online/rooms/{roomId}/sync。純 Store 由「Store 小明房」加小華黃席，依 DB-02 建局、保存第 1 手，原兩席於 t=0 用 Store.sync 與其雜湊確認。 | US2 首個直接驗證相應同步邊界的案例可建立前提並讀基線 |', '''| Store 雙席 | PLAN01、小明紅席、小華黃席 | 由「Store 小明房」以小華的 memberId、暱稱小華、黃席、憑證雜湊、t=0 呼叫 `addMember` 並確認成功。DB-02 首次建立此資料。 | US1 DB-02 之後 |
+| Store 一手棋局 | 小明先手，欄 1 底格一手，輪到小華 | 由「Store 雙席」以原 roomId、測試 gameId、小明 memberId 和 t=0 呼叫 `createGame`，再用 `addMove` 保存第 1 手欄 1。 | US1 DB-02 之後 |
+| Store 期限時序 | 已確認一手，兩席最後在線 t=0 | 在「Store 一手棋局」依 DB-03 的同步方式由兩席於 t=0 以各自原雜湊呼叫 `sync(roomId, tokenHash, Clock)`。 | US2 DB-03 之後 |
+| HTTP 期限時序 | 已確認一手，兩席最後在線 t=0 | 在「一手棋局」兩席於 t=0 各 POST /api/online/rooms/{roomId}/sync；BE-24 首次建立並驗證該入口。 | US2 BE-24 之後 |
+| 小華先手期限時序 | 小華下第 1 手欄 1，輪到小明，兩席最後在線 t=0 | HTTP 用「雙席等候」及 BE-06 的小華先手資料準備，小華以 UUID 7 下第 1 手欄 1，兩席於 t=0 各 POST sync。Store 由「Store 雙席」以小華 ID 作先手建局、保存第 1 手欄 1，兩席用原雜湊於 t=0 同步。 | HTTP 自 US2 BE-24 之後；Store 自 US2 DB-03 之後 |''')
+s = s.replace('US3 BE-35 之後','US3 BE-44 之後')
+s = s.replace('保存第 1 手欄 1，兩席用原雜湊', '保存第 1 手欄 1，兩席用原雜湊')
+s = s.replace('後端規則與程式','後端規則與程式')
+s = s.replace('Playwright Chromium | `npm --prefix connect-four/frontend run test:e2e`','Playwright Chromium | `npm --prefix connect-four/frontend run test:e2e`（research.md §4 規劃，參考 package.json 尚未宣告此指令）')
+s = s.replace('Fixture「期限時序」的純 Store 執行', 'Fixture「Store 期限時序」').replace('Fixture「期限時序」','Fixture「HTTP 期限時序」')
+update('DB-02',pre='環境「資料庫」「識別」；依「Store 雙席」的公開步驟首次建立兩席並確認 addMember 回 true。建局使用 UUID 22，小明與小華分別使用 UUID 20、21；DB-01 的小明房 roomId 使用 UUID 19。')
+update('DB-01',act='呼叫 registerRoom，roomId=UUID 19、房碼 PLAN01、hostId=UUID 20、暱稱小明，帶小明原憑證雜湊、操作 UUID 1、對應建房請求摘要與 t=0。')
+update('BE-01',obs='首次 201 後先唯讀 members(roomId)，方可重送；重送完成後比對兩次回應與成員。',red='首次回 201 但查不到小明，或重播回不同房 ID。')
+update('BE-03',obs='首次 201 後先查原房 members(roomId)，應已新增小華，再重送；比對兩份回應與最終成員。',red='第一次回 201 時未保存小華，或重送回另一會員 ID。')
+update('BE-06',
+    act='每組獨立房。小明 UUID 4 先準備，以原房 members 和 savedGame 讀取；小華 UUID 5 再準備，首次唯讀後才重送 UUID 5；另以小華的新 UUID 15 準備。用固定小明、小華先手各做一組，再用獨立房令兩席首次準備請求重疊，先讀結果才重送。',
+    obs='HTTP 準備回應；在第一次準備後、第二席完成後且重送前、重送後各以 members(roomId) 與 savedGame(roomId) 讀取。併行組在兩次原請求完成後先讀，才重播。',
+    out='各準備成功 200。依序組第一席準備後只有小明 ready=true 且無棋局；第二席完成後兩席都準備，已保存棋局與開局快照同 ID、受控先手、42 空格、0 手。重播同一收據，新操作不換局；併行組也只保留同一局。',
+    red='第二席已獲成功回應但重播前查無棋局，或重播及再次準備後棋局 ID 改變。')
+update('BE-08',act='小明用 UUID 6 離開；首次唯讀後才由小美用 UUID 3、暱稱小美與原房碼加入。',obs='離開回應後先讀 members(roomId)，再讀加入回應。',out='離開 200、原房無有效席位；加入 404 ROOM_NOT_FOUND。',red='離開確認後首讀仍有小明，或舊碼加入回 201。')
+for n in range(17,23):
+    ident=f'BE-{n}'
+    old=case(ident)
+    out=re.search(r'^- \*\*預期輸出\*\*：(.+)',old,re.M)[1]
+    update(ident,obs='末手前以 HTTP 快照及 savedGame(roomId) 確認仍 in_progress；末手回應後立即讀 savedGame(roomId) 與 moves(gameId)。',out=out+' 已存完整棋步包含末手；手數與欄序列恰好等於輸入。')
+update('FE-01',
+    act='\n  1. 小明選「線上雙人」，填「暱稱」小明，按「建立房間」。\n  2. 小華在另一頁選「線上雙人」，填自己的暱稱和所見房碼，按「加入房間」。\n  3. 兩頁各按一次「準備」。\n  4. 小明下欄 1，從成功確認記錄小華出現新棋及新回合的時間。\n  5. 小華開始交替下欄 2、1、2、1、2、1，每手等兩頁確認後才進到下一手並逐手記錄。',
+    out='\n  1. 小明看到房碼、自己座位及「等待朋友加入」。\n  2. 兩頁房碼相同，均看到原兩席以及自己的座位。\n  3. 同一空盤、0 手，只小明可落子。\n  4. 兩頁均顯示欄 1 底格小明棋及 1 手；小明失去落子權，小華於 2 秒內顯示新棋與「輪到你了」。\n  5. 各非終局步兩頁有同盤、同手數，舊行棋者停用、對手於 2 秒內見新棋及新回合。第 7 手兩頁顯示「小明獲勝」、7 手、欄 1 底四格為小明棋且各欄停用。')
+update('FE-02',act='在小華頁第 1 手可見前取得同房 0 手的低 revision 同步回應，等第 1 手較高 revision 顯示後才交付這份舊回應。',obs='在低版本回應處理後、下一份回應送達前立刻讀小華頁棋盤、手數與欄按鈕。')
+insert('### US2 ',block('FE-11','舊房碼顯示失效提示','F1／「加入房間」','防止舊房碼被畫面當作可入房。','環境「雙頁」；小明建房並按「離開房間」，原房碼取自建立回應。','新頁填暱稱小美、原房碼，按「加入房間」。','小美頁的提示及房間畫面。','顯示「找不到房間，或房碼已失效」，小美仍在入房表單。','無。小美在輸入前未入房。','小美被導向已關閉的房間。','FR-002、FR-007、US1-2'))
+s = s.replace('#### DB-04 雙方','#### DB-05 雙方').replace('#### DB-03 依歷史','#### DB-04 依歷史')
+insert('#### DB-04 依歷史',block('DB-03','原席的同步更新自己的時間','D3／`OnlineRoomStore.sync`、`members`','防止原席同步未更新確認時間。','Fixture「Store 一手棋局」；環境「時間」，無 HTTP 或排程。','把 Clock 設為 t=1，由小華以原 roomId 及自己的憑證雜湊呼叫 sync。','回傳 Membership 與首讀 members(roomId)。','返回小華 memberId，仍為黃席且 lastSeenAt=t=1。','小明最後在線 t=0，兩席身分與棋步保留；棋步由 savedGame(roomId) 讀取。','回傳小華原席，但首次讀到小華時間仍 t=0。','FR-010、FR-011'))
+update('DB-04',pre='Fixture「Store 期限時序」；小華於 t=26 同步完成後停止全部寫入。',obs='在目標前唯讀結果為 in_progress；評估後首讀 savedGame(roomId) 及 members(roomId)。')
+update('DB-05',pre='Fixture「Store 期限時序」；小華於 t=10 同步，無 HTTP 或其他命令。',red='若 t=30 讀到 timeout，表示第一席到期就誤判；若 t=40 仍是 in_progress，表示漏掉雙到期作廢。')
+update('BE-24',pre='環境「時間」及 Fixture「一手棋局」；兩席於 t=0 各 POST sync，確認原第 1 手及兩席時間。小華 t=26 同步後停止服務，同一資料庫重啟。',out='200，status=playing，youMemberId=小明 ID，原 gameId、欄 1 底格小明棋、moveCount=1、currentMemberId=小華，canAct=true；members 首讀小明 lastSeenAt=t=29.999999。',red='小明首次讀取仍 t=0，或回應為新會員或到期受限快照。')
+update('BE-25',obs='先讀加入回應及 members(roomId)，再用小美原憑證嘗試 sync 並觀察回應。')
+update('BE-27',stable='用 sync 前的首讀比對棋步仍只有第 1 手欄 1，棋局 ID、先手、席次與小明 t=0、小華 t=4 的最後在線保持原值。')
+for n in [28,34]:
+    ident=f'BE-{n}'
+    timing=26 if n==28 else 10
+    update(ident,pre=f'Fixture「小華先手期限時序」；確認輪到小明、第 1 手為小華下欄 1。小華於 t={timing} 同步完成後無其他請求。')
+for n in [28,29,30,32,33,34,35,36,38,40,42]:
+    ident=f'BE-{n}'
+    timing=26 if n in [28,29,30,32,33,42] else 10
+    first='小華' if n in [28,34] else '小明'
+    update(ident,stable=f'首讀仍為原棋局 ID、先手{first}、第 1 手欄 1；兩席保留，小明 t=0、小華 t={timing}。')
+update('BE-31',intent='防止在線勝方離席把逾時勝負改為認輸。')
+update('BE-32',act='小明用原 Bearer 於 t=30 POST sync，不送 body。',out='200，status=finished、canAct=false、messages=[]、game.result=timeout、勝方小華；首讀保存相同裁定。')
+for n,status,result in [(33,'finished','timeout、小華 ID'),(40,'paused','in_progress、無勝方')]:
+    update(f'BE-{n}',act='小明於 t=30 以原 Bearer 完整重送 UUID 7、原 gameId、第 1 手欄 1；第一次成功後已保存原 HTTP 狀態與收據。',out=f'原 200 與原 receipt，room.status={status}、canAct=false、messages=[]；savedGame 的結果及勝方為 {result}。')
+update('BE-37',intent='防止把仍可返回的暫離席離房當成返回而判逾時。',out='200，小華已離席；首次讀到 resignation、小明勝。',stable='小明保留原席、t=0 和第 1 手欄 1。',red='離房回 200，但首次讀為 timeout、小華勝。')
+update('BE-38',act='小明用原 Bearer 於 t=30 POST sync，不送 body。')
+update('BE-39',act='小華用原 Bearer 於 t=30 POST sync，不送 body。',out='200、status=finished、game.result=timeout、勝方小華，由 savedGame 首讀確認相同結果；members 首讀小華 lastSeenAt=t=30。',red='回應顯示小華獲勝但首讀沒有 timeout，或小華仍為 t=10。')
+update('BE-41',obs='首次 HTTP 回應後先查 savedGame(roomId) 及 members(roomId)，再同樣重送並唯讀比對重送前後。',stable='原棋步、小華席位與最後在線；重播前後的裁定及有效席名單也相同。')
+old=case('FE-07')
+s=s.replace(old,old.replace('只隔離小明頁的連線；','在 t=0 小明同步確認後立即隔離小明頁的連線及輪詢寫入；').replace('再次隔離小明頁，小華 t=51 同步並於 t=55 確認結果。','t=25 確認小明的返回同步完成後立即再次隔離其連線及輪詢寫入，小華在 t=51 成功同步，在 t=55 收到同步回應與裁定。'))

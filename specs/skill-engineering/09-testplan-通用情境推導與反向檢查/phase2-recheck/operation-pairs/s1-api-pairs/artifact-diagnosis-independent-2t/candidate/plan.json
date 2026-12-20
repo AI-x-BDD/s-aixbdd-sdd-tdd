@@ -1,0 +1,103 @@
+{
+ "scope": "2T offline only",
+ "code": {
+  "checks.py": "eb6349ab187d386abb7dbf48c584dd3469be8d41385984398eddefbfa5957f37",
+  "derive.py": "8ffac505b061aaf57008f6180c1eeda1e8d3ae248efbecca8c02a2d5700b7a2c",
+  "domain.py": "66c46b995cb779c1c1c93eac95617240a60dead875cc6632dbefd890df29d8df",
+  "gate.py": "68b9ae2023a4a85b609c24a3e19e60b4f73f385b0636224b296536ea4082ee90",
+  "gate_tests.py": "460038c9e738abdd41f9fdf509755f478291f0120634ef9077645cb8430978b3",
+  "generate.py": "855a5fa534b6f4963c8f556bc30383d6ac589e71a47bb170b613af77cb179d98",
+  "negative.py": "e69c389dbc186386e3885828563ac7aec724f38aa1ee9426091fa4e5179567ac",
+  "profile8.py": "f458f9dd6caff17ba13d9c4291f6be654d3437d643327c3f855c8bf3abd5f7f9",
+  "seal.py": "47ef802573919861ae0238b794344ee9871c14a7828d8a0833ca3bf1f35a5363",
+  "validate.py": "6b925eba3e88d0c61296e8b06f556a011343ed1f33266678b9b1a0713d37514b",
+  "instructions.json": "0951ec840bfa6c87b21d595c236d81775959e73317232aaaa4cdb49f6834b0f0",
+  "protocol.md": "c480f54e3b68b4c4a1ac776993a95a6d130c539c2eaf5f8430e22ef49f9e8c5d"
+ },
+ "limits": {
+  "T1": [
+   48,
+   [
+    30,
+    40
+   ],
+   [
+    12,
+    18
+   ],
+   [
+    4000,
+    8000
+   ],
+   [
+    800,
+    2000
+   ],
+   80
+  ],
+  "T2": [
+   64,
+   [
+    36,
+    48
+   ],
+   [
+    16,
+    24
+   ],
+   [
+    6000,
+    12000
+   ],
+   [
+    1200,
+    3000
+   ],
+   85
+  ],
+  "T3": [
+   72,
+   [
+    45,
+    60
+   ],
+   [
+    20,
+    30
+   ],
+   [
+    8000,
+    16000
+   ],
+   [
+    1000,
+    4000
+   ],
+   90
+  ]
+ },
+ "policy": {
+  "arms": [
+   8
+  ],
+  "denominator": 3,
+  "roundReserves": [
+   4000000,
+   9000000,
+   7000000
+  ],
+  "initial": 60000000,
+  "warning": 150000000,
+  "stop": 200000000,
+  "quality": 3,
+  "protection": 3,
+  "adoption": 2,
+  "meanLimit": 10000000,
+  "seconds": 900,
+  "highDensity": "T3",
+  "engineeringSeconds": 810,
+  "pairedMeasures": null
+ },
+ "sourceSummary": "cecaee271a86cf18d4efc944af0888b4e6292611d0c8c167bc96455afd03583d",
+ "priorEvidence": "2Q public metrics only"
+}

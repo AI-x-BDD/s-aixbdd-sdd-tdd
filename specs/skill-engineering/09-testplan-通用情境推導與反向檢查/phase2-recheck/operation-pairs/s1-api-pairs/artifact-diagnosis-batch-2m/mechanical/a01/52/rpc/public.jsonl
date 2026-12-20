@@ -1,0 +1,5 @@
+{"utc": "2026-12-19T00:57:13.781828+00:00", "mono": 287427791, "method": "turn/started", "params": {"threadId": "th", "turnId": "u", "turn": {"id": "u", "status": null}}}
+{"utc": "2026-12-19T00:57:13.781980+00:00", "mono": 287579541, "method": "item/started", "params": {"threadId": "th", "turnId": "u", "item": {"type": "dynamicToolCall", "id": "0", "tool": "read_page", "arguments": {"document": "project/specs/課程/a/b/b/doc.md", "page": 1}}}}
+{"utc": "2026-12-19T00:57:13.782119+00:00", "mono": 287719500, "method": "item/tool/call", "params": {"threadId": "th", "turnId": "u", "tool": "read_page", "callId": "0", "arguments": {"document": "project/specs/課程/a/b/b/doc.md", "page": 1}}}
+{"utc": "2026-12-19T00:57:13.783345+00:00", "mono": 288944708, "method": "thread/tokenUsage/updated"}
+{"utc": "2026-12-19T00:57:13.783488+00:00", "mono": 289087375, "method": "turn/completed", "params": {"threadId": "th", "turnId": "u", "turn": {"id": "u", "status": "completed"}}}

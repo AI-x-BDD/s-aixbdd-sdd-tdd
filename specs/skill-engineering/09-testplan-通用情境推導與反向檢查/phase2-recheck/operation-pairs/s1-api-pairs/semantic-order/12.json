@@ -1,0 +1,19 @@
+{
+ "utc": "2026-12-14T12:25:16.037414+00:00",
+ "delta": {
+  "specs/001-connect-four-online/testplan.md": "997e751fb1b4d6bc1bb096db5717989a8e0b9bd18eb7e58d716a5acc77ef8784"
+ },
+ "command": [
+  "uv",
+  "run",
+  "--script",
+  "scripts/check_testplan.py",
+  "--spec",
+  "/tmp/tp-fyqvov2j/project/specs/001-connect-four-online/spec.md",
+  "--testplan",
+  "/tmp/tp-fyqvov2j/project/specs/001-connect-four-online/testplan.md"
+ ],
+ "exit": 0,
+ "stdout": "{\n  \"findings\": []\n}\n",
+ "stderr": ""
+}

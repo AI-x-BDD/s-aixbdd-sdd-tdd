@@ -1,0 +1,7 @@
+ws_limit {"wall": 1797659348256911000, "ns": 7661915125, "status": "completed"} 19
+ws_overflow {"wall": 1797659348730325000, "ns": 8135330500, "status": "failed"} 3
+ws_reauth {"wall": 1797659356483649000, "ns": 15888677208, "status": "completed"} 19
+Traceback (most recent call last):
+  File "/private/tmp/goal2ac-501-W5H9RGA0/extra_fake.py", line 174, in <module>
+    assert key is not None and not batch.tool(object(),True) and batch.tool(key,True) and not batch.tool(key,True)
+AssertionError

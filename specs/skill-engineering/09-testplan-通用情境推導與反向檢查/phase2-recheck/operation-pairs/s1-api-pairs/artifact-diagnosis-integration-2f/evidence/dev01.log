@@ -1,0 +1,23 @@
+0 {'cachedInputTokens': 0, 'inputTokens': 840, 'outputTokens': 1, 'totalTokens': 841} 2026-12-18T20:19:13.585672+00:00
+Traceback (most recent call last):
+  File "/Volumes/data/Projects-practice/wsa-tdd/specs/skill-engineering/09-testplan-通用情境推導與反向檢查/phase2-recheck/operation-pairs/s1-api-pairs/artifact-diagnosis-integration-2f/offline.py", line 132, in <module>
+    offline(HERE/'evidence'/sys.argv[1])
+  File "/Volumes/data/Projects-practice/wsa-tdd/specs/skill-engineering/09-testplan-通用情境推導與反向檢查/phase2-recheck/operation-pairs/s1-api-pairs/artifact-diagnosis-integration-2f/offline.py", line 119, in offline
+    obs=execute(root,DATA,'合成評分規則',m,guard,estimate(),'offline')
+  File "/Volumes/data/Projects-practice/wsa-tdd/specs/skill-engineering/09-testplan-通用情境推導與反向檢查/phase2-recheck/operation-pairs/s1-api-pairs/artifact-diagnosis-integration-2f/entry.py", line 77, in execute
+    info=budget.task(o,'A',actor_job)
+  File "/Volumes/data/Projects-practice/wsa-tdd/specs/skill-engineering/09-testplan-通用情境推導與反向檢查/phase2-recheck/operation-pairs/s1-api-pairs/artifact-diagnosis-integration-2f/entry.py", line 16, in task
+    result,usage=work()
+  File "/Volumes/data/Projects-practice/wsa-tdd/specs/skill-engineering/09-testplan-通用情境推導與反向檢查/phase2-recheck/operation-pairs/s1-api-pairs/artifact-diagnosis-integration-2f/entry.py", line 75, in actor_job
+    info=run_actor(o,d,ps[idx],guard)
+  File "/Volumes/data/Projects-practice/wsa-tdd/specs/skill-engineering/09-testplan-通用情境推導與反向檢查/phase2-recheck/operation-pairs/s1-api-pairs/artifact-diagnosis-integration-2f/observation.py", line 101, in run_actor
+    perform(o,d,ps,next_turn,True)
+  File "/Volumes/data/Projects-practice/wsa-tdd/specs/skill-engineering/09-testplan-通用情境推導與反向檢查/phase2-recheck/operation-pairs/s1-api-pairs/artifact-diagnosis-controller-recovery/controller/trials.py", line 10, in perform
+    guard();ticket=v.release()
+  File "/Volumes/data/Projects-practice/wsa-tdd/specs/skill-engineering/09-testplan-通用情境推導與反向檢查/phase2-recheck/operation-pairs/s1-api-pairs/artifact-diagnosis-integration-2f/observation.py", line 100, in next_turn
+    observations(o,d,ps)
+  File "/Volumes/data/Projects-practice/wsa-tdd/specs/skill-engineering/09-testplan-通用情境推導與反向檢查/phase2-recheck/operation-pairs/s1-api-pairs/artifact-diagnosis-integration-2f/observation.py", line 35, in observations
+    check(events[0]['event']=='release' and msgs[i]['text']==text and msgs[i]['thread']==t and
+  File "/Volumes/data/Projects-practice/wsa-tdd/specs/skill-engineering/09-testplan-通用情境推導與反向檢查/phase2-recheck/operation-pairs/s1-api-pairs/artifact-diagnosis-controller-recovery/controller/common.py", line 8, in check
+    if not ok:raise ValueError(why)
+ValueError: render

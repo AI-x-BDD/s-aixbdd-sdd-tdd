@@ -1,0 +1,168 @@
+// Data Model: 四子棋線上雙人對戰
+// Spec: specs/001-connect-four-online/spec.md
+// Date: 2026-12-14
+
+Project "connect-four-online" {
+  database_type: 'MySQL'
+  Note: 'D1～D4 使用 MySQL 8.4 InnoDB 與 utf8mb4。對既有房的寫入先依主鍵鎖房，再讀、評估與寫入同一交易。操作收據與已確認變更一起提交。重啟以同一資料庫復原。MySQL 8.4 文件：https://dev.mysql.com/doc/refman/8.4/en/innodb-locking-reads.html'
+}
+
+// ---------- Enums ----------
+
+Enum room_status {
+  waiting [note: '等候入房及準備']
+  playing [note: '對局可行棋']
+  paused [note: '等待重連或到期']
+  finished [note: '棋局已裁定']
+  closed [note: '未開局的房已關閉']
+}
+
+Enum player_seat {
+  red
+  yellow
+}
+
+Enum game_result {
+  in_progress
+  connect_four
+  draw
+  resignation
+  timeout
+  void
+}
+
+Enum operation_kind {
+  create
+  join
+  ready
+  play
+  leave
+  chat
+}
+
+// ---------- Tables ----------
+
+// D1 房間、席位與操作結果
+Table online_rooms {
+  id char(36) [pk]
+  code varchar(32) [not null, unique, note: '系統生成的可分享房碼，查房後仍須檢查狀態與空位。已關房碼不重新分配']
+  revision bigint [not null, default: 0, note: '可觀察狀態在房鎖內更新時遞增，供前端忽略舊回應（FR-004、SC-002）']
+  status room_status [not null, default: 'waiting', note: '轉換：初始 waiting（FR-001）；waiting → playing（FR-003）；waiting → closed（FR-007）；playing → paused（FR-009）；paused → playing（FR-010）；playing → finished（FR-006、FR-008、FR-010）；paused → finished（FR-008、FR-010）；終態 finished、closed。']
+
+  indexes {
+    status [name: 'idx_online_rooms_status']
+  }
+
+  Note: 'D1：Key Entities 房間；FR-001、FR-002、FR-003、FR-007、FR-015、FR-016。閉房保留房間記錄，查詢不可入房。'
+}
+
+Table online_room_members {
+  id char(36) [pk]
+  room_id char(36) [not null]
+  nickname varchar(100) [not null, note: '成員的顯示名稱，建立後保持不變']
+  assigned_seat player_seat [not null, note: '原有席位的顏色，保留給歷史棋局與訊息']
+  active_seat player_seat [note: '在房時等於原席位。主動離開時清空，等候階段因而可補位。逾時回房權限由 D3 判定']
+  ready boolean [not null, default: false]
+  token_hash binary(32) [not null, note: '只保存分頁預先生成且以 Authorization 提交的原身分憑證雜湊；房碼無法授權']
+
+  indexes {
+    (room_id, id) [unique, name: 'uq_online_members_room_member']
+    (room_id, active_seat) [unique, name: 'uq_online_members_room_active_seat']
+    (room_id, token_hash) [unique, name: 'uq_online_members_room_token']
+  }
+
+  Note: 'D1：Key Entities 席位；FR-002、FR-003、FR-007、FR-011、FR-015、FR-016。跨欄位：有效席位值存在時等於分配席位（online_room_members.active_seat、online_room_members.assigned_seat；FR-011）。等候房有人離開時清除所有準備。'
+}
+
+Table online_operation_receipts {
+  actor_token_hash binary(32) [not null]
+  operation_id char(36) [not null]
+  operation_kind operation_kind [not null]
+  request_hash binary(32) [not null, note: '標準化後的目標及輸入摘要。原憑證與操作 ID 相同但摘要或動作不同時拒絕']
+  room_id char(36) [note: '無可指向的房間時為空']
+  member_id char(36) [note: '未成功入房的操作可以沒有成員']
+  outcome_code varchar(48) [not null, note: '原操作的成功或拒絕代碼']
+  outcome_data json [not null, note: '僅保存已確認且可重播的操作結果，如原始棋步、裁定或訊息次序。禁止保存憑證與可隨時間改變的整房快照']
+
+  indexes {
+    (actor_token_hash, operation_id) [pk]
+  }
+
+  Note: 'D1：Key Entities 操作結果；FR-016、SC-003。認證回到相同原操作者且比對請求摘要後，才可回傳原結果。跨房或初次准入競爭同一收據鍵時，只有一個交易可提交，失去競爭的一方須回滾再讀取勝方收據。'
+}
+
+// D2 棋局、落子與裁定
+Table online_games {
+  id char(36) [pk]
+  room_id char(36) [not null, unique, note: '每房只建立一局']
+  first_member_id char(36) [not null]
+  result game_result [not null, default: 'in_progress', note: '轉換：初始 in_progress（FR-003）；in_progress → connect_four（FR-006）；in_progress → draw（FR-006）；in_progress → resignation（FR-008）；in_progress → timeout（FR-010）；in_progress → void（FR-010）；終態 connect_four、draw、resignation、timeout、void。']
+  winner_member_id char(36)
+
+  Note: 'D2：Key Entities 棋局；FR-003、FR-005、FR-006、FR-008、FR-010、FR-015、FR-016、SC-003。跨欄位：連四、認輸與逾時勝負需有勝方，進行中、和局或作廢時勝方為空（online_games.result、online_games.winner_member_id；FR-006）。依棋步重建棋盤與輪替。'
+}
+
+Table online_moves {
+  game_id char(36) [not null]
+  turn_number tinyint [not null, note: '驗證：1 至 42（FR-005）。依序連續，包含六列七欄共 42 格']
+  column_number tinyint [not null, note: '驗證：1 至 7（FR-005）。由先手與棋步順序重建棋子顏色與落點列']
+
+  indexes {
+    (game_id, turn_number) [pk]
+  }
+
+  Note: 'D2：Key Entities 棋局的已確認棋步；FR-005、FR-006、FR-015、FR-016、SC-003。'
+}
+
+// D3 最後在線與重連期限
+Table online_room_presence {
+  member_id char(36) [pk]
+  last_seen_at datetime(6) [not null, note: 'UTC 微秒。依最後確認時間計算 5 秒暫離與 30 秒到期。同步先依原值判定資格，僅未到期的原玩家可續期。兩個時間門檻皆含等於；終局不可因時間推進或返回改寫']
+
+  Note: 'D3：Key Entities 席位的在線紀錄；FR-009、FR-010、FR-011、FR-015、SC-004。房鎖內以席位主鍵讀取兩人成員的時間。逾時者不得恢復操作或重新開始期限；原身分可得等候狀態或已確定的終局，不授予房外訪客。主動離開已釋出席位則不得以舊憑證續局。'
+}
+
+// D4 訊息恢復及排序
+Table online_messages {
+  room_id char(36) [not null]
+  sequence_number bigint [not null, note: '在房鎖內分配下一個順序，從 1 開始。以此排序並重播送出結果']
+  sender_member_id char(36) [not null]
+  message_text varchar(100) [not null, note: '驗證：至少有一個非空白碼位（FR-013）。保留原純文字，從資料庫取出後於畫面使用文字節點']
+
+  indexes {
+    (room_id, sequence_number) [pk]
+  }
+
+  Note: 'D4：Key Entities 房內訊息；FR-012、FR-013、FR-014、FR-015、FR-016、SC-004、SC-005。同一房按 sequence_number 升序讀取。以同房發訊者查回暱稱，訊息變更與房間 revision 同交易提交，不動棋步與結果。'
+}
+
+// ---------- Table Groups ----------
+
+TableGroup d1_room_membership [note: 'D1 房間、席位與操作結果'] {
+  online_rooms
+  online_room_members
+  online_operation_receipts
+}
+TableGroup d2_game [note: 'D2 棋局、落子與裁定'] {
+  online_games
+  online_moves
+}
+TableGroup d3_presence [note: 'D3 最後在線與重連期限'] {
+  online_room_presence
+}
+TableGroup d4_messages [note: 'D4 訊息恢復及排序'] {
+  online_messages
+}
+
+// ---------- Relationships ----------
+
+Ref: online_room_members.room_id > online_rooms.id
+Ref: online_operation_receipts.room_id > online_rooms.id
+Ref: online_operation_receipts.(room_id, member_id) > online_room_members.(room_id, id)
+Ref: online_rooms.id - online_games.room_id
+Ref: online_games.(room_id, first_member_id) > online_room_members.(room_id, id)
+Ref: online_games.(room_id, winner_member_id) > online_room_members.(room_id, id)
+Ref: online_moves.game_id > online_games.id
+Ref: online_room_members.id - online_room_presence.member_id
+Ref: online_messages.room_id > online_rooms.id
+Ref: online_messages.(room_id, sender_member_id) > online_room_members.(room_id, id)

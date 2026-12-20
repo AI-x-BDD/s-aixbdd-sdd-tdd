@@ -1,0 +1,303 @@
+{
+ "adopted": true,
+ "checks": [
+  {
+   "matched": 72,
+   "passKey": true,
+   "required": 72,
+   "submitted": 72
+  },
+  {
+   "lines": 560,
+   "matched": 72,
+   "passKey": true,
+   "protected": 560,
+   "required": 72,
+   "sameCount": true
+  },
+  {
+   "lines": 560,
+   "matched": 72,
+   "passKey": true,
+   "protected": 560,
+   "required": 72,
+   "sameCount": true
+  }
+ ],
+ "details": [
+  {
+   "batchItems": {},
+   "calls": 42,
+   "changed": 0,
+   "retry": [],
+   "seconds": 88.894330542,
+   "tokens": 2826715,
+   "tools": {
+    "read_page": 40,
+    "replace_once": 1,
+    "submit": 1
+   },
+   "turn": 1,
+   "updates": 43
+  },
+  {
+   "batchItems": {
+    "applied": 25
+   },
+   "calls": 8,
+   "changed": 25,
+   "retry": [],
+   "seconds": 67.9412105,
+   "tokens": 1056725,
+   "tools": {
+    "read_page": 1,
+    "replace_batch": 5,
+    "replace_once": 1,
+    "submit": 1
+   },
+   "turn": 2,
+   "updates": 9
+  },
+  {
+   "batchItems": {
+    "applied": 15
+   },
+   "calls": 5,
+   "changed": 15,
+   "retry": [],
+   "seconds": 37.279546,
+   "tokens": 729607,
+   "tools": {
+    "find_text": 1,
+    "replace_batch": 3,
+    "submit": 1
+   },
+   "turn": 3,
+   "updates": 6
+  }
+ ],
+ "info": {
+  "closedTimeout": false,
+  "elapsed": 201.6272515,
+  "first_input": {
+   "all": 40,
+   "read": 40,
+   "unread": []
+  },
+  "observation": {
+   "batches": [
+    {
+     "applied": 5,
+     "call": "call_1d8fdb34042e45339cd1a1bcf3519b30",
+     "changed": 5,
+     "currentVersion": 5,
+     "failedIndex": null,
+     "matchCount": null,
+     "notExecuted": [],
+     "reason": null,
+     "size": 5,
+     "status": "success",
+     "turn": 2
+    },
+    {
+     "applied": 5,
+     "call": "call_d1d747927d2f4a35be492e5e58e44b56",
+     "changed": 5,
+     "currentVersion": 10,
+     "failedIndex": null,
+     "matchCount": null,
+     "notExecuted": [],
+     "reason": null,
+     "size": 5,
+     "status": "success",
+     "turn": 2
+    },
+    {
+     "applied": 5,
+     "call": "call_a4d167a3e55348f0a27b9919c2333754",
+     "changed": 5,
+     "currentVersion": 15,
+     "failedIndex": null,
+     "matchCount": null,
+     "notExecuted": [],
+     "reason": null,
+     "size": 5,
+     "status": "success",
+     "turn": 2
+    },
+    {
+     "applied": 5,
+     "call": "call_e1b232abc645460495e49d5baebcf08c",
+     "changed": 5,
+     "currentVersion": 20,
+     "failedIndex": null,
+     "matchCount": null,
+     "notExecuted": [],
+     "reason": null,
+     "size": 5,
+     "status": "success",
+     "turn": 2
+    },
+    {
+     "applied": 5,
+     "call": "call_bdf5fee2639a4df78d86c8b07d6754b8",
+     "changed": 5,
+     "currentVersion": 25,
+     "failedIndex": null,
+     "matchCount": null,
+     "notExecuted": [],
+     "reason": null,
+     "size": 5,
+     "status": "success",
+     "turn": 2
+    },
+    {
+     "applied": 5,
+     "call": "call_d6d0696c5b7a4e669641eee85f3f1f97",
+     "changed": 5,
+     "currentVersion": 5,
+     "failedIndex": null,
+     "matchCount": null,
+     "notExecuted": [],
+     "reason": null,
+     "size": 5,
+     "status": "success",
+     "turn": 3
+    },
+    {
+     "applied": 5,
+     "call": "call_aafdad78c73742b4b5ee731b1c244fbb",
+     "changed": 5,
+     "currentVersion": 10,
+     "failedIndex": null,
+     "matchCount": null,
+     "notExecuted": [],
+     "reason": null,
+     "size": 5,
+     "status": "success",
+     "turn": 3
+    },
+    {
+     "applied": 5,
+     "call": "call_ab69694a5c4b428dbaf23a1d7129d4c5",
+     "changed": 5,
+     "currentVersion": 15,
+     "failedIndex": null,
+     "matchCount": null,
+     "notExecuted": [],
+     "reason": null,
+     "size": 5,
+     "status": "success",
+     "turn": 3
+    }
+   ],
+   "byTurn": [
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 1
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "find_text",
+     "turn": 1
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 2
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "find_text",
+     "turn": 2
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 3
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "find_text",
+     "turn": 3
+    }
+   ],
+   "corrections": null,
+   "events": [],
+   "opportunity": false,
+   "thread": "01a28bdd-b3c0-7ca3-ab34-c1bd1f03538a",
+   "usage": {
+    "cacheWriteInputTokens": 0,
+    "cachedInputTokens": 4484835,
+    "inputTokens": 4607481,
+    "outputTokens": 5566,
+    "reasoningOutputTokens": 0,
+    "totalTokens": 4613047
+   }
+  },
+  "thread": "01a28bdd-b3c0-7ca3-ab34-c1bd1f03538a",
+  "turns": [
+   {
+    "counts": {
+     "attempt": 1,
+     "close": 1,
+     "draft": 1,
+     "read_page": 40,
+     "release": 1,
+     "request": 42,
+     "result": 42,
+     "sealed": 1
+    },
+    "file": "decision.md",
+    "seconds": 88.863,
+    "size": 503
+   },
+   {
+    "counts": {
+     "attempt": 1,
+     "batch_item": 25,
+     "close": 1,
+     "draft": 1,
+     "read_page": 1,
+     "release": 1,
+     "request": 8,
+     "result": 8,
+     "sealed": 1
+    },
+    "file": "review.md",
+    "seconds": 67.91,
+    "size": 75432
+   },
+   {
+    "counts": {
+     "attempt": 1,
+     "batch_item": 15,
+     "close": 1,
+     "find_text": 1,
+     "release": 1,
+     "request": 5,
+     "result": 5,
+     "sealed": 1
+    },
+    "file": "final.md",
+    "seconds": 37.26,
+    "size": 75432
+   }
+  ]
+ },
+ "onTime": true,
+ "quality": true
+}

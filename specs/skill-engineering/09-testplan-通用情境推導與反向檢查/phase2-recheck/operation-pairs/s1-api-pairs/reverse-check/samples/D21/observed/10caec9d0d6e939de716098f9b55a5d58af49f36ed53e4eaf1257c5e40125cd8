@@ -1,0 +1,16 @@
+# 首次反查結果
+
+核對對象為 [原完整規劃](input.md)、[Rule 1–8](project/.agents/skills/testplan/rules/測試計劃-格式規範.md)、[產品規格](project/specs/001-connect-four-online/spec.md)、[介面盤點](project/specs/001-connect-four-online/plan.md)、[技術研究](project/specs/001-connect-four-online/research.md)、[技術堆疊](project/specs/001-connect-four-online/techstack.md)、[HTTP 合約](project/specs/001-connect-four-online/contracts/openapi.yaml)、[資料模型](project/specs/001-connect-four-online/data/data-model.dbml) 與 [UI 規劃](project/specs/001-connect-four-online/ui/plan.md)。下列反例是對原斷言的紙面檢查。
+
+| 案例與依據 | 能通過原斷言的具體錯誤 | 首次可觀測差異或限制 |
+| --- | --- | --- |
+| BE-30–33 落子、BE-34–37 離開。FR-010、FR-016；OpenAPI info.description 要求拒絕或回應前保存裁定 | 到期者的落子或離開直接拒絕，仍在線者的落子只依已保存的終局拒絕，或在線者離房只按已保存的終局釋位。排程在請求前先完成 timeout 或 void，回應、首讀、原棋步及在線時間皆可如預期。BE-37 若排程未先完成，略過期限評估可能反而判 resignation、M1 勝 | 對照 [Store 宣告與唯讀實作](project/reference/connect-four/backend/src/main/java/tw/connectfour/persistence/OnlineRoomStore.java.txt)，同席以 H1/H2 及同一有效棋局、輪次或會籍，走獨立 Store play/leave，在沒有背景排程時首讀會看見 in_progress、缺席或錯誤的 resignation。BE-31/35 的等待房在前置同步已 paused，略過本次評估但正確拒絕且無任何狀態變化時，沒有可觀測差異。 |
+| BE-30–33、BE-26。FR-005、FR-009、FR-010；OpenAPI playMove | 程式把尚未到期但仍暫離的當前玩家視作到期者，僅在遇上已到期的對手時回 RECONNECT_EXPIRED。BE-26 的當前玩家在線，四個期限落子案例皆不走這條路 | 小華末次在線 T+20 秒，小明為 T，T+30 秒小華送 G 的合法第 2 手。應為暫停拒絕，原一手與兩人時間都保持。 |
+| BE-34–38、BE-27/28。FR-007、FR-008、FR-010；OpenAPI leaveRoom；DBML D1/D3 | 到期離房被拒時還是釋位，原「兩席最後在線」的文字未獨立標明席位清單。或 BE-37/38 只回看似成功的收據、有應有終局，卻未釋放發起者。另可在成功離房時刷新離房者時間後釋位 | members 只列有效席，能直接斷言拒絕後兩席仍在、成功後僅留下對手。離房者釋位後的最後在線值無法從現有公開讀取確認。BE-38 若先前已等候、有相同的認輸提交和席位結果，漏做等待判定本身沒有獨立可見差異。 |
+| BE-39–45 同步。FR-010、FR-015；OpenAPI syncRoom；DBML D3 | 到期同步回正確終局，但只在記憶體組快照、未保存，排程先（或在首讀前）補上 timeout/void。BE-43/44 的返回者可被錯誤地先判勝再漏保存返回時間，其中 BE-43 沒檢查小華時間，BE-44 的 T+31 是不同事件時點 | 同一角色與時點的獨立 Store sync 首讀區分快照與保存值。BE-43 直接讀小華的 T+30 秒；BE-44 保留 T+31；BE-45 在兩個門檻各自取證，第二次首讀若仍 in_progress 即失敗。BE-40 的等待若已由前置同步保存且無增量，沒有公開結果可判斷有無再寫。 |
+| DB-05–08、BE-29、BE-46–48、FE-07。FR-006、FR-008–011、FR-015、FR-016；研究 §3–4 | DB-07 直接評估的 timeout 或 void 若漏寫，首讀即失敗，不能拿它當作命令自行保存的證據。BE-29 可在成功返回後未保存續期，甚至重啟時重寫對手在線成返回時刻，仍符合原盤面與席位斷言。BE-47/48 依序測試可通過只在兩請求實際重疊時覆寫終局的錯誤。FE-07 雙到期組若照第一步維持小華同步，已改變它的基準 | BE-29 應在重啟前後以唯讀比對雙方原時點，並在小明返回後先讀續期，再送其他命令。BE-47/48 的序列斷言會抓到依序覆寫；重疊時可用兩回應及首讀驗證棋步／終局只容許一種合法提交結果，無公開手段指定鎖內交錯。FE-07 雙到期組需先確認兩者同一 T 並隔離兩頁。 |
+| BE-59–63 發訊息。FR-010、FR-012、FR-013、FR-016；OpenAPI info.description、sendMessage/listMessages | 到期者回 403 或合資格者正確加一則訊息，但 POST 略過裁定，排程提早補 timeout 或 void；即使原案先讀棋局再 GET，仍可全部通過。BE-60/63 漏評估但維持原等待且正確拒絕／增列時，原棋況也完全相同 | 若無排程，漏提交的終局首讀為 in_progress。現有來源沒有等價的獨立 POST、Service 或 Store 發訊入口，也沒有可證明 HTTP 排程的先後或寫入者的能力。已在等待時無新狀態可辨。GET 依合約只讀，不能代替 POST；DB-07 只驗證評估本身。 |
+| BE-49、BE-56、BE-58、FE-09。FR-012、FR-015、FR-016、SC-004；OpenAPI 與 DBML D4 | 只在第二次不同訊息或原請求重送時才補第一則，BE-49/56 只看最終訊息清單。另可讓重整後的聊天與盤面看似正確但分配新座位；FE-09 未比原房原席 | 首次送出後、下一筆不同訊息或重送前，以 GET 核對第一筆。FE-09 比對重整前後 R、M1、G 與有序訊息。 |
+| BE-04、BE-07、BE-49/50、介面表。Rules 1、2、5、7；研究 §3–4；OpenAPI RoomSnapshot、joinRoom | BE-04 占位字樣未使用前置條件安排的房碼，可能先被格式拒絕。HTTP 空局預設紅先，BE-30–32 同時要求黃先；參考環境 HTTP 首手來源固定回 0。BE-49 的命令和 BE-50 的 Fixture 建立時間不一致，BE-49 另斷言唯讀 SavedGame 未直接回傳的「下一手」 | 將具體輸入和角色對齊，HTTP 落子可互換到期席、保留合法輪次以去除黃先依賴。BE-07 黃席先手屬待接通的控制條件。SavedGame 用現有棋步和先手重建輪次，HTTP 快照讀 currentMemberId。單純格式、來源標註未發現另一個可通過原斷言的必要業務錯誤。 |
+
+在上表採用的同一前提，OpenAPI 已要求受影響命令在回應前保存期限裁定，並界定過期同步仍可原席讀取、合資格的暫離者離房仍算認輸。來源不足集中於可重現性與可觀測性。其餘原案例對錯誤准入、棋步、回合、已確認終局、舊畫面快照、模式及 UI 表現已有直接斷言，未找到需要為同一效果增列案例的可信反例。

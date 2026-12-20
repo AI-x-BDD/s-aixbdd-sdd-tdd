@@ -1,0 +1,82 @@
+{
+ "actor": {
+  "first_input": {
+   "all": 20,
+   "read": 20,
+   "unread": []
+  },
+  "thread": "01a2895a-8b92-7fe0-b468-cc414fac616b",
+  "turns": [
+   {
+    "counts": {
+     "attempt": 1,
+     "close": 1,
+     "draft": 1,
+     "read_page": 21,
+     "release": 1,
+     "sealed": 1
+    },
+    "file": "decision.md",
+    "seconds": 132.356,
+    "size": 12843
+   },
+   {
+    "counts": {
+     "attempt": 1,
+     "close": 1,
+     "draft": 30,
+     "read_page": 1,
+     "release": 1,
+     "sealed": 1
+    },
+    "file": "review.md",
+    "seconds": 282.053,
+    "size": 126253
+   },
+   {
+    "counts": {
+     "attempt": 1,
+     "close": 1,
+     "draft": 12,
+     "find_text": 1,
+     "read_page": 1,
+     "release": 1,
+     "sealed": 1
+    },
+    "file": "final.md",
+    "seconds": 89.177,
+    "size": 128160
+   }
+  ]
+ },
+ "judges": {
+  "D": {
+   "all": 21,
+   "read": 21,
+   "unread": []
+  },
+  "F": {
+   "all": 30,
+   "read": 30,
+   "unread": []
+  },
+  "K": {
+   "all": 40,
+   "read": 40,
+   "unread": []
+  },
+  "R": {
+   "all": 30,
+   "read": 30,
+   "unread": []
+  },
+  "T": {
+   "all": 31,
+   "read": 31,
+   "unread": []
+  }
+ },
+ "locks": 5,
+ "synthetic": true,
+ "threads": 6
+}

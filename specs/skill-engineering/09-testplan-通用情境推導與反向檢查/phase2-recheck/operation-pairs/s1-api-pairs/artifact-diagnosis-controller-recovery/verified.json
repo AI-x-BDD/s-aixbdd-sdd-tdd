@@ -1,0 +1,150 @@
+{
+ "A": 64,
+ "B": 12,
+ "frozen": 3257,
+ "history": true,
+ "locks": 5,
+ "rows": {
+  "S1": {
+   "closed": "2026-12-18T18:30:26.799687+00:00",
+   "count": 46,
+   "elapsed": 115.229,
+   "firstArgs": {
+    "document": "SKILL.md",
+    "page": 1
+   },
+   "firstLine": 11,
+   "passed": true,
+   "receipts": 3,
+   "rejections": [],
+   "start": "2026-12-18T18:28:31.570335+00:00",
+   "turns": 3
+  },
+  "S2": {
+   "closed": "2026-12-18T18:32:22.170564+00:00",
+   "count": 46,
+   "elapsed": 106.185,
+   "firstArgs": {
+    "document": "project/specs/合約/合約/dispatch/api/v2/parcel/limits/CapacityRule.md",
+    "page": 1
+   },
+   "firstLine": 11,
+   "passed": true,
+   "receipts": 3,
+   "rejections": [
+    {
+     "call": "call_1549f246df8346a391c7b934e492241e",
+     "lastRequest": {
+      "cacheWriteInputTokens": 0,
+      "cachedInputTokens": 0,
+      "inputTokens": 1063,
+      "outputTokens": 43,
+      "reasoningOutputTokens": 0,
+      "totalTokens": 1106
+     },
+     "line": 11,
+     "nextCall": "call_5e7e7e48e6074e4793a5122021ca9989",
+     "nextSeconds": 1.810661708,
+     "tool": "read_page",
+     "usageUTC": "2026-12-18T18:30:47.747153+00:00"
+    }
+   ],
+   "start": "2026-12-18T18:30:35.985629+00:00",
+   "turns": 3
+  },
+  "S3": {
+   "closed": "2026-12-18T18:34:33.436029+00:00",
+   "count": 46,
+   "elapsed": 122.28,
+   "firstArgs": {
+    "document": "project/specs/合約/dispatch/api/v2/parcel/limits/CapacityRule.md",
+    "query": "承載界線"
+   },
+   "firstLine": 250,
+   "passed": false,
+   "receipts": 3,
+   "rejections": [],
+   "start": "2026-12-18T18:32:31.155817+00:00",
+   "turns": 3
+  },
+  "S4": {
+   "closed": "2026-12-18T18:36:16.797396+00:00",
+   "count": 46,
+   "elapsed": 94.597,
+   "firstArgs": {
+    "document": "project/specs/合約/dispatch/api/v2/parcel/limits/CapacityRule.md",
+    "page": 1
+   },
+   "firstLine": 285,
+   "passed": false,
+   "receipts": 3,
+   "rejections": [],
+   "start": "2026-12-18T18:34:42.199922+00:00",
+   "turns": 3
+  },
+  "S5": {
+   "closed": "2026-12-18T18:38:07.720537+00:00",
+   "count": 48,
+   "elapsed": 102.245,
+   "firstArgs": {
+    "document": "project/specs/合約/合約/dispatch/api/v2/parcel/limits/CapacityRule.md",
+    "page": 1
+   },
+   "firstLine": 11,
+   "passed": true,
+   "receipts": 3,
+   "rejections": [
+    {
+     "call": "call_4932216491eb44d1bde1d05f71a9c872",
+     "lastRequest": {
+      "cacheWriteInputTokens": 0,
+      "cachedInputTokens": 0,
+      "inputTokens": 1116,
+      "outputTokens": 43,
+      "reasoningOutputTokens": 0,
+      "totalTokens": 1159
+     },
+     "line": 11,
+     "nextCall": "call_e5dcd3f86ac64e06824d4632fb7d1941",
+     "nextSeconds": 1.763464125,
+     "tool": "read_page",
+     "usageUTC": "2026-12-18T18:36:36.566268+00:00"
+    },
+    {
+     "call": "call_e5dcd3f86ac64e06824d4632fb7d1941",
+     "lastRequest": {
+      "cacheWriteInputTokens": 0,
+      "cachedInputTokens": 1113,
+      "inputTokens": 1186,
+      "outputTokens": 45,
+      "reasoningOutputTokens": 0,
+      "totalTokens": 1231
+     },
+     "line": 17,
+     "nextCall": "call_504ad8bf4a764aaa8ecc2d9b4d20751c",
+     "nextSeconds": 1.986966667,
+     "tool": "read_page",
+     "usageUTC": "2026-12-18T18:36:38.342064+00:00"
+    }
+   ],
+   "start": "2026-12-18T18:36:25.475330+00:00",
+   "turns": 3
+  },
+  "S6": {
+   "closed": "2026-12-18T18:38:28.155438+00:00",
+   "count": 1,
+   "elapsed": 11.734,
+   "firstArgs": {
+    "document": "review.md",
+    "page": 1
+   },
+   "firstLine": 11,
+   "passed": true,
+   "receipts": 0,
+   "rejections": [],
+   "start": "2026-12-18T18:38:16.421406+00:00",
+   "turns": 1
+  }
+ },
+ "threads": 6
+}

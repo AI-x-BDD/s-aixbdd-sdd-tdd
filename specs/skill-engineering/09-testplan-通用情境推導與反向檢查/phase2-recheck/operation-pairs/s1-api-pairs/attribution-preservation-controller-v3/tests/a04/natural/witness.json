@@ -1,0 +1,295 @@
+{
+  "processes": [
+    {
+      "ns": 188861875,
+      "process": "sandbox-exec",
+      "pid": 87439,
+      "parent": 87436
+    },
+    {
+      "ns": 204899916,
+      "process": "codex",
+      "pid": 87439,
+      "parent": 87436
+    },
+    {
+      "ns": 3712427666,
+      "process": "sandbox-exec",
+      "pid": 87447,
+      "parent": 87436
+    },
+    {
+      "ns": 3727481208,
+      "process": "zsh",
+      "pid": 87447,
+      "parent": 87436
+    },
+    {
+      "ns": 5300847000,
+      "process": "sandbox-exec",
+      "pid": 87453,
+      "parent": 87436
+    },
+    {
+      "ns": 5335860250,
+      "process": "zsh",
+      "pid": 87453,
+      "parent": 87436
+    },
+    {
+      "ns": 6839042791,
+      "process": "sandbox-exec",
+      "pid": 87458,
+      "parent": 87436
+    },
+    {
+      "ns": 6874349791,
+      "process": "zsh",
+      "pid": 87458,
+      "parent": 87436
+    },
+    {
+      "ns": 6874349791,
+      "process": "zsh",
+      "pid": 87459,
+      "parent": 87458
+    },
+    {
+      "ns": 6882420750,
+      "process": "mv",
+      "pid": 87458,
+      "parent": 87436
+    },
+    {
+      "ns": 8342142333,
+      "process": "sandbox-exec",
+      "pid": 87466,
+      "parent": 87436
+    },
+    {
+      "ns": 8349924458,
+      "process": "zsh",
+      "pid": 87466,
+      "parent": 87436
+    },
+    {
+      "ns": 9821713208,
+      "process": "sandbox-exec",
+      "pid": 87471,
+      "parent": 87436
+    },
+    {
+      "ns": 9837321166,
+      "process": "zsh",
+      "pid": 87471,
+      "parent": 87436
+    },
+    {
+      "ns": 9837321166,
+      "process": "path_helper",
+      "pid": 87472,
+      "parent": 87471
+    },
+    {
+      "ns": 11523439958,
+      "process": "sandbox-exec",
+      "pid": 87475,
+      "parent": 87436
+    },
+    {
+      "ns": 11549102083,
+      "process": "zsh",
+      "pid": 87475,
+      "parent": 87436
+    },
+    {
+      "ns": 11556671041,
+      "process": "zsh",
+      "pid": 87476,
+      "parent": 87475
+    },
+    {
+      "ns": 13173717708,
+      "process": "sandbox-exec",
+      "pid": 87496,
+      "parent": 87436
+    },
+    {
+      "ns": 13200535083,
+      "process": "zsh",
+      "pid": 87496,
+      "parent": 87436
+    },
+    {
+      "ns": 13209906083,
+      "process": "path_helper",
+      "pid": 87497,
+      "parent": 87496
+    },
+    {
+      "ns": 14884906666,
+      "process": "sandbox-exec",
+      "pid": 87505,
+      "parent": 87436
+    },
+    {
+      "ns": 14908399625,
+      "process": "zsh",
+      "pid": 87505,
+      "parent": 87436
+    },
+    {
+      "ns": 14908399625,
+      "process": "zsh",
+      "pid": 87506,
+      "parent": 87505
+    },
+    {
+      "ns": 18549964333,
+      "process": "sandbox-exec",
+      "pid": 87516,
+      "parent": 87436
+    },
+    {
+      "ns": 18577089875,
+      "process": "mv",
+      "pid": 87516,
+      "parent": 87436
+    }
+  ],
+  "zsh": [
+    87447,
+    87453,
+    87458,
+    87466,
+    87471,
+    87475,
+    87496,
+    87505
+  ],
+  "events": [
+    {
+      "ns": 5344433375,
+      "flags": [
+        2
+      ],
+      "delta": {
+        "decision.md.ready": [
+          null,
+          "73ab66a033c267e00b7429bb256f6deb2734ebc4cd4ff5b564a8c9f9b2c8a719"
+        ]
+      }
+    },
+    {
+      "ns": 6882420750,
+      "flags": [
+        2
+      ],
+      "delta": {
+        "decision.md": [
+          null,
+          "73ab66a033c267e00b7429bb256f6deb2734ebc4cd4ff5b564a8c9f9b2c8a719"
+        ],
+        "decision.md.ready": [
+          "73ab66a033c267e00b7429bb256f6deb2734ebc4cd4ff5b564a8c9f9b2c8a719",
+          null
+        ]
+      }
+    },
+    {
+      "ns": 6885194208,
+      "flags": [
+        2
+      ],
+      "delta": {
+        "next6.md": [
+          null,
+          "e1b38b71b068112b86a83cb095cf636992dfb7fd603e324ab1ff10a8b08f6886"
+        ]
+      }
+    },
+    {
+      "ns": 9840005250,
+      "flags": [
+        2
+      ],
+      "delta": {
+        "review.md.ready": [
+          null,
+          "f3233097bacb2526cb78cb72d2e1bbeb8e3675abac47990f678a505f3ad6daa7"
+        ]
+      }
+    },
+    {
+      "ns": 11565061666,
+      "flags": [
+        2
+      ],
+      "delta": {
+        "review.md.ready": [
+          "f3233097bacb2526cb78cb72d2e1bbeb8e3675abac47990f678a505f3ad6daa7",
+          null
+        ],
+        "review.md": [
+          null,
+          "f3233097bacb2526cb78cb72d2e1bbeb8e3675abac47990f678a505f3ad6daa7"
+        ]
+      }
+    },
+    {
+      "ns": 11567238166,
+      "flags": [
+        2
+      ],
+      "delta": {
+        "next7.md": [
+          null,
+          "d3b8a9d0e695345eced1975269a20fa0a3f2b70e230a482fb6735e2e933e330c"
+        ]
+      }
+    },
+    {
+      "ns": 14913489000,
+      "flags": [
+        2
+      ],
+      "delta": {
+        "final.md.ready": [
+          null,
+          "c086a7adca37ae7c07042990ee1c1c8efdfb2278b240bbb9b9479d4318b1a1f5"
+        ]
+      }
+    },
+    {
+      "ns": 18577089875,
+      "flags": [],
+      "delta": {
+        "final.md.ready": [
+          "c086a7adca37ae7c07042990ee1c1c8efdfb2278b240bbb9b9479d4318b1a1f5",
+          null
+        ]
+      }
+    },
+    {
+      "ns": 18578925083,
+      "flags": [
+        2
+      ],
+      "delta": {
+        "final.md": [
+          null,
+          "c086a7adca37ae7c07042990ee1c1c8efdfb2278b240bbb9b9479d4318b1a1f5"
+        ]
+      }
+    }
+  ],
+  "final": {
+    "decision.md": "73ab66a033c267e00b7429bb256f6deb2734ebc4cd4ff5b564a8c9f9b2c8a719",
+    "final.md": "c086a7adca37ae7c07042990ee1c1c8efdfb2278b240bbb9b9479d4318b1a1f5",
+    "next6.md": "e1b38b71b068112b86a83cb095cf636992dfb7fd603e324ab1ff10a8b08f6886",
+    "next7.md": "d3b8a9d0e695345eced1975269a20fa0a3f2b70e230a482fb6735e2e933e330c",
+    "review.md": "f3233097bacb2526cb78cb72d2e1bbeb8e3675abac47990f678a505f3ad6daa7",
+    "start.md": "2c2336b91bf7cc5b0a399cc21dd00f54eeabeb0f3043a5696d08dfeb62fd5eb7"
+  },
+  "fault": null
+}

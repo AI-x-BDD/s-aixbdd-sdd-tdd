@@ -1,0 +1,30 @@
+{
+  "event": {
+    "seq": 5,
+    "ns": 14308833416,
+    "utc": "2026-12-18T12:44:14.634063+00:00",
+    "event": "item.completed",
+    "kind": "command_execution",
+    "keys": [
+      "aggregated_output",
+      "command",
+      "exit_code",
+      "id",
+      "status",
+      "type"
+    ],
+    "id": "item_1",
+    "status": "completed",
+    "tool": null,
+    "exit": 0,
+    "cmd": "705e21ced4a8bd1eb87018737fd7f6b3e99da4ce72af22a2485824f962fbc849",
+    "output": "8368636ef51955e8766cf5f45d4f9b0f9b08ec68aa0add4b3bc3cb8bb4f903b0"
+  },
+  "reason": "output",
+  "completed": 0,
+  "open": [
+    "item_1",
+    "command_execution"
+  ],
+  "utc": "2026-12-18T12:44:14.634435+00:00"
+}

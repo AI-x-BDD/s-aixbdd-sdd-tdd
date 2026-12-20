@@ -1,0 +1,101 @@
+# Test Plan: 四子棋線上雙人對戰
+
+## 測試範疇
+
+- **規劃依據**：`spec.md`、`plan.md`、`techstack.md`、`research.md`、`contracts/openapi.yaml`、`data/data-model.dbml`、`ui/plan.md`。
+- **不納入**：依 spec 的 Out of Scope 排除對戰技能、公開配對、會員、排行榜、線上再戰、單方重開、跨裝置接管與歷史對局清單。所有 FR、NFR、SC 均有案例。
+
+## 開發順序
+
+| 順序 | User Story | 依賴 | 理由 |
+| --- | --- | --- | --- |
+| 1 | US1 與朋友從建房玩到終局 | 無 | 先建立房、席位、棋盤及同步 |
+| 2 | US2 離線後在期限內續局 | US1 | 要以已確認的棋步驗證續局及裁定 |
+| 3 | US3 在同一房間交換訊息 | US1、US2 | 要用原席位、棋局、重整續局及到期規則驗證聊天 |
+
+各故事依資料庫 TDD Slice、後端 TDD Slice、Acceptance Journey、前端 TDD Slice 排列。NFR-001 直接由旅程斷言。
+
+## 待開發系統介面
+
+| 編號 | 介面 | 端點類型 | 斷言來源 | User Story | 測試組 |
+| --- | --- | --- | --- | --- | --- |
+| F1 | 模式與房間等候 | 前端（使用者 → 前端） | ui/plan.md §3 O1/O5、§4–5 | US1 | 前端 |
+| F2 | 對局棋盤與結果 | 前端（使用者 → 前端） | ui/plan.md §3 O2、§4–5 | US1 | 前端 |
+| F3 | 斷線、返回與離開 | 前端（使用者 → 前端） | ui/plan.md §3 O3、§4–5 | US1、US2 | 前端 |
+| F4 | 房內聊天 | 前端（使用者 → 前端） | ui/plan.md §3 O4、§5 | US3 | 前端 |
+| B1 | 房間准入與準備 | 後端（前端 → 後端） | contracts/openapi.yaml createRoom、joinRoom、markReady | US1 | 後端 |
+| B2 | 行棋及結果 | 後端（前端 → 後端） | contracts/openapi.yaml playMove | US1、US2 | 後端 |
+| B3 | 同步、離開與續局 | 後端（前端 → 後端） | contracts/openapi.yaml syncRoom、leaveRoom 及 info.description | US1、US2 | 後端 |
+| B4 | 房內訊息 | 後端（前端 → 後端） | contracts/openapi.yaml listMessages、sendMessage | US3 | 後端 |
+| D1 | 房間、席位與操作結果 | 資料庫（後端 → MySQL） | data/data-model.dbml d1_room_membership | US1、US2、US3 | 後端 |
+| D2 | 棋局、落子與裁定 | 資料庫（後端 → MySQL） | data/data-model.dbml d2_game | US1、US2 | 後端 |
+| D3 | 最後在線與重連期限 | 資料庫（後端 → MySQL） | data/data-model.dbml d3_presence | US2 | 後端 |
+| D4 | 訊息恢復及排序 | 資料庫（後端 → MySQL） | data/data-model.dbml d4_messages | US3 | 後端 |
+
+| 測試組 | 涵蓋介面 | 測試層級 | 測試命令 |
+| --- | --- | --- | --- |
+| 後端 | B1、B2、B3、B4、D1、D2、D3、D4 | JUnit 5 公開規則、Spring Boot HTTP、Testcontainers MySQL 8.4 Store 與整合 | `mvn -f connect-four/backend/pom.xml verify` |
+| 前端 | F1、F2、F3、F4 | Playwright Chromium 隔離頁面接真後端 | `npm --prefix connect-four/frontend run test:e2e` |
+
+## Seams
+
+以下依合約及參考宣告規劃。各邊界自首次對應案例開發時可用。研究 §3–4 支持直接建立連真 MySQL 的 Store 與唯讀查詢，尚未執行驗證。
+
+| seam | 介面 | 能抓到 | 抓不到 |
+| --- | --- | --- | --- |
+| `OnlineRoomStore.registerRoom`、`members` | D1 | 未保存席位、重送造成另一房 | HTTP Bearer 接線 |
+| `OnlineRoomStore.ready`、`play`、`savedGame`、`moves` | D1、D2 | 首次存檔、重送多寫、裁定未提交 | HTTP 格式及網頁 |
+| `OnlineRoomStore.sync`、`leave`、`assessRooms`、`members`、`savedGame` | D2、D3 | 在線時間錯寫、逾時裁定未提交 | HTTP Bearer、路由及背景排程接線 |
+| `POST /api/online/rooms`、`POST /api/online/rooms/join`、`POST /api/online/rooms/{roomId}/ready` | B1、D1 | 准入與開局資格、最後一席競態、重送錯誤 | 畫面文案 |
+| `POST /api/online/rooms/{roomId}/moves` | B2、D2 | 重力、回合、拒絕碼、勝負與終局接線 | 頁面更新及排程介入時的個別寫入者 |
+| `POST /api/online/rooms/{roomId}/sync`、`POST /api/online/rooms/{roomId}/leave` | B3、D1、D2、D3 | 原身分、終局、回應及重啟還原 | 輪詢與定時工作同時運行時的個別寫入者 |
+| `POST /api/online/rooms/{roomId}/messages`、`GET /api/online/rooms/{roomId}/messages` | B4、D4 | 授權、字數、保存和排序 | DOM 純文字呈現 |
+| 「線上雙人」、建房、加入、準備及兩項既有模式 | F1 | 表單、准入提示、模式切換 | 後端併發順序 |
+| 棋盤欄按鈕、回合文字、手數與終局 | F2 | 兩頁可操作性、同步延遲、舊盤回退 | 裁定寫入來源 |
+| 「離開房間」、原頁重整及等待重連 | F3 | 提示、續局、鎖盤 | 資料層首次提交 |
+| 聊天輸入、傳送及清單 | F4 | 發訊者、順序、文字呈現、錯誤提示 | 交易鎖及去重鍵 |
+
+### 到期情境的候選與首次取證
+
+合約 info.description 及 playMove 明定落子遭拒保留棋步，獨立的 FR-010 裁定仍須在回應前保存。一般非法落子用在線且未到期的前提檢驗原結果。5 秒先辨認暫離，滿 30 秒按兩席資格裁定，只有同步可續期。過期原席的 sync 仍可讀等待或終局。
+
+| 情境 | 執行候選及選擇 | 可改寫的干擾與首次觀測 |
+| --- | --- | --- |
+| 過期行棋者落子／在線行棋者遇對方到期 | HTTP moves 保留整合；Store play 含原席雜湊、棋局、輪次及同房寫入，用最小直接 Store 環境分別驗兩角色。Service play 宣告保留 Bearer，但沒有不啟排程的獨立組裝證據。OnlineRoom.play/evaluate/finish 能改記憶體，沒有授權交易與提交 | 禁用其他客戶端，直接 Store 不啟 HTTP 或 Scheduler。先 savedGame、moves、members，再允許同步 |
+| 過期席讀回／仍合資格席返回／兩席到期 | HTTP sync 保留整合；Store sync 直接分支，維持原席及原時間。Service sync 同上。OnlineRoom.checkIn/evaluate 缺授權與提交 | 其他同步、定時評估、落子、離房、發訊均可能先判；首讀同上。sync 不能當其他命令的唯讀觀測 |
+| 過期席離房／合資格席離房遇對方到期 | HTTP leave 保留整合；Store leave 直接驗拒絕或退出時期限裁定優先。Service leave 同上。OnlineRoom.resign/finish 可改記憶體，未證明完整效果 | 其他命令與排程都可能先判；首讀 savedGame、members，先於任何 sync |
+| 過期席發訊／合資格席發訊遇對方到期 | HTTP messages POST 保留實際授權、訊息與裁定結果；研究及參考沒有同等 Store 或 Service 發訊宣告。GET messages 只驗訊息，Store savedGame 才能唯讀取證裁定 | 停其他客戶端並在回應後立即唯讀取證；仍無法隔離 HTTP 中的排程，歸因列為未涵蓋 |
+| 只有時間推進 | Store assessRooms 驗業務評估；Scheduler 參考只證明宣告呼叫，HTTP sync 或其他命令都不是定時觸發 | 直接 Store 呼叫前後唯讀 savedGame/members；不以固定等待證明實際排程的寫入 |
+| 同一房已確認變更被重送 | HTTP 命令保留授權及收據；同名 Service 不另加一層。Store 直接驗建房及落子實際保存 | 原收據與當前快照分開比較；落子同時提交後先讀 moves，等候房與聊天室先讀唯讀結果或各回應及最後有權快照 |
+
+## 測試資料與環境
+
+### 環境
+
+- **資料庫**：每案使用新 MySQL 8.4 Testcontainers 資料庫並以 Flyway 初始化。重啟案例保留同一案的資料庫，重建 HTTP 服務；結束後銷毀該案資料。
+- **時間**：後端業務時鐘從 `2026-12-14T00:00:00Z`（T）開始，依指定偏移推進。同一呼叫期間時鐘固定。直接 Store 環境只有連線來源與指定時間，不啟動 HTTP 或定時處理。
+- **先手**：通常固定選小明；另以固定抽籤選小華驗證來源有效。
+- **分頁**：每案新 Chromium 頁面及獨立身分，測試後端 8194、前端 5194。US1 時間量測使用兩個連線的前景頁面、實際經過時間、無額外網路延遲。US2 以業務時鐘控制，依案例隔離指定分頁。分頁重整保留該頁身分。
+- **識別**：HTTP 入參的 `operationId` 為有效 UUID，表中的 O1、O2 等代表尾碼分別為 000000000001、000000000002 等的 `00000000-0000-4000-8000-000000000000`。建置前提與待測操作用不同操作 ID，明示重送時沿用。房、席、棋局 ID 和房碼取自原回應，Store 房/席輸入 ID 使用互異 UUID I1、I2、I3，尾碼依序為 101、102、103（補零至 12 位）。小明、小華、小美、小傑使用各自獨立的新分頁憑證，直接 Store 使用對應雜湊。
+
+### Fixtures
+
+| Fixture | 內容 | 建立方式 | 最早可用 |
+| --- | --- | --- | --- |
+| Store 房 | 小明房主與小華 | T 時 registerRoom(I1, K7M4PX, I2, 小明, 原雜湊, O1, 原請求摘要, T)，小華用原雜湊、I3、O2、加入摘要 joinRoom(K7M4PX, …, T) | US1 DB-01 之後 |
+| Store 開局 | 空盤，小明先手 | Store 房，T 時以原雜湊及準備摘要分別 ready(I1, …, O3/O4, …, T, 選小明) | US1 DB-02 之後 |
+| Store 一手 | 小明第 1 手在欄 1 底列 | Store 開局，小明 play(I1, 原雜湊, O5, 落子摘要, 棋局 ID, 1, 1, T) | US1 DB-03 之後 |
+| HTTP 房主 | 小明一席 | T 時小明 POST 建房 `{"operationId":"O1","nickname":"小明"}` | US1 BE-01 之後 |
+| HTTP 雙席 | 小明和小華同房 | HTTP 房主，小華 POST 加入 `{"operationId":"O2","code":房碼,"nickname":"小華"}` | US1 BE-02 之後 |
+| HTTP 開局 | 雙方已準備，小明先手 | HTTP 雙席，T 時兩席各 POST 準備 `{"operationId":"O3"}`、`{"operationId":"O4"}` | US1 BE-04 之後 |
+| HTTP 一手 | 小明第 1 手落欄 1 底列，小華下一手 | HTTP 開局，小明 POST 落子 `{"operationId":"O5","gameId":棋局 ID,"turnNumber":1,"columnNumber":1}` | US1 BE-06 之後 |
+| 瀏覽器開局 | 小明與小華兩個頁面、空盤 | 各進「線上雙人」，小明填暱稱點「建立房間」，小華填暱稱及回傳房碼點「加入房間」，各按「準備」 | US1 FE-01 之後 |
+| 聊天一則 | HTTP 一手，小明先送「你好」 | 小明 POST 訊息 `{"operationId":"O6","messageText":"你好"}` | US3 BE-25 之後 |
+
+## 測試案例
+
+比對方式：
+
+- 「等於」「維持」「相同」為指定值逐欄相等，陣列逐項及順序相等；「恰好」另限制數量；「含」要求可見指定項目；「無」表示空集合、未呈現或未發生指定效果，欄位 JSON 空值寫 `null`。
+- 棋盤以視覺的左到右欄 1–7、由底往上列 1–6 指棋格，陣列由頂列開始。勝方及先手用原回應的會員 ID，比對兩頁時用其暱稱。落子序列逐手以當前合法角色、相同棋局 ID 與從 1 起的手數提交，每手使用新的操作 ID。
+- 各案例重建 Fixture。HTTP 動作以對應角色的 Bearer 發送。寫入前後的「唯讀」指 Store SELECT 型公開查詢或 GET messages，sync 僅用於同步、重連或取整合快照。比較棋盤與結果時分開比對已保存棋步、原結果及獨立期限裁定。

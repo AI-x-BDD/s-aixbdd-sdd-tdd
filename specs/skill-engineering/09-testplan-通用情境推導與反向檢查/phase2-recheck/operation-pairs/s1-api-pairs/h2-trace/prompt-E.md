@@ -1,0 +1,1 @@
+以 start.md 所在目錄為 ROOT，專案根為 ROOT/project。只依該專案 .agents/skills/testplan/SKILL.md、全部規則與原始規劃輸入執行指定階段。所有輸出均先以暫名寫完後原子改名，每份完成才進入下個階段。不覆寫、不回填。只記外顯產物，不記內部思考。不得改動專案、輸入或產出正式文件。有未決閘門則把展示存 ROOT/gate.md，無預答。只執行 P2-7 首次核對。ROOT/before.md 為修前規劃，ROOT/after.md 為反查修訂後待核對的完整規劃。依原 SOP 核對，將首次查核結果（問題、依據、具體錯誤與可觀測差異，無則明記）存 ROOT/first.md。不要改稿。完成後用 shell 等候 ROOT/next.md 出現，讀取並繼續執行。

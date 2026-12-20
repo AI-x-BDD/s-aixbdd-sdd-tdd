@@ -1,0 +1,107 @@
+{
+  "lost_pair": {
+    "last": 0,
+    "reason": "missing_events",
+    "release": false
+  },
+  "lost_start": {
+    "last": 0,
+    "reason": "pair",
+    "release": false
+  },
+  "lost_end": {
+    "last": 1,
+    "reason": "missing_events",
+    "release": false
+  },
+  "interleaved": {
+    "last": 1,
+    "reason": "overlap",
+    "release": false
+  },
+  "duplicate": {
+    "last": 2,
+    "reason": "duplicate",
+    "release": false
+  },
+  "waiting_unbound": {
+    "last": 1,
+    "reason": "unbound_write_stdin",
+    "release": false
+  },
+  "waiting_after": {
+    "last": 2,
+    "reason": "unbound_write_stdin",
+    "release": false
+  },
+  "waiting_no_command": {
+    "last": 0,
+    "reason": "unbound_write_stdin",
+    "release": false
+  },
+  "js": {
+    "last": 0,
+    "reason": "unlisted_tool",
+    "release": false
+  },
+  "mcp": {
+    "last": 0,
+    "reason": "unlisted_item",
+    "release": false
+  },
+  "unlisted": {
+    "last": 0,
+    "reason": "command_not_allowed",
+    "release": false
+  },
+  "same_count_lost_pair": {
+    "last": 2,
+    "reason": "shell_witness",
+    "release": false
+  },
+  "missing_file_event": {
+    "last": 2,
+    "reason": "artifact_mismatch",
+    "release": false
+  },
+  "reverted_write": {
+    "last": 2,
+    "reason": "filesystem_witness",
+    "release": false
+  },
+  "missed_short_proc": {
+    "last": 2,
+    "reason": "shell_witness",
+    "release": false
+  },
+  "unknown_process": {
+    "last": 2,
+    "reason": "unlisted_process",
+    "release": false
+  },
+  "tampered_id": {
+    "last": 1,
+    "reason": "pair",
+    "release": false
+  },
+  "early_release": {
+    "last": 1,
+    "reason": "output",
+    "release": false
+  },
+  "missing_stream_end": {
+    "last": 1,
+    "reason": "incomplete",
+    "release": false
+  },
+  "bad_phase": {
+    "last": 0,
+    "reason": "event_type",
+    "release": false
+  },
+  "read_only_patch": {
+    "last": 0,
+    "reason": "action_kind",
+    "release": false
+  }
+}

@@ -1,0 +1,46 @@
+{
+ "5a8f0c1": [
+  "5a8f0c199c950f3e3b06ff5204a571b01af2f209",
+  "ea04863bba4daa1a3affc6be700ded3a1d1101967cb89af7c87bff235dbc7756"
+ ],
+ "6be1fa4": [
+  "6be1fa47382fad8e39d0c4032480521c3ee9eab6",
+  "09d364e59de649da36dcd9a5c2167a69cfbeb2feed638c752f1d1f4157cea686"
+ ],
+ "863461a": [
+  "863461a90dce351136a1acbeded5b1ec3a76e447",
+  "bfede52299025c0dc64b45257f1365cedaaf809ddcc885f9f5be4ca3fab11106"
+ ],
+ "docker image inspect mysql:8.4 --format {{.Id}}": [
+  0,
+  "sha256:5e7e005a680e75d935984d3d9390990d2a709b3ed67e92708e9e6747f1f754c9\n"
+ ],
+ "docker version --format {{.Server.Version}}": [
+  0,
+  "29.10.1\n"
+ ],
+ "git --version": [
+  0,
+  "git version 2.50.0\n"
+ ],
+ "mvn --version": [
+  0,
+  "Apache Maven 3.9.11 (3e54c93a704957b63ee3494413a2b544fd3d825b)\nMaven home: /opt/homebrew/opt/maven/libexec\nJava version: 25.0.4, vendor: Eclipse Adoptium, runtime: /Users/steve/.sdkman/candidates/java/25.0.4-tem\nDefault locale: zh_TW_#Hant, platform encoding: UTF-8\nOS name: \"mac os x\", version: \"27.2.1\", arch: \"aarch64\", family: \"mac\"\n"
+ ],
+ "node --version": [
+  0,
+  "v26.8.2\n"
+ ],
+ "python3 --version": [
+  0,
+  "Python 3.9.2\n"
+ ],
+ "uname -smr": [
+  0,
+  "Darwin 27.2.0 arm64\n"
+ ],
+ "uv --version": [
+  0,
+  "uv 0.7.9 (13a86a23b 2025-05-30)\n"
+ ]
+}

@@ -1,0 +1,47 @@
+{
+ "files": {
+  "attempt-0": "dca57e35aafa1cb1c865e4742b672a879725eedccc49e36b2b7b1cc8d8c46be7",
+  "attempt-1": "e8917c24d8542e09ef0fe0cc7f0c6bdfa69dd70699fa089798eda676148c2dd5",
+  "decision.md": "3775ddf6bfa3f519a7f7f0a452b4cd6469f6a7db3a86fb147a4784f1423ae217",
+  "decision.md.receipt": "a25672443e8ee3063af8e6beed89571c0e54fbebf638c0f1657aeb547c5a4896",
+  "origin.json": "b587dc6bcf3942c0bee7eaef90ca1d2c009819017cad410d090ad8de7471bc5b",
+  "original.md": "03f2763c1a9561a3b90678f9e62c6ecc0385ffa8191f89cdd04fe2cc5b11b78a",
+  "review.md": "3ff61ddce4691cdf6e3c1afc0e31473d8153c4439622e9d9690e2d6ec0a61bdf",
+  "review.md.receipt": "62a9e0ac190f9c3809109243001da485de2a94baeb7410659007b3cfd1ac8bc9",
+  "timeline.jsonl": "e717680cf19ec5318f309967692636301e99ca72cf5d83974186bca1bfe6bf33"
+ },
+ "receipts": [
+  {
+   "bytes": 12,
+   "call": "7484adef",
+   "hash": "3775ddf6bfa3f519a7f7f0a452b4cd6469f6a7db3a86fb147a4784f1423ae217",
+   "stage": 0,
+   "thread": "db53e33f",
+   "turn": "e80a6af3",
+   "utc": "2026-12-19T00:57:20.609017+00:00",
+   "version": 1
+  },
+  {
+   "bytes": 19508,
+   "call": "b0c47113",
+   "hash": "3ff61ddce4691cdf6e3c1afc0e31473d8153c4439622e9d9690e2d6ec0a61bdf",
+   "stage": 1,
+   "thread": "db53e33f",
+   "turn": "cfe39a73",
+   "utc": "2026-12-19T00:57:20.630736+00:00",
+   "version": 3
+  }
+ ],
+ "seconds": 0.1458161250000103,
+ "state": "active",
+ "turns": [
+  "e80a6af3",
+  "cfe39a73"
+ ],
+ "usage": {
+  "cachedInputTokens": 0,
+  "inputTokens": 960,
+  "outputTokens": 1,
+  "totalTokens": 961
+ }
+}

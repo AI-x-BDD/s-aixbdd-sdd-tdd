@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+umask 077
+mkdir "$1"
+exec env -i PATH=/usr/bin:/bin HOME="$PWD/$1" TMPDIR="$PWD/$1/" sandbox-exec -f local.sb /usr/bin/python3 -BIS prestop.py "$@"

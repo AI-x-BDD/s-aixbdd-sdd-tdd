@@ -1,0 +1,7 @@
+{"utc": "2026-12-18T18:22:42.336287+00:00", "mono": 248444500, "method": "turn/started", "params": {"threadId": "th", "turnId": "u", "turn": {"id": "u", "status": null}}}
+{"utc": "2026-12-18T18:22:42.336444+00:00", "mono": 248601375, "method": "item/started", "params": {"threadId": "th", "turnId": "u", "item": {"type": "dynamicToolCall", "id": "0", "tool": "read_page", "arguments": {"document": "project/specs/課程/a/b/b/doc.md", "page": 1}}}}
+{"utc": "2026-12-18T18:22:42.336588+00:00", "mono": 248745958, "method": "item/tool/call", "params": {"threadId": "th", "turnId": "u", "tool": "read_page", "callId": "0", "arguments": {"document": "project/specs/課程/a/b/b/doc.md", "page": 1}}}
+{"utc": "2026-12-18T18:22:42.337740+00:00", "mono": 249898291, "method": "item/completed", "params": {"threadId": "th", "turnId": "u", "item": {"type": "dynamicToolCall", "id": "0", "tool": "read_page", "arguments": {"document": "project/specs/課程/a/b/b/doc.md", "page": 1}, "contentItems": [{"text": "文件名稱不在核准清冊內，未讀取任何內容。", "type": "inputText"}], "success": true}}}
+{"utc": "2026-12-18T18:22:42.338063+00:00", "mono": 250220833, "method": "thread/tokenUsage/updated"}
+{"utc": "2026-12-18T18:22:42.338338+00:00", "mono": 250496041, "method": "thread/tokenUsage/updated"}
+{"utc": "2026-12-18T18:22:42.338478+00:00", "mono": 250635833, "method": "turn/completed", "params": {"threadId": "th", "turnId": "u", "turn": {"id": "u", "status": "completed"}}}

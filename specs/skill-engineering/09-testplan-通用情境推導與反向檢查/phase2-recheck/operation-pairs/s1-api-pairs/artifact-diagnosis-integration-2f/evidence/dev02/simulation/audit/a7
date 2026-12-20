@@ -1,0 +1,78 @@
+{
+ "first_input": {
+  "all": 40,
+  "read": 40,
+  "unread": []
+ },
+ "observation": {
+  "corrections": 1,
+  "events": [
+   {
+    "call": "211f44ec",
+    "corrected": "46ad6ef2",
+    "end": 1265306125,
+    "ns": 1263361875,
+    "retry": [
+     "46ad6ef2"
+    ],
+    "target": "project/站點/班次/時刻.md",
+    "tool": "find_text",
+    "turn": 2
+   }
+  ],
+  "opportunity": true,
+  "thread": "c6156d50",
+  "usage": {
+   "cachedInputTokens": 0,
+   "inputTokens": 920,
+   "outputTokens": 1,
+   "totalTokens": 921
+  }
+ },
+ "thread": "c6156d50",
+ "turns": [
+  {
+   "counts": {
+    "attempt": 1,
+    "close": 1,
+    "draft": 1,
+    "read_page": 40,
+    "release": 1,
+    "request": 42,
+    "result": 42,
+    "sealed": 1
+   },
+   "file": "decision.md",
+   "seconds": 0.092,
+   "size": 12
+  },
+  {
+   "counts": {
+    "attempt": 1,
+    "close": 1,
+    "find_text": 1,
+    "rejected": 1,
+    "release": 1,
+    "request": 3,
+    "result": 2,
+    "sealed": 1
+   },
+   "file": "review.md",
+   "seconds": 0.008,
+   "size": 19511
+  },
+  {
+   "counts": {
+    "attempt": 1,
+    "close": 1,
+    "release": 1,
+    "request": 1,
+    "result": 1,
+    "sealed": 1
+   },
+   "file": "final.md",
+   "seconds": 0.004,
+   "size": 19511
+  }
+ ]
+}

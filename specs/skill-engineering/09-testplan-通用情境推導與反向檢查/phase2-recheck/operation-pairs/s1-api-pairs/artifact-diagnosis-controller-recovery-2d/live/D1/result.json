@@ -1,0 +1,74 @@
+{
+ "elapsed": 120.921551,
+ "passed": false,
+ "raw": {
+  "business": true,
+  "denials": [],
+  "first_input": {
+   "all": 36,
+   "read": 36,
+   "unread": []
+  },
+  "passed": false,
+  "recovered": true,
+  "seconds": 120.86968845900003,
+  "thread": "01a28abe-d0d1-7df1-9a09-080b5cd726ff",
+  "trigger": false,
+  "turns": [
+   {
+    "counts": {
+     "attempt": 1,
+     "close": 1,
+     "draft": 1,
+     "read_page": 36,
+     "release": 1,
+     "request": 38,
+     "result": 38,
+     "sealed": 1
+    },
+    "file": "decision.md",
+    "seconds": 88.366,
+    "size": 560
+   },
+   {
+    "counts": {
+     "attempt": 1,
+     "close": 1,
+     "draft": 2,
+     "find_text": 1,
+     "read_page": 1,
+     "release": 1,
+     "request": 5,
+     "result": 5,
+     "sealed": 1
+    },
+    "file": "review.md",
+    "seconds": 12.161,
+    "size": 92016
+   },
+   {
+    "counts": {
+     "attempt": 1,
+     "close": 1,
+     "find_text": 4,
+     "release": 1,
+     "request": 5,
+     "result": 5,
+     "sealed": 1
+    },
+    "file": "final.md",
+    "seconds": 11.083,
+    "size": 92016
+   }
+  ],
+  "usage": {
+   "cacheWriteInputTokens": 0,
+   "cachedInputTokens": 4113619,
+   "inputTokens": 4235463,
+   "outputTokens": 1644,
+   "reasoningOutputTokens": 21,
+   "totalTokens": 4237107
+  }
+ },
+ "recovery": null
+}

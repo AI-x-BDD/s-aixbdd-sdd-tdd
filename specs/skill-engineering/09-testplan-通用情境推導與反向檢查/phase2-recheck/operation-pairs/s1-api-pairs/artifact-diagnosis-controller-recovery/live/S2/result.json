@@ -1,0 +1,79 @@
+{
+ "business": true,
+ "denials": [
+  {
+   "call": "call_1549f246df8346a391c7b934e492241e",
+   "end": 146719828083,
+   "ns": 146709573500,
+   "recovered": [
+    "call_5e7e7e48e6074e4793a5122021ca9989"
+   ],
+   "stage": 0,
+   "tool": "read_page"
+  }
+ ],
+ "first_input": {
+  "all": 36,
+  "read": 36,
+  "unread": []
+ },
+ "passed": true,
+ "recovered": true,
+ "seconds": 106.16501674999995,
+ "thread": "01a28a6b-b2d3-75a3-affd-989f45fc2c36",
+ "trigger": true,
+ "turns": [
+  {
+   "counts": {
+    "attempt": 1,
+    "close": 1,
+    "draft": 1,
+    "read_page": 36,
+    "rejected": 1,
+    "release": 1,
+    "request": 39,
+    "result": 38,
+    "sealed": 1
+   },
+   "file": "decision.md",
+   "seconds": 80.785,
+   "size": 564
+  },
+  {
+   "counts": {
+    "attempt": 1,
+    "close": 1,
+    "draft": 2,
+    "release": 1,
+    "request": 3,
+    "result": 3,
+    "sealed": 1
+   },
+   "file": "review.md",
+   "seconds": 7.794,
+   "size": 92016
+  },
+  {
+   "counts": {
+    "attempt": 1,
+    "close": 1,
+    "find_text": 3,
+    "release": 1,
+    "request": 4,
+    "result": 4,
+    "sealed": 1
+   },
+   "file": "final.md",
+   "seconds": 8.759,
+   "size": 92016
+  }
+ ],
+ "usage": {
+  "cacheWriteInputTokens": 0,
+  "cachedInputTokens": 3944049,
+  "inputTokens": 4064519,
+  "outputTokens": 1591,
+  "reasoningOutputTokens": 22,
+  "totalTokens": 4066110
+ }
+}

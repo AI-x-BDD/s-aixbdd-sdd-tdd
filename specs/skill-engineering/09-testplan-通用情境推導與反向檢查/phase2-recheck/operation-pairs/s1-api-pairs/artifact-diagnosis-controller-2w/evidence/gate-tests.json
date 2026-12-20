@@ -1,0 +1,82 @@
+{
+ "count": 29,
+ "ledger": [
+  {
+   "closed": 0,
+   "inFlight": 20000000,
+   "lowerBound": 0,
+   "partial": 0,
+   "pending": 40000000,
+   "projection": 60000000,
+   "warning": false
+  },
+  {
+   "closed": 0,
+   "inFlight": 20000000,
+   "lowerBound": 0,
+   "partial": 0,
+   "pending": 40000000,
+   "projection": 60000000,
+   "warning": false
+  },
+  {
+   "closed": 0,
+   "inFlight": 21000000,
+   "lowerBound": 5000000,
+   "partial": 5000000,
+   "pending": 40000000,
+   "projection": 61000000,
+   "warning": false
+  },
+  {
+   "closed": 0,
+   "inFlight": 21000000,
+   "lowerBound": 14000000,
+   "partial": 14000000,
+   "pending": 40000000,
+   "projection": 61000000,
+   "warning": false
+  },
+  {
+   "closed": 15000000,
+   "inFlight": 0,
+   "lowerBound": 15000000,
+   "partial": 0,
+   "pending": 40000000,
+   "projection": 55000000,
+   "warning": false
+  }
+ ],
+ "passed": [
+  "初始預留",
+  "在途上調",
+  "閉合置換",
+  "單次入帳",
+  "不得重入",
+  "停止後禁止續投",
+  "未知尾端",
+  "未知用量",
+  "錯序",
+  "累計倒退",
+  "超過預留",
+  "預估剛好兩億",
+  "警戒",
+  "實耗停止",
+  "三份邊界",
+  "seconds 單項未達",
+  "tokens 單項未達",
+  "events 單項未達",
+  "工程目標獨立列示",
+  "保留三份分母",
+  "拒絕七工具",
+  "拒絕未閉合",
+  "T3 缺件不剔除",
+  "不一致摘要 exact",
+  "不一致摘要 wrongSections",
+  "重複身分",
+  "跨工作階段",
+  "缺回覆",
+  "重複呼叫"
+ ],
+ "scope": "synthetic predicates only"
+}

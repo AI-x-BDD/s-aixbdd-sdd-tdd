@@ -1,0 +1,297 @@
+{
+  "processes": [
+    {
+      "ns": 218910916,
+      "process": "sandbox-exec",
+      "pid": 86999,
+      "parent": 86997
+    },
+    {
+      "ns": 234525041,
+      "process": "codex",
+      "pid": 86999,
+      "parent": 86997
+    },
+    {
+      "ns": 3846281666,
+      "process": "sandbox-exec",
+      "pid": 87002,
+      "parent": 86997
+    },
+    {
+      "ns": 3860166000,
+      "process": "zsh",
+      "pid": 87002,
+      "parent": 86997
+    },
+    {
+      "ns": 3977619250,
+      "process": "path_helper",
+      "pid": 87003,
+      "parent": 87002
+    },
+    {
+      "ns": 5938467375,
+      "process": "sandbox-exec",
+      "pid": 87010,
+      "parent": 86997
+    },
+    {
+      "ns": 5963534625,
+      "process": "zsh",
+      "pid": 87010,
+      "parent": 86997
+    },
+    {
+      "ns": 7751797916,
+      "process": "sandbox-exec",
+      "pid": 87023,
+      "parent": 86997
+    },
+    {
+      "ns": 7776411625,
+      "process": "zsh",
+      "pid": 87023,
+      "parent": 86997
+    },
+    {
+      "ns": 9701054583,
+      "process": "sandbox-exec",
+      "pid": 87030,
+      "parent": 86997
+    },
+    {
+      "ns": 9733800750,
+      "process": "zsh",
+      "pid": 87030,
+      "parent": 86997
+    },
+    {
+      "ns": 11799288875,
+      "process": "sandbox-exec",
+      "pid": 87044,
+      "parent": 86997
+    },
+    {
+      "ns": 11837742833,
+      "process": "zsh",
+      "pid": 87044,
+      "parent": 86997
+    },
+    {
+      "ns": 13730343416,
+      "process": "sandbox-exec",
+      "pid": 87070,
+      "parent": 86997
+    },
+    {
+      "ns": 13764261041,
+      "process": "zsh",
+      "pid": 87070,
+      "parent": 86997
+    },
+    {
+      "ns": 13877931750,
+      "process": "path_helper",
+      "pid": 87071,
+      "parent": 87070
+    },
+    {
+      "ns": 13895608500,
+      "process": "mv",
+      "pid": 87070,
+      "parent": 86997
+    },
+    {
+      "ns": 15606455750,
+      "process": "sandbox-exec",
+      "pid": 87073,
+      "parent": 86997
+    },
+    {
+      "ns": 15645143291,
+      "process": "zsh",
+      "pid": 87073,
+      "parent": 86997
+    },
+    {
+      "ns": 15758819291,
+      "process": "path_helper",
+      "pid": 87074,
+      "parent": 87073
+    },
+    {
+      "ns": 17817222583,
+      "process": "sandbox-exec",
+      "pid": 87078,
+      "parent": 86997
+    },
+    {
+      "ns": 17825036875,
+      "process": "zsh",
+      "pid": 87078,
+      "parent": 86997
+    },
+    {
+      "ns": 19616140000,
+      "process": "sandbox-exec",
+      "pid": 87081,
+      "parent": 86997
+    },
+    {
+      "ns": 19652416125,
+      "process": "zsh",
+      "pid": 87081,
+      "parent": 86997
+    },
+    {
+      "ns": 19768053916,
+      "process": "path_helper",
+      "pid": 87082,
+      "parent": 87081
+    },
+    {
+      "ns": 19777103791,
+      "process": "mv",
+      "pid": 87081,
+      "parent": 86997
+    }
+  ],
+  "zsh": [
+    87002,
+    87010,
+    87023,
+    87030,
+    87044,
+    87070,
+    87073,
+    87078,
+    87081
+  ],
+  "events": [
+    {
+      "ns": 6079586916,
+      "flags": [
+        2
+      ],
+      "delta": {
+        "decision.md.ready": [
+          null,
+          "73ab66a033c267e00b7429bb256f6deb2734ebc4cd4ff5b564a8c9f9b2c8a719"
+        ]
+      }
+    },
+    {
+      "ns": 7885219833,
+      "flags": [
+        2
+      ],
+      "delta": {
+        "decision.md": [
+          null,
+          "73ab66a033c267e00b7429bb256f6deb2734ebc4cd4ff5b564a8c9f9b2c8a719"
+        ],
+        "decision.md.ready": [
+          "73ab66a033c267e00b7429bb256f6deb2734ebc4cd4ff5b564a8c9f9b2c8a719",
+          null
+        ]
+      }
+    },
+    {
+      "ns": 7885714291,
+      "flags": [
+        2
+      ],
+      "delta": {
+        "next6.md": [
+          null,
+          "e1b38b71b068112b86a83cb095cf636992dfb7fd603e324ab1ff10a8b08f6886"
+        ]
+      }
+    },
+    {
+      "ns": 11947780791,
+      "flags": [
+        2
+      ],
+      "delta": {
+        "review.md.ready": [
+          null,
+          "f3233097bacb2526cb78cb72d2e1bbeb8e3675abac47990f678a505f3ad6daa7"
+        ]
+      }
+    },
+    {
+      "ns": 13895608500,
+      "flags": [
+        2
+      ],
+      "delta": {
+        "review.md.ready": [
+          "f3233097bacb2526cb78cb72d2e1bbeb8e3675abac47990f678a505f3ad6daa7",
+          null
+        ],
+        "review.md": [
+          null,
+          "f3233097bacb2526cb78cb72d2e1bbeb8e3675abac47990f678a505f3ad6daa7"
+        ]
+      }
+    },
+    {
+      "ns": 13900848291,
+      "flags": [
+        2
+      ],
+      "delta": {
+        "next7.md": [
+          null,
+          "d3b8a9d0e695345eced1975269a20fa0a3f2b70e230a482fb6735e2e933e330c"
+        ]
+      }
+    },
+    {
+      "ns": 17935044708,
+      "flags": [
+        2
+      ],
+      "delta": {
+        "final.md.ready": [
+          null,
+          "c086a7adca37ae7c07042990ee1c1c8efdfb2278b240bbb9b9479d4318b1a1f5"
+        ]
+      }
+    },
+    {
+      "ns": 19777103791,
+      "flags": [],
+      "delta": {
+        "final.md.ready": [
+          "c086a7adca37ae7c07042990ee1c1c8efdfb2278b240bbb9b9479d4318b1a1f5",
+          null
+        ]
+      }
+    },
+    {
+      "ns": 19779457583,
+      "flags": [
+        2
+      ],
+      "delta": {
+        "final.md": [
+          null,
+          "c086a7adca37ae7c07042990ee1c1c8efdfb2278b240bbb9b9479d4318b1a1f5"
+        ]
+      }
+    }
+  ],
+  "final": {
+    ".zshenv": "5483c2056941446ae5f3a08e5ed1200551b902e5a763924c3d84c9148999f0fa",
+    "decision.md": "73ab66a033c267e00b7429bb256f6deb2734ebc4cd4ff5b564a8c9f9b2c8a719",
+    "final.md": "c086a7adca37ae7c07042990ee1c1c8efdfb2278b240bbb9b9479d4318b1a1f5",
+    "next6.md": "e1b38b71b068112b86a83cb095cf636992dfb7fd603e324ab1ff10a8b08f6886",
+    "next7.md": "d3b8a9d0e695345eced1975269a20fa0a3f2b70e230a482fb6735e2e933e330c",
+    "review.md": "f3233097bacb2526cb78cb72d2e1bbeb8e3675abac47990f678a505f3ad6daa7",
+    "start.md": "2c2336b91bf7cc5b0a399cc21dd00f54eeabeb0f3043a5696d08dfeb62fd5eb7"
+  },
+  "fault": null
+}

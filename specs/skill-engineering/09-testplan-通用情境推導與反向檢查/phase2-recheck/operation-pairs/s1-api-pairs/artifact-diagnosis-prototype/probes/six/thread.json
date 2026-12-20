@@ -1,0 +1,36 @@
+{
+ "activePermissionProfile": {
+  "extends": null,
+  "id": "sealed"
+ },
+ "approvalPolicy": "never",
+ "ephemeral": true,
+ "isolatedDynamicTools": true,
+ "model": "gpt-6.2-sol",
+ "network": false,
+ "reasoningEffort": "medium",
+ "roots": 0,
+ "sandbox": "readOnly",
+ "sources": 0,
+ "thread": "01a28945-acab-7573-a005-5c571bba9c65",
+ "tools": [
+  {
+   "description": "只接受測試回執",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "value": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "value"
+    ],
+    "type": "object"
+   },
+   "name": "receipt",
+   "type": "function"
+  }
+ ],
+ "version": "artifact_diag/0.179.0"
+}

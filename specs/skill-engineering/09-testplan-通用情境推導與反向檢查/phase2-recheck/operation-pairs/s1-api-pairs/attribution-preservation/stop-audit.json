@@ -1,0 +1,33 @@
+{
+ "utc": "2026-12-18T11:28:56.357248+00:00",
+ "first": "01",
+ "planned": 10,
+ "started": 1,
+ "unstarted": 9,
+ "deliveries": 0,
+ "locks": 0,
+ "unchanged_input": 23,
+ "historical": {
+  "v4": 305,
+  "late-release": 439,
+  "rewrite-trace": 202,
+  "rewrite-preservation": 216,
+  "decision-scope": 247,
+  "transition-scope": 309,
+  "freeze": 17,
+  "samples": 143,
+  "locks": 5,
+  "input": 22
+ },
+ "offline_equal": true,
+ "frozen_files": 14,
+ "trace": [
+  "run.py:83",
+  "run.py:78",
+  "run.py:50",
+  "boundary.py:50",
+  "core.py:9",
+  "ValueError: 工具事件異常"
+ ],
+ "trace_source": "控制器本次標準錯誤回溯的節錄，未記錄遭拒事件內容"
+}

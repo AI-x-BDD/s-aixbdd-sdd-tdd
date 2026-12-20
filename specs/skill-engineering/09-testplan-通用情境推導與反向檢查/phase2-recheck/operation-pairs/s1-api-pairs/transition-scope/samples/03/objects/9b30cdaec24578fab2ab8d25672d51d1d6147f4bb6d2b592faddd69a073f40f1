@@ -1,0 +1,20 @@
+import re
+from pathlib import Path
+p=Path('.review.work')
+s=p.read_text()
+def get(i):
+ return re.search(rf'^#### {i} .+?(?=^#|\Z)',s,re.M|re.S)[0]
+def edit(i,**kw):
+ global s
+ a=get(i); b=a
+ for k,v in kw.items():
+  b,n=re.subn(rf'^- \*\*{k}\*\*：([^\n]*)',lambda m:f'- **{k}**：'+(v(m[1]) if callable(v) else v),b,flags=re.M)
+  assert n==1,(i,k)
+ s=s.replace(a,b,1)
+def add(before, data):
+ global s
+ i=s.index(before); s=s[:i]+data+s[i:]
+def block(i,title,seam,intent,pre,arg,obs,out,keep,red,req):
+ pairs=zip(('類型','介面／seam','意圖','前置條件','輸入','觀測通道','預期輸出','必須不變','預期 Red','需求依據'),('TDD Slice',seam,intent,pre,arg,obs,out,keep,red,req))
+ return f'#### {i} {title}\n\n'+''.join(f'- **{k}**：{v}\n' for k,v in pairs)+'\n'
+def save(): p.write_text(s)

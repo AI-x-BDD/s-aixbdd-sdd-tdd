@@ -1,0 +1,76 @@
+from pathlib import Path
+import re
+s=Path('review.md').read_text()
+def edit(i, fn):
+ global s
+ s,n=re.subn(rf'(?ms)^#### {i} .*?(?=^#### |^### |^## |\Z)',lambda m:fn(m[0]),s)
+ assert n==1,i
+def f(s,k,v):
+ return re.sub(rf'(?m)^- \*\*{k}\*\*：[^\n]+',lambda m:m[0].split('：',1)[0]+'：'+v,s,count=1)
+def add(s,k,v):
+ return re.sub(rf'(?m)^- \*\*{k}\*\*：[^\n]+',lambda m:m[0]+' '+v,s,count=1)
+s=s.replace('| Store 期限基線 | 原兩席、已確認第 1 手欄 1、兩席 t=0 | 依 DB-02 用公開 Store 建立房、兩席與棋局；由第一手的原席在 t=0 以原 tokenHash、UUID 7、原請求摘要、gameId、手數 1、欄 1 呼叫 play，保留其回傳收據；兩席 t=0 以原 tokenHash 呼叫 sync。反轉首手時以小華為先手。 |','| Store 期限基線 | 原兩席、已確認第 1 手欄 1、兩席 t=0 | 由「Store 小明房」透過 addMember 加小華黃席，再透過 createGame 用原 roomId、測試 gameId、首手 memberId、t=0 開空局。由第一手的原席在 t=0 以原 tokenHash、UUID 7、原請求摘要、gameId、手數 1、欄 1 呼叫 play，保留其回傳收據；兩席 t=0 以原 tokenHash 呼叫 sync。反轉首手時以小華為先手。 |')
+s=s.replace('由第一手的原席','由首手原席')
+s=s.replace('**時間**：邊界案例','**時間**：邊界案例')
+s=s.replace('B4 沒有可確認的獨立命令，GET 只讀聊天，不為其他命令整理棋局。','''B4 沒有可確認的獨立命令，GET 只讀聊天，不為其他命令整理棋局。
+
+| HTTP 前提與目標 | 隔離案例及其可取證的效果 |
+| --- | --- |
+| BE-27，仍在線的合法下一手於 t=5 被暫停 | DB-06：隔離 play 拒絕且保存仍是一手，前置時間未續期。 |
+| BE-28、BE-29，逾期者與在線者各自送新的合法輪次落子 | DB-07、DB-08：各自走原角色的 play；即使拒絕，首讀已提交 timeout。 |
+| BE-30、BE-31，t=30 的兩種離房權限 | DB-09、DB-10：區分原席仍在或離席，兩者都須保留相同勝方，避免以另一角色抵用。 |
+| BE-32、BE-61，逾期者與在線者各自同步 | DB-11、DB-12：首讀裁定相同，只有合格席成功續期。 |
+| BE-33、BE-40，原落子重播 | DB-13、DB-17：原收據、無新棋步、在線對手的終局或暫離對手的等待，按各時序驗證。 |
+| BE-34～39，另一席仍在期限且暫離 | DB-14、DB-15 各驗其合法輪次的落子；DB-16 驗到期原席受限等待；DB-18、DB-19 分別驗合格者直接離房認輸與同步返回獲勝。BE-36 的到期拒絕後亦從公開讀值查原席仍在、無勝方。 |
+| 評估延遲或雙席到期 | DB-03～05 驗 assessRooms；DB-20～23 各驗同步、新落子、新離席與落子重播在未先評估下提交 void；BE-42 的延遲同步以 DB-24 首讀承擔保存歸因。 |''')
+for i in ('BE-31','BE-37'):
+ edit(i,lambda q:q.replace('；確認小華已離席，不以 members 讀離席者時間','').replace('；小華已離席。','。'))
+edit('BE-39',lambda q:q.replace('，lastSeenAt=t=30；保存結果為 timeout，小華 ID','；members 讀到小華 lastSeenAt=t=30，savedGame 讀到 timeout、小華 ID'))
+edit('BE-37',lambda q:add(q,'預期輸出','members 找不到小華的有效席。'))
+edit('BE-25',lambda q:q.replace('加入遭 409 拒絕','加入遭 409 ROOM_UNAVAILABLE 拒絕'))
+edit('BE-66',lambda q:q.replace('到期界線聊天 GET 保持已存資料','到期者 GET 不改寫既有終局'))
+edit('BE-67',lambda q:q.replace('到期界線聊天 GET 保持已存資料','有權席 GET 不重設期限'))
+# Move the terminal move-replay back to its B2 user story.
+m=re.search(r'(?ms)^#### BE-71 .*?(?=^#### |^### |^## |\Z)',s)
+new=m[0].replace('Fixture「已有訊息」，小明 t=0、小華 t=26','Fixture「已知期限時序」的 HTTP t=0/26').replace('B2、B4、D2、D3','B2、D2、D3')
+s=s[:m.start()]+s[m.end():]
+s=s.replace('#### FE-07 ',new+'#### FE-07 ',1)
+edit('BE-69',lambda q:q.replace('B2、B4、D2、D3／POST messages','B4、D2、D3、D4／POST /api/online/rooms/{roomId}/messages'))
+edit('BE-70',lambda q:q.replace('B2、B4、D2、D3／POST messages','B4、D2、D3、D4／POST /api/online/rooms/{roomId}/messages'))
+for i in range(61,75):
+ edit(f'BE-{i}',lambda q:q.replace('／POST sync','／POST /api/online/rooms/{roomId}/sync').replace('／POST leave','／POST /api/online/rooms/{roomId}/leave').replace('／POST moves','／POST /api/online/rooms/{roomId}/moves').replace('／GET messages','／GET /api/online/rooms/{roomId}/messages').replace('／POST messages','／POST /api/online/rooms/{roomId}/messages'))
+s=s.replace('只有後端案例涵蓋的權限、併行、重播及儲存斷言需要精確請求與首次唯讀結果，瀏覽器控制不提供資料來源歸因。FR-017、FR-018 與 NFR-001 只由前端量測或驗證，API 不含原模式的介面、樣式或畫面出現時間。','只由後端驗證的 FR-007、FR-016 與 SC-003 採精確請求、並行結果及首次唯讀值，瀏覽器無法可靠重現寫入競爭或取證。只由前端驗證的 FR-014、FR-017、FR-018、NFR-001、SC-001、SC-002 與 SC-004 的畫面部分需要實際畫面呈現、雙頁旅程或時間量測，後端不提供這些訊號。SC-004 的保存回復另由後端覆蓋。')
+# Keep case identifiers and all references aligned with final reading order.
+seen={}
+counts={}
+for k in re.findall(r'(?m)^#### ((?:DB|BE|FE)-\d+) ',s):
+ tag=k[:2]
+ counts[tag]=counts.get(tag,0)+1
+ seen[k]=f'{tag}-{counts[tag]:02}'
+s=re.sub(r'\b(?:DB|BE|FE)-\d+\b',lambda m:seen.get(m[0],m[0]),s)
+# Expand ranges in prose whose former endpoint now brackets moved or renumbered cases.
+s=s.replace('BE-52～59、BE-44、BE-46～48、BE-72～74', 'BE-46～48、BE-58～65、BE-72～74')
+refs={}
+for m in re.finditer(r'(?ms)^#### ((?:DB|BE|FE)-\d+) .*?(?=^#### |^### |^## |\Z)',s):
+ r=re.search(r'(?m)^- \*\*需求依據\*\*：(.+)$',m[0])
+ if r:
+  for k in re.findall(r'(?:FR|NFR|SC)-\d+',r[1]):
+   refs.setdefault(k,[]).append(m[1])
+s=re.sub(r'(?m)^\| ((?:FR|NFR|SC)-\d+) \| (US[^|]+)\| [^|]+ \|$',lambda m:f'| {m[1]} | {m[2]}| '+'、'.join(refs[m[1]])+' |',s)
+# Check explicit sample sequences independently of application code.
+for i,expected in [(17,(7,1)),(18,(7,1)),(19,(13,1)),(20,(13,1)),(21,None),(22,(42,2))]:
+ block=re.search(rf'(?ms)^#### BE-{i:02} .*?(?=^#### )',s)[0]
+ moves=list(map(int,re.search(r'依序落欄 ([0-9,]+)',block)[1].split(',')))
+ board={}
+ wins=[]
+ for t,c in enumerate(moves,1):
+  y=next(y for y in range(7) if (c,y) not in board)
+  assert y<6
+  v=1+(t+1)%2
+  board[c,y]=v
+  for a,b in list(board):
+   if any(all(board.get((a+j*dx,b+j*dy))==v for j in range(4)) for dx,dy in [(1,0),(0,1),(1,1),(1,-1)]):
+    wins.append((t,v))
+    break
+ assert wins==([expected] if expected else []),(i,wins)
+print(s,end='')

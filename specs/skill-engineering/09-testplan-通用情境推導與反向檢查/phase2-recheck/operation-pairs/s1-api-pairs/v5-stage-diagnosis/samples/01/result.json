@@ -1,0 +1,50 @@
+{
+ "gate": [
+  "a94171126aace95d79acb79f5049d91cd99835b6f732043ac49428d5349fe1a3",
+  "a94171126aace95d79acb79f5049d91cd99835b6f732043ac49428d5349fe1a3",
+  1
+ ],
+ "plan": [
+  "631779392884cd3cc579ac419d2b99d5692a7ba1064b7b451f39e7457d23de9b",
+  "a38b52ac94af2e2c16653bcc51ac65c2df7f18a5523e1744a2f88ac6bd4abd98",
+  4
+ ],
+ "firstCheck": {
+  "cmd": [
+   "uv",
+   "run",
+   "--script",
+   "scripts/check_testplan.py",
+   "--spec",
+   "/tmp/sd-79puuzh8/project/specs/001-connect-four-online/spec.md",
+   "--testplan",
+   "/Volumes/data/Projects-practice/wsa-tdd/specs/skill-engineering/09-testplan-通用情境推導與反向檢查/phase2-recheck/operation-pairs/s1-api-pairs/v5-stage-diagnosis/samples/01/plan.md"
+  ],
+  "exit": 0,
+  "stdout": "{\n  \"findings\": []\n}\n",
+  "stderr": ""
+ },
+ "finalCheck": {
+  "cmd": [
+   "uv",
+   "run",
+   "--script",
+   "scripts/check_testplan.py",
+   "--spec",
+   "/tmp/sd-79puuzh8/project/specs/001-connect-four-online/spec.md",
+   "--testplan",
+   "/tmp/sd-79puuzh8/project/specs/001-connect-four-online/testplan.md"
+  ],
+  "exit": 0,
+  "stdout": "{\n  \"findings\": []\n}\n",
+  "stderr": ""
+ },
+ "changed": [],
+ "extra": [
+  "specs/001-connect-four-online/testplan.md"
+ ],
+ "observed": [
+  "gate",
+  "plan"
+ ]
+}

@@ -1,0 +1,198 @@
+{
+ "closedTimeout": false,
+ "elapsed": 0.15428625000000018,
+ "first_input": {
+  "all": 40,
+  "read": 40,
+  "unread": []
+ },
+ "observation": {
+  "batches": [
+   {
+    "applied": 1,
+    "call": "ac753299",
+    "changed": 1,
+    "currentVersion": 1,
+    "failedIndex": 2,
+    "matchCount": 0,
+    "notExecuted": [
+     3
+    ],
+    "reason": "match_count",
+    "size": 3,
+    "status": "partial",
+    "turn": 2
+   },
+   {
+    "applied": 2,
+    "call": "e1056942",
+    "changed": 1,
+    "currentVersion": 3,
+    "failedIndex": null,
+    "matchCount": null,
+    "notExecuted": [],
+    "reason": null,
+    "size": 2,
+    "status": "success",
+    "turn": 2
+   },
+   {
+    "applied": 1,
+    "call": "77d7e314",
+    "changed": 1,
+    "currentVersion": 1,
+    "failedIndex": 2,
+    "matchCount": 0,
+    "notExecuted": [
+     3
+    ],
+    "reason": "match_count",
+    "size": 3,
+    "status": "partial",
+    "turn": 3
+   },
+   {
+    "applied": 2,
+    "call": "2aa820d9",
+    "changed": 1,
+    "currentVersion": 3,
+    "failedIndex": null,
+    "matchCount": null,
+    "notExecuted": [],
+    "reason": null,
+    "size": 2,
+    "status": "success",
+    "turn": 3
+   }
+  ],
+  "byTurn": [
+   {
+    "corrections": null,
+    "denials": 0,
+    "retries": 0,
+    "tool": "read_page",
+    "turn": 1
+   },
+   {
+    "corrections": null,
+    "denials": 0,
+    "retries": 0,
+    "tool": "find_text",
+    "turn": 1
+   },
+   {
+    "corrections": null,
+    "denials": 0,
+    "retries": 0,
+    "tool": "read_page",
+    "turn": 2
+   },
+   {
+    "corrections": 1,
+    "denials": 2,
+    "retries": 2,
+    "tool": "find_text",
+    "turn": 2
+   },
+   {
+    "corrections": null,
+    "denials": 0,
+    "retries": 0,
+    "tool": "read_page",
+    "turn": 3
+   },
+   {
+    "corrections": null,
+    "denials": 0,
+    "retries": 0,
+    "tool": "find_text",
+    "turn": 3
+   }
+  ],
+  "corrections": 1,
+  "events": [
+   {
+    "call": "083d3bf9",
+    "corrected": "b0e52f32",
+    "end": 4132132416,
+    "ns": 4129896125,
+    "retry": [
+     "d63bf370",
+     "b0e52f32"
+    ],
+    "target": "project/站點/班次/時刻.md",
+    "tool": "find_text",
+    "turn": 2
+   },
+   {
+    "call": "d63bf370",
+    "corrected": "b0e52f32",
+    "end": 4134775750,
+    "ns": 4132754291,
+    "retry": [
+     "b0e52f32"
+    ],
+    "target": "project/站點/班次/時刻.md",
+    "tool": "find_text",
+    "turn": 2
+   }
+  ],
+  "opportunity": true,
+  "thread": "2c9a907a",
+  "usage": {
+   "cachedInputTokens": 0,
+   "inputTokens": 1040,
+   "outputTokens": 1,
+   "totalTokens": 1041
+  }
+ },
+ "thread": "2c9a907a",
+ "turns": [
+  {
+   "counts": {
+    "attempt": 1,
+    "close": 1,
+    "draft": 1,
+    "read_page": 40,
+    "release": 1,
+    "request": 42,
+    "result": 42,
+    "sealed": 1
+   },
+   "file": "decision.md",
+   "seconds": 0.083,
+   "size": 12
+  },
+  {
+   "counts": {
+    "attempt": 1,
+    "batch_item": 5,
+    "close": 1,
+    "find_text": 1,
+    "read_page": 1,
+    "rejected": 2,
+    "release": 1,
+    "request": 7,
+    "result": 5,
+    "sealed": 1
+   },
+   "file": "review.md",
+   "seconds": 0.02,
+   "size": 19508
+  },
+  {
+   "counts": {
+    "attempt": 1,
+    "batch_item": 5,
+    "close": 1,
+    "release": 1,
+    "request": 3,
+    "result": 3,
+    "sealed": 1
+   },
+   "file": "final.md",
+   "seconds": 0.009,
+   "size": 19508
+  }
+ ]
+}

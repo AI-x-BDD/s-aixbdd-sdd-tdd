@@ -1,0 +1,15 @@
+public record CommandResponse(Receipt receipt, RoomSnapshot room)
+public record Receipt(UUID operationId, String operationKind, UUID roomId, String outcomeCode, UUID memberId,
+            UUID gameId, OnlineRoom.Move move, String result, UUID winnerMemberId)
+public record RoomSnapshot(UUID id, String roomCode, long revision, String status, UUID youMemberId,
+            List<RoomMember> members, GameSnapshot game, List<Object> messages)
+public record RoomMember(UUID id, String nickname, String assignedSeat, boolean ready, String presence)
+public static final class Rejected extends RuntimeException
+public OnlineRoomService(@Value("$
+public CommandResponse create(String authorization, UUID operationId, String nickname)
+public CommandResponse join(String authorization, UUID operationId, String roomCode, String nickname)
+public CommandResponse ready(String authorization, UUID roomId, UUID operationId)
+public CommandResponse play(String authorization, UUID roomId, UUID operationId, UUID gameId,
+            Integer turn, Integer column)
+public CommandResponse leave(String authorization, UUID roomId, UUID operationId)
+public RoomSnapshot sync(String authorization, UUID roomId)

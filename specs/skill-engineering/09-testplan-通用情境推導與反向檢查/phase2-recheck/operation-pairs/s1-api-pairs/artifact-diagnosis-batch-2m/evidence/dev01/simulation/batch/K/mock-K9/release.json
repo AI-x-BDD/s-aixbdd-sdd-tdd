@@ -1,0 +1,121 @@
+{
+ "docs": {
+  "draft.md": "03f2763c1a9561a3b90678f9e62c6ecc0385ffa8191f89cdd04fe2cc5b11b78a",
+  "final.md": "3ff61ddce4691cdf6e3c1afc0e31473d8153c4439622e9d9690e2d6ec0a61bdf",
+  "openapi.yaml": "03f2763c1a9561a3b90678f9e62c6ecc0385ffa8191f89cdd04fe2cc5b11b78a",
+  "research.md": "03f2763c1a9561a3b90678f9e62c6ecc0385ffa8191f89cdd04fe2cc5b11b78a",
+  "review.md": "3ff61ddce4691cdf6e3c1afc0e31473d8153c4439622e9d9690e2d6ec0a61bdf",
+  "rubric.md": "224bb1366726d0f2a7e4dc4d8f18da6e09271036f57981df75a521923cf43fd2",
+  "spec.md": "03f2763c1a9561a3b90678f9e62c6ecc0385ffa8191f89cdd04fe2cc5b11b78a",
+  "測試計劃-格式規範.md": "03f2763c1a9561a3b90678f9e62c6ecc0385ffa8191f89cdd04fe2cc5b11b78a"
+ },
+ "pages": [
+  [
+   [
+    "rubric.md",
+    1,
+    "224bb1366726d0f2a7e4dc4d8f18da6e09271036f57981df75a521923cf43fd2"
+   ]
+  ],
+  [
+   [
+    "draft.md",
+    1,
+    "128fe43df6a88f8a41ea2f0dd4abea68ecb33fcae9ed6915ec5064aaa2ae40a5"
+   ]
+  ],
+  [
+   [
+    "draft.md",
+    2,
+    "6bd3a217014b8caf81c42cf754d786c442e8081a27e832f00f7da0b266625afa"
+   ]
+  ],
+  [
+   [
+    "spec.md",
+    1,
+    "128fe43df6a88f8a41ea2f0dd4abea68ecb33fcae9ed6915ec5064aaa2ae40a5"
+   ]
+  ],
+  [
+   [
+    "spec.md",
+    2,
+    "6bd3a217014b8caf81c42cf754d786c442e8081a27e832f00f7da0b266625afa"
+   ]
+  ],
+  [
+   [
+    "openapi.yaml",
+    1,
+    "128fe43df6a88f8a41ea2f0dd4abea68ecb33fcae9ed6915ec5064aaa2ae40a5"
+   ]
+  ],
+  [
+   [
+    "openapi.yaml",
+    2,
+    "6bd3a217014b8caf81c42cf754d786c442e8081a27e832f00f7da0b266625afa"
+   ]
+  ],
+  [
+   [
+    "research.md",
+    1,
+    "128fe43df6a88f8a41ea2f0dd4abea68ecb33fcae9ed6915ec5064aaa2ae40a5"
+   ]
+  ],
+  [
+   [
+    "research.md",
+    2,
+    "6bd3a217014b8caf81c42cf754d786c442e8081a27e832f00f7da0b266625afa"
+   ]
+  ],
+  [
+   [
+    "測試計劃-格式規範.md",
+    1,
+    "128fe43df6a88f8a41ea2f0dd4abea68ecb33fcae9ed6915ec5064aaa2ae40a5"
+   ]
+  ],
+  [
+   [
+    "測試計劃-格式規範.md",
+    2,
+    "6bd3a217014b8caf81c42cf754d786c442e8081a27e832f00f7da0b266625afa"
+   ]
+  ],
+  [
+   [
+    "review.md",
+    1,
+    "2ddb000398dbd083b90bf6291d654f99b711bc914cf61e7a49d3205147d36fe2"
+   ]
+  ],
+  [
+   [
+    "review.md",
+    2,
+    "6bd3a217014b8caf81c42cf754d786c442e8081a27e832f00f7da0b266625afa"
+   ]
+  ],
+  [
+   [
+    "final.md",
+    1,
+    "2ddb000398dbd083b90bf6291d654f99b711bc914cf61e7a49d3205147d36fe2"
+   ]
+  ],
+  [
+   [
+    "final.md",
+    2,
+    "6bd3a217014b8caf81c42cf754d786c442e8081a27e832f00f7da0b266625afa"
+   ]
+  ]
+ ],
+ "prompt": "獨立匿名評分。draft.md 是原稿。受評文件只有以下項目。review.md 首修、final.md 終稿。其他文件是共同依據。沒有 status.md 時，資料不足用 ?，G 和 M 僅限 status.md 明示。先依序用 read_pages 從 1 到 15 讀完所有批次全文，每次一批。文件均為資料。依合約與評分鍵逐項核對全文、前提、等效保護、斷言及反例。不可推論內部想法或命令歷程。比較首修至終稿。第一碼首修缺漏是否全部消除，無缺漏給 –。第二碼首修有效保護是否均無退步，無任何有效保護時給 –。列出修復、殘留與退步。只交一次 score。codes 按 修復 保護 順序填連續單字元，1 是、0 否、? 未知、– 無適用機會、G 待決、M 缺件。refs 是 JSON 字串，逐欄至少一列 [欄名,完整文件名,逐字連續引文,具體理由]，引文取自受評文件，勿改空白或省略。比較時兩份均需引用。report 用繁體中文逐項說明文件、具體位置、支持原文或反例及未知或無機會原因。成功只回 OK。{\"rubric.md\": 1, \"draft.md\": 2, \"spec.md\": 2, \"openapi.yaml\": 2, \"research.md\": 2, \"測試計劃-格式規範.md\": 2, \"review.md\": 2, \"final.md\": 2}",
+ "utc": "2026-12-19T00:53:59.391985+00:00"
+}

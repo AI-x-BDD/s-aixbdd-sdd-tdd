@@ -1,0 +1,2 @@
+# 公開資料契約
+hold 只有 id, owner, box, units, created, due, extensions, state, takenBy, takenAt。id 是非空字串，owner 是建立者，created 為建立分鐘。state 僅 HELD、SEALED、TAKEN。前兩者 takenBy 和 takenAt 均為 null，後者二者必填。未結者占用指定櫃，已領回者不占用。snapshot() 一次取得全站一致快照：holds 是以 id 為索引的完整歷史，boxes 是 A、B 到 id 或 null 的映射，receipts 是以 (owner,Key) 為索引的 HTTP 狀態和完整原始成功回應，ledger 為按提交順序排列的列表，每項僅含 seq, kind, at, actor, id；寫入的 actor 為該會員，id 為該寄存號，seq 與收據一致。SEAL 亦使用唯一序號，不要求序號連續。拒絕不得留下任何半成品。

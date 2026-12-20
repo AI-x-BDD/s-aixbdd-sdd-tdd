@@ -1,0 +1,5 @@
+{"utc": "2026-12-19T04:58:24.972815+00:00", "mono": 229764583, "method": "turn/started", "params": {"threadId": "th", "turnId": "u", "turn": {"id": "u", "status": null}}, "seq": 2}
+{"utc": "2026-12-19T04:58:24.973184+00:00", "mono": 230132916, "method": "item/started", "params": {"threadId": "th", "turnId": "u", "item": {"type": "dynamicToolCall", "id": "k", "tool": "receipt", "arguments": {}}}, "seq": 4}
+{"utc": "2026-12-19T04:58:24.973348+00:00", "mono": 230297541, "method": "item/tool/call", "params": {"threadId": "th", "turnId": "u", "tool": "receipt", "callId": "k", "arguments": {}}, "seq": 5}
+{"utc": "2026-12-19T04:58:24.973700+00:00", "mono": 230648875, "method": "item/completed", "params": {"threadId": "th", "turnId": "u", "item": {"type": "dynamicToolCall", "id": "k", "tool": "receipt", "arguments": {}, "success": true, "contentItems": [{"text": "ok"}]}}, "seq": 6}
+{"utc": "2026-12-19T04:58:24.974068+00:00", "mono": 231017250, "method": "turn/completed", "params": {"threadId": "th", "turnId": "u", "turn": {"id": "u", "status": "completed"}}, "seq": 8}

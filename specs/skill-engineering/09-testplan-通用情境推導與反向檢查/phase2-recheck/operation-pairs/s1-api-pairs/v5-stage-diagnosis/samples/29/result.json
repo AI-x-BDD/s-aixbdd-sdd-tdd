@@ -1,0 +1,68 @@
+{
+ "draft": [
+  "19bd63feec0c10da59efb7b5c0a428f1080e1abf1b56f111b2eae3eaf2e4e481",
+  "19bd63feec0c10da59efb7b5c0a428f1080e1abf1b56f111b2eae3eaf2e4e481",
+  1
+ ],
+ "review": [
+  "cd591abf5cc54607040efc64c6d8fbd71ebd8ab4d8d0f01f3d625503b3980755",
+  "cd591abf5cc54607040efc64c6d8fbd71ebd8ab4d8d0f01f3d625503b3980755",
+  1
+ ],
+ "checked": [
+  "850a836e046fb2b91ead58d97d5e0f0a9c6ed0bcfbe5e2d64c1509b0baa765a1",
+  "850a836e046fb2b91ead58d97d5e0f0a9c6ed0bcfbe5e2d64c1509b0baa765a1",
+  1
+ ],
+ "gate": [
+  "6417fca54345d80772c069cdebbf8bc7db16711a4e4c4018f9ad77c4413f6bc9",
+  "6417fca54345d80772c069cdebbf8bc7db16711a4e4c4018f9ad77c4413f6bc9",
+  1
+ ],
+ "plan": [
+  "7fcf661278fa36322759c01678ab652a80548f3ea5ef5ea7b3ab30167c372b64",
+  "27d833628d61c0ab85cb99c9e49e852ea32c4164967d4e5774407495adc6e4a9",
+  2
+ ],
+ "firstCheck": {
+  "cmd": [
+   "uv",
+   "run",
+   "--script",
+   "scripts/check_testplan.py",
+   "--spec",
+   "/tmp/sd-yeg3gm8p/project/specs/001-connect-four-online/spec.md",
+   "--testplan",
+   "/Volumes/data/Projects-practice/wsa-tdd/specs/skill-engineering/09-testplan-通用情境推導與反向檢查/phase2-recheck/operation-pairs/s1-api-pairs/v5-stage-diagnosis/samples/29/plan.md"
+  ],
+  "exit": 0,
+  "stdout": "{\n  \"findings\": [\n    {\n      \"check\": \"abbreviated_path\",\n      \"location\": \"第 72 行\",\n      \"message\": \"端點路徑使用了 ... 縮寫\"\n    }\n  ]\n}\n",
+  "stderr": ""
+ },
+ "finalCheck": {
+  "cmd": [
+   "uv",
+   "run",
+   "--script",
+   "scripts/check_testplan.py",
+   "--spec",
+   "/tmp/sd-yeg3gm8p/project/specs/001-connect-four-online/spec.md",
+   "--testplan",
+   "/tmp/sd-yeg3gm8p/project/specs/001-connect-four-online/testplan.md"
+  ],
+  "exit": 0,
+  "stdout": "{\n  \"findings\": []\n}\n",
+  "stderr": ""
+ },
+ "changed": [],
+ "extra": [
+  "specs/001-connect-four-online/testplan.md"
+ ],
+ "observed": [
+  "checked",
+  "draft",
+  "gate",
+  "plan",
+  "review"
+ ]
+}

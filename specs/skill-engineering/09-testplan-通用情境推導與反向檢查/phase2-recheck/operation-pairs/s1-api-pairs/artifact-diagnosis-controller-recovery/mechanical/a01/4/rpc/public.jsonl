@@ -1,0 +1,6 @@
+{"utc": "2026-12-18T18:22:30.786683+00:00", "mono": 105995666, "method": "turn/started", "params": {"threadId": "th", "turnId": "u", "turn": {"id": "u", "status": null}}}
+{"utc": "2026-12-18T18:22:30.786838+00:00", "mono": 106150750, "method": "item/started", "params": {"threadId": "th", "turnId": "u", "item": {"type": "dynamicToolCall", "id": "0", "tool": "read_page", "arguments": {"document": "a/a/a/x", "page": 1}}}}
+{"utc": "2026-12-18T18:22:30.787006+00:00", "mono": 106319083, "method": "item/tool/call", "params": {"threadId": "th", "turnId": "u", "tool": "read_page", "callId": "0", "arguments": {"document": "a/a/a/x", "page": 1}}}
+{"utc": "2026-12-18T18:22:30.788179+00:00", "mono": 107492416, "method": "item/completed", "params": {"threadId": "th", "turnId": "u", "item": {"type": "dynamicToolCall", "id": "0", "tool": "read_page", "arguments": {"document": "a/a/a/x", "page": 1}, "contentItems": [{"text": "文件名稱不在核准清冊內，未讀取任何內容。", "type": "inputText"}], "success": true}}}
+{"utc": "2026-12-18T18:22:30.788528+00:00", "mono": 107841125, "method": "thread/tokenUsage/updated"}
+{"utc": "2026-12-18T18:22:30.788668+00:00", "mono": 107980708, "method": "turn/completed", "params": {"threadId": "th", "turnId": "u", "turn": {"id": "u", "status": "completed"}}}

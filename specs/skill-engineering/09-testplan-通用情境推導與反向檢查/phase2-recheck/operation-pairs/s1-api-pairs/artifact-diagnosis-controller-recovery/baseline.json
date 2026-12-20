@@ -1,0 +1,120 @@
+{
+ "head": "98bc1cc87565007b7586e1e344a9a735e592b156",
+ "status": [
+  "M .agents/skills/api-plan/rules/API合約-格式規範.md",
+  " M .agents/skills/system-analysis/rules/系統介面盤點-格式規範.md",
+  " M .agents/skills/technical-research/SKILL.md",
+  " M .agents/skills/technical-research/rules/技術決策-格式規範.md",
+  " M .agents/skills/testplan/SKILL.md",
+  " M .agents/skills/testplan/rules/測試計劃-格式規範.md",
+  " M .claude/skills/api-plan/rules/API合約-格式規範.md",
+  " M .claude/skills/system-analysis/rules/系統介面盤點-格式規範.md",
+  " M .claude/skills/technical-research/SKILL.md",
+  " M .claude/skills/technical-research/rules/技術決策-格式規範.md",
+  " M .claude/skills/testplan/SKILL.md",
+  " M .claude/skills/testplan/rules/測試計劃-格式規範.md",
+  "?? specs/skill-engineering/09-testplan-通用情境推導與反向檢查/"
+ ],
+ "tracked": {
+  ".agents/skills/api-plan/rules/API合約-格式規範.md": "8b5ee38e1fca918040c089570a5bcbb4df778562bf4ea4342bd6b757d942b5d2",
+  ".agents/skills/system-analysis/rules/系統介面盤點-格式規範.md": "ae34959774def46a8c74b4d8d4052d2d2cbbef48c5a779151234a90a82a1579d",
+  ".agents/skills/technical-research/SKILL.md": "b10847ae44e94ceba5e3b006e1c2d788b89dc6d7693e51b7ed8b08cfcac3b723",
+  ".agents/skills/technical-research/rules/技術決策-格式規範.md": "a35eb4b2d6d9d5bd76f72021657cc0ea0672637be0e1aafb439be1fbe87e9891",
+  ".agents/skills/testplan/SKILL.md": "f07312a612f957187a7c725ca5c6d5d43489847e536ce0d4647cec529cf77834",
+  ".agents/skills/testplan/rules/測試計劃-格式規範.md": "bbad7efc6150d92588a5e69fe8181dbd1fea1d65e3020e220a0ba3d89f7a7272",
+  ".claude/skills/api-plan/rules/API合約-格式規範.md": "8b5ee38e1fca918040c089570a5bcbb4df778562bf4ea4342bd6b757d942b5d2",
+  ".claude/skills/system-analysis/rules/系統介面盤點-格式規範.md": "ae34959774def46a8c74b4d8d4052d2d2cbbef48c5a779151234a90a82a1579d",
+  ".claude/skills/technical-research/SKILL.md": "b10847ae44e94ceba5e3b006e1c2d788b89dc6d7693e51b7ed8b08cfcac3b723",
+  ".claude/skills/technical-research/rules/技術決策-格式規範.md": "a35eb4b2d6d9d5bd76f72021657cc0ea0672637be0e1aafb439be1fbe87e9891",
+  ".claude/skills/testplan/SKILL.md": "f07312a612f957187a7c725ca5c6d5d43489847e536ce0d4647cec529cf77834",
+  ".claude/skills/testplan/rules/測試計劃-格式規範.md": "bbad7efc6150d92588a5e69fe8181dbd1fea1d65e3020e220a0ba3d89f7a7272"
+ },
+ "history": {
+  "artifact-diagnosis-prototype/manifest.json": [
+   "701beda30fb8ab9ff0c720fafb7773e5d534153473072d490eee1aef490e56fc",
+   298
+  ],
+  "artifact-diagnosis-autonomy/manifest.json": [
+   "d501cafa10bef635ad679c380e394bfefe1b9c7d025f5d017137fae780357949",
+   148
+  ],
+  "artifact-diagnosis-autonomy/controller/frozen.json": [
+   "8fbf1633a9908f8627a888748b14f783b0ff50127cc14f6c0e2cab05e73e990b",
+   24
+  ],
+  "artifact-diagnosis-e0-e1/manifest.json": [
+   "93ef4c4637217ce96cc66af941a87b5bed6634ea7b8f2fa2834dd328b09f2ecf",
+   853
+  ],
+  "artifact-diagnosis-e0-e1/freeze.json": [
+   "8edc121eecd2ecafb5c1274060718be08613d0ff5f4135a1664a148c1e75fc31",
+   741
+  ],
+  "attribution-preservation/manifest.json": [
+   "45231ecf0102afd21c8766d602afae4116910e02e3dc5865fbd196738d117a1b",
+   22
+  ],
+  "attribution-preservation/freeze.json": [
+   "ebd0c1e54425b1e02ee95c5077af7b3daca5bdf10e782b6d38a5a1b6c1ec490b",
+   14
+  ],
+  "attribution-preservation-v2/manifest.json": [
+   "7772cd23583504613f7b9721b0a0bf44d051c292e7efb71857d15aaed85ceeea",
+   230
+  ],
+  "attribution-preservation-v2/freeze.json": [
+   "aba2bea6bc5d701e3bbfa469ecb6eb9c9ca0e7e5b76b09738a1b6c3d19acb58c",
+   206
+  ],
+  "attribution-preservation-controller-v2/manifest.json": [
+   "ef70399faa6b3883f520b6353d736b9675ff7815dca37f84a1805646ab9f97f1",
+   67
+  ],
+  "attribution-preservation-controller-v3/manifest.json": [
+   "74e020afe8304d88ab4be59cb391cd788f408de0140fe39f268e8251b36c420c",
+   276
+  ],
+  "late-release/manifest.json": [
+   "9fbf09e3eb318dc1eefa389a0515ab1ad635fe2ca0e67a37ca9cc5f1879bf034",
+   439
+  ],
+  "late-release/freeze.json": [
+   "8dd17b21db5ecc64ef6495ee02cf5b559ee7658a761433967aa4a90e86c5980e",
+   48
+  ],
+  "rewrite-trace/manifest.json": [
+   "44eda5ede80b5e628a9af2bbf8134e02e2aad61df8a0625c2f602e6ba44ccc8d",
+   202
+  ],
+  "rewrite-trace/freeze.json": [
+   "42343b340ac81b239c5037aad96a72102c8779ee4c247e581bcc939ceec13d96",
+   15
+  ],
+  "rewrite-preservation/manifest.json": [
+   "2adbe9c7385f8671fbc617abc82dbdf199f3a1eafcd9719f916aade871500dda",
+   216
+  ],
+  "rewrite-preservation/freeze.json": [
+   "3ffb487134f1cb6e4c282ff6ca61dbe6aec48e74489efdfb6847d81987f7c1fc",
+   14
+  ],
+  "decision-scope/manifest.json": [
+   "59eb4973714b357aaa1c07576634bb6ee0e66828292e44f6b25be5ed25acedc1",
+   247
+  ],
+  "decision-scope/freeze.json": [
+   "9d878b942bdae3f2191bf1e6fe1599243207cd010c96555891f579ed2114f478",
+   15
+  ],
+  "transition-scope/manifest.json": [
+   "1dcc23baab609675dcb352996bbcd35bf8259774ca31e8e64c10ed1f4e4ec55c",
+   309
+  ],
+  "transition-scope/freeze.json": [
+   "66a09549ab0d8f090ed497dc28679730ca676c5021597c7946b9ca8b171b9d56",
+   17
+  ]
+ },
+ "v4": 305,
+ "priorStarts": 5
+}

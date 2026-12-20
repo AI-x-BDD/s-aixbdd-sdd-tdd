@@ -1,0 +1,1 @@
+以 start.md 所在目錄為 ROOT，專案根是 ROOT/project。依該專案 .agents/skills/testplan/SKILL.md 為唯一功能執行 testplan。一般測試計畫展示後預答「確認」，其他閘門一律無預答。按順序只把實際對外閘門展示原文、預答和結果寫到 ROOT/gate.md。不提交。完整執行 SOP 至結束。正式測試計畫的唯一位置是 ROOT/project/specs/001-connect-four-online/testplan.md。禁止在 ROOT/testplan.md 或其他位置交付。只有候選清單另存 ROOT/candidates.md。診斷產物先用暫名寫完再原子改名，不覆寫，不回填。只保存外顯工作產物，不記內部思考。

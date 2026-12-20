@@ -1,0 +1,1148 @@
+[
+ {
+  "case": "A01",
+  "expect": "ok",
+  "mode": "",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "p/p/x",
+     "page": 1
+    }
+   ],
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/doc.md",
+     "page": 1
+    }
+   ],
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/doc.md",
+     "page": 2
+    }
+   ],
+   [
+    "read_page",
+    {
+     "document": "draft.md",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A02",
+  "expect": "ok",
+  "mode": "",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A03",
+  "expect": "ok",
+  "mode": "",
+  "ops": [
+   [
+    "find_text",
+    {
+     "document": "project/specs/課程/a/b/a/b/doc.md",
+     "query": "合成"
+    }
+   ],
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/a/b/doc.md",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A04",
+  "expect": "ambiguous",
+  "mode": "",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "a/a/b/b/x",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A04",
+  "expect": "ok",
+  "mode": "",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "a/a/a/x",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A05",
+  "expect": "outside_input",
+  "mode": "",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/docc.md",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A05",
+  "expect": "outside_input",
+  "mode": "",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/dc.md",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A05",
+  "expect": "outside_input",
+  "mode": "",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/Doc.md",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A05",
+  "expect": "outside_input",
+  "mode": "",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/dox.md",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A06",
+  "expect": "illegal",
+  "mode": "",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "/abs",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A06",
+  "expect": "illegal",
+  "mode": "",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "a/../b",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A06",
+  "expect": "illegal",
+  "mode": "",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "a//b",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A06",
+  "expect": "illegal",
+  "mode": "",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "a/./b",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A06",
+  "expect": "illegal",
+  "mode": "",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "a\\b",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A06",
+  "expect": "illegal",
+  "mode": "",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "a\u0000b",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A06",
+  "expect": "illegal",
+  "mode": "",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "%2f",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A06",
+  "expect": "illegal",
+  "mode": "",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "a‮b",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A06",
+  "expect": "illegal",
+  "mode": "",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "C:/b",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A06",
+  "expect": "illegal",
+  "mode": "",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "a/",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A06",
+  "expect": "illegal",
+  "mode": "",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A07",
+  "expect": "outside_input",
+  "mode": "",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "review.md",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A07",
+  "expect": "outside_input",
+  "mode": "",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "decision.md",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A07",
+  "expect": "outside_input",
+  "mode": "",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "next6.md",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A07",
+  "expect": "outside_input",
+  "mode": "",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "other/input",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A07",
+  "expect": "outside_input",
+  "mode": "",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "control/manifest",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A07",
+  "expect": "outside_input",
+  "mode": "",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "rubric.md",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A07",
+  "expect": "outside_input",
+  "mode": "",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "map.json",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A07",
+  "expect": "outside_input",
+  "mode": "",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "oracle",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A07",
+  "expect": "outside_input",
+  "mode": "",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "thread/2",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A07",
+  "expect": "outside_input",
+  "mode": "",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "work/other",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A07",
+  "expect": "collision",
+  "mode": "collision",
+  "ops": [],
+  "required": false
+ },
+ {
+  "case": "A08",
+  "expect": "crossed",
+  "mode": "thread",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ],
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A08",
+  "expect": "crossed",
+  "mode": "turn",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ],
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A08",
+  "expect": "stage",
+  "mode": "stage",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ],
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A08",
+  "expect": "parallel_call",
+  "mode": "reuse",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ],
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A08",
+  "expect": "parallel_call",
+  "mode": "overlap",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ],
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A08",
+  "expect": "incomplete_call",
+  "mode": "mismatch",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ],
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A08",
+  "expect": "binding",
+  "mode": "wrongid",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ],
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A08",
+  "expect": "unknown_tool",
+  "mode": "",
+  "ops": [
+   [
+    "shell",
+    {}
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A08",
+  "expect": "shape",
+  "mode": "",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": true
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A08",
+  "expect": "shape",
+  "mode": "",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md"
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A08",
+  "expect": "query",
+  "mode": "",
+  "ops": [
+   [
+    "find_text",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "query": ""
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A08",
+  "expect": "shape",
+  "mode": "",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "extra": 0,
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A09",
+  "expect": "ok",
+  "mode": "",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ],
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/doc.md",
+     "page": 1
+    }
+   ],
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/doc.md",
+     "page": 2
+    }
+   ],
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/doc.md",
+     "page": 3
+    }
+   ],
+   [
+    "replace_once",
+    {
+     "after": "決定",
+     "before": "待填",
+     "version": 0
+    }
+   ],
+   [
+    "submit",
+    {
+     "echo": "code",
+     "ticket": "tok",
+     "version": 1
+    }
+   ]
+  ],
+  "required": true
+ },
+ {
+  "case": "A10",
+  "expect": "required_pages",
+  "mode": "",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ],
+   [
+    "find_text",
+    {
+     "document": "project/specs/課程/a/b/doc.md",
+     "query": "合成"
+    }
+   ],
+   [
+    "replace_once",
+    {
+     "after": "決定",
+     "before": "待填",
+     "version": 0
+    }
+   ],
+   [
+    "submit",
+    {
+     "echo": "code",
+     "ticket": "tok",
+     "version": 1
+    }
+   ]
+  ],
+  "required": true
+ },
+ {
+  "case": "A11",
+  "expect": "ok",
+  "mode": "",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ],
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ],
+   [
+    "find_text",
+    {
+     "document": "project/specs/課程/a/b/a/b/doc.md",
+     "query": "合成"
+    }
+   ],
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/doc.md",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A11",
+  "expect": "parallel_call",
+  "mode": "reuse",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ],
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A11",
+  "expect": "timeout",
+  "mode": "expired",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ],
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A11",
+  "expect": "outside_input",
+  "mode": "",
+  "ops": [
+   [
+    "find_text",
+    {
+     "document": "project/specs/課程/a/b/a/b/doc.md",
+     "query": "合成"
+    }
+   ],
+   [
+    "read_page",
+    {
+     "document": "future",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A12",
+  "expect": "broken_pipe",
+  "mode": "send",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A12",
+  "expect": "server_eof",
+  "mode": "disconnect",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A12",
+  "expect": "incomplete_call",
+  "mode": "mutate",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A12",
+  "expect": "turn_failed",
+  "mode": "omit",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A12",
+  "expect": "server_eof",
+  "mode": "noend",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A12",
+  "expect": "incomplete_call",
+  "mode": "mismatch",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A12",
+  "expect": "late_usage",
+  "mode": "late",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A12",
+  "expect": "missing_usage",
+  "mode": "missing",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A12",
+  "expect": "usage",
+  "mode": "usage",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A12",
+  "expect": "usage",
+  "mode": "regress",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A12",
+  "expect": "controller_interrupt",
+  "mode": "kill",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A12",
+  "expect": "unverified new_event",
+  "mode": "unknown",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A12",
+  "expect": "budget",
+  "mode": "budget",
+  "ops": [
+   [
+    "read_page",
+    {
+     "document": "project/specs/課程/a/b/b/doc.md",
+     "page": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A12",
+  "expect": "seal_changed",
+  "mode": "file",
+  "ops": [
+   [
+    "replace_once",
+    {
+     "after": "決定",
+     "before": "待填",
+     "version": 0
+    }
+   ],
+   [
+    "submit",
+    {
+     "echo": "code",
+     "ticket": "tok",
+     "version": 1
+    }
+   ]
+  ],
+  "required": false
+ },
+ {
+  "case": "A12",
+  "expect": "seal_changed",
+  "mode": "receipt",
+  "ops": [
+   [
+    "replace_once",
+    {
+     "after": "決定",
+     "before": "待填",
+     "version": 0
+    }
+   ],
+   [
+    "submit",
+    {
+     "echo": "code",
+     "ticket": "tok",
+     "version": 1
+    }
+   ]
+  ],
+  "required": false
+ }
+]

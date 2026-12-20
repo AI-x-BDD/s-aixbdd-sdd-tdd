@@ -1,0 +1,43 @@
+{
+ "code": {
+  "bridge.py": "b38f91ea7562f3bb4db3e7fd2f382bc9e8fb264eca92dff5013b6896a98e4420",
+  "entry.py": "7c1882b1afe179f844b773446b4b2465da5b8948a927ed4e9e0a20db7361a167",
+  "ledger.py": "523bb1ee8c80ea02e9b1d9c15539399499e1459dec69efa682413ca70401b859",
+  "negatives.py": "90f614c0fa5bd252c121a4eeb4ea67abc3d2f6be2ff51ac5b769aca44c408364",
+  "observation.py": "b664c6b518bff04c05a711c95c77e4ff3c1f44dcf0093144c84d19a25458a8d8",
+  "offline.py": "2e21f47aa59824a64356a7b3582845153dbc4fd7a7ec71a4f779bfec9b518ccb",
+  "readiness.py": "723b1f365f0c9a6fc02e35f2ea7e7db7fc17a16171242368e6bbf296f4c811f9",
+  "startup.py": "74b67f4caecf8b8436cb711f63d32d1fa97f944a9005e666049b89abb5753594",
+  "stress.py": "126a92f6f41e5e46173237b8e7f3f801a3163711a923b1d659cf6b8bea978398"
+ },
+ "expected": {
+  "actors": 10,
+  "corrections": 4,
+  "denials": 6,
+  "jobs": 50,
+  "locks": 5,
+  "pages": 40
+ },
+ "identity": {
+  "judge": "04210f76049c7fa124d5f27d4cf584726942221a09150346b76a0e7954dc7c89",
+  "meter": "closed",
+  "modules": {
+   "access.py": "81fcb4a6be961fba426f7b8f5bd7933b0f4093b7a508a7201e196b15ccadd98d",
+   "budget.py": "22a5a674b90bc90eed44eede7a6ae8b89242e272ac2a899e737fa789f7f32f5e",
+   "classifier.py": "88906b54876abb1f6a5833f9e707fd01e142d9545befd6591e0482cf991957ae",
+   "common.py": "9212ba1675f9b9709e7d7497ea6057e5f9715d2fcbc6e0a61759428afaa35365",
+   "custody.py": "b8eff1eda5606a53ec2963f01f41cccce010478b8c774e8c5df47c0cafc660b9",
+   "evidence.py": "ddf649a00ebb522893c3cbbee2c4f9088004d7da093699babc65f25fbbdb623a",
+   "judge.py": "b0ddc726a7bedf5c3c24e3ff84bc14d595b291f660a7e32740ada75e75c2a8bf",
+   "package.py": "a2aa330878951dcc4ef73203167f4046e8c1d893ff0d9c4d90dab69ab3bff8c0",
+   "rpc.py": "930de09dfd9e9ab0b1053425959c4b339e760cee3c9135da5e77f95dc391f1b8",
+   "scheduler.py": "09c2e32acde4dfed3d8c6bb1dda6e8af627131e0e0c379dcf21e321d6c88be3c",
+   "stats.py": "7f6c93e455450dd59d59bdbe6f5fdbed12a26713b598b27afb4df99d8302c44c",
+   "trials.py": "cf26de0e46af8de78d4e417c0700d79fbe38a7df50a1d653e93fa5a2b5448e61",
+   "verify.py": "ea9a07bafeb34b5664f98f4611c1fbcc0de785309db3980beebf518f6dcfd217"
+  },
+  "tools": "ea311b5c6eee815e6f4b4038de6272ebdcd2a407e410ccfd7a53dbb37d8b53a2"
+ },
+ "scope": "offline",
+ "source": "002776c63961028133ae3820e5c145ac6f7b88646348105647c219878404bca2"
+}

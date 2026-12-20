@@ -1,0 +1,425 @@
+--- a/codex-rs/codex-client/src/retry.rs
++++ b/codex-rs/codex-client/src/retry.rs
+@@ -96,6 +96,7 @@
+         let req = make_req();
+         match op(req, attempt).await {
+             Ok(resp) => return Ok(resp),
++            Err(err) if codex_http_client::ac::halt("retry") => return Err(err),
+             Err(err)
+                 if policy
+                     .retry_on
+--- a/codex-rs/codex-api/src/endpoint/responses.rs
++++ b/codex-rs/codex-api/src/endpoint/responses.rs
+@@ -122,6 +122,9 @@
+                     turn_state.clone(),
+                 )
+                 .await;
++            if stream.is_err() && codex_http_client::ac::halt("private") {
++                return stream;
++            }
+             // A redirect that preserves the request body must start over without private results.
+             if !matches!(
+                 stream,
+--- a/codex-rs/codex-api/src/endpoint/responses_websocket.rs
++++ b/codex-rs/codex-api/src/endpoint/responses_websocket.rs
+@@ -262,6 +262,9 @@
+     }
+ 
+     async fn send_frames(&mut self, text: Utf8Bytes, deadline: Instant) -> WsSendOutcome {
++        if !codex_http_client::ac::enter("write") {
++            return WsSendOutcome::NotStarted(ApiError::Stream("AC".into()));
++        }
+         // Limit how far we read ahead of the response consumer during a send.
+         self.read_budget = Some(UPLOAD_READ_AHEAD_BYTES);
+         let mut started = false;
+@@ -270,10 +273,14 @@
+             let write = self.drive(|socket, cx| {
+                 if frame.is_some() {
+                     ready!(socket.poll_ready_unpin(cx))?;
++                }
++                if !codex_http_client::ac::active() {
++                    return std::task::Poll::Ready(Err(WsError::ConnectionClosed));
+                 }
+                 if let Some(frame) = frame.take() {
+                     // Even an I/O failure can follow a partially written frame header.
+-                    let result = socket.start_send_unpin(frame);
++                    let result = codex_http_client::ac::submit(|| socket.start_send_unpin(frame))
++                        .map_err(WsError::Io)?;
+                     started |= matches!(result, Ok(()) | Err(WsError::Io(_)));
+                     result?;
+                 }
+@@ -294,6 +301,9 @@
+             };
+         }
+         self.read_budget = None;
++        if !codex_http_client::ac::flushed() {
++            return WsSendOutcome::Interrupted(ApiError::Stream("AC".into()));
++        }
+         WsSendOutcome::Flushed
+     }
+ 
+@@ -689,6 +699,7 @@
+                 };
+ 
+                 if let Err(err) = result {
++                    codex_http_client::ac::halt("ws_stream");
+                     // A terminal stream error should reach the caller immediately. Waiting for a
+                     // graceful close handshake here can stall indefinitely and mask the error.
+                     drop(guard);
+@@ -877,6 +888,15 @@
+     })?;
+     request.headers_mut().extend(headers);
+ 
++    if url.as_str() != "ws://127.0.0.1:39562/v1/responses"
++        || !codex_http_client::ac::enter("connect")
++    {
++        codex_http_client::ac::halt("connect_denied");
++        return Err(ResponsesWebsocketProbeError::before_upgrade(
++            ApiError::Stream("AC".into()),
++            ResponsesWebsocketProbeFailureStage::Unknown,
++        ));
++    }
+     let response = connector.connect(request, websocket_config()).await;
+ 
+     let (stream, response) = match response {
+@@ -888,6 +908,7 @@
+             (stream, response)
+         }
+         Err(err) => {
++            codex_http_client::ac::halt("upgrade");
+             // Tokio-rustls wraps certificate failures in I/O errors.
+             let is_tls = match &err {
+                 WsError::Tls(_) => true,
+--- a/codex-rs/http-client/src/ac.rs
++++ b/codex-rs/http-client/src/ac.rs
+@@ -0,0 +1,108 @@
++//! 只供隔離測試。每批共用檔案鎖。未提供批次或一次性許可時拒絕傳送。
++use std::fs::File;
++use std::io::{self, Write};
++use std::path::Path;
++
++fn mark(path: &Path, label: &str) -> io::Result<()> {
++    let mut f = File::create_new(path)?;
++    writeln!(f, "{label}")?;
++    f.sync_all()?;
++    File::open(path.parent().ok_or(io::ErrorKind::InvalidInput)?)?.sync_all()
++}
++
++fn locked<T>(action: impl FnOnce(&Path) -> io::Result<T>) -> io::Result<T> {
++    let root = std::env::var_os("AC_BATCH").ok_or(io::ErrorKind::PermissionDenied)?;
++    let root = Path::new(&root);
++    let lock = File::options()
++        .read(true)
++        .write(true)
++        .open(root.join("lock"))?;
++    lock.lock()?;
++    if root.join("stop").try_exists()? {
++        return Err(io::ErrorKind::PermissionDenied.into());
++    }
++    let result = action(root);
++    if result.is_err() {
++        mark(&root.join("stop"), "denied")?;
++    }
++    result
++}
++
++pub fn halt(reason: &'static str) -> bool {
++    if locked(|root| {
++        mark(&root.join("stop"), reason)?;
++        trace(root, "stop")
++    })
++    .is_err()
++    {
++        // 批次已停或證據無法保存。絕不恢復。
++        return true;
++    }
++    true
++}
++
++pub fn enter(kind: &'static str) -> bool {
++    locked(|root| {
++        let slot = std::env::var("AC_SLOT").map_err(|_| io::ErrorKind::InvalidInput)?;
++        if !matches!(slot.as_str(), "1" | "2") || !matches!(kind, "http" | "write" | "connect") {
++            return Err(io::ErrorKind::InvalidInput.into());
++        }
++        trace(root, kind)?;
++        let permit = root.join(format!("{slot}.{kind}"));
++        let permit = if kind == "write" && root.join(format!("{slot}.write.used")).try_exists()? {
++            root.join(format!("{slot}.follow"))
++        } else {
++            permit
++        };
++        if !permit.is_file() {
++            return Err(io::ErrorKind::PermissionDenied.into());
++        }
++        mark(
++            &root.join(format!(
++                "{}.used",
++                permit
++                    .file_name()
++                    .ok_or(io::ErrorKind::InvalidInput)?
++                    .to_string_lossy()
++            )),
++            kind,
++        )
++    })
++    .is_ok()
++}
++
++pub fn active() -> bool {
++    locked(|_| Ok(())).is_ok()
++}
++
++fn trace(root: &Path, kind: &str) -> io::Result<()> {
++    let mut out = File::options()
++        .create(true)
++        .append(true)
++        .open(root.join("sender"))?;
++    let ns = std::time::SystemTime::now()
++        .duration_since(std::time::UNIX_EPOCH)
++        .map_err(io::Error::other)?
++        .as_nanos();
++    let slot = std::env::var("AC_SLOT").unwrap_or_default();
++    let slot = match slot.as_str() {
++        "1" => 1,
++        "2" => 2,
++        _ => 0,
++    };
++    writeln!(out, "{ns} {slot} {kind}")?;
++    out.sync_all()
++}
++
++pub fn submit<T>(action: impl FnOnce() -> T) -> io::Result<T> {
++    locked(|root| {
++        trace(root, "frame_attempt")?;
++        let result = action();
++        trace(root, "frame_return")?;
++        Ok(result)
++    })
++}
++
++pub fn flushed() -> bool {
++    locked(|root| trace(root, "flushed")).is_ok()
++}
+--- a/codex-rs/http-client/src/lib.rs
++++ b/codex-rs/http-client/src/lib.rs
+@@ -1,6 +1,7 @@
+ use url::Host;
+ use url::Url;
+ 
++pub mod ac;
+ mod chatgpt_cloudflare_cookies;
+ mod chatgpt_hosts;
+ mod chatgpt_routing_affinity;
+--- a/codex-rs/http-client/src/client_builder.rs
++++ b/codex-rs/http-client/src/client_builder.rs
+@@ -473,6 +473,9 @@
+             };
+         }
+         builder
++            .redirect(reqwest::redirect::Policy::none())
++            .retry(reqwest::retry::never())
++            .no_proxy()
+     }
+ }
+ 
+--- a/codex-rs/http-client/src/route_aware_client_pool/execution.rs
++++ b/codex-rs/http-client/src/route_aware_client_pool/execution.rs
+@@ -137,12 +137,31 @@
+                     // Connection recovery uses the original URL and clients with redirects disabled.
+                     prevent_body_redirects(&mut request);
+                 }
++                if current_url.host_str() != Some("127.0.0.1")
++                    || current_url.port() != Some(39562)
++                    || current_url.path() != "/v1/responses"
++                    || !crate::ac::enter("http")
++                {
++                    crate::ac::halt("http_denied");
++                    return Err(RouteAwareRequestError::Build("AC".into()));
++                }
+                 let result = if follows_redirects_manually {
+                     client.execute_without_request_logging(request).await
+                 } else {
+                     client.execute(request).await
+                 }
+                 .map_err(RouteAwareRequestError::from);
++                match &result {
++                    Err(_) => {
++                        crate::ac::halt("http_transport");
++                        return result.map(|r| (r, None, current_url));
++                    }
++                    Ok(r) if !r.status().is_success() => {
++                        crate::ac::halt("http_status");
++                        return Ok((result?, None, current_url));
++                    }
++                    _ => {}
++                }
+                 let result = match result {
+                     // A failed CONNECT identifies a proxy challenge. An origin 407 is a response.
+                     #[cfg(windows)]
+--- a/codex-rs/core/src/client.rs
++++ b/codex-rs/core/src/client.rs
+@@ -880,6 +880,9 @@
+             (std::mem::take(&mut state.cached), state.generation)
+         };
+         if websocket_session.auth_owner != auth_owner {
++            if websocket_session.auth_owner.is_some() {
++                codex_http_client::ac::halt("owner");
++            }
+             // Drop the old owner's cache before this turn can establish fresh routing state.
+             websocket_session.reset(Some("other"));
+             websocket_session.auth_owner = auth_owner;
+@@ -1553,6 +1556,9 @@
+     }
+ 
+     fn active_websocket_generation(&self) -> Option<u64> {
++        if std::env::var("AC_TRANSPORT").as_deref() == Ok("http") {
++            return None;
++        }
+         if !self.state.provider.info().supports_websockets {
+             return None;
+         }
+@@ -2040,6 +2046,9 @@
+         session_telemetry: &SessionTelemetry,
+         responses_metadata: &CodexResponsesMetadata,
+     ) -> Result<bool> {
++        if cfg!(target_os = "macos") {
++            return Ok(false);
++        }
+         // Runtime admission belongs to the request that will use the connection.
+         if self.client.state.provider.runtime_auth().is_some() {
+             return Ok(false);
+@@ -2172,6 +2181,13 @@
+         // Resolving an external auth provider can change ownership during client setup.
+         let stale_owner = auth_owner.as_ref().is_some_and(|owner| !owner.is_current());
+         let owner_changed = self.websocket_session.auth_owner != auth_owner || stale_owner;
++        if stale_owner
++            || reset_reason.is_some()
++            || (owner_changed && self.websocket_session.auth_owner.is_some())
++        {
++            codex_http_client::ac::halt("owner_or_reset");
++            return Err(ApiError::Stream("AC".into()));
++        }
+         // HTTP fallback may already have installed the new owner's routing token.
+         if self.turn_state.owner != auth_owner || stale_owner {
+             self.turn_state = ResponsesTurnState::new(auth_owner.clone(), /*token*/ None);
+@@ -2216,6 +2232,9 @@
+             let new_conn = match result {
+                 Ok(connection) => connection,
+                 Err(err) => {
++                    if codex_http_client::ac::halt("websocket") {
++                        return Err(err);
++                    }
+                     if api_error_http_status(&err) != Some(StatusCode::UPGRADE_REQUIRED.as_u16()) {
+                         return Err(err);
+                     }
+@@ -2983,6 +3002,9 @@
+         service_tier: Option<String>,
+         responses_metadata: &CodexResponsesMetadata,
+     ) -> Result<()> {
++        if cfg!(target_os = "macos") {
++            return Ok(());
++        }
+         // Tool discovery can outlast fallback even when the eager handshake succeeded.
+         if self.is_websocket_prewarmed().await || !self.is_websocket_generation_active() {
+             return Ok(());
+@@ -3680,6 +3702,9 @@
+     event_sender: Option<&Sender<ProtocolEvent>>,
+     turn_id: Option<&str>,
+ ) -> Result<UnauthorizedRecoveryExecution> {
++    if codex_http_client::ac::halt("unauthorized") {
++        return Err(CodexErr::Fatal("AC".into()));
++    }
+     let debug = extract_response_debug_context(&transport);
+     if !*provider_auth_recovery_attempted {
+         *provider_auth_recovery_attempted = true;
+--- a/codex-rs/core/src/responses_retry.rs
++++ b/codex-rs/core/src/responses_retry.rs
+@@ -114,6 +114,9 @@
+     step_context: &StepContext,
+     request: ResponsesStreamRequest,
+ ) -> Result<(), CodexErr> {
++    if codex_http_client::ac::halt("stream") {
++        return Err(err);
++    }
+     let turn_context = &step_context.turn;
+     if matches!(request, ResponsesStreamRequest::Sampling)
+         && matches!(err.details(), CodexErrorDetails::ContentFilter)
+--- a/codex-rs/core/src/compact.rs
++++ b/codex-rs/core/src/compact.rs
+@@ -361,6 +361,10 @@
+                 compaction_metadata.phase(),
+             )
+             .await;
++            if let Err(e) = result {
++                codex_http_client::ac::halt("compact");
++                return Err(e);
++            }
+             if budget_audio
+                 && let Err(error) = &result
+                 && crate::compact_audio::retry_compaction(
+--- a/codex-rs/core/src/compact_model_fallback.rs
++++ b/codex-rs/core/src/compact_model_fallback.rs
+@@ -12,6 +12,9 @@
+     previous: &TurnContext,
+     current: &TurnContext,
+ ) -> bool {
++    if codex_http_client::ac::halt("model") {
++        return false;
++    }
+     if crate::responses_retry::is_terminal_sampling_outcome(error)
+         || matches!(
+             error.details(),
+--- a/codex-rs/core/src/compact_remote_v2.rs
++++ b/codex-rs/core/src/compact_remote_v2.rs
+@@ -408,6 +408,9 @@
+             }
+             Err(err) => Err(err),
+         };
++        if result.is_err() {
++            codex_http_client::ac::halt("remote");
++        }
+         if result.is_err()
+             && interrupt_at_boundary
+             && SamplingInterrupt::unregister(sess, turn_context).await
+--- a/codex-rs/core/src/session/startup_prewarm.rs
++++ b/codex-rs/core/src/session/startup_prewarm.rs
+@@ -264,6 +264,9 @@
+         self: &Arc<Self>,
+         input: PrewarmInput,
+     ) -> PrewarmEligibility {
++        if cfg!(target_os = "macos") {
++            return PrewarmEligibility::Ineligible;
++        }
+         let websocket_connect_timeout = self.provider().await.websocket_connect_timeout();
+         let mut state = self.state.lock().await;
+         if state.shutting_down {
+--- a/codex-rs/core/src/session/turn.rs
++++ b/codex-rs/core/src/session/turn.rs
+@@ -1038,6 +1038,7 @@
+                 }
+                 continue;
+             }
++            Err(err) if codex_http_client::ac::halt("turn") => return Err(err),
+             Err(err)
+                 if auto_summarization_enabled
+                     && matches!(err.details(), CodexErrorDetails::ContextWindowExceeded)
+@@ -2446,6 +2447,7 @@
+             Ok(output) => {
+                 return Ok(Some((output, notify_messages)));
+             }
++            Err(err) if codex_http_client::ac::halt("sampling") => return Err(err),
+             Err(err) => match err.details() {
+                 CodexErrorDetails::ContextWindowExceeded => {
+                     sess.set_total_tokens_full(&turn_context).await;
+--- a/codex-rs/login/src/auth/manager.rs
++++ b/codex-rs/login/src/auth/manager.rs
+@@ -2308,7 +2308,7 @@
+     }
+ 
+     pub async fn next(&mut self) -> Result<UnauthorizedRecoveryStepResult, RefreshTokenError> {
+-        if !self.has_next() {
++        if codex_http_client::ac::halt("auth") || !self.has_next() {
+             return Err(RefreshTokenError::Permanent(RefreshTokenFailedError::new(
+                 RefreshTokenFailedReason::Other,
+                 "No more recovery steps available.",

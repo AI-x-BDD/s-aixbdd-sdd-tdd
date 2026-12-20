@@ -1,0 +1,25 @@
+{"utc": "2026-12-19T04:53:42.281823+00:00", "mono": 2808816333, "name": "outside", "expected": "outside_input", "actual": "outside_input"}
+{"utc": "2026-12-19T04:53:42.281998+00:00", "mono": 2808990375, "name": "ambiguous", "expected": "ambiguous", "actual": "ambiguous"}
+{"utc": "2026-12-19T04:53:42.282180+00:00", "mono": 2809171791, "name": "expired", "expected": "timeout", "actual": "timeout"}
+{"utc": "2026-12-19T04:53:42.282341+00:00", "mono": 2809333333, "name": "budget", "expected": "budget", "actual": "budget"}
+{"utc": "2026-12-19T04:53:42.282503+00:00", "mono": 2809494541, "name": "unknown usage", "expected": "budget", "actual": "budget"}
+{"utc": "2026-12-19T04:53:42.283048+00:00", "mono": 2810039375, "name": "secret", "expected": "leak", "actual": "leak"}
+{"utc": "2026-12-19T04:53:42.283211+00:00", "mono": 2810202916, "name": "false success", "expected": "missing_status", "actual": "missing_status"}
+{"utc": "2026-12-19T04:53:42.283372+00:00", "mono": 2810363125, "name": "bad refs", "expected": "reference", "actual": "reference"}
+{"utc": "2026-12-19T04:53:42.283538+00:00", "mono": 2810529125, "name": "reuse", "expected": "pairs", "actual": "pairs"}
+{"utc": "2026-12-19T04:53:42.372777+00:00", "mono": 2899768583, "name": "missing page", "expected": "required_pages", "actual": "required_pages"}
+{"utc": "2026-12-19T04:53:42.377258+00:00", "mono": 2904249541, "name": "unapproved", "expected": "outside_input", "actual": "outside_input"}
+{"utc": "2026-12-19T04:53:42.578041+00:00", "mono": 3105034791, "name": "state drift", "expected": "denial", "actual": "denial"}
+{"utc": "2026-12-19T04:53:42.579878+00:00", "mono": 3106870500, "name": "seal drift", "expected": "rebuild", "actual": "rebuild"}
+{"utc": "2026-12-19T04:53:42.583232+00:00", "mono": 3110224625, "name": "unexpected prompt", "expected": "render", "actual": "render"}
+{"utc": "2026-12-19T04:53:42.584127+00:00", "mono": 3111126833, "name": "no early reveal", "expected": "missing lock", "actual": "missing lock"}
+{"utc": "2026-12-19T04:53:42.587781+00:00", "mono": 3114774666, "name": "wave", "expected": "injected", "actual": "injected"}
+{"utc": "2026-12-19T04:53:42.588415+00:00", "mono": 3115408583, "name": "halted", "expected": "start", "actual": "start"}
+{"utc": "2026-12-19T04:53:42.589286+00:00", "mono": 3116278541, "name": "post usage", "expected": "budget", "actual": "budget"}
+{"utc": "2026-12-19T04:53:42.590178+00:00", "mono": 3117170750, "name": "unsent", "expected": "stopped", "actual": "stopped"}
+{"utc": "2026-12-19T04:53:42.590744+00:00", "mono": 3117737166, "name": "column", "expected": "column support", "actual": "column support"}
+{"utc": "2026-12-19T04:53:42.610439+00:00", "mono": 3137432833, "name": "hard stop", "expected": "budget", "actual": "budget"}
+{"utc": "2026-12-19T04:53:42.611092+00:00", "mono": 3138086000, "name": "second intervention", "expected": "intervention", "actual": "intervention"}
+{"utc": "2026-12-19T04:53:42.641888+00:00", "mono": 3168883250, "name": "page drift", "expected": "page hashes", "actual": "page hashes"}
+{"utc": "2026-12-19T04:53:42.642957+00:00", "mono": 3169951458, "name": "not approved", "expected": "freeze", "actual": "freeze"}
+{"utc": "2026-12-19T04:53:42.643135+00:00", "mono": 3170127875, "name": "wrong seal", "expected": "hash synthetic-config.json", "actual": "hash synthetic-config.json"}

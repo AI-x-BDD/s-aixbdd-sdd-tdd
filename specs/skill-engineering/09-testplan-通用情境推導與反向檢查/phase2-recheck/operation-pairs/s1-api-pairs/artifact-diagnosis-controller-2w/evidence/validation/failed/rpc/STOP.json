@@ -1,0 +1,35 @@
+{
+ "reason": {
+  "http": null,
+  "httpClass": null,
+  "kind": "server",
+  "seq": 4,
+  "source": "failed_turn",
+  "threadMatch": true,
+  "turnMatch": true,
+  "willRetry": null
+ },
+ "usage": {
+  "cost": null,
+  "duplicates": 0,
+  "lastActivity": 0,
+  "lastAdvance": 3,
+  "lastObservation": {
+   "cachedInputTokens": 2,
+   "inputTokens": 100,
+   "outputTokens": 10,
+   "reasoningOutputTokens": 1,
+   "totalTokens": 110
+  },
+  "notifications": 1,
+  "priorClosed": {
+   "cachedInputTokens": 0,
+   "inputTokens": 0,
+   "outputTokens": 0,
+   "reasoningOutputTokens": 0,
+   "totalTokens": 0
+  },
+  "sameTotal": 0,
+  "unknownTail": true
+ }
+}

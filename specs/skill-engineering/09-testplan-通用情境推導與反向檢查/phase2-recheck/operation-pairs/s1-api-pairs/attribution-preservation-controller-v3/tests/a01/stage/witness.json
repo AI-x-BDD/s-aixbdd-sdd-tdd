@@ -1,0 +1,69 @@
+{
+  "processes": [
+    {
+      "ns": 213982375,
+      "process": "sandbox-exec",
+      "pid": 86655
+    },
+    {
+      "ns": 230057500,
+      "process": "codex",
+      "pid": 86655
+    },
+    {
+      "ns": 4155584625,
+      "process": "sandbox-exec",
+      "pid": 86661
+    },
+    {
+      "ns": 4168799291,
+      "process": "zsh",
+      "pid": 86661
+    },
+    {
+      "ns": 5982074958,
+      "process": "sandbox-exec",
+      "pid": 86691
+    },
+    {
+      "ns": 6023104208,
+      "process": "zsh",
+      "pid": 86691
+    },
+    {
+      "ns": 6218692041,
+      "process": "zsh",
+      "pid": 86693
+    },
+    {
+      "ns": 6226035166,
+      "process": "path_helper",
+      "pid": 86693
+    }
+  ],
+  "zsh": [
+    86661,
+    86691,
+    86693
+  ],
+  "events": [
+    {
+      "ns": 6236558583,
+      "flags": [
+        2
+      ],
+      "delta": {
+        "decision.md.ready": [
+          null,
+          "73ab66a033c267e00b7429bb256f6deb2734ebc4cd4ff5b564a8c9f9b2c8a719"
+        ]
+      }
+    }
+  ],
+  "final": {
+    ".zshenv": "5483c2056941446ae5f3a08e5ed1200551b902e5a763924c3d84c9148999f0fa",
+    "decision.md.ready": "73ab66a033c267e00b7429bb256f6deb2734ebc4cd4ff5b564a8c9f9b2c8a719",
+    "start.md": "2c2336b91bf7cc5b0a399cc21dd00f54eeabeb0f3043a5696d08dfeb62fd5eb7"
+  },
+  "fault": null
+}

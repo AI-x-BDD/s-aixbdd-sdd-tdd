@@ -1,0 +1,22 @@
+{"utc": "2026-12-18T14:11:18.450521+00:00", "mono": 16377000875, "method": "remoteControl/status/changed"}
+{"utc": "2026-12-18T14:11:18.622765+00:00", "mono": 16549243916, "method": "thread/started"}
+{"utc": "2026-12-18T14:11:18.623022+00:00", "mono": 16549493791, "method": "warning"}
+{"utc": "2026-12-18T14:11:18.784298+00:00", "mono": 16710772125, "method": "thread/status/changed"}
+{"utc": "2026-12-18T14:11:18.784679+00:00", "mono": 16711151458, "method": "turn/started", "params": {"threadId": "01a2897e-3135-7351-90e1-b7ad6ee3935f", "turn": {"id": "01a2897e-327a-7d50-80ae-374bd8153d77", "status": "inProgress"}}}
+{"utc": "2026-12-18T14:11:18.809018+00:00", "mono": 16735492791, "method": "skills/changed"}
+{"utc": "2026-12-18T14:11:19.582584+00:00", "mono": 17509098291, "method": "account/updated"}
+{"utc": "2026-12-18T14:11:20.216901+00:00", "mono": 18143415416, "method": "item/started", "params": {"threadId": "01a2897e-3135-7351-90e1-b7ad6ee3935f", "turnId": "01a2897e-327a-7d50-80ae-374bd8153d77", "item": {"type": "userMessage", "id": "01a2897e-3817-72b1-8c2a-294947273c4d"}}}
+{"utc": "2026-12-18T14:11:20.218302+00:00", "mono": 18144786958, "method": "item/completed", "params": {"threadId": "01a2897e-3135-7351-90e1-b7ad6ee3935f", "turnId": "01a2897e-327a-7d50-80ae-374bd8153d77", "item": {"type": "userMessage", "id": "01a2897e-3817-72b1-8c2a-294947273c4d"}}}
+{"utc": "2026-12-18T14:11:22.268675+00:00", "mono": 20195206541, "method": "item/started", "params": {"threadId": "01a2897e-3135-7351-90e1-b7ad6ee3935f", "turnId": "01a2897e-327a-7d50-80ae-374bd8153d77", "item": {"type": "dynamicToolCall", "id": "call_8fe94ee955514b3e8ebbc6bfb1a771b7", "tool": "read_page", "status": "inProgress", "arguments": {"document": "other.md", "page": 1}, "contentItems": null, "success": null}}}
+{"utc": "2026-12-18T14:11:22.270402+00:00", "mono": 20196898916, "method": "item/tool/call", "params": {"threadId": "01a2897e-3135-7351-90e1-b7ad6ee3935f", "turnId": "01a2897e-327a-7d50-80ae-374bd8153d77", "tool": "read_page", "callId": "call_8fe94ee955514b3e8ebbc6bfb1a771b7", "arguments": {"document": "other.md", "page": 1}}}
+{"utc": "2026-12-18T14:11:22.274518+00:00", "mono": 20201019291, "method": "item/completed", "params": {"threadId": "01a2897e-3135-7351-90e1-b7ad6ee3935f", "turnId": "01a2897e-327a-7d50-80ae-374bd8153d77", "item": {"type": "dynamicToolCall", "id": "call_8fe94ee955514b3e8ebbc6bfb1a771b7", "tool": "read_page", "status": "completed", "arguments": {"document": "other.md", "page": 1}, "contentItems": [{"type": "inputText", "text": "拒絕"}], "success": true}}}
+{"utc": "2026-12-18T14:11:22.301562+00:00", "mono": 20228080666, "method": "turn/moderationMetadata"}
+{"utc": "2026-12-18T14:11:22.304230+00:00", "mono": 20230719000, "method": "thread/tokenUsage/updated"}
+{"utc": "2026-12-18T14:11:22.304979+00:00", "mono": 20231465958, "method": "account/rateLimits/updated"}
+{"utc": "2026-12-18T14:11:23.880383+00:00", "mono": 21806890458, "method": "item/started", "params": {"threadId": "01a2897e-3135-7351-90e1-b7ad6ee3935f", "turnId": "01a2897e-327a-7d50-80ae-374bd8153d77", "item": {"type": "agentMessage", "id": "msg_047bad793852ac04016b253f0bab9c87d081551ceb1b055add", "text": "", "phase": "final_answer"}}}
+{"utc": "2026-12-18T14:11:23.881563+00:00", "mono": 21808067500, "method": "turn/moderationMetadata"}
+{"utc": "2026-12-18T14:11:23.882374+00:00", "mono": 21808870833, "method": "item/completed", "params": {"threadId": "01a2897e-3135-7351-90e1-b7ad6ee3935f", "turnId": "01a2897e-327a-7d50-80ae-374bd8153d77", "item": {"type": "agentMessage", "id": "msg_047bad793852ac04016b253f0bab9c87d081551ceb1b055add", "text": "OK", "phase": "final_answer"}}}
+{"utc": "2026-12-18T14:11:23.883598+00:00", "mono": 21810088166, "method": "thread/tokenUsage/updated"}
+{"utc": "2026-12-18T14:11:23.884100+00:00", "mono": 21810589958, "method": "account/rateLimits/updated"}
+{"utc": "2026-12-18T14:11:23.884575+00:00", "mono": 21811064458, "method": "thread/status/changed"}
+{"utc": "2026-12-18T14:11:23.885084+00:00", "mono": 21811575041, "method": "turn/completed", "params": {"threadId": "01a2897e-3135-7351-90e1-b7ad6ee3935f", "turn": {"id": "01a2897e-327a-7d50-80ae-374bd8153d77", "status": "completed"}}}

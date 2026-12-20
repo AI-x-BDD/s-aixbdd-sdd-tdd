@@ -1,0 +1,83 @@
+{
+ "before": 69,
+ "after": 70,
+ "same": 66,
+ "added": [
+  {
+   "line": 680,
+   "title": "BE-32 暫離的當前席落子必須被拒",
+   "類型": "TDD Slice",
+   "介面／seam": "B2／POST /api/online/rooms/{roomId}/moves",
+   "意圖": "防止把暫離當前席的落子誤當成返回而接受第 2 手",
+   "前置條件": "Fixture「暫離待落子的棋局」的甲、乙、丙三列。",
+   "輸入": "每列在目標時點，由 B 以原憑證送一次 POST /api/online/rooms/{roomId}/moves {operationId: O23, gameId: G, turnNumber: 2, columnNumber: 2}。觀測前不發其他請求。",
+   "觀測通道": "首個 HTTP 回應及隨即在獨立連線唯讀的 OnlineRoomStore.savedGame(R)、members(R)。R 為該列房間識別。",
+   "預期輸出": "三列皆回 409 GAME_PAUSED。",
+   "必須不變": "原棋局、先手、兩席身分與已確認棋步保持。首讀仍是 in_progress、無勝方，棋步只有第 1 手欄 1。兩席最後確認在線時間另由 BE-40 斷言。",
+   "預期 Red": "回 200、保存第 2 手欄 2，或首讀誤判為終局。",
+   "需求依據": "FR-009、FR-010、FR-016、US2-4、FR-005"
+  },
+  {
+   "line": 784,
+   "title": "BE-40 被拒的當前席落子不續期",
+   "類型": "TDD Slice",
+   "介面／seam": "B2、D3／POST /api/online/rooms/{roomId}/moves、OnlineRoomStore.members",
+   "意圖": "防止暫離當前席的落子遭拒後仍刷新在線時間",
+   "前置條件": "Fixture「暫離待落子的棋局」的甲、乙、丙三列。",
+   "輸入": "每列在目標時點，由 B 以原憑證送一次 POST /api/online/rooms/{roomId}/moves {operationId: O23, gameId: G, turnNumber: 2, columnNumber: 2}。觀測前不發其他請求。",
+   "觀測通道": "首個 HTTP 回應及隨即在獨立連線唯讀的 members(R)。R 為該列房間識別。",
+   "預期輸出": "三列皆回 409 GAME_PAUSED。",
+   "必須不變": "依 A、B 的身分比對首讀 lastSeenAt。甲仍為 T0、T0+2 秒；乙及丙仍為 T0+1、T0+2 秒。",
+   "預期 Red": "HTTP 仍回 409 GAME_PAUSED，但 B 的首讀時間被刷新至該列的落子請求時點。",
+   "需求依據": "FR-010"
+  }
+ ],
+ "unmatched": [
+  {
+   "line": 679,
+   "title": "BE-32 move 在 30 秒時由可續局的離線席發出",
+   "類型": "TDD Slice",
+   "介面／seam": "B2／POST /api/online/rooms/{roomId}/moves",
+   "意圖": "防止move在重連期限交會時採用過時資格與裁定",
+   "前置條件": "Fixture「已確認一手」；A 最後同步 T0+1 秒，B 最後同步 T0+2 秒。目標請求在 T0+30 秒。",
+   "輸入": "B 送 POST /api/online/rooms/{roomId}/moves {operationId: O23, gameId: G, turnNumber: 2, columnNumber: 2}，在觀測前不發其他請求。",
+   "觀測通道": "首個 HTTP 回應；立即 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`；若席位仍有效再讀 members。",
+   "預期輸出": "409 GAME_PAUSED，仍待 B 回來，無人獲勝。",
+   "必須不變": "棋局識別、先手、已確認棋步及其欄位與輸入前相同。兩席 lastSeenAt 不變。",
+   "預期 Red": "錯誤實作會把 B 的落子當成返回並增加第2手。",
+   "需求依據": "FR-010、FR-016、US2-4、FR-005"
+  }
+ ],
+ "changes": [
+  [
+   262,
+   263,
+   "BE-10 重力落子並換手",
+   {
+    "觀測通道": [
+     "HTTP 回應與 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`",
+     "HTTP 回應及操作完成後立即在獨立連線讀 savedGame(R)、members(R)"
+    ],
+    "介面／seam": [
+     "B2／POST /api/online/rooms/{roomId}/moves",
+     "B2、D1／POST /api/online/rooms/{roomId}/moves、OnlineRoomStore.members"
+    ],
+    "前置條件": [
+     "Fixture「空盤對局」",
+     "Fixture「空盤對局」，從 members(R) 讀取原兩席"
+    ]
+   }
+  ],
+  [
+   340,
+   341,
+   "BE-16 直連四裁定",
+   {
+    "需求依據": [
+     "FR-006、US1-6、SC-001",
+     "FR-006、US1-6"
+    ]
+   }
+  ]
+ ]
+}

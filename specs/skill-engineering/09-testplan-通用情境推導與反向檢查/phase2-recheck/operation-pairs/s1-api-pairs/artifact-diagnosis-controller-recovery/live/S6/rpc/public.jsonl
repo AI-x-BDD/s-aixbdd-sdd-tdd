@@ -1,0 +1,11 @@
+{"utc": "2026-12-18T18:38:24.060180+00:00", "mono": 603112423125, "method": "remoteControl/status/changed"}
+{"utc": "2026-12-18T18:38:24.217656+00:00", "mono": 603269891458, "method": "thread/started"}
+{"utc": "2026-12-18T18:38:24.217843+00:00", "mono": 603270078041, "method": "warning"}
+{"utc": "2026-12-18T18:38:24.220584+00:00", "mono": 603272818041, "method": "thread/status/changed"}
+{"utc": "2026-12-18T18:38:24.220735+00:00", "mono": 603272968875, "method": "turn/started", "params": {"threadId": "01a28a72-b93f-7dd3-aea9-a33279a6cdc6", "turn": {"id": "01a28a72-b9da-7eb1-a913-728b5c8ca909", "status": "inProgress"}}}
+{"utc": "2026-12-18T18:38:24.352134+00:00", "mono": 603404376875, "method": "skills/changed"}
+{"utc": "2026-12-18T18:38:25.084950+00:00", "mono": 604137229083, "method": "account/updated"}
+{"utc": "2026-12-18T18:38:25.611675+00:00", "mono": 604663956958, "method": "item/started", "params": {"threadId": "01a28a72-b93f-7dd3-aea9-a33279a6cdc6", "turnId": "01a28a72-b9da-7eb1-a913-728b5c8ca909", "item": {"type": "userMessage", "id": "01a28a72-bf49-78b1-9ddc-4e5dc5cfdb37"}}}
+{"utc": "2026-12-18T18:38:25.613565+00:00", "mono": 604665824583, "method": "item/completed", "params": {"threadId": "01a28a72-b93f-7dd3-aea9-a33279a6cdc6", "turnId": "01a28a72-b9da-7eb1-a913-728b5c8ca909", "item": {"type": "userMessage", "id": "01a28a72-bf49-78b1-9ddc-4e5dc5cfdb37"}}}
+{"utc": "2026-12-18T18:38:28.107326+00:00", "mono": 607159623125, "method": "item/started", "params": {"threadId": "01a28a72-b93f-7dd3-aea9-a33279a6cdc6", "turnId": "01a28a72-b9da-7eb1-a913-728b5c8ca909", "item": {"type": "dynamicToolCall", "id": "call_ccb3e526c1494f5ab46a1b6a0aa1626b", "tool": "read_page", "status": "inProgress", "arguments": {"document": "review.md", "page": 1}, "contentItems": null, "success": null}}}
+{"utc": "2026-12-18T18:38:28.109229+00:00", "mono": 607161508916, "method": "item/tool/call", "params": {"threadId": "01a28a72-b93f-7dd3-aea9-a33279a6cdc6", "turnId": "01a28a72-b9da-7eb1-a913-728b5c8ca909", "tool": "read_page", "callId": "call_ccb3e526c1494f5ab46a1b6a0aa1626b", "arguments": {"document": "review.md", "page": 1}}}

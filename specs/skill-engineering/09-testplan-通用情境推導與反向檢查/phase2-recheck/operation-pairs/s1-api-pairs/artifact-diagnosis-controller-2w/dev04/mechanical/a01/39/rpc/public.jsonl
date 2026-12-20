@@ -1,0 +1,3 @@
+{"utc": "2026-12-19T04:53:51.007294+00:00", "mono": 201053541, "method": "turn/started", "params": {"threadId": "th", "turnId": "u", "turn": {"id": "u", "status": null}}, "seq": 2}
+{"utc": "2026-12-19T04:53:51.007438+00:00", "mono": 201197333, "method": "item/started", "params": {"threadId": "th", "turnId": "u", "item": {"type": "dynamicToolCall", "id": "0", "tool": "read_page", "arguments": {"document": "project/specs/課程/a/b/b/doc.md", "page": true}}}, "seq": 3}
+{"utc": "2026-12-19T04:53:51.007578+00:00", "mono": 201337458, "method": "item/tool/call", "params": {"threadId": "th", "turnId": "u", "tool": "read_page", "callId": "0", "arguments": {"document": "project/specs/課程/a/b/b/doc.md", "page": true}}, "seq": 4}

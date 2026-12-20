@@ -1,0 +1,184 @@
+{
+ "closedTimeout": false,
+ "elapsed": 0.1426828330000003,
+ "first_input": {
+  "all": 40,
+  "read": 40,
+  "unread": []
+ },
+ "observation": {
+  "batches": [
+   {
+    "applied": 1,
+    "call": "40049f66",
+    "changed": 1,
+    "currentVersion": 1,
+    "failedIndex": 2,
+    "matchCount": 0,
+    "notExecuted": [
+     3
+    ],
+    "reason": "match_count",
+    "size": 3,
+    "status": "partial",
+    "turn": 2
+   },
+   {
+    "applied": 2,
+    "call": "eb36950a",
+    "changed": 1,
+    "currentVersion": 3,
+    "failedIndex": null,
+    "matchCount": null,
+    "notExecuted": [],
+    "reason": null,
+    "size": 2,
+    "status": "success",
+    "turn": 2
+   },
+   {
+    "applied": 1,
+    "call": "1877b614",
+    "changed": 1,
+    "currentVersion": 1,
+    "failedIndex": 2,
+    "matchCount": 0,
+    "notExecuted": [
+     3
+    ],
+    "reason": "match_count",
+    "size": 3,
+    "status": "partial",
+    "turn": 3
+   },
+   {
+    "applied": 2,
+    "call": "b3fa0730",
+    "changed": 1,
+    "currentVersion": 3,
+    "failedIndex": null,
+    "matchCount": null,
+    "notExecuted": [],
+    "reason": null,
+    "size": 2,
+    "status": "success",
+    "turn": 3
+   }
+  ],
+  "byTurn": [
+   {
+    "corrections": null,
+    "denials": 0,
+    "retries": 0,
+    "tool": "read_page",
+    "turn": 1
+   },
+   {
+    "corrections": null,
+    "denials": 0,
+    "retries": 0,
+    "tool": "find_text",
+    "turn": 1
+   },
+   {
+    "corrections": null,
+    "denials": 0,
+    "retries": 0,
+    "tool": "read_page",
+    "turn": 2
+   },
+   {
+    "corrections": 1,
+    "denials": 1,
+    "retries": 1,
+    "tool": "find_text",
+    "turn": 2
+   },
+   {
+    "corrections": null,
+    "denials": 0,
+    "retries": 0,
+    "tool": "read_page",
+    "turn": 3
+   },
+   {
+    "corrections": null,
+    "denials": 0,
+    "retries": 0,
+    "tool": "find_text",
+    "turn": 3
+   }
+  ],
+  "corrections": 1,
+  "events": [
+   {
+    "call": "4c250187",
+    "corrected": "6f30f94b",
+    "end": 3652782291,
+    "ns": 3650613333,
+    "retry": [
+     "6f30f94b"
+    ],
+    "target": "project/站點/班次/時刻.md",
+    "tool": "find_text",
+    "turn": 2
+   }
+  ],
+  "opportunity": true,
+  "thread": "406c9289",
+  "usage": {
+   "cachedInputTokens": 0,
+   "inputTokens": 1000,
+   "outputTokens": 1,
+   "totalTokens": 1001
+  }
+ },
+ "thread": "406c9289",
+ "turns": [
+  {
+   "counts": {
+    "attempt": 1,
+    "close": 1,
+    "draft": 1,
+    "read_page": 40,
+    "release": 1,
+    "request": 42,
+    "result": 42,
+    "sealed": 1
+   },
+   "file": "decision.md",
+   "seconds": 0.084,
+   "size": 12
+  },
+  {
+   "counts": {
+    "attempt": 1,
+    "batch_item": 5,
+    "close": 1,
+    "find_text": 1,
+    "rejected": 1,
+    "release": 1,
+    "request": 5,
+    "result": 4,
+    "sealed": 1
+   },
+   "file": "review.md",
+   "seconds": 0.013,
+   "size": 19508
+  },
+  {
+   "counts": {
+    "attempt": 1,
+    "batch_item": 5,
+    "close": 1,
+    "release": 1,
+    "request": 3,
+    "result": 3,
+    "sealed": 1
+   },
+   "file": "final.md",
+   "seconds": 0.009,
+   "size": 19508
+  }
+ ]
+}

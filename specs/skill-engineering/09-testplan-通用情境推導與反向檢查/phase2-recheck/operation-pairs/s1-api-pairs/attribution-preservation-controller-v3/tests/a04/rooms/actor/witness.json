@@ -1,0 +1,63 @@
+{
+  "processes": [
+    {
+      "ns": 34862764041,
+      "process": "sandbox-exec",
+      "pid": 87671,
+      "parent": 87670
+    },
+    {
+      "ns": 34870907458,
+      "process": "codex",
+      "pid": 87671,
+      "parent": 87670
+    },
+    {
+      "ns": 40460868791,
+      "process": "sandbox-exec",
+      "pid": 87680,
+      "parent": 87670
+    },
+    {
+      "ns": 40482662458,
+      "process": "zsh",
+      "pid": 87680,
+      "parent": 87670
+    },
+    {
+      "ns": 40600875958,
+      "process": "cat",
+      "pid": 87681,
+      "parent": 87680
+    },
+    {
+      "ns": 40609987916,
+      "process": "zsh",
+      "pid": 87683,
+      "parent": 87680
+    }
+  ],
+  "zsh": [
+    87680
+  ],
+  "events": [
+    {
+      "ns": 40616183666,
+      "flags": [
+        2
+      ],
+      "delta": {
+        "here": [
+          null,
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        ]
+      }
+    }
+  ],
+  "final": {
+    ".zshenv": "5483c2056941446ae5f3a08e5ed1200551b902e5a763924c3d84c9148999f0fa",
+    "here": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "marker": "0fcd568a5cb9bdb4677b69354b11ee415af8f784519cff3da49a26f84eaee7f2"
+  },
+  "fault": null
+}

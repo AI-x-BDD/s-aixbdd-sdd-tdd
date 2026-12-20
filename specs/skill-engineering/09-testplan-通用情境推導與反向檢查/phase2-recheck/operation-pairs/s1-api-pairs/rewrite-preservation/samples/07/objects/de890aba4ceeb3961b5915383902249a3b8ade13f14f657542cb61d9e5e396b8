@@ -1,0 +1,72 @@
+from pathlib import Path
+import re, os, tempfile, subprocess
+s=Path('draft.md').read_text()
+def change(a,b):
+ global s
+ assert a in s,a
+ s=s.replace(a,b,1)
+def edit(id,a,b):
+ global s
+ m=re.search(r'^#### '+id+r' .*?(?=^#### |^##|\Z)',s,re.M|re.S)
+ assert m and a in m[0], (id,a)
+ s=s[:m.start()]+m[0].replace(a,b,1)+s[m.end():]
+def field(id,k,v):
+ global s
+ m=re.search(r'^#### '+id+r' .*?(?=^#### |^##|\Z)',s,re.M|re.S)
+ q=re.search(r'^- \*\*'+k+r'\*\*：.*$',m[0],re.M)
+ edit(id,q[0],f'- **{k}**：{v}')
+def add(before,id,title,edge,intent,pre,inp,obs,out,keep,red,req):
+ global s
+ pos=s.index('#### '+before+' ')
+ fields=zip(['類型','介面／seam','意圖','前置條件','輸入','觀測通道','預期輸出','必須不變','預期 Red','需求依據'],['TDD Slice',edge,intent,pre,inp,obs,out,keep,red,req])
+ s=s[:pos]+f'#### {id} {title}\n\n'+''.join(f'- **{k}**：{v}\n' for k,v in fields)+'\n'+s[pos:]
+s=s.replace('](specs/','](project/specs/')
+change('| US1 | 後端 |\n| B2','| US1、US2 | 後端 |\n| B2')
+field_obs='命令返回或拒絕後，立即由獨立連線首讀 savedGame、members'
+change('- **隔離**：後端 HTTP 案例不開瀏覽器輪詢；除明列並行或重連外，凍結同房其他請求。公開 Store 用相同 MySQL 連線來源，不啟動 HTTP 應用。依 research.md §3–4，注入時鐘和停用背景評估的實際能力須在切片開發時確認。','''- **HTTP 隔離**：後端案例不開瀏覽器輪詢，除明列操作外，其他玩家不送請求。依 research.md §3–4，參考 OnlineTestEnvironment 提供同庫重啟及業務 Clock，OnlinePresenceScheduler 在 online profile 每秒評估，凍結 Clock 仍有排程。只有證明關鍵事件前至首讀沒有其他寫入，才將裁定歸因於 HTTP 命令。原 HTTP 案例持續驗實際 Bearer、路由、序列化、拒絕碼及可見快照。
+- **Store 隔離**：依 research.md §3–4，以已驗證的 HTTP 準備隔離 MySQL，停妥 HTTP context 並待在途請求、排程結束。推進至關鍵時間前先用 savedGame、members 驗基準；至首讀只執行指定 Store 命令，由另連線首讀。各列重建；依環境「身分」「請求」帶原雜湊及相應操作 ID、摘要、時間。''')
+change('| 首則訊息 |','''| 隔離空盤／隔離一手盤 | 空盤輪小明或一手盤輪小華，兩席最後在線 T | 建立「空盤」或「一手盤」，依環境「Store 隔離」停妥 HTTP，驗證原盤和席位基準 | US1 BE-05 之後 |
+| 隔離對手在線／隔離錯開期限 | 隔離一手盤，小明 T，小華分別 T+29／T+10 | 在對應時刻呼叫 Store sync(原房、小華原雜湊、該時刻 Clock)，首讀驗原一手、in_progress、無勝方與兩席時間 | US2 DB-return 之後 |
+| 首則訊息 |''')
+change('- 「新命令」','''- 首讀在命令回應後、任何後續業務請求前進行。savedGame 讀保存結果、勝方與棋步，moves 讀原手數與欄，members 讀有效席、準備及最後在線。這三個公開查詢僅讀取參考資料。sync 可能評估並保存裁定或續期，不能作首讀。GET messages 依合約不改寫棋局或在線，僅觀測有讀權者的清單。
+- 「新命令」''')
+edit('BE-01','，同一 operationId 再送同一內容；另以同 ID 改 nickname=小華','，同一 operationId 再送同一內容')
+field('BE-01','觀測通道','兩次回應及各自首次 members(原房 ID)')
+edit('BE-01','，改輸入回 409 OPERATION_CONFLICT','，兩次首讀都恰有小明原席')
+edit('BE-01','或改輸入取得原收據','或原席集合改變')
+add('BE-02','BE-conflict','相同建房識別不可修改請求','B1、D1／POST /api/online/rooms、members','防止同操作識別接受異內容','Fixture「原席等候」','小明以原建房 operationId 改送 nickname=小華','回應及原房 members','409 OPERATION_CONFLICT','原房僅有暱稱小明的原席','201 並回原收據','FR-016')
+field('BE-02','觀測通道','兩個首次 HTTP 回應後立即 members(原房 ID)，再重送並讀 members')
+field('BE-04','觀測通道','單席準備後、雙席準備及重播回應後、另送新 ID 後各首讀 savedGame')
+edit('BE-04','後續準備未另起棋局','三次讀取依序為無棋局、原空盤、仍為同一原空盤')
+edit('BE-04','重播後 game.id 改變','單席準備即存局，或後續準備換了 game.id')
+field('BE-10','觀測通道','倒數第二手回應及 savedGame，確認後才送末手並立即再讀')
+edit('BE-10','200、status=finished','末手前 playing、in_progress、無勝方，保存棋步恰為欄序除末手。末手 200、status=finished')
+field('BE-12','觀測通道','小華離開後、新人加入前首讀 members；其餘各回應及 members')
+edit('BE-12','小美 201','小華離開 200，首讀只剩小明且 ready=false。其後小美 201')
+edit('BE-12','B3、B1／','B3、B1、D1／OnlineRoomStore.members、')
+edit('BE-12','小美加入後小明仍 ready=true','小華離開後首讀仍有小華或小明仍 ready=true')
+edit('BE-13','B3／','B3、D2／OnlineRoomStore.savedGame、')
+field('BE-13','觀測通道','同步前及各 HTTP 快照後首讀 savedGame')
+field('BE-13','必須不變','始終保存原第 1 手欄 1')
+edit('FE-02','後交付含 1 手、revision 8 的快照','確認版本 9 已渲染後，才交付含 1 手、revision 8 的快照；處理後首次呈現前不交付其他快照')
+edit('FE-02','可見棋盤','新版本渲染後與舊回應處理後首次可見棋盤')
+edit('FE-03','既有模式可繼續','同機雙人可輪流行棋')
+field('FE-03','意圖','防止線上入口破壞同機雙人的行棋輪替')
+field('FE-03','輸入','從首頁點「同機雙人」，依序點欄 1、2')
+field('FE-03','預期輸出','欄 1、2 各一手，依紅黃輪替')
+field('FE-03','預期 Red','第二手仍是紅棋')
+add('FE-04','FE-ai','人機對戰維持玩家與電腦輪替','F1／模式選單至人機棋盤','防止電腦回合接受玩家落子','環境「身分」，首頁模式選單','點「人機對戰」，可行棋時點欄 1','席位、棋步及電腦回合的欄控制','顯示玩家與電腦，玩家欄 1 確認一手，電腦行棋期間停用欄控制，其後電腦完成一手','當前模式與玩家原棋','電腦回合仍有可用欄','FR-017、US1-8')
+for id,title,pre,inp,out,req in [
+ ('FE-full','房滿顯示拒絕原因','雙席等候','小美輸入暱稱小美及房碼按「加入房間」','房間已滿','FR-002、US1-2'),
+ ('FE-closed','舊碼顯示失效','原席等候','小明離開後，小華輸入暱稱小華及舊房碼按「加入房間」','找不到房間，或房碼已失效','FR-002、FR-007、US1-2、US1-7')]:
+ add('NV-01',id,title,'F1／加入房間表單','防止加入被拒時缺少原因',f'環境「身分」，以頁面安排與 Fixture「{pre}」相同的身分、暱稱及席位',inp,'申請者表單與座位',f'表單下方顯示「{out}」','申請者仍無該房席位','表單無指定訊息',req)
+edit('NV-01','使用同一單調時基','使用同一單調時基。記錄指定手數、欄、行棋者與該手新回合首次同時可見的時刻；觀測完成才送下一手')
+change('依 research.md §3–4；公開評估和唯讀資料證據在 DB-02 可用，HTTP 能力在當節後端案例可用。','''| OnlineRoomStore.sync、play、leave | D1、D2、D3 | 原資格、續期、拒絕、離席、棋步及提交裁定 | HTTP 認證及快照序列化 |
+| OnlineRoomStore.registerRoom、joinRoom、ready 與對應 B1 POST | D1、D2、D3、B1 | 原准入或開局收據、同房／原席與期限 | Store 回傳無 HTTP 狀態碼或完整受限快照 |
+
+依 research.md §3–4，公開 Store 交易按 DB-02 起各案首次驗證。Service create／join／ready／play／leave／sync 可保留原 Authorization，完整的獨立接線未證實。Store 交易保留同操作的角色雜湊、ID、摘要及時序。OnlineRoom evaluate／checkIn／away／expired／play／resign／finish／snapshot 僅覆蓋記憶體規則，缺席權雜湊、提交及收據。createRoom／addMember／createGame／addMove 屬準備入口，缺正式命令的授權、期限評估或重播。
+
+OnlinePresenceScheduler → Service assessRooms → Store assessRooms 可評估背景期限，缺玩家資格、續期、拒絕、離席、棋步或重播效果，只由 DB-02 驗背景交易。sync、leave、play、准入重播與發訊可能各自評估及保存，不能代證彼此。F3 操作照 FE-05 驗原席恢復及可見裁定，輪詢與背景程序的寫入無法由畫面區分。''')
+field('DB-02','前置條件','Fixture「一手盤」。T+29 小華以原憑證同步（US1 BE-13），依環境「Store 隔離」停妥 HTTP。推進前首讀確認 in_progress、無勝方、第 1 手及 T/T+29')
+edit('DB-02','以 Clock=T+60 呼叫 assessRooms','T+60 第一次獨立以 Clock=T+60 呼叫 assessRooms')
+edit('DB-02','首次讀到 void','首次讀到 in_progress 或 void')

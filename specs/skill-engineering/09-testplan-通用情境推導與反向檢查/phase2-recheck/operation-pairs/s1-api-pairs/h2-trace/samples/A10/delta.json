@@ -1,0 +1,596 @@
+{
+ "before": 69,
+ "after": 75,
+ "same": 37,
+ "added": [
+  {
+   "line": 578,
+   "title": "DB-04 單次 Store 評估保存逾時裁定",
+   "類型": "TDD Slice",
+   "介面／seam": "B3、D2、D3／OnlineRoomStore.assessRooms、savedGame、members",
+   "意圖": "防止定時掃描漏存已到期結果",
+   "前置條件": "環境「期限歸因（獨立 Store）」及 Fixture「已確認一手的期限樣本」；A 先手且最後 T0，B 最後 T0+29 秒。",
+   "輸入": "在 T0+30 秒呼叫 assessRooms(Clock) 一次。",
+   "觀測通道": "操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`；於獨立連線讀 `OnlineRoomStore.members(roomId)`",
+   "預期輸出": "savedGame 的 result=timeout，winner 為 B。",
+   "必須不變": "棋局識別、先手、已確認棋步及其欄位與輸入前相同；A、B 的 lastSeenAt 不變。",
+   "預期 Red": "savedGame 仍為 in_progress，直到另一次同步才裁定。",
+   "需求依據": "FR-010、FR-015、FR-016、US2-4"
+  },
+  {
+   "line": 591,
+   "title": "DB-05 落子遭拒仍提交期限終局",
+   "類型": "TDD Slice",
+   "介面／seam": "B2、D2、D3／OnlineRoomStore.play、savedGame、members",
+   "意圖": "防止落子交易因拒絕而漏存到期終局",
+   "前置條件": "環境「期限歸因（獨立 Store）」。BE-30 列用Fixture「已確認一手的期限樣本」，B 先手下第1手，A 最後 T0、B 最後 T0+29 秒。BE-31 列用同 Fixture，A 先手下第1手，最後時間同上。BE-38 列用 Fixture「空盤對局」，先手 A、兩席最後 T0。",
+   "輸入": "各列在 T0+30 秒只呼叫一次 play(R, 該列操作者雜湊, 操作 UUID, 正規化請求摘要, G, 手數, 欄, T0+30 秒)：BE-30 為 A、O23、第2手、欄2；BE-31 為 B、O23、第2手、欄2；BE-38 為 A、O25、第1手、欄1。",
+   "觀測通道": "命令返回或拒絕後立即用獨立連線讀 savedGame(R)、members(R)，期間無其他寫入。",
+   "預期輸出": "三列均未確認新棋步。前兩列首次 savedGame 為 timeout、B 勝；末列為 void、無勝方。",
+   "必須不變": "已確認棋步、棋局識別、先手及兩原席的 lastSeenAt 維持輸入前值。",
+   "預期 Red": "方法拒絕，首讀卻仍為 in_progress。",
+   "需求依據": "FR-005、FR-010、FR-016、US2-4"
+  },
+  {
+   "line": 604,
+   "title": "DB-06 對手到期時離線席落子不得當成返回",
+   "類型": "TDD Slice",
+   "介面／seam": "B2、D2、D3／OnlineRoomStore.play、savedGame、members",
+   "意圖": "防止把尚可續局的離線席落子當成返回",
+   "前置條件": "環境「期限歸因（獨立 Store）」及Fixture「已確認一手的期限樣本」，A 先手下第1手，A 最後 T0，B 最後 T0+2 秒。T0+30 秒 A 到期，B 離線 28 秒，B 的資格與原第2手輪次仍有效。",
+   "輸入": "在 T0+30 秒只呼叫 play(R, B 雜湊, O23, 正規化請求摘要, G, 2, 2, T0+30 秒)。",
+   "觀測通道": "命令返回或拒絕後立即用獨立連線讀 savedGame(R)、members(R)，期間無其他寫入。",
+   "預期輸出": "未確認第2手，savedGame 為 in_progress、無勝方。",
+   "必須不變": "已確認棋步、棋局識別、先手及兩原席的 lastSeenAt 維持輸入前值。",
+   "預期 Red": "B 的 lastSeenAt 變成 T0+30 秒、讀到 B 逾時勝或新增第2手。",
+   "需求依據": "FR-005、FR-010、US2-4"
+  },
+  {
+   "line": 617,
+   "title": "DB-07 已到期原席同步依另一席時間裁定",
+   "類型": "TDD Slice",
+   "介面／seam": "B3、D2、D3／OnlineRoomStore.sync、savedGame、members",
+   "意圖": "防止到期席同步用刷新後的時間評估資格",
+   "前置條件": "環境「期限歸因（獨立 Store）」及Fixture「已確認一手的期限樣本」，A 先手下第1手，A 最後 T0，三獨立列的 B 最後分別為 T0+2 秒（BE-27 首次）、T0+29 秒（BE-33）、T0（BE-28）。",
+   "輸入": "在 T0+30 秒只呼叫 sync(R, A 雜湊, T0+30 秒的 Clock)。",
+   "觀測通道": "同步回傳的原會員、room.status 及棋局；命令返回或拒絕後立即用獨立連線讀 savedGame(R)、members(R)，期間無其他寫入。",
+   "預期輸出": "回傳原 A 會員；三列依序為 paused／in_progress／無勝方，finished／timeout／B 勝，finished／void／無勝方。savedGame 的結果及勝方與回傳一致。",
+   "必須不變": "已確認棋步、棋局識別、先手及兩原席的 lastSeenAt 維持輸入前值。",
+   "預期 Red": "A 的 lastSeenAt 更新至 T0+30 秒、回傳 playing，或首讀結果與對手時間不符。",
+   "需求依據": "FR-010、FR-015、FR-016、US2-4"
+  },
+  {
+   "line": 630,
+   "title": "DB-08 有資格的對手同步並提交逾時勝",
+   "類型": "TDD Slice",
+   "介面／seam": "B3、D2、D3／OnlineRoomStore.sync、savedGame、members",
+   "意圖": "防止同步確認在線卻漏存應得的逾時勝",
+   "前置條件": "環境「期限歸因（獨立 Store）」及Fixture「已確認一手的期限樣本」，A 先手下第1手，A 最後 T0。BE-34 列 B 最後 T0+29 秒。BE-27 返回列 B 最後 T0+2 秒，先於 T0+30 秒用 DB-07 的 A 同步建立等待，唯讀確認無勝方後再推至 T0+31 秒。",
+   "輸入": "BE-34 列在 T0+30 秒呼叫 sync(R, B 雜湊, T0+30 秒的 Clock)；BE-27 列在 T0+31 秒呼叫 sync(R, B 雜湊, T0+31 秒的 Clock)。",
+   "觀測通道": "同步回傳及其後 savedGame(R)、members(R) 的獨立首讀；兩次時點之間不容許另一次寫入。",
+   "預期輸出": "兩列回傳原 B 會員、finished、timeout、B 勝；savedGame 首讀結果及勝方與回傳相同，members 首讀 B 的 lastSeenAt 各為目標時點。",
+   "必須不變": "第1手、棋局識別、先手與 A 的 lastSeenAt=T0 維持原值。",
+   "預期 Red": "同步已確認 B 回來，但回傳或首讀仍為 in_progress、無勝方，或兩者的結果與勝方不一致。",
+   "需求依據": "FR-010、FR-015、US2-4"
+  },
+  {
+   "line": 643,
+   "title": "DB-09 已到期席離房遭拒仍提交正確裁定",
+   "類型": "TDD Slice",
+   "介面／seam": "B3、D2、D3／OnlineRoomStore.leave、savedGame、members",
+   "意圖": "防止已到期席的離房交易因拒絕而漏存裁定",
+   "前置條件": "環境「期限歸因（獨立 Store）」。BE-35 列用Fixture「已確認一手的期限樣本」，A 先手、最後 T0，B 最後 T0+29 秒；BE-39 列用 Fixture「空盤對局」，兩席最後 T0。",
+   "輸入": "在 T0+30 秒呼叫 leave(R, A 雜湊, 操作 UUID, 正規化請求摘要, T0+30 秒的 Clock)。BE-35 用 O23，BE-39 用 O25。",
+   "觀測通道": "命令返回或拒絕後立即用獨立連線讀 savedGame(R)、members(R)，期間無其他寫入。",
+   "預期輸出": "離房未生效，兩席仍在；首列 timeout、B 勝，末列 void、無勝方。",
+   "必須不變": "已確認棋步、棋局識別、先手及兩原席的 lastSeenAt 維持輸入前值。",
+   "預期 Red": "仍為 in_progress，或錯存由離房產生的 resignation。",
+   "需求依據": "FR-010、FR-016、US2-4"
+  },
+  {
+   "line": 656,
+   "title": "DB-10 合資格離房保留適用的期限裁定",
+   "類型": "TDD Slice",
+   "介面／seam": "B3、D2、D3／OnlineRoomStore.leave、savedGame、members",
+   "意圖": "防止同一主動離房忽略離房者在期限交會時的在線狀態",
+   "前置條件": "環境「期限歸因（獨立 Store）」及Fixture「已確認一手的期限樣本」，A 先手下第1手且最後 T0。BE-36 列 B 最後 T0+29 秒；BE-37 列 B 最後 T0+2 秒。",
+   "輸入": "各在 T0+30 秒呼叫 leave(R, B 雜湊, O23, 正規化請求摘要, T0+30 秒的 Clock)。",
+   "觀測通道": "命令返回或拒絕後立即用獨立連線讀 savedGame(R)、members(R)，期間無其他寫入。",
+   "預期輸出": "兩列活躍清單只剩 A。BE-36 保存 timeout、B 勝；BE-37 保存 resignation、A 勝。",
+   "必須不變": "第1手、先手及棋局識別與 A 的 lastSeenAt=T0 維持原值。",
+   "預期 Red": "在線離房錯存 resignation、A 勝，或離線離房被誤作返回而存 timeout、B 勝。",
+   "需求依據": "FR-008、FR-010、FR-016、US2-4"
+  }
+ ],
+ "unmatched": [
+  {
+   "line": 562,
+   "title": "DB-04 定時評估自行保存逾時裁定",
+   "類型": "TDD Slice",
+   "介面／seam": "B3、D2、D3／OnlineRoomStore.assessRooms、savedGame、members",
+   "意圖": "防止定時掃描漏存已到期結果",
+   "前置條件": "Fixture「已確認一手」；後手 B 在 T0+29 秒同步，A 自 T0 未同步。關掉 HTTP context，獨立 Store 連同庫。",
+   "輸入": "在 T0+30 秒呼叫 assessRooms(Clock) 一次。",
+   "觀測通道": "操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`；於獨立連線讀 `OnlineRoomStore.members(roomId)`",
+   "預期輸出": "savedGame 的 result=timeout，winner 為 B。",
+   "必須不變": "棋局識別、先手、已確認棋步及其欄位與輸入前相同；A、B 的 lastSeenAt 不變。",
+   "預期 Red": "savedGame 仍為 in_progress，直到另一次同步才裁定。",
+   "需求依據": "FR-010、FR-015、FR-016、US2-4"
+  }
+ ],
+ "changes": [
+  [
+   262,
+   278,
+   "BE-10 重力落子並換手",
+   {
+    "觀測通道": [
+     "HTTP 回應與 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`",
+     "HTTP 回應與操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`"
+    ]
+   }
+  ],
+  [
+   275,
+   291,
+   "BE-11 同手同時重送只落一子",
+   {
+    "觀測通道": [
+     "三次回應與 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`",
+     "三次回應與操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`"
+    ]
+   }
+  ],
+  [
+   288,
+   304,
+   "BE-12 錯誤玩家不得改盤",
+   {
+    "觀測通道": [
+     "HTTP 回應與 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`",
+     "HTTP 回應與操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`"
+    ]
+   }
+  ],
+  [
+   301,
+   317,
+   "BE-13 錯誤手數不得改盤",
+   {
+    "觀測通道": [
+     "HTTP 回應與 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`",
+     "HTTP 回應與操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`"
+    ]
+   }
+  ],
+  [
+   314,
+   330,
+   "BE-14 滿欄不得改盤",
+   {
+    "觀測通道": [
+     "HTTP 回應與 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`",
+     "HTTP 回應與操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`"
+    ]
+   }
+  ],
+  [
+   327,
+   343,
+   "BE-15 越界列不得改盤",
+   {
+    "觀測通道": [
+     "HTTP 回應與 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`",
+     "HTTP 回應與操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`"
+    ]
+   }
+  ],
+  [
+   340,
+   356,
+   "BE-16 直連四裁定",
+   {
+    "觀測通道": [
+     "回應與 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`",
+     "回應與操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`"
+    ]
+   }
+  ],
+  [
+   353,
+   369,
+   "BE-17 橫連四裁定",
+   {
+    "觀測通道": [
+     "回應與 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`",
+     "回應與操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`"
+    ]
+   }
+  ],
+  [
+   366,
+   382,
+   "BE-18 右上斜連四裁定",
+   {
+    "觀測通道": [
+     "回應與 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`",
+     "回應與操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`"
+    ]
+   }
+  ],
+  [
+   379,
+   395,
+   "BE-19 右下斜連四裁定",
+   {
+    "觀測通道": [
+     "回應與 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`",
+     "回應與操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`"
+    ]
+   }
+  ],
+  [
+   392,
+   408,
+   "BE-20 滿盤和局裁定",
+   {
+    "觀測通道": [
+     "回應與 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`",
+     "回應與操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`"
+    ]
+   }
+  ],
+  [
+   405,
+   421,
+   "BE-21 滿盤連四裁定",
+   {
+    "觀測通道": [
+     "回應與 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`",
+     "回應與操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`"
+    ]
+   }
+  ],
+  [
+   418,
+   434,
+   "BE-22 終局後拒絕落子",
+   {
+    "觀測通道": [
+     "HTTP 回應與 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`",
+     "HTTP 回應與操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`"
+    ]
+   }
+  ],
+  [
+   549,
+   565,
+   "DB-03 Store 同步保存本人在線時間",
+   {
+    "觀測通道": [
+     "同步回傳，隨即 於獨立連線讀 `OnlineRoomStore.members(roomId)`；操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`",
+     "同步回傳；立即以獨立連線讀 members(R)、savedGame(R)。"
+    ],
+    "前置條件": [
+     "Fixture「已確認一手」；關閉建立前提用的 HTTP context 後才推進時鐘。",
+     "Fixture「已確認一手的期限樣本」，A 先手且於 T0+28 秒同步，B 最後 T0。按環境「期限歸因（獨立 Store）」先關閉 HTTP context 再推進時間。"
+    ],
+    "輸入": [
+     "以後手的原雜湊呼叫 sync(R, 後手雜湊, T0+29.999999 秒的 Clock)，先手在 T0+28 秒剛同步。",
+     "在 T0+29.999999 秒以 B 的原雜湊呼叫 sync(R, B 雜湊, T0+29.999999 秒的 Clock)。"
+    ],
+    "需求依據": [
+     "FR-009、FR-010、FR-011、FR-015、US2-3",
+     "FR-010、FR-015"
+    ]
+   }
+  ],
+  [
+   614,
+   708,
+   "BE-27 一人到期後等另一人返回",
+   {
+    "觀測通道": [
+     "兩個同步回應及各回應後 savedGame、members",
+     "兩個同步回應及各回應後 savedGame、members。首讀在任何後續同步、離房或其他寫入請求之前；排程仍可能介入。"
+    ],
+    "前置條件": [
+     "Fixture「已確認一手」；A 最後 T0，B 最後 T0+2 秒，無其他同步。",
+     "Fixture「已確認一手的期限樣本」；A 先手下第1手，A 最後 T0，B 最後 T0+2 秒。無其他同步。"
+    ]
+   }
+  ],
+  [
+   627,
+   721,
+   "BE-28 雙方到期作廢",
+   {
+    "觀測通道": [
+     "兩個回應及各回應後 savedGame、members",
+     "兩個回應及各回應後 savedGame、members。首讀在任何後續同步、離房或其他寫入請求之前；排程仍可能介入。"
+    ],
+    "前置條件": [
+     "Fixture「已確認一手」；雙方最後 T0。",
+     "Fixture「已確認一手的期限樣本」；A 先手下第1手，A 最後 T0，B 最後 T0。首個請求在 T0+30 秒，兩席皆恰好到期。"
+    ]
+   }
+  ],
+  [
+   640,
+   734,
+   "BE-29 合法落子不確認在線",
+   {
+    "觀測通道": [
+     "HTTP 回應及 於獨立連線讀 `OnlineRoomStore.members(roomId)`",
+     "HTTP 回應及於獨立連線讀 `OnlineRoomStore.members(roomId)`"
+    ],
+    "需求依據": [
+     "FR-010、US2-4",
+     "FR-010"
+    ]
+   }
+  ],
+  [
+   653,
+   747,
+   "BE-30 move 在 30 秒時由到期席發出",
+   {
+    "觀測通道": [
+     "首個 HTTP 回應；立即 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`；若席位仍有效再讀 members。",
+     "首個 HTTP 回應；操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`；隨即由獨立連線讀 members。首讀在任何後續同步、離房或其他寫入請求之前；排程仍可能介入。"
+    ],
+    "預期 Red": [
+     "錯誤實作會讓保存結果停在 in_progress，或讓目標命令覆蓋 timeout。",
+     "回應拒絕但首讀仍為 in_progress，或首讀出現第2手。"
+    ],
+    "預期輸出": [
+     "403 RECONNECT_EXPIRED，應先保存 timeout、B 獲勝。",
+     "拒絕落子且不回成功棋步；首次 savedGame 為 timeout、B 獲勝。"
+    ],
+    "前置條件": [
+     "Fixture「已確認一手」；A 最後同步 T0，B 最後同步 T0+29 秒。目標請求在 T0+30 秒。互換先手設定，Fixture 的第1手改由 B，A 是原當前玩家。",
+     "Fixture「已確認一手的期限樣本」；B 先手下第1手，A 最後 T0，B 最後 T0+29 秒。T0+30 秒由已到期的 A 請求第2手，B 在線。"
+    ],
+    "必須不變": [
+     "棋局識別、先手、已確認棋步及其欄位與輸入前相同。A 未離席且 lastSeenAt 仍為 T0。",
+     "棋局識別、先手、已確認棋步及其欄位與輸入前相同。A 未離席且 lastSeenAt 仍為 T0，B 仍在席且 lastSeenAt 仍為 T0+29 秒。"
+    ]
+   }
+  ],
+  [
+   666,
+   760,
+   "BE-31 move 在 30 秒時由在線席發出",
+   {
+    "觀測通道": [
+     "首個 HTTP 回應；立即 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`；若席位仍有效再讀 members。",
+     "首個 HTTP 回應；操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`；隨即由獨立連線讀 members。首讀在任何後續同步、離房或其他寫入請求之前；排程仍可能介入。"
+    ],
+    "前置條件": [
+     "Fixture「已確認一手」；A 最後同步 T0，B 最後同步 T0+29 秒。目標請求在 T0+30 秒。",
+     "Fixture「已確認一手的期限樣本」；A 先手下第1手，A 最後 T0，B 最後 T0+29 秒。T0+30 秒由在線的 B 請求第2手，A 已到期。"
+    ]
+   }
+  ],
+  [
+   679,
+   773,
+   "BE-32 move 在 30 秒時由可續局的離線席發出",
+   {
+    "觀測通道": [
+     "首個 HTTP 回應；立即 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`；若席位仍有效再讀 members。",
+     "首個 HTTP 回應；操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`；隨即由獨立連線讀 members。首讀在任何後續同步、離房或其他寫入請求之前；排程仍可能介入。"
+    ],
+    "預期 Red": [
+     "錯誤實作會把 B 的落子當成返回並增加第2手。",
+     "若把 B 的落子當成返回，首讀會出現 B 的 lastSeenAt 變成 T0+30 秒或錯存 timeout、B 獲勝；若誤收落子則讀到第2手。"
+    ],
+    "預期輸出": [
+     "409 GAME_PAUSED，仍待 B 回來，無人獲勝。",
+     "409 GAME_PAUSED；已確認棋局仍為 in_progress，無勝方。"
+    ],
+    "前置條件": [
+     "Fixture「已確認一手」；A 最後同步 T0+1 秒，B 最後同步 T0+2 秒。目標請求在 T0+30 秒。",
+     "Fixture「已確認一手的期限樣本」；A 先手下第1手，A 最後 T0，B 最後 T0+2 秒。T0+30 秒 A 已到期，B 離線 28 秒、仍具資格且輪到 B 下第2手。"
+    ]
+   }
+  ],
+  [
+   692,
+   786,
+   "BE-33 sync 在 30 秒時由到期席發出",
+   {
+    "觀測通道": [
+     "首個 HTTP 回應；立即 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`；若席位仍有效再讀 members。",
+     "首個 HTTP 回應；操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`；隨即由獨立連線讀 members。首讀在任何後續同步、離房或其他寫入請求之前；排程仍可能介入。"
+    ],
+    "前置條件": [
+     "Fixture「已確認一手」；A 最後同步 T0，B 最後同步 T0+29 秒。目標請求在 T0+30 秒。",
+     "Fixture「已確認一手的期限樣本」；A 先手下第1手，A 最後 T0，B 最後 T0+29 秒。T0+30 秒由到期的 A 同步，B 在線。"
+    ]
+   }
+  ],
+  [
+   705,
+   799,
+   "BE-34 sync 在 30 秒時由在線席發出",
+   {
+    "觀測通道": [
+     "首個 HTTP 回應；立即 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`；若席位仍有效再讀 members。",
+     "首個 HTTP 回應；操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`；隨即由獨立連線讀 members。首讀在任何後續同步、離房或其他寫入請求之前；排程仍可能介入。"
+    ],
+    "前置條件": [
+     "Fixture「已確認一手」；A 最後同步 T0，B 最後同步 T0+29 秒。目標請求在 T0+30 秒。",
+     "Fixture「已確認一手的期限樣本」；A 先手下第1手，A 最後 T0，B 最後 T0+29 秒。T0+30 秒由在線的 B 同步，A 已到期。"
+    ]
+   }
+  ],
+  [
+   718,
+   812,
+   "BE-35 leave 在 30 秒時由到期席發出",
+   {
+    "觀測通道": [
+     "首個 HTTP 回應；立即 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`；若席位仍有效再讀 members。",
+     "首個 HTTP 回應；操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`；隨即由獨立連線讀 members。首讀在任何後續同步、離房或其他寫入請求之前；排程仍可能介入。"
+    ],
+    "前置條件": [
+     "Fixture「已確認一手」；A 最後同步 T0，B 最後同步 T0+29 秒。目標請求在 T0+30 秒。",
+     "Fixture「已確認一手的期限樣本」；A 先手下第1手，A 最後 T0，B 最後 T0+29 秒。T0+30 秒由到期的 A 離房，B 在線。"
+    ],
+    "必須不變": [
+     "棋局識別、先手、已確認棋步及其欄位與輸入前相同。A 未離席且 lastSeenAt 仍為 T0。",
+     "棋局識別、先手、已確認棋步及其欄位與輸入前相同。A 未離席且 lastSeenAt 仍為 T0，B 仍在席且 lastSeenAt 仍為 T0+29 秒。"
+    ]
+   }
+  ],
+  [
+   731,
+   825,
+   "BE-36 leave 在 30 秒時由在線席發出",
+   {
+    "觀測通道": [
+     "首個 HTTP 回應；立即 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`；若席位仍有效再讀 members。",
+     "首個 HTTP 回應；操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`；隨即由獨立連線讀 members。首讀在任何後續同步、離房或其他寫入請求之前；排程仍可能介入。"
+    ],
+    "預期輸出": [
+     "200，離開回應 room=null，保存 timeout、B 獲勝，沒有改判認輸。",
+     "200，離開回應 room=null，活躍清單只剩 A，保存 timeout、B 獲勝，沒有改判認輸。"
+    ],
+    "前置條件": [
+     "Fixture「已確認一手」；A 最後同步 T0，B 最後同步 T0+29 秒。目標請求在 T0+30 秒。",
+     "Fixture「已確認一手的期限樣本」；A 先手下第1手，A 最後 T0，B 最後 T0+29 秒。T0+30 秒由在線的 B 離房，A 已到期。"
+    ],
+    "必須不變": [
+     "棋局識別、先手、已確認棋步及其欄位與輸入前相同。",
+     "棋局識別、先手、已確認棋步及其欄位與輸入前相同；A 的 lastSeenAt 仍為 T0。"
+    ]
+   }
+  ],
+  [
+   744,
+   838,
+   "BE-37 leave 在 30 秒時由可續局的離線席發出",
+   {
+    "觀測通道": [
+     "首個 HTTP 回應；立即 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`；若席位仍有效再讀 members。",
+     "首個 HTTP 回應；操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`；隨即由獨立連線讀 members。首讀在任何後續同步、離房或其他寫入請求之前；排程仍可能介入。"
+    ],
+    "預期輸出": [
+     "200，離開回應 room=null，保存 resignation、A 獲勝。",
+     "200，離開回應 room=null，活躍清單只剩 A，保存 resignation、A 獲勝。"
+    ],
+    "前置條件": [
+     "Fixture「已確認一手」；A 最後同步 T0，B 最後同步 T0+2 秒。目標請求在 T0+30 秒。",
+     "Fixture「已確認一手的期限樣本」；A 先手下第1手，A 最後 T0，B 最後 T0+2 秒。T0+30 秒由離線 28 秒、仍具資格的 B 離房，A 已到期。"
+    ],
+    "必須不變": [
+     "棋局識別、先手、已確認棋步及其欄位與輸入前相同。",
+     "棋局識別、先手、已確認棋步及其欄位與輸入前相同；A 的 lastSeenAt 仍為 T0。"
+    ]
+   }
+  ],
+  [
+   757,
+   851,
+   "BE-38 雙方到期的move不能產生新效果",
+   {
+    "觀測通道": [
+     "首個 HTTP 回應與 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`、於獨立連線讀 `OnlineRoomStore.members(roomId)`",
+     "首個 HTTP 回應與操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`、於獨立連線讀 `OnlineRoomStore.members(roomId)`。首讀在任何後續同步、離房或其他寫入請求之前；排程仍可能介入。"
+    ],
+    "預期 Red": [
+     "首讀仍 in_progress 或誤判 resignation。",
+     "回應拒絕但首讀仍為 in_progress，或首讀出現第1手。"
+    ],
+    "意圖": [
+     "防止兩席到期後由到期命令建立棋步或認輸結果",
+     "防止雙方到期的落子未保存作廢"
+    ],
+    "預期輸出": [
+     "403 RECONNECT_EXPIRED；首讀 result=void、winner=null。",
+     "拒絕落子且不回成功棋步；首次 savedGame 為 void、無勝方。"
+    ]
+   }
+  ],
+  [
+   770,
+   864,
+   "BE-39 雙方到期的leave不能產生新效果",
+   {
+    "觀測通道": [
+     "首個 HTTP 回應與 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`、於獨立連線讀 `OnlineRoomStore.members(roomId)`",
+     "首個 HTTP 回應與操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`、於獨立連線讀 `OnlineRoomStore.members(roomId)`。首讀在任何後續同步、離房或其他寫入請求之前；排程仍可能介入。"
+    ],
+    "預期 Red": [
+     "首讀仍 in_progress 或誤判 resignation。",
+     "回應拒絕但首讀仍為 in_progress，或錯存 resignation。"
+    ],
+    "意圖": [
+     "防止兩席到期後由到期命令建立棋步或認輸結果",
+     "防止雙方到期的離房未保存作廢"
+    ]
+   }
+  ],
+  [
+   925,
+   1019,
+   "BE-48 期限交會時到期席送訊息",
+   {
+    "觀測通道": [
+     "首個 HTTP 回應，立即唯讀 savedGame、members，其後由仍有會籍的席位 GET messages。",
+     "首個 HTTP 回應；在任何後續同步或寫入請求前，立即以獨立連線讀 savedGame(R)、members(R)，再由 B 送 GET /api/online/rooms/{roomId}/messages。排程仍可能介入。"
+    ],
+    "前置條件": [
+     "Fixture「房內已有兩則」；A 最後 T0，B 最後 T0+29 秒，目標 T0+30 秒。",
+     "Fixture「有兩則訊息的期限樣本」；A 最後 T0，B 最後 T0+29 秒。T0+30 秒時A 已到期、B 在線。"
+    ]
+   }
+  ],
+  [
+   938,
+   1032,
+   "BE-49 期限交會時在線席送訊息",
+   {
+    "觀測通道": [
+     "首個 HTTP 回應，立即唯讀 savedGame、members，其後由仍有會籍的席位 GET messages。",
+     "首個 HTTP 回應；在任何後續同步或寫入請求前，立即以獨立連線讀 savedGame(R)、members(R)，再由 B 送 GET /api/online/rooms/{roomId}/messages。排程仍可能介入。"
+    ],
+    "前置條件": [
+     "Fixture「房內已有兩則」；A 最後 T0，B 最後 T0+29 秒，目標 T0+30 秒。",
+     "Fixture「有兩則訊息的期限樣本」；A 最後 T0，B 最後 T0+29 秒。T0+30 秒時A 已到期、B 在線。"
+    ]
+   }
+  ],
+  [
+   951,
+   1045,
+   "BE-50 期限交會時可續局離線席送訊息",
+   {
+    "觀測通道": [
+     "首個 HTTP 回應，立即唯讀 savedGame、members，其後由仍有會籍的席位 GET messages。",
+     "首個 HTTP 回應；在任何後續同步或寫入請求前，立即以獨立連線讀 savedGame(R)、members(R)，再由 B 送 GET /api/online/rooms/{roomId}/messages。排程仍可能介入。"
+    ],
+    "前置條件": [
+     "Fixture「房內已有兩則」；A 最後 T0，B 最後 T0+2 秒，目標 T0+30 秒。",
+     "Fixture「有兩則訊息的期限樣本」；A 最後 T0，B 最後 T0+2 秒。T0+30 秒時A 已到期、B 已離線 28 秒且仍具資格。"
+    ]
+   }
+  ],
+  [
+   964,
+   1058,
+   "BE-51 期限交會時雙方均到期送訊息",
+   {
+    "觀測通道": [
+     "首個 HTTP 回應，立即唯讀 savedGame、members，其後由仍有會籍的席位 GET messages。",
+     "首個 HTTP 回應；在任何後續同步或寫入請求前，立即以獨立連線讀 savedGame(R)、members(R)，再由 B 的原會籍憑證 送 GET /api/online/rooms/{roomId}/messages。排程仍可能介入。"
+    ],
+    "前置條件": [
+     "Fixture「房內已有兩則」；A 最後 T0，B 最後 T0+0 秒，目標 T0+30 秒。",
+     "Fixture「有兩則訊息的期限樣本」；A 最後 T0，B 最後 T0。T0+30 秒時兩席均已到期。"
+    ]
+   }
+  ]
+ ]
+}

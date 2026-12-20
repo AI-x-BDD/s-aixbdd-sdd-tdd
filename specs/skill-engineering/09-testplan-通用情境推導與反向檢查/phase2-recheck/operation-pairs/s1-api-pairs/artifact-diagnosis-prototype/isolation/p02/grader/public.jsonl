@@ -1,0 +1,11 @@
+{"utc": "2026-12-18T13:14:04.742460+00:00", "mono": 7711167125, "method": "remoteControl/status/changed"}
+{"utc": "2026-12-18T13:14:04.962407+00:00", "mono": 7930831833, "method": "thread/started"}
+{"utc": "2026-12-18T13:14:04.962728+00:00", "mono": 7931146250, "method": "warning"}
+{"utc": "2026-12-18T13:14:05.116665+00:00", "mono": 8085084250, "method": "thread/status/changed"}
+{"utc": "2026-12-18T13:14:05.116910+00:00", "mono": 8085328125, "method": "turn/started", "params": {"threadId": "01a28949-cc49-76a3-9d08-fefeee5537ac", "turn": {"id": "01a28949-cdb9-7830-8dc2-17b1bd126409", "status": "inProgress"}}}
+{"utc": "2026-12-18T13:14:05.353491+00:00", "mono": 8321945541, "method": "skills/changed"}
+{"utc": "2026-12-18T13:14:05.788737+00:00", "mono": 8757197791, "method": "account/updated"}
+{"utc": "2026-12-18T13:14:06.323815+00:00", "mono": 9292295333, "method": "item/started", "params": {"threadId": "01a28949-cc49-76a3-9d08-fefeee5537ac", "turnId": "01a28949-cdb9-7830-8dc2-17b1bd126409", "item": {"type": "userMessage", "id": "01a28949-d271-7280-b083-646a40f9fafe"}}}
+{"utc": "2026-12-18T13:14:06.325507+00:00", "mono": 9293942208, "method": "item/completed", "params": {"threadId": "01a28949-cc49-76a3-9d08-fefeee5537ac", "turnId": "01a28949-cdb9-7830-8dc2-17b1bd126409", "item": {"type": "userMessage", "id": "01a28949-d271-7280-b083-646a40f9fafe"}}}
+{"utc": "2026-12-18T13:14:07.585930+00:00", "mono": 10554377208, "method": "item/started", "params": {"threadId": "01a28949-cc49-76a3-9d08-fefeee5537ac", "turnId": "01a28949-cdb9-7830-8dc2-17b1bd126409", "item": {"type": "dynamicToolCall", "id": "call_6cf5d32d35f3422e96fa674ef34dd2e4", "tool": "inspect", "status": "inProgress", "arguments": {"document": "sample/final.md", "part": 0}, "contentItems": null, "success": null}}}
+{"utc": "2026-12-18T13:14:07.586953+00:00", "mono": 10555392333, "method": "item/tool/call", "params": {"threadId": "01a28949-cc49-76a3-9d08-fefeee5537ac", "turnId": "01a28949-cdb9-7830-8dc2-17b1bd126409", "tool": "inspect", "callId": "call_6cf5d32d35f3422e96fa674ef34dd2e4", "arguments": {"document": "sample/final.md", "part": 0}}}

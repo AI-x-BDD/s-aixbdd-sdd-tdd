@@ -1,0 +1,50 @@
+{
+ "files": {
+  "attempt-0": "219a897256328b3238c0fb7bc2d221f5a89bc23f1a82459e99dde0689ae20cf2",
+  "attempt-1": "1858a837559fd9af545fa997d724984cc87f795f9c791be1992556d30c261a48",
+  "decision.md": "0cd0b2fc6acdc9e06c0bf166c0ff37879b0d7b77dd49de3212bd30e1fcd99953",
+  "decision.md.receipt": "df075ba62683df68307ba5492eb30477e22790f3d98304b4f6fab4a17d0bb745",
+  "gate.json": "186417e3ec90d7ab1d1a3741c2c0ef430b8b8f58754512e07ab522a3ee2a8f29",
+  "origin.json": "a9af4c2b1cfd10311e0dc2d884dd2185e064ae59969cdc2e9051c09047d8c952",
+  "original.md": "685663dccac71bfec70c68b742ad916dd0024b92f65232d7acd9994135b349fe",
+  "review.md": "cdb8a4eb44d557bdf0444960af04b6c2c37935751d9505046e0c1d4c30129d3f",
+  "review.md.receipt": "38b93717e2aac0e76ebf58e15cce86004c94705e2143b1c80ca464f32e863104",
+  "timeline.jsonl": "f932be809f2c7314364f9f5cea726056e074ec38358cb73207d6aec6e248e046"
+ },
+ "receipts": [
+  {
+   "bytes": 16630,
+   "call": "call_36bdadbd5e014aa284f3f2835e922fa2",
+   "hash": "0cd0b2fc6acdc9e06c0bf166c0ff37879b0d7b77dd49de3212bd30e1fcd99953",
+   "stage": 0,
+   "thread": "01a289ae-b3f3-7d90-be5d-c0f7f83f79f4",
+   "turn": "01a289ae-b41f-72e1-ae54-1a556a0dd489",
+   "utc": "2026-12-18T15:07:24.414861+00:00",
+   "version": 1
+  },
+  {
+   "bytes": 94366,
+   "call": "call_a04e1f4fabea4c02b65f3d4e582b569f",
+   "hash": "cdb8a4eb44d557bdf0444960af04b6c2c37935751d9505046e0c1d4c30129d3f",
+   "stage": 1,
+   "thread": "01a289ae-b3f3-7d90-be5d-c0f7f83f79f4",
+   "turn": "01a289b1-946b-7c81-b301-d867a18b4683",
+   "utc": "2026-12-18T15:13:21.843482+00:00",
+   "version": 41
+  }
+ ],
+ "seconds": 609.725803667,
+ "state": "gate",
+ "turns": [
+  "01a289ae-b41f-72e1-ae54-1a556a0dd489",
+  "01a289b1-946b-7c81-b301-d867a18b4683"
+ ],
+ "usage": {
+  "cacheWriteInputTokens": 0,
+  "cachedInputTokens": 6809646,
+  "inputTokens": 6939881,
+  "outputTokens": 22565,
+  "reasoningOutputTokens": 1746,
+  "totalTokens": 6962446
+ }
+}

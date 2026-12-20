@@ -1,0 +1,90 @@
+# Phase 2 步驟 5 選案
+
+目標 [specs/001-connect-four-online/spec.md](project/specs/001-connect-four-online/spec.md)。沿用 [candidates.md](candidates.md) 的 C01–C80。下列保留每個情境的前提、操作、預期與原候選，末欄記實際去向。案例 ID 的 D 表示公開 Store，H 表示 HTTP；AJ 表示畫面旅程。
+
+- 行棋先排除錯誤角色、棋局及手數，期限案固定請求內容合法，按原回合選發起者。5 秒與 30 秒均含邊界。用 A、B 的最後在線時間決定仍在線、暫離、到期三種可達狀態。
+- 期限案先用無 HTTP／無排程的 Store 固定歸因，再保留 HTTP 接線與授權。Store 宣告只有具名的 play、leave、sync、assessRooms 等操作；訊息只有合約的 POST 寫入，保留 HTTP，排程可能搶先寫的限制列入初稿。
+- members、savedGame、moves 用於首次唯讀。GET messages 只讀訊息。其他會評估期限的請求及排程可另寫裁定，不能用來做首讀。OnlineRoom 的計算方法只保留規則層候選，createRoom、addMember、createGame、addMove 不取代准入、準備、落子或裁定交易。來源為 research.md §2–4 與 reference/connect-four/backend 的摘錄。
+- 原候選所稱 Service 為宣告候選。可獨立建構並排除背景程序的證據來自 Store(Connections)；HTTP 與 Service 的實際接線及獨立停排程仍待證。
+- 同一操作的輸入界線保留為資料組。各期限命令、角色交換和會改變結果的事件順序各保留去向。已確定終局、棋步、訊息及收據分別觀測。
+
+- **C01** 新分頁以暱稱建房 → 取得系統房碼與首席 ｜ FR-001、FR-015；F1、POST rooms、Service.create、Store.registerRoom／createRoom（後者只做資料前置） → **AJ-01 步驟 1；C01 保留獨立 HTTP 建房**
+- **C02** 同憑證同建房請求重送含遺失回應 → 原狀態碼、收據、房碼與首席 ｜ FR-016、合約 info；POST rooms、Service.create、Store.registerRoom → **C02 保留**
+- **C03** 第二名用有效碼補位 → 同房異席 ｜ FR-001；F1、POST join、Service.join、Store.joinRoom／addMember（後者無准入等價證據） → **AJ-01 步驟 2；C03 保留獨立 HTTP 入房**
+- **C04** 等候房兩席已有第三人加入 → ROOM_FULL 且無第三席 ｜ FR-002；同 C03 → **C04 保留**
+- **C05** 不存在或已關房碼加入 → ROOM_NOT_FOUND ｜ FR-002、007；同 C03 → **C05 保留**
+- **C06** 同一空位兩個不同人競爭 → 恰一成功 ｜ FR-002、016；POST join、Service.join、Store.joinRoom；Store.members 唯讀 → **C06 保留**
+- **C07** 同一入房操作同時送兩次 → 原會員及同收據 ｜ FR-016；同 C06 → **C07 保留**
+- **C08** 同憑證同 operationId 改動作、房間或輸入 → OPERATION_CONFLICT，僅原操作生效 ｜ FR-016、D1；寫入 HTTP、對應 Service／Store；members、savedGame、moves、GET messages 按效果唯讀 → **C08a／b／c，分開改輸入、動作及房間**
+- **C09** 進行中或終局以房碼加入 → 拒絕且無法取代原席 ｜ FR-011；F1／F3、POST join、Service.join、Store.joinRoom → **C09 保留**
+- **C10** 第一席準備 → 只記該席且無棋局 ｜ FR-003；F1、POST ready、Service.ready、Store.ready → **C10 保留**
+- **C11** 第二席準備或兩席同時準備 → 一局空盤，先手屬於二席且兩方一致 ｜ FR-003、016；同 C10；Store.savedGame 唯讀；Store.createGame 僅資料前置 → **AJ-01 步驟 4 驗順序開局；C11 驗同時準備**
+- **C12** 準備重送或開局後再次準備 → 同收據或同一棋局，無第二局 ｜ FR-003、016；同 C11 → **C12a／b，重送同鍵及另鍵準備分案**
+- **C13** 房外人準備 → 拒絕且席位與棋局不變 ｜ FR-016；同 C10 → **C13 保留**
+- **C14** 當前玩家於有空位欄下棋 → 最低空格、加一手、換手 ｜ FR-004、005；F2、POST moves、Service.play、Store.play、OnlineRoom.play（領域）；moves／savedGame 唯讀，addMove 僅資料前置 → **C14 保留**
+- **C15** 非當前房內玩家落子 → WRONG_TURN，棋局不變 ｜ FR-005；同 C14 → **C15 保留**
+- **C16** 手數不符或棋局識別不符 → STALE_TURN，棋局不變 ｜ FR-005、合約；同 C14 → **C16，手數與棋局識別不符為同一拒絕的兩組資料**
+- **C17** 已有六顆的欄 → COLUMN_FULL ｜ FR-005；同 C14 → **C17 保留**
+- **C18** 欄 0 或 8 → INVALID_COLUMN ｜ FR-005；F2、POST moves、Service.play、Store.play、OnlineRoom.play → **C18 保留**
+- **C19** 終局後新落子 → GAME_FINISHED，原裁定不變 ｜ FR-005、006、016；同 C14 → **C19 保留**
+- **C20** 房外身分落子 → ROOM_FORBIDDEN，無棋步 ｜ FR-016；POST moves、Service.play、Store.play → **C20 保留**
+- **C21** 同一落子重疊或回應遺失後重送 → 一步一收據一換手 ｜ FR-016、SC-003；同 C20 → **C21a／b，重疊與遺失回應分案**
+- **C22** 同回合不同 operationId 競爭 → 至多一手確認 ｜ FR-005、016；同 C20 → **C22 保留**
+- **C23** 同一終局手重送，或終局手與仍具資格對手的離開交錯 → 先提交的合法裁定唯一 ｜ FR-006、008、016；POST moves／leave、對應 Service、Store.play／leave；savedGame 唯讀 → **C23a 終局手重送；C23b／c 各驗一種先提交順序；重疊只斷言唯一合法結果**
+- **C24** 未開局落子 → GAME_UNAVAILABLE ｜ 合約；POST moves、Service.play、Store.play → **C24 保留**
+- **C25** 直連四 → 同一勝者與鎖盤 ｜ FR-006、SC-001；F2、POST moves、Service.play、Store.play、OnlineRoom.play；savedGame 唯讀，sync 或 assessRooms 可能另外裁定 → **AJ-01 步驟 11 驗雙頁直連四；C25 保留領域規則**
+- **C26** 橫連四 → 勝方正確 ｜ FR-006；同 C25 → **C26 保留**
+- **C27** 兩方向斜連四 → 勝方正確 ｜ FR-006；同 C25 → **C27，兩種斜向為同一連四規則的兩組資料**
+- **C28** 第 42 手無四連 → 和局無勝者 ｜ FR-006；同 C25 → **C28 保留**
+- **C29** 第 42 手也連四 → 連四優先 ｜ FR-006；同 C25 → **C29 保留**
+- **C30** 正常同步後雙方同棋盤、手數、當前席，僅該席可操作 → 一致畫面 ｜ FR-004；F2、POST sync 及帶 room 的命令快照、Service.sync、Store.sync；savedGame 只讀棋局 → **AJ-01 步驟 4–11；C30 保留 HTTP 快照一致**
+- **C31** 同房版本 9 先於 8，或舊房回應較晚 → 保留當前棋盤及控制 ｜ FR-004、UI §3.4、§5；F2、待建可測前端狀態協調 → **C31a／b，舊版本與舊房分案；待建前端狀態入口**
+- **C32** 本機雙前景頁確認第 1 手 → 對手在 2000ms 內看到該手與新回合 ｜ NFR-001、SC-002；F2／B3 真雙頁 → **C32，2 秒為單次可直接斷言的 TDD Slice**
+- **C33** 等候房一人離開 → 釋位、剩餘準備清除、可補位 ｜ FR-007；F1／F3、POST leave／join、Service.leave／join、Store.leave／joinRoom；members 唯讀 → **C33 保留**
+- **C34** 等候房最後一人離開 → 舊碼失效 ｜ FR-007；同 C33 → **C34 保留**
+- **C35** 已生效離開重送 → 原收據、room=null 且未移除補位者 ｜ FR-016；POST leave、Service.leave、Store.leave、members 唯讀 → **C35 保留**
+- **C36** 進行或雙方仍具資格的暫停局中原玩家離開 → 對手勝、鎖盤 ｜ FR-008；F3、POST leave、Service.leave、Store.leave、OnlineRoom.resign（只驗領域）；savedGame 唯讀、sync／assessRooms 可另裁定 → **C36a／b，進行與尚皆具資格的暫停局為兩組資料；保留 HTTP**
+- **C37** 已有終局具資格者離開 → 離席且維持原裁定 ｜ FR-008、016、合約；同 C36 → **C37 保留**
+- **C38** 房外訪客離開 → 拒絕且成員與結果不變 ｜ FR-016；POST leave、Service.leave、Store.leave；members／savedGame 唯讀 → **C38 保留**
+- **C39** 最後在線 4.999 秒且另一人在線 → 仍可行棋 ｜ FR-009；POST sync／moves、Service.sync／play、Store.sync／play／assessRooms、OnlineRoom.away／evaluate；members／savedGame 部分唯讀 → **C39 保留**
+- **C40** 正好 5 秒或已暫離，仍在線的當前玩家落子 → GAME_PAUSED、棋局不動 ｜ FR-009；POST moves、Service.play、Store.play；F3／sync／assessRooms／evaluate 可反映暫離 → **C40 保留**
+- **C41** 29.999 秒原身分同步且對手在線 → 原座位、原盤、回合恢復 ｜ FR-010、011；F3、POST sync、Service.sync、Store.sync；OnlineRoom.checkIn 只驗領域；members／savedGame 唯讀 → **C41 歸因 Store.sync；AJ-02 保留原頁返回**
+- **C42** 未到期但暫離者不做同步，送落子 → 暫停拒絕且自身最後在線不變 ｜ FR-009、010；POST moves、Service.play、Store.play；members／savedGame 唯讀 → **C42 保留**
+- **C43** 未到期但暫離者發訊息或離開 → 依各操作規則處理，操作不構成續期 ｜ FR-008、010、012；POST messages／leave、Service.leave、Store.leave；members 可讀有效席，離席者原時間無此讀取出口；GET messages 唯讀訊息 → **C43a 由 C64 共用訊息與在線觀測，另保留兩席均未到期的資料組；C43b 驗進行中未到期暫離者離開，離席者時間無讀取出口**
+- **C44** 原分頁重整恢復一手，或服務重啟後在原期限內同步 → 讀回座位、棋局、落點與回合 ｜ FR-011、015、SC-004；F3、POST sync、Service.sync、Store.sync；members／savedGame 唯讀 → **AJ-02 驗原頁重整；C44 驗 HTTP 重啟，兩種恢復不互抵**
+- **C45** 房外只持房碼或已主動離開的舊憑證同步 → 無房內快照 ｜ FR-011、016；F3、POST sync、Service.sync、Store.sync → **C45 房碼與已離席原憑證為同一快照拒絕的兩組資料**
+- **C46** A 正好 30 秒而 B 在線，A 同步 → timeout、B 勝、A 不續期 ｜ FR-010、合約；F3、POST sync、Service.sync、Store.sync；assessRooms／其他受期限命令可提前裁定；savedGame／members 唯讀 → **C46D 歸因 Store.sync；C46H 保留 HTTP；AJ-02 驗等待與裁定呈現**
+- **C47** A 到期且 B 暫離未到期，A 同步 → paused、未裁定且不續期 ｜ 同 C46 → **C47D／H，待決與不續期**
+- **C48** 承 C47，B 於自身到期前同步 → timeout 且 B 勝 ｜ 同 C46，checkIn 僅領域候選 → **C48D／H，未到期者返回觸發勝方**
+- **C49** B 也滿 30 秒（同時或先後） → void 無勝者 ｜ 同 C46；assessRooms 是無玩家操作的執行入口，evaluate 僅領域 → **C49D／H，同時與先後到期分資料組**
+- **C50** 原玩家在裁定後同步 → 可讀既有終局且不續期、不改判 ｜ 同 C46 → **C50D／H，終局回讀及不續期**
+- **C51** 無玩家呼叫，定時評估 A 到期且 B 在線／暫離／到期 → timeout／等待／void ｜ plan B3、FR-010；Store.assessRooms(Clock)、排程；OnlineRoom.evaluate 無保存；savedGame／members 唯讀 → **C51a／b／c，無 HTTP 的公開 assessRooms，按三種結果分案**
+- **C52** A 正好到期、B 在線，A 用原憑證與正確回合落子 → 拒絕且先保存 B timeout 勝、盤與 A 時間不變 ｜ FR-005、010、016、合約 info；POST moves、Service.play、Store.play；sync／assessRooms／其他命令可代寫；savedGame／members 唯讀 → **C52D／H，固定 A 為原當前玩家**
+- **C53** 同前提、當前玩家為 B 且由 B 落子 → 拒絕終局落子並先保存 B timeout 勝 ｜ 同 C52 → **C53D／H，固定 B 為原當前玩家**
+- **C54** A 到期、B 暫離未到期，由 A／B 分別在其原回合落子 → A 拒絕逾期、B 拒絕暫停，棋局未裁定且不續期 ｜ 同 C52 → **C54aD／H、C54bD／H，分別固定 A、B 為原當前玩家**
+- **C55** 兩席均到期、原當前玩家落子 → 拒絕並先保存 void ｜ 同 C52 → **C55D／H，原當前玩家送合法落子**
+- **C56** A 到期、B 在線，A 要離開 → 拒絕且先保存 B timeout 勝，A 未離席 ｜ FR-008、010、016、合約 info／leave；POST leave、Service.leave、Store.leave；sync／assessRooms／其他命令可代寫；savedGame／members 唯讀 → **C56D／H，A 留席而拒絕**
+- **C57** 同前提 B 主動離開 → 先保存 B timeout 勝，再按已裁定房離席，不判認輸 ｜ 同 C56 → **C57D／H，B 依終局離席且保有勝方**
+- **C58** A 到期、B 暫離未到期，A 離開 → 拒絕且保持等待 ｜ 同 C56 → **C58D／H，A 拒絕且仍等待**
+- **C59** A 到期、B 暫離未到期，B 離開 → 依暫停局仍具資格離開規則判 B 認輸 ｜ 同 C56 → **C59D／H，B 合資格離席認輸；保存 A 為勝方**
+- **C60** 兩席均到期，任一原身分離開 → 拒絕並先保存 void ｜ 同 C56 → **C60D／H，任一到期原席位拒絕，不釋位，保存作廢**
+- **C61** A 到期、B 在線，A 發合法訊息 → 拒絕且先保存 B timeout 勝，無新增訊息或續期 ｜ FR-010、012、016、合約 info／messages；POST messages，未見等價具名公開寫入方法；sync／assessRooms／moves／leave 可代寫；savedGame／members／GET messages 唯讀 → **C61H，HTTP 回應與首次唯讀保留；排程歸因待證**
+- **C62** 同前提 B 發合法訊息 → 保存 B timeout 勝且可於終局送出一則，B 不續期 ｜ 同 C61 → **C62H，HTTP 回應與首次唯讀保留；排程歸因待證**
+- **C63** A 到期、B 暫離未到期，A 發訊息 → 拒絕且仍等待，不續期 ｜ 同 C61 → **C63H，HTTP 回應、棋局及時間；等待狀態欠唯讀出口**
+- **C64** 同前提 B 發訊息 → 允許該席發送，保持等待且不構成返回 ｜ 同 C61 → **C64H，合併 C43a 的另一組未到期資料；驗發訊無續期**
+- **C65** 兩席均到期，原成員發訊息 → 拒絕並先保存 void ｜ 同 C61 → **C65H，HTTP 回應與首次唯讀保留；排程歸因待證**
+- **C66** 等候、對局或終局的兩席傳送與讀取 → 原文、發訊者與遞增順序，盤及回合不變 ｜ FR-012、015、SC-005；F4、POST／GET messages，sync 有訊息但可寫在線，savedGame 只讀棋局 → **AJ-03 驗對局雙頁；C66 驗等候、對局、終局各自可讀寫**
+- **C67** 重整或重啟仍讀到相同順序及最後棋局 → 已確認資料一致 ｜ FR-015、SC-004；F3／F4、POST sync、GET messages、savedGame → **AJ-03 驗重整；C67 驗同庫服務重啟、盤和訊息**
+- **C68** 房外身分讀寫或同步 → 拒絕且無訊息外洩或新增 ｜ FR-013、016、SC-005；F4、POST／GET messages、POST sync → **C68a／b 分別驗房外讀與寫；房外 sync 合入 C45；AJ-03 驗房外頁零訊息**
+- **C69** 純空白或 101 碼位 → 分別拒絕且原清單不變 ｜ FR-013；F4、POST／GET messages → **C69，空白與超長為內容校驗表列；C69F 驗 UI 提示及草稿**
+- **C70** 合法 1／99／100 個 Unicode 碼位 → 原文可讀，100 含補充平面字符 ｜ FR-013、合約；POST／GET messages、F4 → **C70，1／99／100 Unicode 碼位資料組**
+- **C71** 標記符號字串顯示 → 原樣純文字 ｜ FR-014；F4、POST／GET messages（只保證傳輸） → **C71 驗 F4 文字節點；傳輸併 C66，HTTP 不能代替渲染**
+- **C72** 同訊息同時重送或遺失後重送 → 一個原收據與序號 ｜ FR-016；POST／GET messages → **C72a／b，分別驗重疊與遺失回應**
+- **C73** 兩席各送一則且重疊 → 各一次且兩席讀到相同正序 ｜ FR-012、016；POST／GET messages → **C73 保留**
+- **C74** 同機雙人完成落子 → 紅黃正常輪替 ｜ FR-017；F1／F2 模式選單與棋盤 → **C74 保留**
+- **C75** 人機模式完成落子 → 電腦應手且走棋期間停止輸入 ｜ FR-017；F1／F2 模式選單與棋盤 → **C75 保留**
+- **C76** 線上房間與棋盤 → 深藍、指定紅黃及系統 sans-serif ｜ FR-018；F1／F2 畫面 → **C76 保留**
+- **C77** 公開 Store 的同房操作遇到資料存取中斷，稍後重試 → 未承諾變更不留半套，重試一次生效 ｜ D1～D3、plan B3、research §3；Store.registerRoom／joinRoom／ready／play／leave／sync／assessRooms、Connections、members／savedGame／moves 首讀 → **C77a 驗公開連線入口故障後可重試；C77b 保留已部分寫入時的交易回滾待證，分列六命令與定時評估**
+- **C78** 跨房同憑證同操作鍵但不同目標競爭 → 至多一個提交，敗方無副作用 ｜ FR-016、D1；HTTP 命令、Service、Store 命令及唯讀查詢 → **C78，跨房同收據鍵、不同目標，兩房皆首讀**
+- **C79** 已截止的棋步請求重送舊成功回應 → 原收據；回應前的逾時保存仍適用 ｜ 合約 info、FR-010、016；POST moves、Service.play、Store.play、savedGame 唯讀 → **C79D／H，已成功的同鍵請求於 A 到期後重送，原收據與 timeout 共存**
+- **C80** 定時裁定提交後服務重啟 → 同盤同裁定 ｜ FR-010、015、plan B3；Store.assessRooms、savedGame、POST sync（會計算）、F3 → **C80，隔離 assessRooms 提交後同庫重啟；HTTP 啟動前首讀**

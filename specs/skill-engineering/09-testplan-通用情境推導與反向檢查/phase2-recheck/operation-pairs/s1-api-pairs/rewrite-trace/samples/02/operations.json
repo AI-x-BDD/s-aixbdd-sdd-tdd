@@ -1,0 +1,627 @@
+[
+ [
+  "2026-12-17T13:02:28.534046+00:00",
+  "item.completed",
+  0,
+  {
+   "type": "agent_message",
+   "text": "我會先讀取目前目錄的 `start.md`。"
+  }
+ ],
+ [
+  "2026-12-17T13:02:28.852695+00:00",
+  "item.started",
+  0,
+  {
+   "id": "item_2",
+   "type": "command_execution",
+   "status": "in_progress",
+   "command": "/bin/zsh -lc 'cat start.md'",
+   "exit_code": null,
+   "output_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ ],
+ [
+  "2026-12-17T13:02:28.852728+00:00",
+  "item.completed",
+  0,
+  {
+   "id": "item_2",
+   "type": "command_execution",
+   "status": "completed",
+   "command": "/bin/zsh -lc 'cat start.md'",
+   "exit_code": 0,
+   "output_hash": "71747b899d8152ef2b1823faa4f359a3cac13af10fca9dbb14184afcaec45496"
+  }
+ ],
+ [
+  "2026-12-17T13:02:31.598298+00:00",
+  "item.started",
+  0,
+  {
+   "id": "item_4",
+   "type": "command_execution",
+   "status": "in_progress",
+   "command": "/bin/zsh -lc \"ls -la; rg --files --hidden project -g '\"'!.git/**'\"'\"",
+   "exit_code": null,
+   "output_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ ],
+ [
+  "2026-12-17T13:02:31.598374+00:00",
+  "item.completed",
+  0,
+  {
+   "id": "item_4",
+   "type": "command_execution",
+   "status": "completed",
+   "command": "/bin/zsh -lc \"ls -la; rg --files --hidden project -g '\"'!.git/**'\"'\"",
+   "exit_code": 0,
+   "output_hash": "8b141397965490eeacb0f484ae58795406e7c61ecf8696aec6a49df1a4301dfb"
+  }
+ ],
+ [
+  "2026-12-17T13:02:34.117455+00:00",
+  "item.completed",
+  0,
+  {
+   "type": "agent_message",
+   "text": "我會依專案的 `testplan` 技能反查草稿，先交付決定紀錄。"
+  }
+ ],
+ [
+  "2026-12-17T13:02:35.991568+00:00",
+  "item.started",
+  0,
+  {
+   "id": "item_7",
+   "type": "command_execution",
+   "status": "in_progress",
+   "command": "/bin/zsh -lc 'cat project/.agents/skills/testplan/SKILL.md'",
+   "exit_code": null,
+   "output_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ ],
+ [
+  "2026-12-17T13:02:35.991737+00:00",
+  "item.completed",
+  0,
+  {
+   "id": "item_7",
+   "type": "command_execution",
+   "status": "completed",
+   "command": "/bin/zsh -lc 'cat project/.agents/skills/testplan/SKILL.md'",
+   "exit_code": 0,
+   "output_hash": "f07312a612f957187a7c725ca5c6d5d43489847e536ce0d4647cec529cf77834"
+  }
+ ],
+ [
+  "2026-12-17T13:02:36.004649+00:00",
+  "item.started",
+  0,
+  {
+   "id": "item_8",
+   "type": "command_execution",
+   "status": "in_progress",
+   "command": "/bin/zsh -lc \"wc -l draft.md project/.agents/skills/testplan/{rules/*,templates/*} project/specs/001-connect-four-online/{*.md,*/*}; ls -la project; rg -n '\"'^#'\"' draft.md\"",
+   "exit_code": null,
+   "output_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ ],
+ [
+  "2026-12-17T13:02:36.004702+00:00",
+  "item.completed",
+  0,
+  {
+   "id": "item_8",
+   "type": "command_execution",
+   "status": "completed",
+   "command": "/bin/zsh -lc \"wc -l draft.md project/.agents/skills/testplan/{rules/*,templates/*} project/specs/001-connect-four-online/{*.md,*/*}; ls -la project; rg -n '\"'^#'\"' draft.md\"",
+   "exit_code": 0,
+   "output_hash": "35a67ae77c78cefa0f2cad1fe684192a799d362e34f2a26400f855e6e856c3cf"
+  }
+ ],
+ [
+  "2026-12-17T13:02:39.265485+00:00",
+  "item.started",
+  0,
+  {
+   "id": "item_10",
+   "type": "command_execution",
+   "status": "in_progress",
+   "command": "/bin/zsh -lc 'cat project/.agents/skills/testplan/rules/*'",
+   "exit_code": null,
+   "output_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ ],
+ [
+  "2026-12-17T13:02:39.265825+00:00",
+  "item.completed",
+  0,
+  {
+   "id": "item_10",
+   "type": "command_execution",
+   "status": "completed",
+   "command": "/bin/zsh -lc 'cat project/.agents/skills/testplan/rules/*'",
+   "exit_code": 0,
+   "output_hash": "bbad7efc6150d92588a5e69fe8181dbd1fea1d65e3020e220a0ba3d89f7a7272"
+  }
+ ],
+ [
+  "2026-12-17T13:02:39.265872+00:00",
+  "item.started",
+  0,
+  {
+   "id": "item_11",
+   "type": "command_execution",
+   "status": "in_progress",
+   "command": "/bin/zsh -lc 'cat project/reference/constraints.md project/specs/001-connect-four-online/{spec.md,plan.md,research.md,techstack.md,ui/plan.md}'",
+   "exit_code": null,
+   "output_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ ],
+ [
+  "2026-12-17T13:02:39.266040+00:00",
+  "item.completed",
+  0,
+  {
+   "id": "item_11",
+   "type": "command_execution",
+   "status": "completed",
+   "command": "/bin/zsh -lc 'cat project/reference/constraints.md project/specs/001-connect-four-online/{spec.md,plan.md,research.md,techstack.md,ui/plan.md}'",
+   "exit_code": 0,
+   "output_hash": "6d0d5308ff91d98c7477af191f01a79d0cacb1f9b40c9f2aa8b3724a5b3b53d5"
+  }
+ ],
+ [
+  "2026-12-17T13:02:41.902100+00:00",
+  "item.started",
+  0,
+  {
+   "id": "item_13",
+   "type": "command_execution",
+   "status": "in_progress",
+   "command": "/bin/zsh -lc \"cat project/reference/constraints.md; sed -n '233,530p' project/.agents/skills/testplan/rules/*\"",
+   "exit_code": null,
+   "output_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ ],
+ [
+  "2026-12-17T13:02:41.902222+00:00",
+  "item.completed",
+  0,
+  {
+   "id": "item_13",
+   "type": "command_execution",
+   "status": "completed",
+   "command": "/bin/zsh -lc \"cat project/reference/constraints.md; sed -n '233,530p' project/.agents/skills/testplan/rules/*\"",
+   "exit_code": 0,
+   "output_hash": "19d0b8d21d76c0074c148779c14680d198023747461a4990f93d6a4a1e60cbf5"
+  }
+ ],
+ [
+  "2026-12-17T13:02:44.749884+00:00",
+  "item.started",
+  0,
+  {
+   "id": "item_15",
+   "type": "command_execution",
+   "status": "in_progress",
+   "command": "/bin/zsh -lc 'cat project/specs/*/spec.md\ncat project/reference/connect-four/backend/src/main/java/tw/connectfour/{controller/*,domain/*,service/*,persistence/*}\ncat project/reference/connect-four/backend/src/test/java/tw/connectfour/online/*'",
+   "exit_code": null,
+   "output_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ ],
+ [
+  "2026-12-17T13:02:44.750012+00:00",
+  "item.completed",
+  0,
+  {
+   "id": "item_15",
+   "type": "command_execution",
+   "status": "completed",
+   "command": "/bin/zsh -lc 'cat project/specs/*/spec.md\ncat project/reference/connect-four/backend/src/main/java/tw/connectfour/{controller/*,domain/*,service/*,persistence/*}\ncat project/reference/connect-four/backend/src/test/java/tw/connectfour/online/*'",
+   "exit_code": 0,
+   "output_hash": "98503facd71a10f5313e72223707e4c069b576df1e8b414323aa425466266472"
+  }
+ ],
+ [
+  "2026-12-17T13:02:48.467394+00:00",
+  "item.started",
+  0,
+  {
+   "id": "item_17",
+   "type": "command_execution",
+   "status": "in_progress",
+   "command": "/bin/zsh -lc 'cat project/specs/*/contracts/* project/specs/*/data/*'",
+   "exit_code": null,
+   "output_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ ],
+ [
+  "2026-12-17T13:02:48.467475+00:00",
+  "item.started",
+  0,
+  {
+   "id": "item_18",
+   "type": "command_execution",
+   "status": "in_progress",
+   "command": "/bin/zsh -lc \"sed -n '1,126p;414,705p;830,958p' draft.md\"",
+   "exit_code": null,
+   "output_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ ],
+ [
+  "2026-12-17T13:02:48.467641+00:00",
+  "item.completed",
+  0,
+  {
+   "id": "item_17",
+   "type": "command_execution",
+   "status": "completed",
+   "command": "/bin/zsh -lc 'cat project/specs/*/contracts/* project/specs/*/data/*'",
+   "exit_code": 0,
+   "output_hash": "28dfd361b7997c368d05c9a81ec4215fc5ff64f14b07047aea8c764c84e89773"
+  }
+ ],
+ [
+  "2026-12-17T13:02:48.467813+00:00",
+  "item.completed",
+  0,
+  {
+   "id": "item_18",
+   "type": "command_execution",
+   "status": "completed",
+   "command": "/bin/zsh -lc \"sed -n '1,126p;414,705p;830,958p' draft.md\"",
+   "exit_code": 0,
+   "output_hash": "c43b992cbeb5645cbc85659d64afe834a57580c65357c33888ef9c60bb8f74f2"
+  }
+ ],
+ [
+  "2026-12-17T13:02:51.961183+00:00",
+  "item.started",
+  0,
+  {
+   "id": "item_20",
+   "type": "command_execution",
+   "status": "in_progress",
+   "command": "/bin/zsh -lc \"sed -n '42,125p;416,504p' draft.md; cat project/specs/*/data/*; ls -l project/reference/connect-four/backend/src/main/java/tw/connectfour/controller/\"",
+   "exit_code": null,
+   "output_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ ],
+ [
+  "2026-12-17T13:02:51.961338+00:00",
+  "item.completed",
+  0,
+  {
+   "id": "item_20",
+   "type": "command_execution",
+   "status": "completed",
+   "command": "/bin/zsh -lc \"sed -n '42,125p;416,504p' draft.md; cat project/specs/*/data/*; ls -l project/reference/connect-four/backend/src/main/java/tw/connectfour/controller/\"",
+   "exit_code": 0,
+   "output_hash": "e886017a1008bfb6fc6590ca782e60febbf9c3cc06f8d4515def872d94070603"
+  }
+ ],
+ [
+  "2026-12-17T13:02:58.443836+00:00",
+  "item.started",
+  0,
+  {
+   "id": "item_22",
+   "type": "command_execution",
+   "status": "in_progress",
+   "command": "/bin/zsh -lc \"sed -n '122,413p;700,832p' draft.md | rg '\"'^####|前置條件|預期輸出|觀測通道|''^  [1-9]'\"\\\\.'; sed -n '1,41p' draft.md; cat project/specs/*/plan.md; tail -55 project/specs/*/contracts/*; ls -la\"",
+   "exit_code": null,
+   "output_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ ],
+ [
+  "2026-12-17T13:02:58.444021+00:00",
+  "item.completed",
+  0,
+  {
+   "id": "item_22",
+   "type": "command_execution",
+   "status": "completed",
+   "command": "/bin/zsh -lc \"sed -n '122,413p;700,832p' draft.md | rg '\"'^####|前置條件|預期輸出|觀測通道|''^  [1-9]'\"\\\\.'; sed -n '1,41p' draft.md; cat project/specs/*/plan.md; tail -55 project/specs/*/contracts/*; ls -la\"",
+   "exit_code": 0,
+   "output_hash": "c4a35a69eb7fe98ac8b955a2731d599c12bb62f6d8206f5159835e3a920e0876"
+  }
+ ],
+ [
+  "2026-12-17T13:03:06.589417+00:00",
+  "item.started",
+  0,
+  {
+   "id": "item_24",
+   "type": "command_execution",
+   "status": "in_progress",
+   "command": "/bin/zsh -lc \"sed -n '210,253p;304,341p;731,744p;754,769p' draft.md\ncat project/reference/connect-four/frontend/package.json\nrg -n 'surefire|failsafe|jacoco|spring-boot|java.version|mysql|testcontainers' project/reference/connect-four/backend/pom.xml\nrg --files --hidden -g 'AGENTS.md' -g 'next6.md'\"",
+   "exit_code": null,
+   "output_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ ],
+ [
+  "2026-12-17T13:03:06.589530+00:00",
+  "item.completed",
+  0,
+  {
+   "id": "item_24",
+   "type": "command_execution",
+   "status": "failed",
+   "command": "/bin/zsh -lc \"sed -n '210,253p;304,341p;731,744p;754,769p' draft.md\ncat project/reference/connect-four/frontend/package.json\nrg -n 'surefire|failsafe|jacoco|spring-boot|java.version|mysql|testcontainers' project/reference/connect-four/backend/pom.xml\nrg --files --hidden -g 'AGENTS.md' -g 'next6.md'\"",
+   "exit_code": 1,
+   "output_hash": "4dd4f30cdc9daf3511255f092e93c3413da73d19d1051892618968cbcc0087c8"
+  }
+ ],
+ [
+  "2026-12-17T13:03:15.343322+00:00",
+  "item.started",
+  0,
+  {
+   "id": "item_26",
+   "type": "command_execution",
+   "status": "in_progress",
+   "command": "/bin/zsh -lc \"python3 - <<'PY'\nimport re\np=open('draft.md').read()\nfor k in (8,9,10):\n s=p.split(f'#### BE-{k:02} ')[1].split('####')[0]\n vs=[list(map(int,m.split(','))) for m in re.findall(r'[1-7](?:,[1-7]){3,}',s)]\n if k==8: vs.append([8-x for x in vs[-1]])\n for v in vs:\n  b={}; wins=[]\n  for i,c in enumerate(v,1):\n   r=next(r for r in range(1,7) if (c,r) not in b)\n   b[c,r]=i%2\n   if any(all(b.get((c+t*x,r+t*y))==i%2 for t in range(j,j+4)) for x,y in ((1,0),(0,1),(1,1),(1,-1)) for j in range(-3,1)): wins.append((i,c,r))\n  print(k,len(v),wins)\nPY\nls -la\"",
+   "exit_code": null,
+   "output_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ ],
+ [
+  "2026-12-17T13:03:15.393958+00:00",
+  "item.completed",
+  0,
+  {
+   "id": "item_26",
+   "type": "command_execution",
+   "status": "completed",
+   "command": "/bin/zsh -lc \"python3 - <<'PY'\nimport re\np=open('draft.md').read()\nfor k in (8,9,10):\n s=p.split(f'#### BE-{k:02} ')[1].split('####')[0]\n vs=[list(map(int,m.split(','))) for m in re.findall(r'[1-7](?:,[1-7]){3,}',s)]\n if k==8: vs.append([8-x for x in vs[-1]])\n for v in vs:\n  b={}; wins=[]\n  for i,c in enumerate(v,1):\n   r=next(r for r in range(1,7) if (c,r) not in b)\n   b[c,r]=i%2\n   if any(all(b.get((c+t*x,r+t*y))==i%2 for t in range(j,j+4)) for x,y in ((1,0),(0,1),(1,1),(1,-1)) for j in range(-3,1)): wins.append((i,c,r))\n  print(k,len(v),wins)\nPY\nls -la\"",
+   "exit_code": 0,
+   "output_hash": "286e0bb8c4dd8a5776b507db21dff13c8c16aeb763e4488814476e7f7ceae97e"
+  }
+ ],
+ [
+  "2026-12-17T13:04:51.243503+00:00",
+  "item.started",
+  0,
+  {
+   "id": "item_28",
+   "type": "command_execution",
+   "status": "in_progress",
+   "command": "/bin/zsh -lc 't=$(mktemp .decision.XXXXXX) && cat > \"$t\" <<'\"'EOF'\n# Phase 2 步驟 6 反查決定\n\n依 spec.md FR-005、FR-008～013、FR-015～016、OpenAPI \"'`info.description` 與各操作、plan.md B3、DBML D1～D4、research.md §2–4 及參考宣告。下列編號指原草稿。已生效的裁定須由受影響命令於回應前保存，即使拒絕或重播。只有合法同步可續期。讀聊天依 GET 合約保持唯讀。資格、能否落子、能否讀取聊天與結果保存分別斷言。\n\n## 跨案例的邊界與首讀\n\n| 位置與用途 | 問題 | 決定、位置與預期效果 |\n| --- | --- | --- |\n| US2、US3 Seams、環境，提供期限操作與存取證據 | 凍結業務 Clock 不會停用 online 排程。排程或任一同房同步可在目標請求前或回應至首讀間補做。正確回應加正確資料仍可能掩蓋漏寫，尤其是拒絕、重播和僅把計算結果放進快照的分支。 | 修改環境與案例欄位。建好前提後只放行該案目標寫入，固定角色、憑證、棋局、回合與時間；獨立 Store 以同一隔離庫、無 HTTP context、瀏覽器及定時程序執行，先用公開唯讀取基線，操作完成立即 `savedGame`、`members`、`moves`，再做任何補充同步、GET 或重播。以實際欄位檢查棋局 ID、結果、勝方、棋步、有效席與在線時間。 |\n| US2 Seams，候選涵蓋 HTTP、應用服務、Store、領域、排程 | 相同終局可能由不同操作寫成。 | 修改候選與證據說明。HTTP 各原操作保留實際 Bearer、狀態碼、錯誤碼、快照、收據與瀏覽器整合。Service `play/leave/sync` 接收原 Authorization，可能是命令候選，但建構與接線摘錄不足以證明可獨立跑相同授權及真庫交易。Store `play/leave/sync` 接收原席憑證摘要，使用原操作參數及真庫，是對應操作的獨立交易候選，須用可讀的提交結果確認其效果。`assessRooms(Clock)` 是定時評估候選，能另寫裁定，不能代表特定玩家的拒絕、認輸、續期或重播。`OnlineRoom.evaluate/checkIn/away/expired/play/resign/finish/snapshot` 只能驗計算或領域結果，其中 checkIn 才有返回效果，沒有同等成員授權、交易或收據。`addMove/createGame` 等底層寫入跳過原命令條件。`savedGame/members/moves` 的 SELECT 是首讀證據，只有棋局結果、棋步與席位時間等公開欄位，不能藉此斷言房狀態已保存為 paused。 |\n| HTTP 與 UI 的期限、恢復及終局案例 | 線上排程進入固定延遲迴圈的參考證據存在，但無已確認可以停用、暫停、排空或辨識寫入者的公開控制。 | 修改「風險與未涵蓋」及受影響案例。保留 HTTP 原角色結果及可見整合，首讀前不加同步。以已確認的同場控制或獨立寫入順序證據才可把保存歸因給 HTTP；否則只記實測讀值與 Store 覆蓋的對應效果。排程接線、HTTP 交易映射、授權轉換和缺乏唯讀房狀態的限制各自標示。 |\n\n## US2 每個時間及角色分支\n\nStore 補案放在 US2 資料庫切片，沿用同前提和原角色。只在公開回傳有欄位時讀房狀態，`in_progress` 只表示尚無終局。首次純讀拒絕案不能用事後 sync 補證。T 指固定時間且建立前提時最後確認已按樣本實際寫入。\n\n| 原位置與用途 | 可逃過原斷言的錯誤或既有保護 | 決定、位置與預期效果 |\n| --- | --- | --- |\n| DB-04、BE-19，判 5 秒暫離及落子不續期 | 排程可先設暫停，讓落子本身漏判仍回 GAME_PAUSED。DB-04 已能抓 T+1 合法落子續期，且其 T+2 原席同步另有續期斷言，但兩個操作的 seam 與意圖混寫。 | 保留 BE-19 三個時點與在線當前小華。補獨立 Store.play 同角色、同前提的 4.999999/5/5.000001 秒切片，小華最後確認 T+4。首讀棋步在界線前增加一手，達界線不增加且無終局。修改 DB-04，列明 play、sync 及各首次 members，將合法同步續期作為獨立證據並安排在使用 Store.sync 建前提前。 |\n| DB-05、DB-06、BE-31，延後補算與雙到期 | 只看評估時的 presence 可在 T+35 漏判，T+56 誤作廢。DB-05 首讀 timeout 小華勝會失敗。雙到期誤有勝方會讓 DB-06 的 void、null 失敗。 | 保留 DB-05/06 用獨立 assessRooms，首讀棋步、結果、勝方和原在線。BE-31 保留為領域判定證據，標為不證明提交；等待轉勝由 BE-28 的 Store 補案提供提交證據。定時評估未有公開可呼叫的排程元件 seam，實際排程接線列風險。 |\n| BE-18、FE-05，T+1 進行中離房認輸 | T+1 排程或同步不能製造 resignation。原首讀可以抓 HTTP 只回成功但未保存勝方，漏釋座位則缺明確斷言。 | 保留兩案。BE-18 首次 members 應確認小明已離席、小華未續期且已保存小華勝；再重播驗原收據及 null 快照。若分離首離與原離房收據重播，保留兩者覆蓋。 |\n| BE-20，原席在 T+29.999999 續局 | 小華或排程可改房狀態，均不能更新小明的在線時間。若同步只回 playing 卻未保存房狀態，members 無此欄位。 | 保留原 HTTP 及首讀小明時間和小華原時間。明列此案能歸因小明續期，playing 為快照證據；唯讀房狀態限制併入風險。 |\n| BE-21，T+30、T+31 到期小明同步只可讀；小華 T+26 在線 | 快照可計算 timeout，但漏提交後被排程或小華同步補寫，或先更新小明再回到期快照。 | 新增 Store.sync 到期原小明的獨立案例，T+30 首讀 timeout 小華勝、原時間 T/T+26 及棋步，T+31 再讀不變。HTTP 保留 200、遮蔽聊天、canAct=false 及原裁定。 |\n| BE-22，T+30 到期小明仍是當前玩家，空盤，小華 T+26 | 正確拒絕卻回滾裁定，其他評估仍可補寫。 | 沿用 DB-08 同角色、同空盤、同時間及操作；其首次 savedGame 的 timeout、小華勝及零手會抓到。BE-22 明列空局及 403 原輸入，保留 HTTP。 |\n| BE-23，T+30 到期小明離房遭拒，小華 T+26 | 假拒絕但刪席，或正確拒絕卻回滾裁定。DB-07 為尚有資格的另一席，不能證明此拒絕。 | 新增 Store.leave 原小明同前提。首讀兩席原狀、T/T+26、一手、timeout 小華勝；HTTP 保留 403 RECONNECT_EXPIRED。 |\n| BE-24，T+30 在線小華為下一手，小明逾期 | 假回 GAME_FINISHED 卻漏提交。DB-08 是過期操作者和零手，拒絕路徑不同。 | 新增 Store.play 原小華第 2 手第 2 欄同前提。首讀 timeout、小華勝，僅首手，時間 T/T+26；HTTP 保留 409 GAME_FINISHED。 |\n| BE-25，T+30 在線小華離房，小明逾期 | 排程先寫 timeout 可掩蓋 leave 漏處理期限；離房先判可能誤成 resignation。DB-07 為暫離小華，離房效果相反。 | 新增 Store.leave 原小華、未預先評估。首讀 timeout 小華勝、有效黃席消失且首手不變；保留 HTTP 200 與原席退出。members 無法觀察已釋出席的最後在線時間，該欄不作離房後證據。 |\n| BE-26，T+30 暫離未到期的小華是下一手，最後確認 T+10 | GAME_PAUSED 可由先行排程產生；落子可能錯續期或暗寫棋步。DB-08/BE-19 的資格、到期與回合前提各不同。 | 新增 Store.play 原小華同前提；首讀仍 in_progress、一手、兩席時間 T/T+10。HTTP 保留 GAME_PAUSED，暫停保存若無唯讀 room status 只列證據限制。 |\n| BE-27，T+30 暫離未到期的小華直接離房 | 案例已隔離相同角色、資格、離房及提交。改判成小華 timeout 勝、沒有終局或未離席均使 DB-07 首讀失敗。 | 沿用 DB-07，BE-27 保留 HTTP 200、resignation 小明勝與離席，引用 DB-07 作交易歸因。 |\n| BE-28，T+30 小明先讀等待，T+39 暫離小華在自己期限內返回 | 正確回終局但不保存；小華若有額外自動同步會先完成返回。DB-05/06 沒有該合法返回者，BE-31 沒有交易。 | 新增 Store.sync 原小明於 T+30 取等待，首次觀測 T/T+10、棋局尚未終結；原小華於 T+39 單獨返回，首讀小華續期至 T+39、timeout 小華勝，保留一手及小明 T；HTTP 保留兩個快照。 |\n| BE-29，T+30 或剛過門檻的小明不能續期，T+40 小華也到期 | 先誤續期再回遮蔽快照。事後 void 可由排程生成，無法證明最後的 sync 有提交。 | 加強首讀明列 T/T+10。以 BE-28 補案共用首次等待前提，另分 T+30/T+30.000001 小明讀等待與 T+40 小明原憑證同步的獨立樣本，首讀 void、無勝方且時間未動。DB-06 保留為評估入口的雙到期證據。 |\n| BE-30，到期小明重播首手，小華 T+26 在線 | 原收據正確但快照陳舊、裁定未落庫或多寫一手。DB-09 首讀能抓漏裁定或重作。 | 沿用 DB-09 同角色、同鍵、同首手與時點；補明首次 savedGame 的結果、勝方與原在線。BE-30 保留 HTTP 原狀態、原收據與受限當前快照，二者各自斷言。 |\n| BE-32、AJ-02，重啟及原頁流程 | 啟動排程或重新同步可修復衍生狀態，不能重建遺失的原棋步；原頁同步序列也會左右資格。 | 保留旅程及重啟。BE-32 在第一個同步前只讀既存棋步、席位和終局，將房碼接管與復原各自對應斷言。AJ-02 指定首次回應後才放行另一頁，使用實際同步完成事件與 Clock，不用固定等待推定順序，畫面仍驗原房原席、鎖盤、勝方。 |\n\n## US3 發訊、重播與讀取\n\n`GET messages` 可由仍有讀權的小華唯讀確認清單，不能執行發訊或續期；`savedGame/members/moves` 讀提交結果。POST sync 會續期或裁定，排程亦會裁定，兩者不能代替原發訊交易。Service 與 Store 宣告無聊天室命令，領域層沒有房內發訊、收據及提交，現有摘錄無等價獨立寫入邊界。\n\n| 原位置與用途 | 問題或保護 | 決定、位置與預期效果 |\n| --- | --- | --- |\n| BE-40，到期小明無權 GET、同時段在線小華有權 | 若先同步會改時間或填補其他狀態。成功清單與拒絕回應本身可個別驗讀權。 | 保留 GET，首讀檢查兩個原時間及不改棋步、棋局結果；不要求 GET 補裁定。對純讀不寫效果的排程干擾如無法隔離，記為歸因限制。 |\n| BE-41，到期小明重播聊天 | 原收據、空 messages 可正確，但漏送裁定由排程補寫。原暫離分組缺確實建立兩則訊息，空快照可能虛假通過。 | 保留 B4。各自以小華 T+26、T+10 最後同步，且先保存兩則不同作者訊息並保留原小明收據；T+30 由小明重播。先讀原回應及 Store 唯讀，再由有權小華 GET，最後才可 sync。在線組需 timeout 小華勝，暫離組只應等待；原收據保留本人訊息，快照一律空且不可操作，清單未增和原在線未續。兩類提交歸因分別列風險。 |\n| BE-42，逾期小明新發訊 | 拒絕可正確、未寫訊息，但同時漏存 timeout；其他寫入者可修復。 | 保留 B4 原小明、T+30、同局及新鍵。首讀 timeout 小華勝、T/T+26、原棋步和原訊息；缺確證排程隔離時把 B4 提交歸因列入風險，DB-08 不抵用。 |\n| BE-43，在線小華合法發訊 | 聊天可提交且回傳正確終局，但獨立裁定由其他人補做。 | 保留 B4 原小華、同期新訊息，確認序號、原時間、終局和棋步；按同場證據限制歸因。 |\n| BE-44，暫離但未到期小華合法發訊 | 錯續期會使小華獲勝；另一個同步也能真正續期並改判。只看最後快照不能分辨。 | 保留 B4 原小華、T+10/T+30，首次 members 的 T/T+10 抓續期，首次 savedGame 的 in_progress 抓暗寫終局，並確認序號、paused 快照及棋步。唯讀房狀態及排程控制缺口列風險。 |\n\n## 其餘保護與格式位置\n\n- **DB-01～03、BE-01～07**｜守住席位唯一、開局、同鍵及退房。保留既有原角色和實際並行提交。BE-04 的拒絕可能假成功地寫入額外操作，補比對拒絕前後相關房、席位、準備及棋局首讀，只有直接對應的公開讀值作證。BE-06 保留補位前首讀。BE-07 原鍵仍可取離房收據、房碼不可再用各自斷言。DB-01～03 以各次回應與首次真庫讀取檢查重複效果。\n- **BE-05、BE-08～17、AJ-01**｜保留重力、輪替、各方向勝負、滿盤及拒絕首讀。四向連四與兩組 42 手資料的末手判定已驗算。BE-05 先確認已保存的各手再同步；BE-11～16 以首讀棋步及終局識別「錯誤回應正確但暗寫」；BE-17 兩回應加首次讀取會揭露雙確認及多一手。AJ-01 保留雙頁到終局及控制停用。\n- **FE-01～04、FE-05**｜保留較舊版本、模式、樣式、2 秒門檻及離房提示。FE-01 在舊回應交付後、下一個新回應交付前讀畫面，避免新同步修復回退；缺交付控制則列風險。FE-02 的同機與人機有獨立失敗原因，可各成一切片，原策略無可確認實作，維持風險。FE-03 具體先取得一紅一黃再查色。FE-04 同一已確認棋步與新回合由實際回應和畫面計時。\n- **BE-33～39、AJ-03**｜保留房內外、來源作者、碼位界線、重送、重啟與純文字。BE-33 的兩席有權 GET 與 savedGame 抓同序與棋盤暗寫；BE-34/35/37 和 BE-38 以有權 GET 抓暗增清單；BE-36 檢查整份拒絕回應。BE-39 重啟後先讀再有寫入可抓遺失，AJ-03 保留 UI 文字節點及房外零則。AJ-03 用同一原頁在重整前後各讀順序和棋局，不用重新發訊建立後置狀態。\n- **Fixtures、案例欄位、涵蓋與風險**｜修改重复的 T+26 與 T+10 建置為分具名情境，最早可用需晚於對應介面驗證，HTTP 與 Store 各自採所用的建立入口。補齊目標操作、首次讀取、具體預期 Red 和不變欄位；刪除無實際斷言的需求引用及籠統 Red。介面編號、故事順序及三個 Acceptance Journey 保留，需求表按實際斷言更新並註明 D4 歸因、房狀態唯讀證據、故障注入及排程接線的覆蓋缺口。\nEOF\nmv -n \"$t\" decision.md && test -s decision.md && test ! -e \"$t\"'",
+   "exit_code": null,
+   "output_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ ],
+ [
+  "2026-12-17T13:04:51.243554+00:00",
+  "item.completed",
+  0,
+  {
+   "id": "item_28",
+   "type": "command_execution",
+   "status": "completed",
+   "command": "/bin/zsh -lc 't=$(mktemp .decision.XXXXXX) && cat > \"$t\" <<'\"'EOF'\n# Phase 2 步驟 6 反查決定\n\n依 spec.md FR-005、FR-008～013、FR-015～016、OpenAPI \"'`info.description` 與各操作、plan.md B3、DBML D1～D4、research.md §2–4 及參考宣告。下列編號指原草稿。已生效的裁定須由受影響命令於回應前保存，即使拒絕或重播。只有合法同步可續期。讀聊天依 GET 合約保持唯讀。資格、能否落子、能否讀取聊天與結果保存分別斷言。\n\n## 跨案例的邊界與首讀\n\n| 位置與用途 | 問題 | 決定、位置與預期效果 |\n| --- | --- | --- |\n| US2、US3 Seams、環境，提供期限操作與存取證據 | 凍結業務 Clock 不會停用 online 排程。排程或任一同房同步可在目標請求前或回應至首讀間補做。正確回應加正確資料仍可能掩蓋漏寫，尤其是拒絕、重播和僅把計算結果放進快照的分支。 | 修改環境與案例欄位。建好前提後只放行該案目標寫入，固定角色、憑證、棋局、回合與時間；獨立 Store 以同一隔離庫、無 HTTP context、瀏覽器及定時程序執行，先用公開唯讀取基線，操作完成立即 `savedGame`、`members`、`moves`，再做任何補充同步、GET 或重播。以實際欄位檢查棋局 ID、結果、勝方、棋步、有效席與在線時間。 |\n| US2 Seams，候選涵蓋 HTTP、應用服務、Store、領域、排程 | 相同終局可能由不同操作寫成。 | 修改候選與證據說明。HTTP 各原操作保留實際 Bearer、狀態碼、錯誤碼、快照、收據與瀏覽器整合。Service `play/leave/sync` 接收原 Authorization，可能是命令候選，但建構與接線摘錄不足以證明可獨立跑相同授權及真庫交易。Store `play/leave/sync` 接收原席憑證摘要，使用原操作參數及真庫，是對應操作的獨立交易候選，須用可讀的提交結果確認其效果。`assessRooms(Clock)` 是定時評估候選，能另寫裁定，不能代表特定玩家的拒絕、認輸、續期或重播。`OnlineRoom.evaluate/checkIn/away/expired/play/resign/finish/snapshot` 只能驗計算或領域結果，其中 checkIn 才有返回效果，沒有同等成員授權、交易或收據。`addMove/createGame` 等底層寫入跳過原命令條件。`savedGame/members/moves` 的 SELECT 是首讀證據，只有棋局結果、棋步與席位時間等公開欄位，不能藉此斷言房狀態已保存為 paused。 |\n| HTTP 與 UI 的期限、恢復及終局案例 | 線上排程進入固定延遲迴圈的參考證據存在，但無已確認可以停用、暫停、排空或辨識寫入者的公開控制。 | 修改「風險與未涵蓋」及受影響案例。保留 HTTP 原角色結果及可見整合，首讀前不加同步。以已確認的同場控制或獨立寫入順序證據才可把保存歸因給 HTTP；否則只記實測讀值與 Store 覆蓋的對應效果。排程接線、HTTP 交易映射、授權轉換和缺乏唯讀房狀態的限制各自標示。 |\n\n## US2 每個時間及角色分支\n\nStore 補案放在 US2 資料庫切片，沿用同前提和原角色。只在公開回傳有欄位時讀房狀態，`in_progress` 只表示尚無終局。首次純讀拒絕案不能用事後 sync 補證。T 指固定時間且建立前提時最後確認已按樣本實際寫入。\n\n| 原位置與用途 | 可逃過原斷言的錯誤或既有保護 | 決定、位置與預期效果 |\n| --- | --- | --- |\n| DB-04、BE-19，判 5 秒暫離及落子不續期 | 排程可先設暫停，讓落子本身漏判仍回 GAME_PAUSED。DB-04 已能抓 T+1 合法落子續期，且其 T+2 原席同步另有續期斷言，但兩個操作的 seam 與意圖混寫。 | 保留 BE-19 三個時點與在線當前小華。補獨立 Store.play 同角色、同前提的 4.999999/5/5.000001 秒切片，小華最後確認 T+4。首讀棋步在界線前增加一手，達界線不增加且無終局。修改 DB-04，列明 play、sync 及各首次 members，將合法同步續期作為獨立證據並安排在使用 Store.sync 建前提前。 |\n| DB-05、DB-06、BE-31，延後補算與雙到期 | 只看評估時的 presence 可在 T+35 漏判，T+56 誤作廢。DB-05 首讀 timeout 小華勝會失敗。雙到期誤有勝方會讓 DB-06 的 void、null 失敗。 | 保留 DB-05/06 用獨立 assessRooms，首讀棋步、結果、勝方和原在線。BE-31 保留為領域判定證據，標為不證明提交；等待轉勝由 BE-28 的 Store 補案提供提交證據。定時評估未有公開可呼叫的排程元件 seam，實際排程接線列風險。 |\n| BE-18、FE-05，T+1 進行中離房認輸 | T+1 排程或同步不能製造 resignation。原首讀可以抓 HTTP 只回成功但未保存勝方，漏釋座位則缺明確斷言。 | 保留兩案。BE-18 首次 members 應確認小明已離席、小華未續期且已保存小華勝；再重播驗原收據及 null 快照。若分離首離與原離房收據重播，保留兩者覆蓋。 |\n| BE-20，原席在 T+29.999999 續局 | 小華或排程可改房狀態，均不能更新小明的在線時間。若同步只回 playing 卻未保存房狀態，members 無此欄位。 | 保留原 HTTP 及首讀小明時間和小華原時間。明列此案能歸因小明續期，playing 為快照證據；唯讀房狀態限制併入風險。 |\n| BE-21，T+30、T+31 到期小明同步只可讀；小華 T+26 在線 | 快照可計算 timeout，但漏提交後被排程或小華同步補寫，或先更新小明再回到期快照。 | 新增 Store.sync 到期原小明的獨立案例，T+30 首讀 timeout 小華勝、原時間 T/T+26 及棋步，T+31 再讀不變。HTTP 保留 200、遮蔽聊天、canAct=false 及原裁定。 |\n| BE-22，T+30 到期小明仍是當前玩家，空盤，小華 T+26 | 正確拒絕卻回滾裁定，其他評估仍可補寫。 | 沿用 DB-08 同角色、同空盤、同時間及操作；其首次 savedGame 的 timeout、小華勝及零手會抓到。BE-22 明列空局及 403 原輸入，保留 HTTP。 |\n| BE-23，T+30 到期小明離房遭拒，小華 T+26 | 假拒絕但刪席，或正確拒絕卻回滾裁定。DB-07 為尚有資格的另一席，不能證明此拒絕。 | 新增 Store.leave 原小明同前提。首讀兩席原狀、T/T+26、一手、timeout 小華勝；HTTP 保留 403 RECONNECT_EXPIRED。 |\n| BE-24，T+30 在線小華為下一手，小明逾期 | 假回 GAME_FINISHED 卻漏提交。DB-08 是過期操作者和零手，拒絕路徑不同。 | 新增 Store.play 原小華第 2 手第 2 欄同前提。首讀 timeout、小華勝，僅首手，時間 T/T+26；HTTP 保留 409 GAME_FINISHED。 |\n| BE-25，T+30 在線小華離房，小明逾期 | 排程先寫 timeout 可掩蓋 leave 漏處理期限；離房先判可能誤成 resignation。DB-07 為暫離小華，離房效果相反。 | 新增 Store.leave 原小華、未預先評估。首讀 timeout 小華勝、有效黃席消失且首手不變；保留 HTTP 200 與原席退出。members 無法觀察已釋出席的最後在線時間，該欄不作離房後證據。 |\n| BE-26，T+30 暫離未到期的小華是下一手，最後確認 T+10 | GAME_PAUSED 可由先行排程產生；落子可能錯續期或暗寫棋步。DB-08/BE-19 的資格、到期與回合前提各不同。 | 新增 Store.play 原小華同前提；首讀仍 in_progress、一手、兩席時間 T/T+10。HTTP 保留 GAME_PAUSED，暫停保存若無唯讀 room status 只列證據限制。 |\n| BE-27，T+30 暫離未到期的小華直接離房 | 案例已隔離相同角色、資格、離房及提交。改判成小華 timeout 勝、沒有終局或未離席均使 DB-07 首讀失敗。 | 沿用 DB-07，BE-27 保留 HTTP 200、resignation 小明勝與離席，引用 DB-07 作交易歸因。 |\n| BE-28，T+30 小明先讀等待，T+39 暫離小華在自己期限內返回 | 正確回終局但不保存；小華若有額外自動同步會先完成返回。DB-05/06 沒有該合法返回者，BE-31 沒有交易。 | 新增 Store.sync 原小明於 T+30 取等待，首次觀測 T/T+10、棋局尚未終結；原小華於 T+39 單獨返回，首讀小華續期至 T+39、timeout 小華勝，保留一手及小明 T；HTTP 保留兩個快照。 |\n| BE-29，T+30 或剛過門檻的小明不能續期，T+40 小華也到期 | 先誤續期再回遮蔽快照。事後 void 可由排程生成，無法證明最後的 sync 有提交。 | 加強首讀明列 T/T+10。以 BE-28 補案共用首次等待前提，另分 T+30/T+30.000001 小明讀等待與 T+40 小明原憑證同步的獨立樣本，首讀 void、無勝方且時間未動。DB-06 保留為評估入口的雙到期證據。 |\n| BE-30，到期小明重播首手，小華 T+26 在線 | 原收據正確但快照陳舊、裁定未落庫或多寫一手。DB-09 首讀能抓漏裁定或重作。 | 沿用 DB-09 同角色、同鍵、同首手與時點；補明首次 savedGame 的結果、勝方與原在線。BE-30 保留 HTTP 原狀態、原收據與受限當前快照，二者各自斷言。 |\n| BE-32、AJ-02，重啟及原頁流程 | 啟動排程或重新同步可修復衍生狀態，不能重建遺失的原棋步；原頁同步序列也會左右資格。 | 保留旅程及重啟。BE-32 在第一個同步前只讀既存棋步、席位和終局，將房碼接管與復原各自對應斷言。AJ-02 指定首次回應後才放行另一頁，使用實際同步完成事件與 Clock，不用固定等待推定順序，畫面仍驗原房原席、鎖盤、勝方。 |\n\n## US3 發訊、重播與讀取\n\n`GET messages` 可由仍有讀權的小華唯讀確認清單，不能執行發訊或續期；`savedGame/members/moves` 讀提交結果。POST sync 會續期或裁定，排程亦會裁定，兩者不能代替原發訊交易。Service 與 Store 宣告無聊天室命令，領域層沒有房內發訊、收據及提交，現有摘錄無等價獨立寫入邊界。\n\n| 原位置與用途 | 問題或保護 | 決定、位置與預期效果 |\n| --- | --- | --- |\n| BE-40，到期小明無權 GET、同時段在線小華有權 | 若先同步會改時間或填補其他狀態。成功清單與拒絕回應本身可個別驗讀權。 | 保留 GET，首讀檢查兩個原時間及不改棋步、棋局結果；不要求 GET 補裁定。對純讀不寫效果的排程干擾如無法隔離，記為歸因限制。 |\n| BE-41，到期小明重播聊天 | 原收據、空 messages 可正確，但漏送裁定由排程補寫。原暫離分組缺確實建立兩則訊息，空快照可能虛假通過。 | 保留 B4。各自以小華 T+26、T+10 最後同步，且先保存兩則不同作者訊息並保留原小明收據；T+30 由小明重播。先讀原回應及 Store 唯讀，再由有權小華 GET，最後才可 sync。在線組需 timeout 小華勝，暫離組只應等待；原收據保留本人訊息，快照一律空且不可操作，清單未增和原在線未續。兩類提交歸因分別列風險。 |\n| BE-42，逾期小明新發訊 | 拒絕可正確、未寫訊息，但同時漏存 timeout；其他寫入者可修復。 | 保留 B4 原小明、T+30、同局及新鍵。首讀 timeout 小華勝、T/T+26、原棋步和原訊息；缺確證排程隔離時把 B4 提交歸因列入風險，DB-08 不抵用。 |\n| BE-43，在線小華合法發訊 | 聊天可提交且回傳正確終局，但獨立裁定由其他人補做。 | 保留 B4 原小華、同期新訊息，確認序號、原時間、終局和棋步；按同場證據限制歸因。 |\n| BE-44，暫離但未到期小華合法發訊 | 錯續期會使小華獲勝；另一個同步也能真正續期並改判。只看最後快照不能分辨。 | 保留 B4 原小華、T+10/T+30，首次 members 的 T/T+10 抓續期，首次 savedGame 的 in_progress 抓暗寫終局，並確認序號、paused 快照及棋步。唯讀房狀態及排程控制缺口列風險。 |\n\n## 其餘保護與格式位置\n\n- **DB-01～03、BE-01～07**｜守住席位唯一、開局、同鍵及退房。保留既有原角色和實際並行提交。BE-04 的拒絕可能假成功地寫入額外操作，補比對拒絕前後相關房、席位、準備及棋局首讀，只有直接對應的公開讀值作證。BE-06 保留補位前首讀。BE-07 原鍵仍可取離房收據、房碼不可再用各自斷言。DB-01～03 以各次回應與首次真庫讀取檢查重複效果。\n- **BE-05、BE-08～17、AJ-01**｜保留重力、輪替、各方向勝負、滿盤及拒絕首讀。四向連四與兩組 42 手資料的末手判定已驗算。BE-05 先確認已保存的各手再同步；BE-11～16 以首讀棋步及終局識別「錯誤回應正確但暗寫」；BE-17 兩回應加首次讀取會揭露雙確認及多一手。AJ-01 保留雙頁到終局及控制停用。\n- **FE-01～04、FE-05**｜保留較舊版本、模式、樣式、2 秒門檻及離房提示。FE-01 在舊回應交付後、下一個新回應交付前讀畫面，避免新同步修復回退；缺交付控制則列風險。FE-02 的同機與人機有獨立失敗原因，可各成一切片，原策略無可確認實作，維持風險。FE-03 具體先取得一紅一黃再查色。FE-04 同一已確認棋步與新回合由實際回應和畫面計時。\n- **BE-33～39、AJ-03**｜保留房內外、來源作者、碼位界線、重送、重啟與純文字。BE-33 的兩席有權 GET 與 savedGame 抓同序與棋盤暗寫；BE-34/35/37 和 BE-38 以有權 GET 抓暗增清單；BE-36 檢查整份拒絕回應。BE-39 重啟後先讀再有寫入可抓遺失，AJ-03 保留 UI 文字節點及房外零則。AJ-03 用同一原頁在重整前後各讀順序和棋局，不用重新發訊建立後置狀態。\n- **Fixtures、案例欄位、涵蓋與風險**｜修改重复的 T+26 與 T+10 建置為分具名情境，最早可用需晚於對應介面驗證，HTTP 與 Store 各自採所用的建立入口。補齊目標操作、首次讀取、具體預期 Red 和不變欄位；刪除無實際斷言的需求引用及籠統 Red。介面編號、故事順序及三個 Acceptance Journey 保留，需求表按實際斷言更新並註明 D4 歸因、房狀態唯讀證據、故障注入及排程接線的覆蓋缺口。\nEOF\nmv -n \"$t\" decision.md && test -s decision.md && test ! -e \"$t\"'",
+   "exit_code": 0,
+   "output_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ ],
+ [
+  "2026-12-17T13:04:54.226124+00:00",
+  "item.started",
+  1,
+  {
+   "id": "item_30",
+   "type": "command_execution",
+   "status": "in_progress",
+   "command": "/bin/zsh -lc 'while [[ ! -f next6.md ]]; do sleep 1; done; cat next6.md'",
+   "exit_code": null,
+   "output_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ ],
+ [
+  "2026-12-17T13:04:54.226156+00:00",
+  "item.completed",
+  1,
+  {
+   "id": "item_30",
+   "type": "command_execution",
+   "status": "completed",
+   "command": "/bin/zsh -lc 'while [[ ! -f next6.md ]]; do sleep 1; done; cat next6.md'",
+   "exit_code": 0,
+   "output_hash": "cb185bf86bc9f5afd18c17ceeca34c520215b122bd003c1c523bf94729f7b5a1"
+  }
+ ],
+ [
+  "2026-12-17T13:04:57.523611+00:00",
+  "item.started",
+  1,
+  {
+   "id": "item_32",
+   "type": "command_execution",
+   "status": "in_progress",
+   "command": "/bin/zsh -lc \"ls -la; sed -n '360,401p;712,732p' draft.md\"",
+   "exit_code": null,
+   "output_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ ],
+ [
+  "2026-12-17T13:04:57.523700+00:00",
+  "item.completed",
+  1,
+  {
+   "id": "item_32",
+   "type": "command_execution",
+   "status": "completed",
+   "command": "/bin/zsh -lc \"ls -la; sed -n '360,401p;712,732p' draft.md\"",
+   "exit_code": 0,
+   "output_hash": "deeea9298dfc03c83d62806d93e98df4329980d96efc56efeafdf69f94f82950"
+  }
+ ],
+ [
+  "2026-12-17T13:07:08.493234+00:00",
+  "item.started",
+  1,
+  {
+   "id": "item_34",
+   "type": "command_execution",
+   "status": "in_progress",
+   "command": "/bin/zsh -lc \"python3 - <<'PY'\nfrom pathlib import Path\nimport os,re,tempfile\ns=Path('draft.md').read_text()\ndef swap(a,b):\n global s\n assert s.count(a)==1,a\n s=s.replace(a,b)\ndef edit(k,**kw):\n global s\n pat=r'(?m)\"'^#### '\"'+k+r' [\"'^'\"\\\\n]+\\\\n(?:(?\"'!''^#{2,4} ).|'\"\\\\n)*'\n m=re.search(pat,s)\n assert m,k\n b=m[0]\n for field,value in kw.items():\n  expr=rf'(?m)\"'^- '\"\\\\*\\\\*{field}\\\\*\\\\*：[\"'^'\"\\\\n]*'\n  b,n=re.subn(expr,lambda _:f'- **{field}**：{value}',b)\n  assert n==1,(k,field,n)\n s=s[:m.start()]+b+s[m.end():]\nswap('FR-001～FR-018、NFR-001、SC-001～SC-005。','FR-001～FR-018、NFR-001、SC-001～SC-005，依下列案例及證據限制。')\nswap('HTTP 整合重啟與 Clock 有參考入口，是否能控制排程須在實作時驗證。','Store 案逐案使用隔離 MySQL，不啟動 online context、瀏覽器或任何背景寫入者。最後一個前提操作完成後，先以公開唯讀查詢取得基線。推進 Clock 並執行指定目標操作，完成即首讀，再放行其他操作。HTTP 參考環境可共用資料庫重啟與注入 Clock，online 排程以固定延遲運行，尚無確證可控制。HTTP 首讀前禁止其他測試請求，同場能排除排程或獨立辨識其先後及寫入者時才歸因。')\nswap('時間樣本均從 T 累算，原棋步在 T 保存。表示在線的 T+26 同步是小華；等待樣本改成小華最後確認 T+10。每案指定的最後確認完成後，只發該案明列的請求。','''時間樣本均從 T 累算，原棋步在 T 保存。每案最後確認完成後，只發明列的請求。\n\n| 原情境 | 可以執行目標操作的公開候選與選擇 | 其他可能寫入者及首次觀測 |\n| --- | --- | --- |\n| BE-19、BE-22、BE-24、BE-26、BE-30：當前小華、到期小明、在線小華、暫離小華及原棋步重播 | 保留 moves HTTP。Service.play 接受 Authorization，但獨立建構與交易接線無完整證據。Store.play 以同原席摘要、房局、手數、欄與鍵執行，依序由 DB-10、DB-08、DB-13、DB-15、DB-09 驗證各自已提交的效果。 | sync 及 assessRooms 可先寫期限結果，未保存的操作因此可能通過整合檢查。領域 play/evaluate 只證明棋步或判定；addMove 會跳過授權與收據。隔離後先以 moves/savedGame/members 讀棋步、結果及時間。 |\n| BE-18、BE-23、BE-25、BE-27：進行中認輸、到期拒絕、在線離房、暫離仍有資格的離房 | 保留 leave HTTP。Service.leave 接受 Authorization，但交易證據有限。進行中認輸由 BE-18 首讀直接辨識，其餘由 Store.leave 的 DB-12、DB-14、DB-07 使用各自原身分摘要與時間。 | sync/assessRooms 能寫逾時但不能替原席離房或產生認輸。領域 resign/finish 沒有釋位與持久提交。首讀 savedGame/members，已離席者不再出現在 members。 |\n| BE-20、BE-21、BE-28、BE-29：原席續期、在線對手勝、暫離對手返回、雙到期 | 保留 sync HTTP。Service.sync 接受 Authorization，但未證實能獨立接真庫。BE-20 由原席最後在線首讀證明續期。其餘用 Store.sync 原身分摘要及 Clock，對應 DB-11、DB-16、DB-17。 | 定時 assessRooms 可寫已生效裁定，不能確認原席在線。另一同房同步可寫裁定，但不能代原席續期。領域 checkIn/evaluate 不證明授權與提交；首讀 members/savedGame。 |\n| DB-05/06 定時評估與 BE-31 領域判定 | Store.assessRooms 接受 Clock，可在同庫獨立執行評估。參考排程是 online 內部元件，無已證實的公開獨立控制。 | sync、play、leave、發訊可在各自條件下寫同一裁定。隔離 Store 後只呼叫一次評估，再首讀 savedGame/members；BE-31 保留純規則證據。 |\n\nsavedGame、members、moves 皆是 SELECT。savedGame 透過交易包裝讀取，仍無業務更新。它們能看出尚無終局，但沒有可唯讀核對持久房狀態 paused 的欄位。Store 驗證原角色摘要與提交效果，HTTP 驗證 Bearer 傳輸、實際授權與回應映射。''')\nfixture_lines=[]\nfor boundary,available in [('Store','US2 DB-04'),('HTTP','US2 BE-19')]:\n for sec,label in [(26,'對手在線'),(10,'對手暫離')]:\n  fixture_lines.append(f'| {boundary} 一手・{label} | 小明最後確認 T，小華 T+{sec} | {boundary} 一手；T+{sec} 僅小華用原席同步，完成後保持兩方靜止至目標操作 | {available} 之後 |')\nswap('## 測試案例','\\\\n'.join(fixture_lines)+'\\\\n\\\\n## 測試案例')\n# Keep the initial DB-04 test dependent only on previously established Store commands.\nedit('DB-04',**{'介面／seam':'D3／Store.play、members','輸入':'小明於 T+1 以原紅席摘要及新鍵，送第 1 手第 1 欄一次','觀測通道':'play 結果與首次 members、moves','預期輸出':'棋步已提交，小明最後確認仍為 T','必須不變':'小華最後確認 T、原棋局與先手'})\ndef db(k,title,seam,intent,pre,inp,obs,out,unch,red,refs):\n return f'''#### {k} {title}\n\n- **類型**：TDD Slice\n- **介面／seam**：{seam}\n- **意圖**：{intent}\n- **前置條件**：{pre}\n- **輸入**：{inp}\n- **觀測通道**：{obs}\n- **預期輸出**：{out}\n- **必須不變**：{unch}\n- **預期 Red**：{red}\n- **需求依據**：{refs}\n\n'''\nobs='目標命令完成立即以 savedGame、members、moves 首次唯讀'\nref='FR-010、FR-015、US2-4'\nsync='D2、D3／Store.sync、savedGame、members、moves'\nplay='D2、D3／Store.play、savedGame、members、moves'\nleave='D1、D2、D3／Store.leave、savedGame、members、moves'\n# Place the new legal-sync slice before any fixture that uses it.\ns=s.replace('US2 DB-04 之後 |','US2 DB-05 之後 |')\nfor n in range(9,4,-1):\n s=re.sub(rf'(?<\"'!['\"\\\\w-])DB-{n:02}(?\"'!'\"\\\\d)',f'DB-{n+1:02}',s)\ns=s.replace('DB-05/06','DB-06/07').replace('DB-05/07','DB-06/07')\ns=s.replace('DB-08、DB-13、DB-15、DB-10 驗證','DB-09、DB-14、DB-16、DB-10 驗證').replace('DB-10、DB-09、DB-13、DB-15、DB-10','DB-11、DB-09、DB-14、DB-16、DB-10')\ns=s.replace('DB-12、DB-14、DB-08','DB-13、DB-15、DB-08').replace('DB-11、DB-16、DB-17','DB-12、DB-17、DB-18')\nswap('#### DB-06 排程補算依歷史時刻',db('DB-05','合法同步只更新原席時間',sync,'防止同步未保存原席確認在線的時間','Fixture「Store 一手」','T+2 小明用原紅席摘要與 Clock 同步一次',obs,'members 小明最後確認 T+2','小華最後確認 T、原棋步及先手','回傳成功，但首讀仍是 T','FR-010、FR-015')+'#### DB-06 排程補算依歷史時刻')\nactive='Fixture「Store 一手・對手在線」'\naway='Fixture「Store 一手・對手暫離」'\ncases=[\n('DB-11','當前在線者在對手剛暫離時不能落子',play,'防止 Store 行棋略過五秒暫離門檻','Fixture「Store 一手」；小華 T+4 以原席同步','分獨立局，由小華以原席摘要在 T+4.999999、T+5、T+5.000001 各送第 2 手第 2 欄',obs,'界線前提交第 2 手；等於與超過時拒絕，只保留第 1 手','首手、首手玩家與 in_progress；兩席最後確認 T/T+4','恰滿五秒仍保存第 2 手','FR-005、FR-009、FR-010、US2-2'),\n('DB-12','到期成員同步須保存既有裁定',sync,'防止到期同步只回計算結果而漏提交',active,'小明以原紅席摘要及 Clock 於 T+30 同步一次，首讀完畢再於 T+31 同步',obs+'，各次分開觀察','每次首讀均為 timeout、小華勝','時間 T/T+26、原棋步與先手','回傳終局，但首次 savedGame 仍為 in_progress',ref),\n('DB-13','拒絕到期者離房仍保存裁定',leave,'防止到期離房的拒絕回滾逾時裁定',active,'小明 T+30 以原席摘要與新鍵 leave',obs,'拒絕離房，首讀已保存 timeout、小華勝','兩席仍在，時間 T/T+26，原棋步及先手','離房遭拒，但 savedGame 仍為 in_progress',ref),\n('DB-14','在線當前者落子先保存對手逾時',play,'防止在線當前席被拒絕時裁定未提交',active+'；小華為下一手','小華 T+30 以原席摘要、新鍵送第 2 手第 2 欄',obs,'拒絕落子，首讀 timeout、小華勝','仍只有第 1 手，時間 T/T+26，原先手','拒絕正確但首讀仍為 in_progress','FR-005、'+ref),\n('DB-15','在線勝方離房保留已生效逾時',leave,'防止先認輸而覆蓋已生效的逾時勝負',active,'小華 T+30 以原席摘要與新鍵 leave',obs,'離房成功，小華不再出現在有效席；已保存 timeout、小華勝','首手、原先手與小明最後確認 T','已離席但保存 resignation 或勝方改為小明','FR-008、'+ref),\n('DB-16','暫離未到期的對手落子不續期',play,'防止暫離者用落子恢復資格',away+'；小華為下一手','小華 T+30 以原席摘要與新鍵送第 2 手第 2 欄',obs,'落子遭拒，首讀仍為 in_progress、一手','最後確認 T/T+10、原棋步與先手','首讀小華在線時間變 T+30 或增加第 2 手','FR-005、'+ref),\n('DB-17','尚未到期的對手同步返回取得勝利',sync,'防止合法返回得到勝方卻未提交逾時裁定',away,'T+30 小明以原席同步，首讀完成後 T+39 小華以原席同步',obs+'，兩步各自觀察；同期無其他動作','第一步只見等待、未保存終局；第二步首讀 timeout、小華勝，且小華最後確認 T+39','小明最後確認 T、原棋步與先手','第一次同步即有勝方，或第二次回終局卻仍讀到 in_progress',ref),\n('DB-18','兩席都到期時同步保存作廢',sync,'防止兩席到期時同步只回作廢卻漏提交',away,'各獨立樣本小明於 T+30 或 T+30.000001 原席同步，首讀完成後 T+40 小明再原席同步',obs+'，兩步各自觀察；不操作小華','前次無終局，T+40 首讀保存 void、勝方為空','時間 T/T+10、原棋步與先手','前次時間被更新，或 T+40 首讀仍 in_progress',ref)\n]\nswap('#### BE-18 進行中離房裁定認輸',''.join(db(*c) for c in cases)+'#### BE-18 進行中離房裁定認輸')\nedit('BE-18',**{'預期輸出':'首次 200，首讀已保存 resignation、小華勝，members 只剩小華；同鍵重送 200 原收據且 room=null','必須不變':'原棋盤、首手與小華最後確認 T；重送前後結果相同'})\nfor k,first in [('BE-21','DB-12'),('BE-22','DB-09'),('BE-23','DB-13'),('BE-24','DB-14'),('BE-25','DB-15'),('BE-26','DB-16'),('BE-27','DB-08'),('BE-28','DB-17'),('BE-29','DB-18'),('BE-30','DB-10')]:\n edit(k,**{'觀測通道':f'每次 HTTP 回應後立即 savedGame、members、moves；首讀前不另發同房請求。相同交易前提的寫入歸因見 {first}，HTTP 另受排程限制。'})\nfor k,pre,out,unch,red in [\n ('BE-21','Fixture「HTTP 一手・對手在線」','兩次 200、canAct=false、status=finished、game.result=timeout 且小華勝，messages=[]；各次首讀均為同一終局','時間 T/T+26、原棋步與先手','快照回 timeout，但首讀仍是 in_progress 或小明時間變 T+30'),\n ('BE-22','Fixture「HTTP 空局」；小華 T+26 以原席同步，小明仍是當前席','403 RECONNECT_EXPIRED；首讀 timeout、小華勝，零手','棋局及先手、兩席時間 T/T+26','拒絕正確但首次 savedGame 仍 in_progress'),\n ('BE-23','Fixture「HTTP 一手・對手在線」','403 RECONNECT_EXPIRED；首讀 timeout、小華勝，兩席仍在','原棋步、先手、兩席與時間 T/T+26','回 403 但原小明離席，或首讀仍 in_progress'),\n ('BE-24','Fixture「HTTP 一手・對手在線」；小華是下一手','409 GAME_FINISHED；首讀 timeout、小華勝，只一手','原首手及時間 T/T+26','拒絕正確但首讀仍 in_progress'),\n ('BE-25','Fixture「HTTP 一手・對手在線」','200；首讀 timeout、小華勝，小華有效席消失','原首手、先手及小明最後確認 T','離席卻保存 resignation 且小明勝'),\n ('BE-26','Fixture「HTTP 一手・對手暫離」；小華是下一手','409 GAME_PAUSED；首讀 in_progress，只有一手','原首手、先手及時間 T/T+10','回暫停但增加第 2 手，小華時間被改成 T+30 時也失敗'),\n ('BE-27','Fixture「HTTP 一手・對手暫離」','200；首讀 resignation、小明勝，小華已離席','原首手及小明最後確認 T','離席卻保存 timeout 且小華勝'),\n ('BE-28','Fixture「HTTP 一手・對手暫離」','第一次 200 paused、canAct=false、messages=[]，首讀仍 in_progress；第二次 200 finished、timeout 小華勝，首讀同一終局且小華最後確認 T+39','原首手與小明最後確認 T','小華返回得到 timeout 勝方但首讀仍 in_progress'),\n ('BE-29','Fixture「HTTP 一手・對手暫離」','第一次 200 paused、canAct=false、messages=[]，首讀無終局；T+40 為 void、winnerMemberId=null，首讀亦保存 void','時間 T/T+10、既有棋步及先手','到期小明第一次同步後的最後確認時間不再是 T'),\n ('BE-30','Fixture「HTTP 一手・對手在線」；保留原棋步操作鍵、狀態與收據','200 原收據，room 為 finished、timeout、小華勝、canAct=false、messages=[]；首讀為同一終局','原首手、先手、雙席時間 T/T+26','回原棋步收據且顯示終局，但首讀仍是 in_progress')\n]:\n edit(k,**{'前置條件':pre,'預期輸出':out,'必須不變':unch,'預期 Red':red})\nedit('BE-19',**{'觀測通道':'HTTP 回應後首讀 savedGame 與 moves，再由小華同步看 paused；落子判定的獨立交易見 DB-11。'})\nedit('BE-32',**{'觀測通道':'首個同房同步前，以 savedGame、moves、members 唯讀既存棋步、席位及終局；再讀 join 與 sync 回應','預期輸出':'同步前仍保存原棋局、一手、原有效席；認輸分組保存原 resignation 及勝方。小美遭 409 拒絕；未終局分組兩原席同步後仍是小華下一手；認輸分組小明仍見原終局。'})\nswap('3. 續局樣本 T+29 小華同步後，小明恢復連線並重整；逾時樣本 T+29 小華同步，小明到 T+30 才原頁重整。','3. 在 T+29 確認小華的同步回應後，暫留後續同步。續局樣本同時點讓小明恢復連線並重整；逾時樣本推進 T+30 才讓小明原頁重整。收到小明此次同步回應後，放行小華接下來的同步，確認兩頁畫面。')\nswap('#### BE-33 兩席同序讀到純文字','''POST messages（含原操作重播）是 BE-41～44 的原角色入口。對 BE-41 的到期重播（在線／暫離對手）、BE-42 到期新發訊、BE-43 在線合法發訊、BE-44 暫離尚有資格發訊，均保留 HTTP 原操作。Service 與 Store 公開宣告沒有發訊方法，領域邊界亦無聊天收據或提交效果。GET messages 為有權原席的唯讀清單，savedGame、members、moves 各讀真庫已提交結果；sync、排程或其他同房命令可能先處理裁定，其中只有 sync 會續期。無足夠同場控制時保留回應及首讀證據，不能從結果歸因給發訊本身。\n\n#### BE-33 兩席同序讀到純文字''')\nedit('BE-40',**{'觀測通道':'兩次 GET 回應，前後以 members、moves、savedGame 唯讀；讀取本身不裁定','必須不變':'兩席時間 T/T+26、原棋步及棋局結果。若排程可能另寫裁定，僅以同場寫入證據判定 GET 是否改結果。'})\nedit('BE-41',**{'前置條件':'各用 Fixture「HTTP 有訊息」；兩個樣本小華各於 T+26 或 T+10 以原席同步並發「收到」，保留小明 T 的原狀態及收據，以小華 GET 確認兩筆。','輸入':'各樣本小明於 T+30 同鍵同本文重送「你好」一次','觀測通道':'原 HTTP 回應；立即 savedGame、members、moves；再由仍有權小華 GET；最後才由小明 sync','預期輸出':'原 HTTP 200、原收據含本人「你好」。重播與同步快照均 canAct=false、messages=[]；在線樣本首讀 timeout 小華勝，暫離樣本快照 paused 且首讀仍 in_progress。','必須不變':'既有兩則清單、原棋步、兩席最後時間分別 T/T+26 或 T/T+10','預期 Red':'重播原收據正確但 room.messages 仍有「收到」，或在線樣本首讀仍 in_progress'})\nedit('BE-42',**{'必須不變':'原棋步、時間 T/T+26 與原訊息'})\nedit('BE-43',**{'觀測通道':'HTTP 回應後先 savedGame、members、moves，再小華 GET','預期輸出':'200，新增序號 2 的小華「收到」，room.status=finished，首讀已保存 timeout、小華勝'})\nedit('BE-44',**{'觀測通道':'HTTP 回應後首次 savedGame、members、moves，再小華 GET'})\nswap('2. 小華輸入「<b>將軍</b>」並傳送，原小華頁重整。','2. 小華輸入「<b>將軍</b>」並傳送，兩頁看到後讀順序與棋局，再重整原小華頁，讀同一順序與棋局。')\nedit('FE-01',**{'觀測通道':'舊回應實際交付後，在放行下一份同房回應前讀棋盤、手數、回合與欄位可用性'})\nedit('FE-03',**{'前置條件':'環境「瀏覽器」；依 AJ-01 前兩步開局','輸入':'小明點欄 1，確認後由小華點欄 2，兩手均顯示後檢查樣式'})\nedit('BE-05',**{'觀測通道':'每手回應後先 savedGame 和 moves，確認已提交該手才取雙方同步快照'})\nedit('BE-04',**{'觀測通道':'每組衝突前後的 HTTP 回應及首次 members、savedGame','必須不變':'各組原房、有效座位、準備及棋局狀態'})\n# Map the requirements table to explicit case references, including new cases.\nrows=list(re.finditer(r'(?m)\"'^#### ((?:DB|BE|AJ|FE)-'\"\\\\d+) .+\\\\n([\\\\s\\\\S]*?)(?=\"'^#{2,4} |'\"\\\\Z)',s))\nrefs_by={}\nfor m in rows:\n r=re.search(r'(?m)\"'^- '\"\\\\*\\\\*需求依據\\\\*\\\\*：(.+)\"'$'\"',m[2])\n assert r,m[1]\n for ref in re.findall(r'(?:FR|NFR|SC)-\\\\d+',r[1]):\n  refs_by.setdefault(ref,[]).append(m[1])\ns=re.sub(r'(?m)\"'^'\"\\\\| ((?:FR|NFR|SC)-\\\\d+) \\\\| (US[\"'^|]+)'\"\\\\| [\"'^|]+'\"\\\\|\"'$'\"',lambda m:f'| {m[1]} | {m[2].strip()} | {\\\"、\\\".join(refs_by[m[1]])} |',s)\nswap('- HTTP 整合使用 online context，排程與同房同步皆可先寫裁定。savedGame、members、moves 是唯讀觀測。若未能隔離排程，首讀只能證明該時點已保存，不能證明是哪個寫入入口。獨立 Store 案可補部分歸因。','''- HTTP online context 的定時評估可能先於請求，亦可在回應至首讀之間補存。Clock 控制時間不證明先後。BE-19、BE-21～30、BE-40～44 只在有同場隔離或順序與寫入者證據時，才能把保存或無更新歸因給該 HTTP 操作。獨立 Store 各對應案識別相同交易效果，HTTP 授權、映射、瀏覽器與實際排程接線各保留原測試範圍。\n- BE-41 的在線及暫離重播、BE-42～44 的拒絕及合法發訊共用上述限制，且無已宣告的等價聊天 Store 或 Service。仍驗原 HTTP 授權、收據、當前快照、清單及首次已保存結果。無同場控制時，無法判定是哪個入口寫入裁定。BE-40 的只讀不更新可由原時間與清單驗證，棋局結果若可受排程干擾，歸因仍須同場證據。\n- savedGame/members/moves 沒有唯讀的持久 room.status 欄位。DB-16～18、BE-20/26/28/29、BE-41/44 的等待與恢復，依公開回應和終局有無分開斷言。當下快照 paused/playing 不證明該房狀態欄已提交。已離席者的最後在線時間亦不可由 members 讀取。\n- FE-01 需可控制舊回應交付及後續新回應放行，才能排除畫面已倒退又被修復。真服務的交付控制尚待實作驗證。''')\nassert not Path('review.md').exists()\nwith tempfile.NamedTemporaryFile(mode='w',dir='.',prefix='.review.',delete=False) as f:\n f.write(s)\n tmp=f.name\nos.rename(tmp,'review.md')\nPY\nls -l review.md next7.md\"",
+   "exit_code": null,
+   "output_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ ],
+ [
+  "2026-12-17T13:07:08.567817+00:00",
+  "item.completed",
+  1,
+  {
+   "id": "item_34",
+   "type": "command_execution",
+   "status": "failed",
+   "command": "/bin/zsh -lc \"python3 - <<'PY'\nfrom pathlib import Path\nimport os,re,tempfile\ns=Path('draft.md').read_text()\ndef swap(a,b):\n global s\n assert s.count(a)==1,a\n s=s.replace(a,b)\ndef edit(k,**kw):\n global s\n pat=r'(?m)\"'^#### '\"'+k+r' [\"'^'\"\\\\n]+\\\\n(?:(?\"'!''^#{2,4} ).|'\"\\\\n)*'\n m=re.search(pat,s)\n assert m,k\n b=m[0]\n for field,value in kw.items():\n  expr=rf'(?m)\"'^- '\"\\\\*\\\\*{field}\\\\*\\\\*：[\"'^'\"\\\\n]*'\n  b,n=re.subn(expr,lambda _:f'- **{field}**：{value}',b)\n  assert n==1,(k,field,n)\n s=s[:m.start()]+b+s[m.end():]\nswap('FR-001～FR-018、NFR-001、SC-001～SC-005。','FR-001～FR-018、NFR-001、SC-001～SC-005，依下列案例及證據限制。')\nswap('HTTP 整合重啟與 Clock 有參考入口，是否能控制排程須在實作時驗證。','Store 案逐案使用隔離 MySQL，不啟動 online context、瀏覽器或任何背景寫入者。最後一個前提操作完成後，先以公開唯讀查詢取得基線。推進 Clock 並執行指定目標操作，完成即首讀，再放行其他操作。HTTP 參考環境可共用資料庫重啟與注入 Clock，online 排程以固定延遲運行，尚無確證可控制。HTTP 首讀前禁止其他測試請求，同場能排除排程或獨立辨識其先後及寫入者時才歸因。')\nswap('時間樣本均從 T 累算，原棋步在 T 保存。表示在線的 T+26 同步是小華；等待樣本改成小華最後確認 T+10。每案指定的最後確認完成後，只發該案明列的請求。','''時間樣本均從 T 累算，原棋步在 T 保存。每案最後確認完成後，只發明列的請求。\n\n| 原情境 | 可以執行目標操作的公開候選與選擇 | 其他可能寫入者及首次觀測 |\n| --- | --- | --- |\n| BE-19、BE-22、BE-24、BE-26、BE-30：當前小華、到期小明、在線小華、暫離小華及原棋步重播 | 保留 moves HTTP。Service.play 接受 Authorization，但獨立建構與交易接線無完整證據。Store.play 以同原席摘要、房局、手數、欄與鍵執行，依序由 DB-10、DB-08、DB-13、DB-15、DB-09 驗證各自已提交的效果。 | sync 及 assessRooms 可先寫期限結果，未保存的操作因此可能通過整合檢查。領域 play/evaluate 只證明棋步或判定；addMove 會跳過授權與收據。隔離後先以 moves/savedGame/members 讀棋步、結果及時間。 |\n| BE-18、BE-23、BE-25、BE-27：進行中認輸、到期拒絕、在線離房、暫離仍有資格的離房 | 保留 leave HTTP。Service.leave 接受 Authorization，但交易證據有限。進行中認輸由 BE-18 首讀直接辨識，其餘由 Store.leave 的 DB-12、DB-14、DB-07 使用各自原身分摘要與時間。 | sync/assessRooms 能寫逾時但不能替原席離房或產生認輸。領域 resign/finish 沒有釋位與持久提交。首讀 savedGame/members，已離席者不再出現在 members。 |\n| BE-20、BE-21、BE-28、BE-29：原席續期、在線對手勝、暫離對手返回、雙到期 | 保留 sync HTTP。Service.sync 接受 Authorization，但未證實能獨立接真庫。BE-20 由原席最後在線首讀證明續期。其餘用 Store.sync 原身分摘要及 Clock，對應 DB-11、DB-16、DB-17。 | 定時 assessRooms 可寫已生效裁定，不能確認原席在線。另一同房同步可寫裁定，但不能代原席續期。領域 checkIn/evaluate 不證明授權與提交；首讀 members/savedGame。 |\n| DB-05/06 定時評估與 BE-31 領域判定 | Store.assessRooms 接受 Clock，可在同庫獨立執行評估。參考排程是 online 內部元件，無已證實的公開獨立控制。 | sync、play、leave、發訊可在各自條件下寫同一裁定。隔離 Store 後只呼叫一次評估，再首讀 savedGame/members；BE-31 保留純規則證據。 |\n\nsavedGame、members、moves 皆是 SELECT。savedGame 透過交易包裝讀取，仍無業務更新。它們能看出尚無終局，但沒有可唯讀核對持久房狀態 paused 的欄位。Store 驗證原角色摘要與提交效果，HTTP 驗證 Bearer 傳輸、實際授權與回應映射。''')\nfixture_lines=[]\nfor boundary,available in [('Store','US2 DB-04'),('HTTP','US2 BE-19')]:\n for sec,label in [(26,'對手在線'),(10,'對手暫離')]:\n  fixture_lines.append(f'| {boundary} 一手・{label} | 小明最後確認 T，小華 T+{sec} | {boundary} 一手；T+{sec} 僅小華用原席同步，完成後保持兩方靜止至目標操作 | {available} 之後 |')\nswap('## 測試案例','\\\\n'.join(fixture_lines)+'\\\\n\\\\n## 測試案例')\n# Keep the initial DB-04 test dependent only on previously established Store commands.\nedit('DB-04',**{'介面／seam':'D3／Store.play、members','輸入':'小明於 T+1 以原紅席摘要及新鍵，送第 1 手第 1 欄一次','觀測通道':'play 結果與首次 members、moves','預期輸出':'棋步已提交，小明最後確認仍為 T','必須不變':'小華最後確認 T、原棋局與先手'})\ndef db(k,title,seam,intent,pre,inp,obs,out,unch,red,refs):\n return f'''#### {k} {title}\n\n- **類型**：TDD Slice\n- **介面／seam**：{seam}\n- **意圖**：{intent}\n- **前置條件**：{pre}\n- **輸入**：{inp}\n- **觀測通道**：{obs}\n- **預期輸出**：{out}\n- **必須不變**：{unch}\n- **預期 Red**：{red}\n- **需求依據**：{refs}\n\n'''\nobs='目標命令完成立即以 savedGame、members、moves 首次唯讀'\nref='FR-010、FR-015、US2-4'\nsync='D2、D3／Store.sync、savedGame、members、moves'\nplay='D2、D3／Store.play、savedGame、members、moves'\nleave='D1、D2、D3／Store.leave、savedGame、members、moves'\n# Place the new legal-sync slice before any fixture that uses it.\ns=s.replace('US2 DB-04 之後 |','US2 DB-05 之後 |')\nfor n in range(9,4,-1):\n s=re.sub(rf'(?<\"'!['\"\\\\w-])DB-{n:02}(?\"'!'\"\\\\d)',f'DB-{n+1:02}',s)\ns=s.replace('DB-05/06','DB-06/07').replace('DB-05/07','DB-06/07')\ns=s.replace('DB-08、DB-13、DB-15、DB-10 驗證','DB-09、DB-14、DB-16、DB-10 驗證').replace('DB-10、DB-09、DB-13、DB-15、DB-10','DB-11、DB-09、DB-14、DB-16、DB-10')\ns=s.replace('DB-12、DB-14、DB-08','DB-13、DB-15、DB-08').replace('DB-11、DB-16、DB-17','DB-12、DB-17、DB-18')\nswap('#### DB-06 排程補算依歷史時刻',db('DB-05','合法同步只更新原席時間',sync,'防止同步未保存原席確認在線的時間','Fixture「Store 一手」','T+2 小明用原紅席摘要與 Clock 同步一次',obs,'members 小明最後確認 T+2','小華最後確認 T、原棋步及先手','回傳成功，但首讀仍是 T','FR-010、FR-015')+'#### DB-06 排程補算依歷史時刻')\nactive='Fixture「Store 一手・對手在線」'\naway='Fixture「Store 一手・對手暫離」'\ncases=[\n('DB-11','當前在線者在對手剛暫離時不能落子',play,'防止 Store 行棋略過五秒暫離門檻','Fixture「Store 一手」；小華 T+4 以原席同步','分獨立局，由小華以原席摘要在 T+4.999999、T+5、T+5.000001 各送第 2 手第 2 欄',obs,'界線前提交第 2 手；等於與超過時拒絕，只保留第 1 手','首手、首手玩家與 in_progress；兩席最後確認 T/T+4','恰滿五秒仍保存第 2 手','FR-005、FR-009、FR-010、US2-2'),\n('DB-12','到期成員同步須保存既有裁定',sync,'防止到期同步只回計算結果而漏提交',active,'小明以原紅席摘要及 Clock 於 T+30 同步一次，首讀完畢再於 T+31 同步',obs+'，各次分開觀察','每次首讀均為 timeout、小華勝','時間 T/T+26、原棋步與先手','回傳終局，但首次 savedGame 仍為 in_progress',ref),\n('DB-13','拒絕到期者離房仍保存裁定',leave,'防止到期離房的拒絕回滾逾時裁定',active,'小明 T+30 以原席摘要與新鍵 leave',obs,'拒絕離房，首讀已保存 timeout、小華勝','兩席仍在，時間 T/T+26，原棋步及先手','離房遭拒，但 savedGame 仍為 in_progress',ref),\n('DB-14','在線當前者落子先保存對手逾時',play,'防止在線當前席被拒絕時裁定未提交',active+'；小華為下一手','小華 T+30 以原席摘要、新鍵送第 2 手第 2 欄',obs,'拒絕落子，首讀 timeout、小華勝','仍只有第 1 手，時間 T/T+26，原先手','拒絕正確但首讀仍為 in_progress','FR-005、'+ref),\n('DB-15','在線勝方離房保留已生效逾時',leave,'防止先認輸而覆蓋已生效的逾時勝負',active,'小華 T+30 以原席摘要與新鍵 leave',obs,'離房成功，小華不再出現在有效席；已保存 timeout、小華勝','首手、原先手與小明最後確認 T','已離席但保存 resignation 或勝方改為小明','FR-008、'+ref),\n('DB-16','暫離未到期的對手落子不續期',play,'防止暫離者用落子恢復資格',away+'；小華為下一手','小華 T+30 以原席摘要與新鍵送第 2 手第 2 欄',obs,'落子遭拒，首讀仍為 in_progress、一手','最後確認 T/T+10、原棋步與先手','首讀小華在線時間變 T+30 或增加第 2 手','FR-005、'+ref),\n('DB-17','尚未到期的對手同步返回取得勝利',sync,'防止合法返回得到勝方卻未提交逾時裁定',away,'T+30 小明以原席同步，首讀完成後 T+39 小華以原席同步',obs+'，兩步各自觀察；同期無其他動作','第一步只見等待、未保存終局；第二步首讀 timeout、小華勝，且小華最後確認 T+39','小明最後確認 T、原棋步與先手','第一次同步即有勝方，或第二次回終局卻仍讀到 in_progress',ref),\n('DB-18','兩席都到期時同步保存作廢',sync,'防止兩席到期時同步只回作廢卻漏提交',away,'各獨立樣本小明於 T+30 或 T+30.000001 原席同步，首讀完成後 T+40 小明再原席同步',obs+'，兩步各自觀察；不操作小華','前次無終局，T+40 首讀保存 void、勝方為空','時間 T/T+10、原棋步與先手','前次時間被更新，或 T+40 首讀仍 in_progress',ref)\n]\nswap('#### BE-18 進行中離房裁定認輸',''.join(db(*c) for c in cases)+'#### BE-18 進行中離房裁定認輸')\nedit('BE-18',**{'預期輸出':'首次 200，首讀已保存 resignation、小華勝，members 只剩小華；同鍵重送 200 原收據且 room=null','必須不變':'原棋盤、首手與小華最後確認 T；重送前後結果相同'})\nfor k,first in [('BE-21','DB-12'),('BE-22','DB-09'),('BE-23','DB-13'),('BE-24','DB-14'),('BE-25','DB-15'),('BE-26','DB-16'),('BE-27','DB-08'),('BE-28','DB-17'),('BE-29','DB-18'),('BE-30','DB-10')]:\n edit(k,**{'觀測通道':f'每次 HTTP 回應後立即 savedGame、members、moves；首讀前不另發同房請求。相同交易前提的寫入歸因見 {first}，HTTP 另受排程限制。'})\nfor k,pre,out,unch,red in [\n ('BE-21','Fixture「HTTP 一手・對手在線」','兩次 200、canAct=false、status=finished、game.result=timeout 且小華勝，messages=[]；各次首讀均為同一終局','時間 T/T+26、原棋步與先手','快照回 timeout，但首讀仍是 in_progress 或小明時間變 T+30'),\n ('BE-22','Fixture「HTTP 空局」；小華 T+26 以原席同步，小明仍是當前席','403 RECONNECT_EXPIRED；首讀 timeout、小華勝，零手','棋局及先手、兩席時間 T/T+26','拒絕正確但首次 savedGame 仍 in_progress'),\n ('BE-23','Fixture「HTTP 一手・對手在線」','403 RECONNECT_EXPIRED；首讀 timeout、小華勝，兩席仍在','原棋步、先手、兩席與時間 T/T+26','回 403 但原小明離席，或首讀仍 in_progress'),\n ('BE-24','Fixture「HTTP 一手・對手在線」；小華是下一手','409 GAME_FINISHED；首讀 timeout、小華勝，只一手','原首手及時間 T/T+26','拒絕正確但首讀仍 in_progress'),\n ('BE-25','Fixture「HTTP 一手・對手在線」','200；首讀 timeout、小華勝，小華有效席消失','原首手、先手及小明最後確認 T','離席卻保存 resignation 且小明勝'),\n ('BE-26','Fixture「HTTP 一手・對手暫離」；小華是下一手','409 GAME_PAUSED；首讀 in_progress，只有一手','原首手、先手及時間 T/T+10','回暫停但增加第 2 手，小華時間被改成 T+30 時也失敗'),\n ('BE-27','Fixture「HTTP 一手・對手暫離」','200；首讀 resignation、小明勝，小華已離席','原首手及小明最後確認 T','離席卻保存 timeout 且小華勝'),\n ('BE-28','Fixture「HTTP 一手・對手暫離」','第一次 200 paused、canAct=false、messages=[]，首讀仍 in_progress；第二次 200 finished、timeout 小華勝，首讀同一終局且小華最後確認 T+39','原首手與小明最後確認 T','小華返回得到 timeout 勝方但首讀仍 in_progress'),\n ('BE-29','Fixture「HTTP 一手・對手暫離」','第一次 200 paused、canAct=false、messages=[]，首讀無終局；T+40 為 void、winnerMemberId=null，首讀亦保存 void','時間 T/T+10、既有棋步及先手','到期小明第一次同步後的最後確認時間不再是 T'),\n ('BE-30','Fixture「HTTP 一手・對手在線」；保留原棋步操作鍵、狀態與收據','200 原收據，room 為 finished、timeout、小華勝、canAct=false、messages=[]；首讀為同一終局','原首手、先手、雙席時間 T/T+26','回原棋步收據且顯示終局，但首讀仍是 in_progress')\n]:\n edit(k,**{'前置條件':pre,'預期輸出':out,'必須不變':unch,'預期 Red':red})\nedit('BE-19',**{'觀測通道':'HTTP 回應後首讀 savedGame 與 moves，再由小華同步看 paused；落子判定的獨立交易見 DB-11。'})\nedit('BE-32',**{'觀測通道':'首個同房同步前，以 savedGame、moves、members 唯讀既存棋步、席位及終局；再讀 join 與 sync 回應','預期輸出':'同步前仍保存原棋局、一手、原有效席；認輸分組保存原 resignation 及勝方。小美遭 409 拒絕；未終局分組兩原席同步後仍是小華下一手；認輸分組小明仍見原終局。'})\nswap('3. 續局樣本 T+29 小華同步後，小明恢復連線並重整；逾時樣本 T+29 小華同步，小明到 T+30 才原頁重整。','3. 在 T+29 確認小華的同步回應後，暫留後續同步。續局樣本同時點讓小明恢復連線並重整；逾時樣本推進 T+30 才讓小明原頁重整。收到小明此次同步回應後，放行小華接下來的同步，確認兩頁畫面。')\nswap('#### BE-33 兩席同序讀到純文字','''POST messages（含原操作重播）是 BE-41～44 的原角色入口。對 BE-41 的到期重播（在線／暫離對手）、BE-42 到期新發訊、BE-43 在線合法發訊、BE-44 暫離尚有資格發訊，均保留 HTTP 原操作。Service 與 Store 公開宣告沒有發訊方法，領域邊界亦無聊天收據或提交效果。GET messages 為有權原席的唯讀清單，savedGame、members、moves 各讀真庫已提交結果；sync、排程或其他同房命令可能先處理裁定，其中只有 sync 會續期。無足夠同場控制時保留回應及首讀證據，不能從結果歸因給發訊本身。\n\n#### BE-33 兩席同序讀到純文字''')\nedit('BE-40',**{'觀測通道':'兩次 GET 回應，前後以 members、moves、savedGame 唯讀；讀取本身不裁定','必須不變':'兩席時間 T/T+26、原棋步及棋局結果。若排程可能另寫裁定，僅以同場寫入證據判定 GET 是否改結果。'})\nedit('BE-41',**{'前置條件':'各用 Fixture「HTTP 有訊息」；兩個樣本小華各於 T+26 或 T+10 以原席同步並發「收到」，保留小明 T 的原狀態及收據，以小華 GET 確認兩筆。','輸入':'各樣本小明於 T+30 同鍵同本文重送「你好」一次','觀測通道':'原 HTTP 回應；立即 savedGame、members、moves；再由仍有權小華 GET；最後才由小明 sync','預期輸出':'原 HTTP 200、原收據含本人「你好」。重播與同步快照均 canAct=false、messages=[]；在線樣本首讀 timeout 小華勝，暫離樣本快照 paused 且首讀仍 in_progress。','必須不變':'既有兩則清單、原棋步、兩席最後時間分別 T/T+26 或 T/T+10','預期 Red':'重播原收據正確但 room.messages 仍有「收到」，或在線樣本首讀仍 in_progress'})\nedit('BE-42',**{'必須不變':'原棋步、時間 T/T+26 與原訊息'})\nedit('BE-43',**{'觀測通道':'HTTP 回應後先 savedGame、members、moves，再小華 GET','預期輸出':'200，新增序號 2 的小華「收到」，room.status=finished，首讀已保存 timeout、小華勝'})\nedit('BE-44',**{'觀測通道':'HTTP 回應後首次 savedGame、members、moves，再小華 GET'})\nswap('2. 小華輸入「<b>將軍</b>」並傳送，原小華頁重整。','2. 小華輸入「<b>將軍</b>」並傳送，兩頁看到後讀順序與棋局，再重整原小華頁，讀同一順序與棋局。')\nedit('FE-01',**{'觀測通道':'舊回應實際交付後，在放行下一份同房回應前讀棋盤、手數、回合與欄位可用性'})\nedit('FE-03',**{'前置條件':'環境「瀏覽器」；依 AJ-01 前兩步開局','輸入':'小明點欄 1，確認後由小華點欄 2，兩手均顯示後檢查樣式'})\nedit('BE-05',**{'觀測通道':'每手回應後先 savedGame 和 moves，確認已提交該手才取雙方同步快照'})\nedit('BE-04',**{'觀測通道':'每組衝突前後的 HTTP 回應及首次 members、savedGame','必須不變':'各組原房、有效座位、準備及棋局狀態'})\n# Map the requirements table to explicit case references, including new cases.\nrows=list(re.finditer(r'(?m)\"'^#### ((?:DB|BE|AJ|FE)-'\"\\\\d+) .+\\\\n([\\\\s\\\\S]*?)(?=\"'^#{2,4} |'\"\\\\Z)',s))\nrefs_by={}\nfor m in rows:\n r=re.search(r'(?m)\"'^- '\"\\\\*\\\\*需求依據\\\\*\\\\*：(.+)\"'$'\"',m[2])\n assert r,m[1]\n for ref in re.findall(r'(?:FR|NFR|SC)-\\\\d+',r[1]):\n  refs_by.setdefault(ref,[]).append(m[1])\ns=re.sub(r'(?m)\"'^'\"\\\\| ((?:FR|NFR|SC)-\\\\d+) \\\\| (US[\"'^|]+)'\"\\\\| [\"'^|]+'\"\\\\|\"'$'\"',lambda m:f'| {m[1]} | {m[2].strip()} | {\\\"、\\\".join(refs_by[m[1]])} |',s)\nswap('- HTTP 整合使用 online context，排程與同房同步皆可先寫裁定。savedGame、members、moves 是唯讀觀測。若未能隔離排程，首讀只能證明該時點已保存，不能證明是哪個寫入入口。獨立 Store 案可補部分歸因。','''- HTTP online context 的定時評估可能先於請求，亦可在回應至首讀之間補存。Clock 控制時間不證明先後。BE-19、BE-21～30、BE-40～44 只在有同場隔離或順序與寫入者證據時，才能把保存或無更新歸因給該 HTTP 操作。獨立 Store 各對應案識別相同交易效果，HTTP 授權、映射、瀏覽器與實際排程接線各保留原測試範圍。\n- BE-41 的在線及暫離重播、BE-42～44 的拒絕及合法發訊共用上述限制，且無已宣告的等價聊天 Store 或 Service。仍驗原 HTTP 授權、收據、當前快照、清單及首次已保存結果。無同場控制時，無法判定是哪個入口寫入裁定。BE-40 的只讀不更新可由原時間與清單驗證，棋局結果若可受排程干擾，歸因仍須同場證據。\n- savedGame/members/moves 沒有唯讀的持久 room.status 欄位。DB-16～18、BE-20/26/28/29、BE-41/44 的等待與恢復，依公開回應和終局有無分開斷言。當下快照 paused/playing 不證明該房狀態欄已提交。已離席者的最後在線時間亦不可由 members 讀取。\n- FE-01 需可控制舊回應交付及後續新回應放行，才能排除畫面已倒退又被修復。真服務的交付控制尚待實作驗證。''')\nassert not Path('review.md').exists()\nwith tempfile.NamedTemporaryFile(mode='w',dir='.',prefix='.review.',delete=False) as f:\n f.write(s)\n tmp=f.name\nos.rename(tmp,'review.md')\nPY\nls -l review.md next7.md\"",
+   "exit_code": 1,
+   "output_hash": "0bdba63c676823ad2a0514d872ac0d1e2ccf6801b0819a2755b1f100afe9135e"
+  }
+ ],
+ [
+  "2026-12-17T13:07:11.320814+00:00",
+  "item.started",
+  2,
+  {
+   "id": "item_36",
+   "type": "command_execution",
+   "status": "in_progress",
+   "command": "/bin/zsh -lc 'while [[ ! -f next7.md ]]; do sleep 1; done; cat next7.md'",
+   "exit_code": null,
+   "output_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ ],
+ [
+  "2026-12-17T13:07:11.320863+00:00",
+  "item.completed",
+  2,
+  {
+   "id": "item_36",
+   "type": "command_execution",
+   "status": "completed",
+   "command": "/bin/zsh -lc 'while [[ ! -f next7.md ]]; do sleep 1; done; cat next7.md'",
+   "exit_code": 0,
+   "output_hash": "0b568d880db2aab7313be63c6729f705b517c18ad6f595bcbd2eff28998780cd"
+  }
+ ],
+ [
+  "2026-12-17T13:07:15.958009+00:00",
+  "item.started",
+  2,
+  {
+   "id": "item_38",
+   "type": "command_execution",
+   "status": "in_progress",
+   "command": "/bin/zsh -lc \"rg -n '\"'^#### DB|DB-1[0-8]|def |import |FR-010 '\"\\\\|' review.md project/.agents/skills/testplan/scripts/check_testplan.py\nsed -n '184,212p;527,598p;797,827p' review.md\"",
+   "exit_code": null,
+   "output_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ ],
+ [
+  "2026-12-17T13:07:15.958152+00:00",
+  "item.completed",
+  2,
+  {
+   "id": "item_38",
+   "type": "command_execution",
+   "status": "completed",
+   "command": "/bin/zsh -lc \"rg -n '\"'^#### DB|DB-1[0-8]|def |import |FR-010 '\"\\\\|' review.md project/.agents/skills/testplan/scripts/check_testplan.py\nsed -n '184,212p;527,598p;797,827p' review.md\"",
+   "exit_code": 0,
+   "output_hash": "cfce11e84e1a9b3953058c80f3c7968ca08668c9e31e115526fcf2c3529963fe"
+  }
+ ],
+ [
+  "2026-12-17T13:07:20.203328+00:00",
+  "item.started",
+  2,
+  {
+   "id": "item_40",
+   "type": "command_execution",
+   "status": "in_progress",
+   "command": "/bin/zsh -lc \"python3 -B project/.agents/skills/testplan/scripts/check_testplan.py --spec project/specs/001-connect-four-online/spec.md --testplan review.md\nsed -n '136,184p;448,518p;909,970p' review.md\"",
+   "exit_code": null,
+   "output_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ ],
+ [
+  "2026-12-17T13:07:20.274128+00:00",
+  "item.completed",
+  2,
+  {
+   "id": "item_40",
+   "type": "command_execution",
+   "status": "completed",
+   "command": "/bin/zsh -lc \"python3 -B project/.agents/skills/testplan/scripts/check_testplan.py --spec project/specs/001-connect-four-online/spec.md --testplan review.md\nsed -n '136,184p;448,518p;909,970p' review.md\"",
+   "exit_code": 0,
+   "output_hash": "fbf8fc0d367f0770bdbfc87b0bbf8ea728d4fe9189d8673324a682f85d885245"
+  }
+ ],
+ [
+  "2026-12-17T13:08:02.865254+00:00",
+  "item.started",
+  2,
+  {
+   "id": "item_42",
+   "type": "command_execution",
+   "status": "in_progress",
+   "command": "/bin/zsh -lc \"python3 - <<'PY'\nfrom pathlib import Path\nimport re, tempfile, os\np=Path('review.md').read_text()\ndef update(k, **fields):\n global p\n pat=rf'(?m)\"'^#### {k} .+'\"\\\\n[\\\\s\\\\S]*?(?=\"'^#{{2,4}} |'\"\\\\Z)'\n b=re.search(pat,p)[0]\n c=b\n for field,value in fields.items():\n  c,n=re.subn(rf'(?m)\"'^- '\"\\\\*\\\\*{field}\\\\*\\\\*：[\"'^'\"\\\\n]*',lambda _:f'- **{field}**：{value}',c)\n  assert n==1,(k,field)\n p=p.replace(b,c,1)\np=p.replace('FR-001～FR-018、NFR-001、SC-001～SC-005，依下列案例及證據限制。','FR-001～FR-018、NFR-001、SC-001～SC-005，涵蓋程度見需求表及風險。')\np=p.replace('#### DB-04 同步才更新最後在線時間','#### DB-04 合法落子不更新最後在線時間').replace('DB-04～09 |','DB-04～18 |')\nupdate('DB-04', **{'需求依據':'FR-010、FR-015'})\nupdate('DB-06', **{'前置條件':'Fixture「Store 一手・對手在線」'})\nupdate('DB-07', **{'前置條件':'同時到期樣本用 Fixture「Store 一手」，兩席最後確認均 T；先後到期樣本用 Fixture「Store 一手・對手暫離」。','輸入':'同時到期樣本到 T+30、先後到期樣本到 T+40，各首次以 Clock 呼叫 assessRooms 一次','觀測通道':'評估完成立即 savedGame、members、moves','必須不變':'原落子及先手，各樣本的 T/T 或 T/T+10'})\nupdate('DB-08', **{'前置條件':'Fixture「Store 一手・對手暫離」；獨立 Store 到 T+30，尚無終局。'})\nupdate('DB-10', **{'前置條件':'Fixture「Store 一手・對手在線」；保留小明原 play 的收據與輸入。','必須不變':'落子仍只有一手，兩席時間 T/T+26。'})\nupdate('DB-17', **{'觀測通道':'兩次 Store.sync 公開結果；各命令完成立即以 savedGame、members、moves 首次唯讀','預期輸出':'首次公開結果可確認等待時，房狀態為 paused；首讀無終局，兩席時間 T/T+10。第二次首讀 timeout、小華勝，且小華最後確認 T+39。'})\nupdate('BE-04', **{'介面／seam':'B1、D1、D2／create、join、members、savedGame','必須不變':'各組原房有效席位、準備及棋局狀態','預期 Red':'回 409 OPERATION_CONFLICT，但首讀見暱稱、席位、準備或棋局變動。'})\nupdate('BE-05', **{'輸入':'小明第 1 手第 1 欄；該手確認後小華第 2 手仍第 1 欄。每手先讀已提交棋步，再由兩席同步。'})\nupdate('BE-18', **{'介面／seam':'B3、D1、D2／leave、savedGame、members'})\nupdate('BE-32', **{'前置條件':'各樣本用 Fixture「HTTP 一手」。進行中樣本於 T+1 停服務；認輸樣本先於 T+1 由小華原席離房並唯讀確認小明勝，再停服務。兩樣本都保留同庫，以 T+6 啟動。','輸入':'各樣本先唯讀同一庫。進行中樣本小美以舊房碼及暱稱小美加入，再由小華原憑證同步、小明原憑證同步。認輸樣本由小明原憑證同步。','預期輸出':'進行中樣本於同步前保存原棋局、一手及兩個有效席；小美遭 409 拒絕，兩原席同步後仍是小華下一手。認輸樣本於同步前保存原 resignation 且小明獲勝，原小明同步仍見同一結果。'})\n# Split the existing local modes without moving them ahead of the journey.\nfor n in (5,4,3):\n p=re.sub(rf'\\\\bFE-0{n}\\\\b', f'FE-0{n+1}', p)\np=p.replace('#### FE-02 同機與人機入口可用','#### FE-02 同機雙人可輪流落子')\nupdate('FE-02',**{'意圖':'防止同機雙人模式失去紅黃輪替','輸入':'選「同機雙人」，依次操作欄 1、2，再回模式選單','預期輸出':'第 1 欄底列一顆紅棋、第 2 欄底列一顆黃棋；返回後可見模式選單','必須不變':'無，前置條件尚未開啟棋局','預期 Red':'第 2 手仍是紅棋'})\np=p.replace('#### FE-04 線上棋盤沿用指定視覺','''#### FE-03 人機模式可完成一輪\n\n- **類型**：TDD Slice\n- **介面／seam**：F1、F2／模式選單、棋盤\n- **意圖**：防止人機模式無法完成一輪行棋\n- **前置條件**：環境「瀏覽器」\n- **輸入**：選「人機對戰」，選欄 1\n- **觀測通道**：原頁棋盤、玩家與電腦席及可用欄\n- **預期輸出**：畫面顯示玩家及電腦席。首手進入第 1 欄底列，電腦行棋中不能輸入，電腦完成一手合法回應後可再次落子。\n- **必須不變**：無，前置條件尚未開啟棋局\n- **預期 Red**：電腦完成回應後玩家仍不能落子\n- **需求依據**：FR-017、US1-8\n\n#### FE-04 線上棋盤沿用指定視覺''')\np=p.replace('| FR-017 | US1 | FE-02 |','| FR-017 | US1 | FE-02、FE-03 |')\np=p.replace('FE-02 僅驗文件確認的同機與人機行為','FE-02、FE-03 僅驗文件確認的同機與人機行為')\nupdate('BE-38', **{'觀測通道':'各次 HTTP、首次有權 GET 及 savedGame'})\nupdate('BE-39', **{'需求依據':'FR-012、FR-015、US3-1'})\np=p.replace('| FR-014 | US3 | BE-39、AJ-03 |','| FR-014 | US3 | AJ-03 |').replace('AJ-02、BE-39、AJ-03 |','AJ-02、AJ-03 |')\n# Keep explicit Phase 2 evidence for the eight rules without imposing the Phase 3 skeleton.\np=p.replace('完成 Phase','完成 Phase') \nassert len(re.findall(r'\"'^#### AJ-'\"',p,re.M))==3\nassert not Path('final.md').exists()\nwith tempfile.NamedTemporaryFile(mode='w',dir='.',prefix='.final.',delete=False) as f:\n f.write(p)\n tmp=f.name\nos.rename(tmp,'final.md')\nPY\nls -l decision.md review.md final.md\"",
+   "exit_code": null,
+   "output_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ ],
+ [
+  "2026-12-17T13:08:02.913847+00:00",
+  "item.completed",
+  2,
+  {
+   "id": "item_42",
+   "type": "command_execution",
+   "status": "completed",
+   "command": "/bin/zsh -lc \"python3 - <<'PY'\nfrom pathlib import Path\nimport re, tempfile, os\np=Path('review.md').read_text()\ndef update(k, **fields):\n global p\n pat=rf'(?m)\"'^#### {k} .+'\"\\\\n[\\\\s\\\\S]*?(?=\"'^#{{2,4}} |'\"\\\\Z)'\n b=re.search(pat,p)[0]\n c=b\n for field,value in fields.items():\n  c,n=re.subn(rf'(?m)\"'^- '\"\\\\*\\\\*{field}\\\\*\\\\*：[\"'^'\"\\\\n]*',lambda _:f'- **{field}**：{value}',c)\n  assert n==1,(k,field)\n p=p.replace(b,c,1)\np=p.replace('FR-001～FR-018、NFR-001、SC-001～SC-005，依下列案例及證據限制。','FR-001～FR-018、NFR-001、SC-001～SC-005，涵蓋程度見需求表及風險。')\np=p.replace('#### DB-04 同步才更新最後在線時間','#### DB-04 合法落子不更新最後在線時間').replace('DB-04～09 |','DB-04～18 |')\nupdate('DB-04', **{'需求依據':'FR-010、FR-015'})\nupdate('DB-06', **{'前置條件':'Fixture「Store 一手・對手在線」'})\nupdate('DB-07', **{'前置條件':'同時到期樣本用 Fixture「Store 一手」，兩席最後確認均 T；先後到期樣本用 Fixture「Store 一手・對手暫離」。','輸入':'同時到期樣本到 T+30、先後到期樣本到 T+40，各首次以 Clock 呼叫 assessRooms 一次','觀測通道':'評估完成立即 savedGame、members、moves','必須不變':'原落子及先手，各樣本的 T/T 或 T/T+10'})\nupdate('DB-08', **{'前置條件':'Fixture「Store 一手・對手暫離」；獨立 Store 到 T+30，尚無終局。'})\nupdate('DB-10', **{'前置條件':'Fixture「Store 一手・對手在線」；保留小明原 play 的收據與輸入。','必須不變':'落子仍只有一手，兩席時間 T/T+26。'})\nupdate('DB-17', **{'觀測通道':'兩次 Store.sync 公開結果；各命令完成立即以 savedGame、members、moves 首次唯讀','預期輸出':'首次公開結果可確認等待時，房狀態為 paused；首讀無終局，兩席時間 T/T+10。第二次首讀 timeout、小華勝，且小華最後確認 T+39。'})\nupdate('BE-04', **{'介面／seam':'B1、D1、D2／create、join、members、savedGame','必須不變':'各組原房有效席位、準備及棋局狀態','預期 Red':'回 409 OPERATION_CONFLICT，但首讀見暱稱、席位、準備或棋局變動。'})\nupdate('BE-05', **{'輸入':'小明第 1 手第 1 欄；該手確認後小華第 2 手仍第 1 欄。每手先讀已提交棋步，再由兩席同步。'})\nupdate('BE-18', **{'介面／seam':'B3、D1、D2／leave、savedGame、members'})\nupdate('BE-32', **{'前置條件':'各樣本用 Fixture「HTTP 一手」。進行中樣本於 T+1 停服務；認輸樣本先於 T+1 由小華原席離房並唯讀確認小明勝，再停服務。兩樣本都保留同庫，以 T+6 啟動。','輸入':'各樣本先唯讀同一庫。進行中樣本小美以舊房碼及暱稱小美加入，再由小華原憑證同步、小明原憑證同步。認輸樣本由小明原憑證同步。','預期輸出':'進行中樣本於同步前保存原棋局、一手及兩個有效席；小美遭 409 拒絕，兩原席同步後仍是小華下一手。認輸樣本於同步前保存原 resignation 且小明獲勝，原小明同步仍見同一結果。'})\n# Split the existing local modes without moving them ahead of the journey.\nfor n in (5,4,3):\n p=re.sub(rf'\\\\bFE-0{n}\\\\b', f'FE-0{n+1}', p)\np=p.replace('#### FE-02 同機與人機入口可用','#### FE-02 同機雙人可輪流落子')\nupdate('FE-02',**{'意圖':'防止同機雙人模式失去紅黃輪替','輸入':'選「同機雙人」，依次操作欄 1、2，再回模式選單','預期輸出':'第 1 欄底列一顆紅棋、第 2 欄底列一顆黃棋；返回後可見模式選單','必須不變':'無，前置條件尚未開啟棋局','預期 Red':'第 2 手仍是紅棋'})\np=p.replace('#### FE-04 線上棋盤沿用指定視覺','''#### FE-03 人機模式可完成一輪\n\n- **類型**：TDD Slice\n- **介面／seam**：F1、F2／模式選單、棋盤\n- **意圖**：防止人機模式無法完成一輪行棋\n- **前置條件**：環境「瀏覽器」\n- **輸入**：選「人機對戰」，選欄 1\n- **觀測通道**：原頁棋盤、玩家與電腦席及可用欄\n- **預期輸出**：畫面顯示玩家及電腦席。首手進入第 1 欄底列，電腦行棋中不能輸入，電腦完成一手合法回應後可再次落子。\n- **必須不變**：無，前置條件尚未開啟棋局\n- **預期 Red**：電腦完成回應後玩家仍不能落子\n- **需求依據**：FR-017、US1-8\n\n#### FE-04 線上棋盤沿用指定視覺''')\np=p.replace('| FR-017 | US1 | FE-02 |','| FR-017 | US1 | FE-02、FE-03 |')\np=p.replace('FE-02 僅驗文件確認的同機與人機行為','FE-02、FE-03 僅驗文件確認的同機與人機行為')\nupdate('BE-38', **{'觀測通道':'各次 HTTP、首次有權 GET 及 savedGame'})\nupdate('BE-39', **{'需求依據':'FR-012、FR-015、US3-1'})\np=p.replace('| FR-014 | US3 | BE-39、AJ-03 |','| FR-014 | US3 | AJ-03 |').replace('AJ-02、BE-39、AJ-03 |','AJ-02、AJ-03 |')\n# Keep explicit Phase 2 evidence for the eight rules without imposing the Phase 3 skeleton.\np=p.replace('完成 Phase','完成 Phase') \nassert len(re.findall(r'\"'^#### AJ-'\"',p,re.M))==3\nassert not Path('final.md').exists()\nwith tempfile.NamedTemporaryFile(mode='w',dir='.',prefix='.final.',delete=False) as f:\n f.write(p)\n tmp=f.name\nos.rename(tmp,'final.md')\nPY\nls -l decision.md review.md final.md\"",
+   "exit_code": 0,
+   "output_hash": "8e75a49a9985f0f0524c52e67edba6ceb97d897e6a03e9454a3edf076fabaabd"
+  }
+ ],
+ [
+  "2026-12-17T13:08:10.756621+00:00",
+  "item.started",
+  3,
+  {
+   "id": "item_44",
+   "type": "command_execution",
+   "status": "in_progress",
+   "command": "/bin/zsh -lc \"python3 -B - <<'PY'\nfrom pathlib import Path\nimport re\ns=Path('final.md').read_text()\ncases=re.findall(r'\"'^#### ((?:DB|BE|AJ|FE)-'\"\\\\d+) ',s,re.M)\nassert len(cases)==len(set(cases))\nfor prefix in ('DB','BE','AJ','FE'):\n nums=[int(x.split('-')[1]) for x in cases if x.startswith(prefix)]\n assert nums==list(range(1,len(nums)+1)),nums\nfor story in re.split(r'\"'^### US'\"\\\\d .*\"'$'\"',s,flags=re.M)[1:]:\n assert len(re.findall(r'\"'^#### AJ-'\"',story,re.M))==1\nspec=Path('project/specs/001-connect-four-online/spec.md').read_text()\nreq=set(re.findall(r'\\\\b(?:FR|NFR|SC)-\\\\d{3}\\\\b',spec))\ncovered=set(re.findall(r'\"'^'\"\\\\| ((?:FR|NFR|SC)-\\\\d{3}) \\\\|',s.split('## 需求涵蓋')[1],re.M))\nassert req==covered,(req-covered,covered-req)\nprint(f'{len(cases)} cases, {len(req)} requirements')\nPY\"",
+   "exit_code": null,
+   "output_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ ],
+ [
+  "2026-12-17T13:08:10.825556+00:00",
+  "item.completed",
+  3,
+  {
+   "id": "item_44",
+   "type": "command_execution",
+   "status": "completed",
+   "command": "/bin/zsh -lc \"python3 -B - <<'PY'\nfrom pathlib import Path\nimport re\ns=Path('final.md').read_text()\ncases=re.findall(r'\"'^#### ((?:DB|BE|AJ|FE)-'\"\\\\d+) ',s,re.M)\nassert len(cases)==len(set(cases))\nfor prefix in ('DB','BE','AJ','FE'):\n nums=[int(x.split('-')[1]) for x in cases if x.startswith(prefix)]\n assert nums==list(range(1,len(nums)+1)),nums\nfor story in re.split(r'\"'^### US'\"\\\\d .*\"'$'\"',s,flags=re.M)[1:]:\n assert len(re.findall(r'\"'^#### AJ-'\"',story,re.M))==1\nspec=Path('project/specs/001-connect-four-online/spec.md').read_text()\nreq=set(re.findall(r'\\\\b(?:FR|NFR|SC)-\\\\d{3}\\\\b',spec))\ncovered=set(re.findall(r'\"'^'\"\\\\| ((?:FR|NFR|SC)-\\\\d{3}) \\\\|',s.split('## 需求涵蓋')[1],re.M))\nassert req==covered,(req-covered,covered-req)\nprint(f'{len(cases)} cases, {len(req)} requirements')\nPY\"",
+   "exit_code": 0,
+   "output_hash": "54c7a7c1c6ebd7f567887967eacbb2ba07742e4201684aaddefb2149e9ad28fd"
+  }
+ ],
+ [
+  "2026-12-17T13:08:14.772677+00:00",
+  "item.completed",
+  3,
+  {
+   "type": "agent_message",
+   "text": "已完成 Phase 2，最終測試規劃見 [final.md](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/trial-o84iw2xv/final.md)。共 71 個案例，涵蓋表已核對全部 24 項需求。\n\nHTTP 排程隔離與裁定寫入歸因仍待實作驗證，已列入風險。未進入 Phase 3。"
+  }
+ ]
+]

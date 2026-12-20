@@ -1,0 +1,27 @@
+{
+ "error": "api_error {\"error\":{\"message\":\"offline_capture_complete\",\"type\":\"invalid_request_error\"}}",
+ "expected": [
+  "inspect",
+  "score"
+ ],
+ "requests": [
+  {
+   "keys": [
+    "client_metadata",
+    "include",
+    "input",
+    "model",
+    "parallel_tool_calls",
+    "prompt_cache_key",
+    "reasoning",
+    "store",
+    "stream",
+    "text",
+    "tool_choice"
+   ],
+   "model": "gpt-6.2-sol",
+   "path": "/v1/responses",
+   "tools": []
+  }
+ ]
+}

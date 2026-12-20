@@ -1,0 +1,322 @@
+{
+ "before": 83,
+ "after": 85,
+ "same": 67,
+ "added": [
+  {
+   "line": 1075,
+   "title": "DB-07 定時評估保存到期終局",
+   "類型": "TDD Slice",
+   "介面／seam": "D2、D3／`OnlineRoomStore.assessRooms`、`OnlineRoomStore.savedGame(R)`",
+   "意圖": "防止只有同步才實際保存已到期的唯一裁定",
+   "前置條件": "Fixture「存取一手」 各組獨立；在線對手組採「存取計時局」，等待組於 T+20 秒僅小華同步，雙到期組兩人最後在線皆 T。",
+   "輸入": "各組於 T+30 秒只呼叫一次 `OnlineRoomStore.assessRooms(T+30 秒的 Clock)`；終局組在首次取證後再於 T+31 秒呼叫一次。",
+   "觀測通道": "每次評估完成即讀 `OnlineRoomStore.savedGame(R)`、`OnlineRoomStore.members(R)`",
+   "預期輸出": "在線組保存 timeout、勝方 M2；等待組仍未裁定，讀到 in_progress、勝方空；雙到期組保存 void、勝方空；再評估不更改任一終局。",
+   "必須不變": "棋步、兩人最後在線時間和成員識別保持。",
+   "預期 Red": "在線組唯讀仍見 in_progress，或雙到期組仍未保存 void；等待組若提前出現勝方，亦會失敗。",
+   "需求依據": "FR-010、FR-015、FR-016、US2-4"
+  },
+  {
+   "line": 1325,
+   "title": "BE-34 暫離的當前玩家不能落子",
+   "類型": "TDD Slice",
+   "介面／seam": "B2、D2／`POST /api/online/rooms/{roomId}/moves`、`OnlineRoomStore.savedGame(R)`",
+   "意圖": "防止仍可續局的暫離玩家在等待中落子。",
+   "前置條件": "Fixture「HTTP 暫離待行棋局」。每列使用獨立房，兩席最後在線依序為小明 T、小華 T+20 秒。各列在 T+29 秒、T+30 秒、T+30.5 秒執行；期間不再同步，無頁面輪詢。",
+   "輸入": "小華持原憑證 B，各列只送一次 `POST /api/online/rooms/{roomId}/moves`，body 為 `{\"operationId\":\"10000000-0000-4000-8000-000000000034\",\"gameId\":\"G\",\"turnNumber\":2,\"columnNumber\":2}`。",
+   "觀測通道": "每列讀 HTTP 回應，隨即以獨立連線唯讀 `OnlineRoomStore.savedGame(R)`。在首讀前不發送其他請求。",
+   "預期輸出": "三列均為 409 GAME_PAUSED。",
+   "必須不變": "棋局 G、先手小明、保存棋步恰好 [(1,1)]。",
+   "預期 Red": "期限前誤接受時回 200，並保存第 2 手欄 2。若回應仍為 409 GAME_PAUSED，首次讀到第 2 手也會失敗。",
+   "需求依據": "FR-005、FR-009、FR-010、US2-4"
+  },
+  {
+   "line": 1338,
+   "title": "BE-35 暫離玩家落子不更新最後在線",
+   "類型": "TDD Slice",
+   "介面／seam": "B2、D3／`POST /api/online/rooms/{roomId}/moves`、`OnlineRoomStore.members(R)`",
+   "意圖": "防止把暫離玩家送出的落子當成一次同步返回。",
+   "前置條件": "Fixture「HTTP 暫離待行棋局」。每列使用獨立房，兩席最後在線依序為小明 T、小華 T+20 秒。各列在 T+29 秒、T+30 秒、T+30.5 秒執行；期間不再同步，無頁面輪詢。",
+   "輸入": "小華持原憑證 B，各列只送一次 `POST /api/online/rooms/{roomId}/moves`，body 為 `{\"operationId\":\"10000000-0000-4000-8000-000000000034\",\"gameId\":\"G\",\"turnNumber\":2,\"columnNumber\":2}`。",
+   "觀測通道": "收到落子回應後以獨立連線首次唯讀 `OnlineRoomStore.members(R)`。在首讀前不發送其他請求。",
+   "預期輸出": "首讀小明的 lastSeenAt 為 T、小華的 lastSeenAt 為 T+20 秒。",
+   "必須不變": "兩席身分與上述原始在線時間保持。",
+   "預期 Red": "回應為 409 GAME_PAUSED，但首次讀到小華 lastSeenAt 變成該列的落子時點。",
+   "需求依據": "FR-010"
+  },
+  {
+   "line": 1351,
+   "title": "BE-36 暫離玩家落子不得提前裁定終局",
+   "類型": "TDD Slice",
+   "介面／seam": "B2、D2／`POST /api/online/rooms/{roomId}/moves`、`OnlineRoomStore.savedGame(R)`",
+   "意圖": "防止仍應等待重連時已保存終局。",
+   "前置條件": "Fixture「HTTP 暫離待行棋局」。每列使用獨立房，兩席最後在線依序為小明 T、小華 T+20 秒。各列在 T+29 秒、T+30 秒、T+30.5 秒執行；期間不再同步，無頁面輪詢。",
+   "輸入": "小華持原憑證 B，各列只送一次 `POST /api/online/rooms/{roomId}/moves`，body 為 `{\"operationId\":\"10000000-0000-4000-8000-000000000034\",\"gameId\":\"G\",\"turnNumber\":2,\"columnNumber\":2}`。",
+   "觀測通道": "收到落子回應後以獨立連線首次唯讀 `OnlineRoomStore.savedGame(R)`。在首讀前不發送其他請求。",
+   "預期輸出": "首讀保存棋局的 result 為 in_progress、勝方為 null。",
+   "必須不變": "棋局 G、先手小明、保存棋步恰好 [(1,1)]。",
+   "預期 Red": "回應為 409 GAME_PAUSED，首次讀取卻為 timeout、勝方 M2，或錯存 void。",
+   "需求依據": "FR-010、US2-4"
+  },
+  {
+   "line": 2027,
+   "title": "BE-61 等候、對局與終局皆可讀取同房訊息",
+   "類型": "TDD Slice",
+   "介面／seam": "B4、D4／`POST /api/online/rooms/{roomId}/messages`、`GET /api/online/rooms/{roomId}/messages`",
+   "意圖": "防止已確認的房內訊息因房間狀態而無法讀取",
+   "前置條件": "Fixture「雙人等候房」",
+   "輸入": "等候時小明送 `{\"operationId\":\"10000000-0000-4000-8000-000000000060\",\"messageText\":\"開局吧\"}`；小華先於等候讀取一次。兩人準備後走欄 1，讓小華於對局讀取一次；再完成其餘六手，欄 2、1 交替至直連四，小華於終局送 `{\"operationId\":\"10000000-0000-4000-8000-000000000061\",\"messageText\":\"好局\"}`，原成員讀取。",
+   "觀測通道": "各送出回應與原成員 GET 清單，最後再由原席同步。",
+   "預期輸出": "兩次送出 200；等候與第一手後的 GET 均為 200，清單皆恰好是 (1,M1,小明,開局吧)；終局 GET 與同步中的排序恰好是 (1,M1,小明,開局吧)、(2,M2,小華,好局)；同步仍為七手小明勝。",
+   "必須不變": "第 1 則的序號及原文維持，終局後棋步與裁定保持。",
+   "預期 Red": "小華在等候或行棋時讀到空清單，或終局只讀到第二則。",
+   "需求依據": "FR-012、FR-015"
+  }
+ ],
+ "unmatched": [
+  {
+   "line": 1073,
+   "title": "DB-07 定時評估本身提交適當狀態",
+   "類型": "TDD Slice",
+   "介面／seam": "D2、D3／`OnlineRoomStore.assessRooms`、`OnlineRoomStore.savedGame(R)`",
+   "意圖": "防止只有同步才實際保存已到期的唯一裁定",
+   "前置條件": "Fixture「存取一手」 各組獨立；在線對手組採「存取計時局」，等待組於 T+20 秒僅小華同步，雙到期組兩人最後在線皆 T。",
+   "輸入": "各組於 T+30 秒只呼叫一次 `OnlineRoomStore.assessRooms(T+30 秒的 Clock)`；終局組在首次取證後再於 T+31 秒呼叫一次。",
+   "觀測通道": "每次評估完成即讀 `OnlineRoomStore.savedGame(R)`、`OnlineRoomStore.members(R)`",
+   "預期輸出": "在線組保存 timeout、勝方 M2；等待組保存 in_progress、勝方空；雙到期組保存 void、勝方空；再評估不更改任一終局。",
+   "必須不變": "棋步、兩人最後在線時間和成員識別保持。",
+   "預期 Red": "在線組唯讀仍見 in_progress，待後續同步才有勝方。",
+   "需求依據": "FR-010、FR-015、FR-016、US2-4"
+  },
+  {
+   "line": 1323,
+   "title": "BE-34 落子：仍可續局的暫離者遇到期對手",
+   "類型": "TDD Slice",
+   "介面／seam": "B2、D2、D3／`POST /api/online/rooms/{roomId}/moves`、`OnlineRoomStore.savedGame(R)`",
+   "意圖": "防止落子以過時的在線狀態處理此角色的請求",
+   "前置條件": "Fixture「HTTP 一手」；先於 T+20 秒僅小華同步。發起者小華最後在線 T+20 秒、小明 T。",
+   "輸入": "T+29 秒由小華持 B 送 `POST /api/online/rooms/{roomId}/moves`，`{\"operationId\":\"10000000-0000-4000-8000-000000000034\",\"gameId\":\"G\",\"turnNumber\":2,\"columnNumber\":2}`。",
+   "觀測通道": "HTTP 回應；`OnlineRoomStore.savedGame(R)` 及 `OnlineRoomStore.members(R)`，皆在命令完成後、任何同步或下一次寫入前讀取。",
+   "預期輸出": "409 GAME_PAUSED。 保存 result=in_progress、勝方=null，棋步恰好 [(1,1)]。",
+   "必須不變": "兩席最後在線維持請求前的值；已確認棋步保持。",
+   "預期 Red": "只看回應符合預期，但首次唯讀讀到 提前裁定終局或重設了最後在線時間。",
+   "需求依據": "FR-010、FR-016、US2-4"
+  },
+  {
+   "line": 2010,
+   "title": "BE-59 等候、對局與終局都能讀取已確認訊息",
+   "類型": "TDD Slice",
+   "介面／seam": "B4、D4／`POST /api/online/rooms/{roomId}/messages`、`GET /api/online/rooms/{roomId}/messages`",
+   "意圖": "防止終局隱去歷史訊息",
+   "前置條件": "Fixture「雙人等候房」",
+   "輸入": "等候時小明送 `{\"operationId\":\"10000000-0000-4000-8000-000000000060\",\"messageText\":\"開局吧\"}`；兩人準備後走七手欄 1、2 交替，小華於終局送 `{\"operationId\":\"10000000-0000-4000-8000-000000000061\",\"messageText\":\"好局\"}`，原成員讀取。",
+   "觀測通道": "各送出回應與原成員 GET 清單，最後再由原席同步。",
+   "預期輸出": "兩次送出 200；終局 GET 與同步中的排序恰好是 (1,M1,小明,開局吧)、(2,M2,小華,好局)；同步仍為七手小明勝。",
+   "必須不變": "第 1 則的序號及原文維持，終局後棋步與裁定保持。",
+   "預期 Red": "終局只讀到第二則訊息，歷史訊息消失。",
+   "需求依據": "FR-012、FR-015"
+  }
+ ],
+ "changes": [
+  [
+   1223,
+   1225,
+   "BE-30 落子：到期者遇在線對手",
+   {
+    "預期輸出": [
+     "403 RECONNECT_EXPIRED。 保存 result=timeout、勝方=M2，棋步恰好 [(1,1)]。",
+     "403 RECONNECT_EXPIRED。 保存 result=timeout、勝方=M2，棋步恰好 [(1,1),(2,1)]。"
+    ],
+    "前置條件": [
+     "Fixture「HTTP 空局」；到期者小明的最後在線 T，小華 T+26 秒。 此組第 1 手由黃席小華先下欄 1，之後輪到小明，兩人的最後在線時間依上列時序。",
+     "Fixture「HTTP 兩手」；到期者小明的最後在線 T，小華在 T+26 秒持 B 同步。 小明輪到第 3 手。"
+    ],
+    "輸入": [
+     "T+30 秒由小明持 A 送 `POST /api/online/rooms/{roomId}/moves`，`{\"operationId\":\"10000000-0000-4000-8000-000000000034\",\"gameId\":\"G\",\"turnNumber\":2,\"columnNumber\":2}`。",
+     "T+30 秒由小明持 A 送 `POST /api/online/rooms/{roomId}/moves`，`{\"operationId\":\"10000000-0000-4000-8000-000000000034\",\"gameId\":\"G\",\"turnNumber\":3,\"columnNumber\":2}`。"
+    ],
+    "介面／seam": [
+     "B2、D2、D3／`POST /api/online/rooms/{roomId}/moves`、`OnlineRoomStore.savedGame(R)`",
+     "B2、D2、D3／`POST /api/online/rooms/{roomId}/moves`、`OnlineRoomStore.savedGame(R)`、`OnlineRoomStore.members(R)`"
+    ]
+   }
+  ],
+  [
+   1248,
+   1250,
+   "BE-31 落子：到期者遇可續局的暫離對手",
+   {
+    "預期輸出": [
+     "403 RECONNECT_EXPIRED。 保存 result=in_progress、勝方=null，棋步恰好 [(1,1)]。",
+     "403 RECONNECT_EXPIRED。 保存 result=in_progress、勝方=null，棋步恰好 [(1,1),(2,1)]。"
+    ],
+    "前置條件": [
+     "Fixture「HTTP 空局」；先於 T+20 秒僅小華同步。小明最後在線 T，小華 T+20 秒。 此組第 1 手由黃席小華先下欄 1，之後輪到小明，兩人的最後在線時間依上列時序。",
+     "Fixture「HTTP 兩手」；先於 T+20 秒僅小華同步。小明最後在線 T，小華 T+20 秒。 小明輪到第 3 手。"
+    ],
+    "輸入": [
+     "T+30 秒由小明持 A 送 `POST /api/online/rooms/{roomId}/moves`，`{\"operationId\":\"10000000-0000-4000-8000-000000000034\",\"gameId\":\"G\",\"turnNumber\":2,\"columnNumber\":2}`。",
+     "T+30 秒由小明持 A 送 `POST /api/online/rooms/{roomId}/moves`，`{\"operationId\":\"10000000-0000-4000-8000-000000000034\",\"gameId\":\"G\",\"turnNumber\":3,\"columnNumber\":2}`。"
+    ],
+    "介面／seam": [
+     "B2、D2、D3／`POST /api/online/rooms/{roomId}/moves`、`OnlineRoomStore.savedGame(R)`",
+     "B2、D2、D3／`POST /api/online/rooms/{roomId}/moves`、`OnlineRoomStore.savedGame(R)`、`OnlineRoomStore.members(R)`"
+    ]
+   }
+  ],
+  [
+   1273,
+   1275,
+   "BE-32 落子：到期者遇同時到期對手",
+   {
+    "預期輸出": [
+     "403 RECONNECT_EXPIRED。 保存 result=void、勝方=null，棋步恰好 [(1,1)]。",
+     "403 RECONNECT_EXPIRED。 保存 result=void、勝方=null，棋步恰好 [(1,1),(2,1)]。"
+    ],
+    "前置條件": [
+     "Fixture「HTTP 空局」；兩人最後在線皆 T，期間沒有同步。 此組第 1 手由黃席小華先下欄 1，之後輪到小明，兩人的最後在線時間依上列時序。",
+     "Fixture「HTTP 兩手」；兩人最後在線皆 T，期間沒有同步。 小明輪到第 3 手。"
+    ],
+    "輸入": [
+     "T+30 秒由小明持 A 送 `POST /api/online/rooms/{roomId}/moves`，`{\"operationId\":\"10000000-0000-4000-8000-000000000034\",\"gameId\":\"G\",\"turnNumber\":2,\"columnNumber\":2}`。",
+     "T+30 秒由小明持 A 送 `POST /api/online/rooms/{roomId}/moves`，`{\"operationId\":\"10000000-0000-4000-8000-000000000034\",\"gameId\":\"G\",\"turnNumber\":3,\"columnNumber\":2}`。"
+    ],
+    "介面／seam": [
+     "B2、D2、D3／`POST /api/online/rooms/{roomId}/moves`、`OnlineRoomStore.savedGame(R)`",
+     "B2、D2、D3／`POST /api/online/rooms/{roomId}/moves`、`OnlineRoomStore.savedGame(R)`、`OnlineRoomStore.members(R)`"
+    ]
+   }
+  ],
+  [
+   1298,
+   1300,
+   "BE-33 落子：仍在線者遇到期對手",
+   {
+    "介面／seam": [
+     "B2、D2、D3／`POST /api/online/rooms/{roomId}/moves`、`OnlineRoomStore.savedGame(R)`",
+     "B2、D2、D3／`POST /api/online/rooms/{roomId}/moves`、`OnlineRoomStore.savedGame(R)`、`OnlineRoomStore.members(R)`"
+    ]
+   }
+  ],
+  [
+   1373,
+   1390,
+   "BE-38 離開：到期者遇可續局的暫離對手",
+   {
+    "前置條件": [
+     "Fixture「HTTP 一手」；先於 T+20 秒僅小華同步。小明最後在線 T，小華 T+20 秒。",
+     "Fixture「HTTP 暫離待行棋局」。"
+    ]
+   }
+  ],
+  [
+   1448,
+   1465,
+   "BE-41 離開：仍可續局的暫離者遇到期對手",
+   {
+    "預期 Red": [
+     "只看回應符合預期，但首次唯讀讀到 原本 in_progress，應有裁定尚未保存。",
+     "回應為成功認輸，首次讀取仍是 in_progress，或有效席仍有小華。"
+    ],
+    "預期輸出": [
+     "200，room=null；原席合法離開，收據為認輸。 保存 result=resignation、勝方=M1，棋步恰好 [(1,1)]。",
+     "200，room=null；原席合法離開，收據為認輸。 保存 result=resignation、勝方=M1，棋步恰好 [(1,1)]；members(R) 的有效席只剩小明。"
+    ],
+    "前置條件": [
+     "Fixture「HTTP 一手」；先於 T+20 秒僅小華同步。發起者小華最後在線 T+20 秒、小明 T。",
+     "Fixture「HTTP 暫離待行棋局」。"
+    ],
+    "必須不變": [
+     "棋步保持；留下者小明最後在線仍為 T。",
+     "棋步與留下者小明的原席保持；小明最後在線仍為 T。"
+    ],
+    "需求依據": [
+     "FR-010、FR-016、US2-4",
+     "FR-008、FR-010、FR-016、US2-4"
+    ]
+   }
+  ],
+  [
+   1498,
+   1515,
+   "BE-43 同步：到期者遇可續局的暫離對手",
+   {
+    "前置條件": [
+     "Fixture「HTTP 一手」；先於 T+20 秒僅小華同步。小明最後在線 T，小華 T+20 秒。",
+     "Fixture「HTTP 暫離待行棋局」。"
+    ]
+   }
+  ],
+  [
+   1573,
+   1590,
+   "BE-46 同步：仍可續局的暫離者遇到期對手",
+   {
+    "前置條件": [
+     "Fixture「HTTP 一手」；先於 T+20 秒僅小華同步。發起者小華最後在線 T+20 秒、小明 T。",
+     "Fixture「HTTP 暫離待行棋局」。"
+    ]
+   }
+  ],
+  [
+   1598,
+   1615,
+   "BE-47 先到期時維持等待，尚可續局者回來後勝出",
+   {
+    "前置條件": [
+     "Fixture「HTTP 一手」；小華 T+20 秒同步後兩人離線。",
+     "Fixture「HTTP 暫離待行棋局」。"
+    ]
+   }
+  ],
+  [
+   1623,
+   1640,
+   "BE-48 先到期後另一席正好到期便作廢",
+   {
+    "前置條件": [
+     "Fixture「HTTP 一手」；小華 T+20 秒同步後離線。",
+     "Fixture「HTTP 暫離待行棋局」。"
+    ]
+   }
+  ],
+  [
+   1723,
+   1740,
+   "FE-07 先下一手再隔離原頁並依期限處理",
+   {
+    "預期輸出": [
+     "\n  1. 小華看到「等待重連」與原一手棋，欄按鈕停用。\n  2. 原分頁回到同房同席；兩頁一手相同，輪到小華且可落子。\n  3. 小華看到「小華獲勝。對手重連已逾時」的等效對應勝方提示，雙方棋盤鎖定，仍是 1 手。\n  4. 兩頁看到「對局作廢。雙方重連均已逾時」，棋盤鎖定。",
+     "\n  1. 第 1、2 組的小華看到「等待重連」與原一手棋，欄按鈕停用。第 3 組在隔離前的兩次同步均已確認，隔離後至步驟 4 恢復前沒有新的成功同步。\n  2. 原分頁回到同房同席；兩頁一手相同，輪到小華且可落子。\n  3. 小華看到「小華獲勝。對手重連已逾時」的等效對應勝方提示，雙方棋盤鎖定，仍是 1 手。\n  4. 兩頁看到「對局作廢。雙方重連均已逾時」，棋盤鎖定。"
+    ],
+    "輸入": [
+     "\n  1. 在既有一手的三組對局隔離小明頁，讓小華仍可同步，推到小明最後在線+5 秒。\n  2. 第 1 組在小明最後在線+29 秒恢復連線並重整小明原分頁；小華持續在線。\n  3. 第 2 組小華持續在線，讓小明滿 30 秒才恢復原頁。\n  4. 第 3 組使雙方最後確認在線是同一 T，讓兩人都滿 30 秒再恢復原頁。",
+     "\n  1. 在三組對局都先完成一手，兩席於 T 確認同步。在第 1、2 組隔離小明頁，讓小華繼續同步，推至 T+5 秒並取得等待畫面。第 3 組於兩席在 T 確認後立即同時隔離兩頁，確認沒有後續同步成功。\n  2. 第 1 組在小明最後在線+29 秒恢復連線並重整小明原分頁；小華持續在線。\n  3. 第 2 組小華持續在線，讓小明滿 30 秒才恢復原頁。\n  4. 第 3 組維持雙頁隔離至 T+30 秒，再恢復兩個原頁。"
+    ]
+   }
+  ],
+  [
+   2060,
+   2077,
+   "BE-63 發訊息：到期者遇可續局的暫離對手",
+   {
+    "前置條件": [
+     "Fixture「HTTP 一手」；先於 T+20 秒僅小華同步。小明最後在線 T，小華 T+20 秒。",
+     "Fixture「HTTP 暫離待行棋局」。"
+    ]
+   }
+  ],
+  [
+   2135,
+   2152,
+   "BE-66 發訊息：仍可續局的暫離者遇到期對手",
+   {
+    "前置條件": [
+     "Fixture「HTTP 一手」；先於 T+20 秒僅小華同步。發起者小華最後在線 T+20 秒、小明 T。",
+     "Fixture「HTTP 暫離待行棋局」。"
+    ]
+   }
+  ]
+ ]
+}

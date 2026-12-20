@@ -1,0 +1,153 @@
+{
+ "before": 67,
+ "after": 73,
+ "same": 64,
+ "added": [
+  {
+   "line": 566,
+   "title": "DB-07 定時評估保存雙方作廢",
+   "類型": "TDD Slice",
+   "介面／seam": "D2、D3／`OnlineRoomStore.assessRooms(clock)`、`OnlineRoomStore.savedGame(roomId)`",
+   "意圖": "防止定時評估漏存雙席到期的裁定",
+   "前置條件": "Fixture「資料層一手棋局」；兩席最後在線均為 T，不啟動 HTTP；唯讀確認同一局仍為 in_progress。",
+   "輸入": "時鐘固定 T+30 秒，呼叫一次 `OnlineRoomStore.assessRooms(clock)`，等呼叫返回後立即唯讀。",
+   "觀測通道": "`OnlineRoomStore.savedGame(roomId)` 與 `OnlineRoomStore.members(roomId)`。",
+   "預期輸出": "保存 result=void、winner 為空。",
+   "必須不變": "棋局識別、先手、棋步 (1,1)、兩席及其 lastSeenAt=T。",
+   "預期 Red": "公開評估已返回，首次讀取仍為 in_progress。",
+   "需求依據": "FR-010、US2-4"
+  },
+  {
+   "line": 579,
+   "title": "DB-08 拒絕的到期落子仍保存逾時勝方",
+   "類型": "TDD Slice",
+   "介面／seam": "D2、D3／`OnlineRoomStore.play`、`OnlineRoomStore.savedGame(roomId)`、`OnlineRoomStore.members(roomId)`",
+   "意圖": "防止已過期當前席的落子遭拒時漏交逾時裁定",
+   "前置條件": "環境「時鐘」與 Fixture「資料層一手棋局」。不啟動 HTTP 或排程。小華以原席摘要、O8、H8、原局在 T 合法走第 2 手第 2 欄。小華在 T+29 秒用原席摘要呼叫 `OnlineRoomStore.sync(roomId, 小華摘要, clock)`，小明保留 T。時鐘推進至 T+30 秒後，在目標操作前唯讀確認原局仍為 in_progress，兩席仍在。",
+   "輸入": "小明在 T+30 秒以原席摘要、O9、H9、原 gameId、turn=3、column=3、now=T+30 秒呼叫一次 `OnlineRoomStore.play`。",
+   "觀測通道": "公開落子結果與返回後首次獨立唯讀 `OnlineRoomStore.savedGame(roomId)`、`OnlineRoomStore.members(roomId)`。期間不送其他業務命令。",
+   "預期輸出": "未確認第 3 手；首次儲存讀取為 timeout、winner 是原小華。",
+   "必須不變": "棋局識別、先手、棋步恰為 (1,1)、(2,2)，兩席仍在且最後在線時間分別為 T、T+29 秒。",
+   "預期 Red": "落子已遭拒，首次唯讀仍是 in_progress、無勝方。",
+   "需求依據": "FR-010、US2-4"
+  },
+  {
+   "line": 592,
+   "title": "DB-09 拒絕的到期離房仍保存逾時勝方",
+   "類型": "TDD Slice",
+   "介面／seam": "D2、D3／`OnlineRoomStore.leave`、`OnlineRoomStore.savedGame(roomId)`、`OnlineRoomStore.members(roomId)`",
+   "意圖": "防止已過期席的離房遭拒時漏交逾時裁定",
+   "前置條件": "環境「時鐘」與 Fixture「資料層一手棋局」。不啟動 HTTP 或排程。小華在 T+29 秒用原席摘要呼叫 `OnlineRoomStore.sync(roomId, 小華摘要, clock)`，小明保留 T。時鐘推進至 T+30 秒後，在目標操作前唯讀確認原局仍為 in_progress。",
+   "輸入": "小明以原席摘要、O9、H9 與固定 T+30 秒的 clock 呼叫一次 `OnlineRoomStore.leave(roomId, 小明摘要, O9, H9, clock)`。",
+   "觀測通道": "公開離房結果與返回後首次獨立唯讀 `OnlineRoomStore.savedGame(roomId)`、`OnlineRoomStore.members(roomId)`。期間不送其他業務命令。",
+   "預期輸出": "離房遭拒；首次儲存讀取為 timeout、winner 是原小華。",
+   "必須不變": "棋局識別、先手與棋步 (1,1)，兩席仍在且最後在線時間分別為 T、T+29 秒。",
+   "預期 Red": "離房已遭拒，首次唯讀仍是 in_progress、無勝方。",
+   "需求依據": "FR-010、US2-4"
+  },
+  {
+   "line": 644,
+   "title": "BE-24 暫停時拒絕當前席落子",
+   "類型": "TDD Slice",
+   "介面／seam": "B2／`POST /api/online/rooms/{roomId}/moves`",
+   "意圖": "防止對局暫停時錯誤接受合法輪次的棋步",
+   "前置條件": "Fixture「錯開一秒的離線棋局」。每列使用獨立新房；甲在 T+30 秒、乙在 T+28.5 秒、丙在 T+29 秒落子。",
+   "輸入": "各列在該列落子時點，以當前席原憑證及該房尚未使用的操作識別送一次。小華 呼叫 `POST /api/online/rooms/{roomId}/moves`，body `{\"operationId\":\"00000000-0000-4000-8000-000000000064\",\"gameId\":\"{gameId}\",\"turnNumber\":2,\"columnNumber\":3}`。",
+   "觀測通道": "每列讀取 HTTP 回應，隨即以獨立連線唯讀 `OnlineRoomStore.savedGame(R)`、`OnlineRoomStore.members(R)`，不先發送其他請求。R 為該列房間識別。",
+   "預期輸出": "三列均為 409 GAME_PAUSED，首次讀取仍是 in_progress、無勝方，只有第 1 手欄 1。",
+   "必須不變": "各列原局、先手、已確認棋步及兩席身分保持。",
+   "預期 Red": "丙回 403 RECONNECT_EXPIRED；或任一列回 200、保存第 2 手。",
+   "需求依據": "FR-010、FR-016、US2-4"
+  },
+  {
+   "line": 826,
+   "title": "BE-38 暫停時落子不確認在線",
+   "類型": "TDD Slice",
+   "介面／seam": "B2／`POST /api/online/rooms/{roomId}/moves`",
+   "意圖": "防止暫停時將遭拒的當前席落子算成返回",
+   "前置條件": "Fixture「錯開一秒的離線棋局」。每列使用獨立新房；甲在 T+30 秒、乙在 T+28.5 秒、丙在 T+29 秒落子。",
+   "輸入": "各列在該列落子時點，以當前席原憑證及該房尚未使用的操作識別送一次。小華 呼叫 `POST /api/online/rooms/{roomId}/moves`，body `{\"operationId\":\"00000000-0000-4000-8000-000000000087\",\"gameId\":\"{gameId}\",\"turnNumber\":2,\"columnNumber\":3}`。",
+   "觀測通道": "每列讀取 HTTP 回應後，隨即以獨立連線呼叫 `OnlineRoomStore.members(roomId)`，不先發送其他請求。",
+   "預期輸出": "三列均回 409 GAME_PAUSED，首次唯讀顯示兩席最後在線時間分別為 T、T+1 秒。",
+   "必須不變": "原兩席識別、座位及最後在線時間保持。",
+   "預期 Red": "丙仍回 409 GAME_PAUSED，但首讀小華時間變成 T+29 秒。甲、乙若發生相同錯誤，首讀小華時間為各列落子時點。",
+   "需求依據": "FR-010"
+  },
+  {
+   "line": 839,
+   "title": "BE-39 逾時等待中仍具資格者返回",
+   "類型": "TDD Slice",
+   "介面／seam": "B3、D2、D3／`POST /api/online/rooms/{roomId}/sync`、`OnlineRoomStore.savedGame(roomId)`、`OnlineRoomStore.members(roomId)`",
+   "意圖": "防止第一席逾時後仍具資格的離線對手返回卻無法取得應有勝利",
+   "前置條件": "Fixture「錯開一秒的離線棋局」；T+30 秒先由已過期的小明同步，確認 200、paused、canAct=false、in_progress、無勝方，再唯讀確認兩席時間仍為 T、T+1 秒。",
+   "輸入": "在 T+30.5 秒，由小華持原憑證送出無 body 的 `POST /api/online/rooms/{roomId}/sync`。",
+   "觀測通道": "sync HTTP 回應及緊接的 `OnlineRoomStore.savedGame(roomId)`、`OnlineRoomStore.members(roomId)`；首讀前不送其他命令。",
+   "預期輸出": "200，status=finished、game.result=timeout、勝方為小華；保存同一裁定，小華最後在線為 T+30.5 秒。",
+   "必須不變": "兩席身分、原局、先手、棋步 (1,1) 與小明最後在線 T。",
+   "預期 Red": "同步返回 paused / in_progress，或保存結果無小華勝方。",
+   "需求依據": "FR-010、US2-4"
+  },
+  {
+   "line": 852,
+   "title": "BE-40 逾時等待中第二席也到期",
+   "類型": "TDD Slice",
+   "介面／seam": "B3、D2、D3／`POST /api/online/rooms/{roomId}/sync`、`OnlineRoomStore.savedGame(roomId)`、`OnlineRoomStore.members(roomId)`",
+   "意圖": "防止兩個不同期限先後到達後仍維持等待",
+   "前置條件": "Fixture「第一席到期仍在等待」。",
+   "輸入": "小華在 T+31 秒持原憑證送出無 body 的 `POST /api/online/rooms/{roomId}/sync`。",
+   "觀測通道": "sync HTTP 回應及緊接的 `OnlineRoomStore.savedGame(roomId)`、`OnlineRoomStore.members(roomId)`。",
+   "預期輸出": "200，status=finished、canAct=false、game.result=void、winnerMemberId=null，保存同一作廢裁定。",
+   "必須不變": "原局、先手、兩席與第 1 手，兩席最後在線仍是 T、T+1 秒。",
+   "預期 Red": "回應或保存仍為 in_progress，或小華獲勝並被續期。",
+   "需求依據": "FR-010、US2-4"
+  }
+ ],
+ "unmatched": [
+  {
+   "line": 603,
+   "title": "BE-24 尚未到期的離線當前玩家落子",
+   "類型": "TDD Slice",
+   "介面／seam": "B2／`POST /api/online/rooms/{roomId}/moves`",
+   "意圖": "防止 尚未到期的離線當前玩家落子 時未依原期限處理",
+   "前置條件": "環境「時鐘」與Fixture「一手棋局」；T 時已確認全部棋步，小明最後在線為 T，小華於 T+1 秒持原憑證同步，lastSeenAt=T+1 秒。",
+   "輸入": "T+29 秒，小華 呼叫 `POST /api/online/rooms/{roomId}/moves`，body `{\"operationId\":\"00000000-0000-4000-8000-000000000064\",\"gameId\":\"{gameId}\",\"turnNumber\":2,\"columnNumber\":3}`。",
+   "觀測通道": "命令回應及緊接的 `OnlineRoomStore.savedGame(roomId)`，以已提交棋步重建盤面；並於第一個房內同步之前讀 `OnlineRoomStore.members(roomId)`。",
+   "預期輸出": "409、code=GAME_PAUSED；首次保存 result=in_progress，勝方=空。",
+   "必須不變": "保存棋步序列和先手等於輸入前。兩席及時間不變。",
+   "預期 Red": "把小華的落子算成返回，替小華續期並判勝。",
+   "需求依據": "FR-010、FR-016、US2-4"
+  }
+ ],
+ "changes": [
+  [
+   733,
+   774,
+   "BE-34 31 秒才回來不能重設原結局",
+   {
+    "前置條件": [
+     "環境「時鐘」與Fixture「一手棋局」；兩席 T 後不再同步，在 T+30 秒已保存 void，先以唯讀確認。",
+     "環境「時鐘」與Fixture「一手棋局」；兩席 T 後不再同步。停止原 HTTP 服務，在 T+30 秒以同一測試庫呼叫一次 `OnlineRoomStore.assessRooms(clock)`，呼叫返回後先以 `OnlineRoomStore.savedGame(roomId)` 確認 void。"
+    ],
+    "輸入": [
+     "同庫重啟後 T+31 秒，小明與小華各持原憑證同步。",
+     "將時間推進至 T+31 秒，在同一資料庫上重啟服務，小明與小華各持原憑證同步。"
+    ]
+   }
+  ],
+  [
+   936,
+   1016,
+   "BE-49 兩席到期的發訊",
+   {
+    "觀測通道": [
+     "HTTP 回應；首次 `OnlineRoomStore.savedGame(roomId)` 及 `OnlineRoomStore.members(roomId)`；再由仍具資格的小華 GET messages（雙方到期組無可用有效席位）。",
+     "HTTP 回應；首次 `OnlineRoomStore.savedGame(roomId)` 及 `OnlineRoomStore.members(roomId)`。"
+    ],
+    "介面／seam": [
+     "B4、D3、D4／`POST /api/online/rooms/{roomId}/messages`、`GET /api/online/rooms/{roomId}/messages`",
+     "B4、D3／`POST /api/online/rooms/{roomId}/messages`、`OnlineRoomStore.savedGame(roomId)`、`OnlineRoomStore.members(roomId)`"
+    ]
+   }
+  ]
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "cli": "codex-cli 0.178.0",
+ "old_files": 22,
+ "old_manifest": "45231ecf0102afd21c8766d602afae4116910e02e3dc5865fbd196738d117a1b",
+ "handshake01/source": {
+  "handshake": [
+   "deliver",
+   "release",
+   "read",
+   "deliver",
+   "release",
+   "read",
+   "deliver"
+  ],
+  "events": 42,
+  "commands": 9,
+  "stages": 5
+ },
+ "handshake02/source": {
+  "handshake": [
+   "deliver",
+   "release",
+   "read",
+   "deliver",
+   "release",
+   "read",
+   "deliver"
+  ],
+  "events": 42,
+  "commands": 9,
+  "stages": 5
+ },
+ "long_crossed": true,
+ "rejected_at": 13,
+ "isolation": {
+  "stages": [
+   "R",
+   "F",
+   "D",
+   "T",
+   "K"
+  ],
+  "unique": 5,
+  "read_own": 5,
+  "denied_peer": 5,
+  "denied_write": 5
+ },
+ "exceptions": 14
+}

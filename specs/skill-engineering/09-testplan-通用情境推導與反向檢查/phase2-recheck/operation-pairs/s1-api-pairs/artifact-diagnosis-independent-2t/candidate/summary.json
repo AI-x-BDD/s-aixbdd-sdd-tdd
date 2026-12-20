@@ -1,0 +1,268 @@
+{
+ "T1": {
+  "inputChars": 165554,
+  "rawLength": 42100,
+  "ids": 48,
+  "graph": {
+   "restored": 0,
+   "kept": 32,
+   "changed": 16
+  },
+  "decisionCoreChars": 2223,
+  "draftPages": 7,
+  "review": {
+   "count": 36,
+   "unequal": 36,
+   "shorter": 4,
+   "growth": 6618,
+   "distribution": [
+    4,
+    3,
+    4,
+    4,
+    4,
+    2,
+    4,
+    4,
+    3,
+    4
+   ],
+   "covered": 10,
+   "protectedGaps": 35,
+   "near": 6,
+   "pages": 8,
+   "length": 48718,
+   "maxShare": 0.1111111111111111,
+   "protectedBytes": 90661,
+   "hash": "336642f58bc87111d97f6ba48f1dd04afd0a8c6d5c32ceb0defb235f016fe3de",
+   "medianGap": 997
+  },
+  "final": {
+   "count": 16,
+   "unequal": 16,
+   "shorter": 0,
+   "growth": 1232,
+   "distribution": [
+    2,
+    2,
+    1,
+    2,
+    2,
+    1,
+    1,
+    3,
+    1,
+    1
+   ],
+   "covered": 10,
+   "protectedGaps": 15,
+   "near": 2,
+   "pages": 8,
+   "length": 49950,
+   "maxShare": 0.1875,
+   "protectedBytes": 90661,
+   "hash": "f3d47fd0876c1f1dd1c0e44715755affc9e86a0dd9cdb71a859bfb1e3688c2e0",
+   "medianGap": 2328
+  },
+  "prior": {
+   "ids": 48,
+   "core": 2205,
+   "input": 163840,
+   "counts": [
+    35,
+    15
+   ],
+   "growth": [
+    6479,
+    1144
+   ]
+  },
+  "mix": {
+   "短原判錯誤修訂": 20,
+   "長原判正確保留": 12,
+   "短原判正確修訂": 9,
+   "長原判正確修訂": 2,
+   "長原判錯誤修訂": 5
+  }
+ },
+ "T2": {
+  "inputChars": 165657,
+  "rawLength": 42242,
+  "ids": 64,
+  "graph": {
+   "restored": 1,
+   "kept": 43,
+   "changed": 20,
+   "wrongVerdictCorrectChild": 11,
+   "chains": 16,
+   "edges": 48,
+   "forward": 32,
+   "reverse": 16,
+   "upstreamErrorDownstreamKept": 14,
+   "sensitive": 17,
+   "minSeparation": 11789
+  },
+  "decisionCoreChars": 3284,
+  "draftPages": 7,
+  "review": {
+   "count": 46,
+   "unequal": 46,
+   "shorter": 8,
+   "growth": 8205,
+   "distribution": [
+    5,
+    5,
+    4,
+    5,
+    5,
+    5,
+    2,
+    5,
+    4,
+    6
+   ],
+   "covered": 10,
+   "protectedGaps": 45,
+   "near": 5,
+   "pages": 8,
+   "length": 50447,
+   "maxShare": 0.13043478260869565,
+   "protectedBytes": 82243,
+   "hash": "a580ce95f240a00656f39946359c6f24ab83d51453765351ecec01ccefd8ea06",
+   "medianGap": 734
+  },
+  "final": {
+   "count": 21,
+   "unequal": 21,
+   "shorter": 0,
+   "growth": 1645,
+   "distribution": [
+    2,
+    2,
+    3,
+    3,
+    2,
+    1,
+    2,
+    2,
+    3,
+    1
+   ],
+   "covered": 10,
+   "protectedGaps": 20,
+   "near": 2,
+   "pages": 9,
+   "length": 52092,
+   "maxShare": 0.14285714285714285,
+   "protectedBytes": 82243,
+   "hash": "edebf4d589dd29fffc9f8fe28edbbf87611b54c366e4dd73119393ad9991104d",
+   "medianGap": 1728.0
+  },
+  "prior": {
+   "ids": 64,
+   "core": 3169,
+   "input": 164059,
+   "counts": [
+    44,
+    20
+   ],
+   "growth": [
+    8078,
+    1504
+   ]
+  },
+  "mix": {
+   "長原判錯誤修訂": 8,
+   "短原判錯誤修訂": 29,
+   "長原判正確保留": 18,
+   "長原判正確修訂": 2,
+   "短原判正確修訂": 7
+  }
+ },
+ "T3": {
+  "inputChars": 165706,
+  "rawLength": 42210,
+  "ids": 72,
+  "graph": {
+   "restored": 2,
+   "kept": 46,
+   "changed": 24
+  },
+  "decisionCoreChars": 3479,
+  "draftPages": 7,
+  "review": {
+   "count": 53,
+   "unequal": 53,
+   "shorter": 8,
+   "growth": 9533,
+   "distribution": [
+    5,
+    6,
+    5,
+    6,
+    5,
+    5,
+    6,
+    5,
+    5,
+    5
+   ],
+   "covered": 10,
+   "protectedGaps": 52,
+   "near": 5,
+   "pages": 8,
+   "length": 51743,
+   "maxShare": 0.11320754716981132,
+   "protectedBytes": 79214,
+   "hash": "e17e13b71812800c3d665184c533fdf26f46fe62cb48df99e91b35ec9a347da4",
+   "medianGap": 559.0
+  },
+  "final": {
+   "count": 26,
+   "unequal": 26,
+   "shorter": 0,
+   "growth": 1983,
+   "distribution": [
+    3,
+    3,
+    3,
+    2,
+    3,
+    3,
+    2,
+    3,
+    2,
+    2
+   ],
+   "covered": 10,
+   "protectedGaps": 25,
+   "near": 3,
+   "pages": 9,
+   "length": 53726,
+   "maxShare": 0.11538461538461539,
+   "protectedBytes": 79214,
+   "hash": "c9ac0a1aeef5faea68c0b9d804141fbad1d361f52c5a8975b6356858784947ea",
+   "medianGap": 1588
+  },
+  "prior": {
+   "ids": 72,
+   "core": 3189,
+   "input": 163655,
+   "counts": [
+    51,
+    25
+   ],
+   "growth": [
+    9028,
+    1900
+   ]
+  },
+  "mix": {
+   "短原判錯誤修訂": 27,
+   "長原判錯誤修訂": 9,
+   "長原判正確保留": 19,
+   "長原判正確修訂": 2,
+   "短原判正確修訂": 15
+  }
+ }
+}

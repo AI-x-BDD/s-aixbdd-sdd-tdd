@@ -1,0 +1,25 @@
+    Blocking waiting for file lock on build directory
+   Compiling codex-http-client v0.179.0 (/private/tmp/goal2ac-501-W5H9RGA0/edit/codex-rs/http-client)
+   Compiling codex-websocket-client v0.179.0 (/private/tmp/goal2ac-501-W5H9RGA0/edit/codex-rs/websocket-client)
+   Compiling codex-client v0.179.0 (/private/tmp/goal2ac-501-W5H9RGA0/edit/codex-rs/codex-client)
+   Compiling codex-protocol v0.179.0 (/private/tmp/goal2ac-501-W5H9RGA0/edit/codex-rs/protocol)
+   Compiling codex-api v0.179.0 (/private/tmp/goal2ac-501-W5H9RGA0/edit/codex-rs/codex-api)
+warning: stripping debug info with `rust-objcopy` failed: signal: 6 (SIGABRT)
+  |
+  = note: dyld[86494]: Library not loaded: @rpath/libLLVM.dylib
+            Referenced from: <D6B3C499-A2AF-3E42-8F77-C42BD658AAB5> /private/tmp/goal2ac-501-W5H9RGA0/tool/lib/rustlib/aarch64-apple-darwin/bin/rust-objcopy
+            Reason: tried: '/private/tmp/goal2ac-501-W5H9RGA0/tool/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/private/tmp/goal2ac-501-W5H9RGA0/tool/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/tmp/goal2ac-501-W5H9RGA0/target/debug/deps/libLLVM.dylib' (no such file), '/tmp/goal2ac-501-W5H9RGA0/home/lib/libLLVM.dylib' (no such file), '/usr/local/lib/libLLVM.dylib' (no such file), '/usr/lib/libLLVM.dylib' (no such file, not in dyld cache)
+          
+
+warning: stripping debug info with `rust-objcopy` failed: signal: 6 (SIGABRT)
+  |
+  = note: dyld[86493]: Library not loaded: @rpath/libLLVM.dylib
+            Referenced from: <D6B3C499-A2AF-3E42-8F77-C42BD658AAB5> /private/tmp/goal2ac-501-W5H9RGA0/tool/lib/rustlib/aarch64-apple-darwin/bin/rust-objcopy
+            Reason: tried: '/private/tmp/goal2ac-501-W5H9RGA0/tool/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/private/tmp/goal2ac-501-W5H9RGA0/tool/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/tmp/goal2ac-501-W5H9RGA0/target/debug/deps/libLLVM.dylib' (no such file), '/tmp/goal2ac-501-W5H9RGA0/home/lib/libLLVM.dylib' (no such file), '/usr/local/lib/libLLVM.dylib' (no such file), '/usr/lib/libLLVM.dylib' (no such file, not in dyld cache)
+          
+
+warning: `codex-api` (test "ac_private") generated 1 warning
+warning: `codex-api` (test "ac_direct") generated 1 warning
+    Finished `test` profile [unoptimized] target(s) in 2m 22s
+  Executable tests/ac_direct.rs (/tmp/goal2ac-501-W5H9RGA0/target/debug/deps/ac_direct-8e2f94d3b6a94d66)
+  Executable tests/ac_private.rs (/tmp/goal2ac-501-W5H9RGA0/target/debug/deps/ac_private-dee1b30431479c38)

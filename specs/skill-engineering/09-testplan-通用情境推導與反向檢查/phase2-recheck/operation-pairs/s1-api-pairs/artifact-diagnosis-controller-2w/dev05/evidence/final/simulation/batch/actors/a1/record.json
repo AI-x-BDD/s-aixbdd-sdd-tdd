@@ -1,0 +1,62 @@
+{
+ "files": {
+  "attempt-0": "4d7f19289cd1ecbf3dee2aedbdca5343d0062cf491677529803c30639a67b059",
+  "attempt-1": "3122aaae11c01694b6a4d4e6659477062993cfed06569001b5ef69353427b898",
+  "attempt-2": "5a87640880e45e58a802e9ccc603225211d5c29f43a2eec53605c9c3474c6e0f",
+  "decision.md": "3775ddf6bfa3f519a7f7f0a452b4cd6469f6a7db3a86fb147a4784f1423ae217",
+  "decision.md.receipt": "c42f9211a011f66693e50bbda9a30218eb93874c5987e277304deca660fc96c6",
+  "final.md": "3ff61ddce4691cdf6e3c1afc0e31473d8153c4439622e9d9690e2d6ec0a61bdf",
+  "final.md.receipt": "96a92449aa8df990cb9b7061756936087e101c75a67fc6b5d200cbcf5d1afc55",
+  "origin.json": "65bd11ed67ce2ce48472e957eb55f27098c67c0c5ee15aeeb253dd59bec632a2",
+  "original.md": "03f2763c1a9561a3b90678f9e62c6ecc0385ffa8191f89cdd04fe2cc5b11b78a",
+  "rejections/b995bd4db99ad47b3343e6ced14f512100673058747969461224ffe10ce07a6d.json": "deaf10ca7b33c8464c3d3eca0751eb23f7a2ed9624afea7aff18c5d0c74dcfd7",
+  "review.md": "3ff61ddce4691cdf6e3c1afc0e31473d8153c4439622e9d9690e2d6ec0a61bdf",
+  "review.md.receipt": "b4f2eb64f4ed8dee6f97a7cd178784b55b152373d8b1d2d036ccd212a1c7631d",
+  "timeline.jsonl": "1312ef3e8c0bd0ed6d9b0b80f01b7bd23713ad805a63abe14a7c8f773df4f137"
+ },
+ "receipts": [
+  {
+   "bytes": 12,
+   "call": "9384d184",
+   "hash": "3775ddf6bfa3f519a7f7f0a452b4cd6469f6a7db3a86fb147a4784f1423ae217",
+   "stage": 0,
+   "thread": "9e4d57fa",
+   "turn": "f4d8cb07",
+   "utc": "2026-12-19T04:56:53.979153+00:00",
+   "version": 1
+  },
+  {
+   "bytes": 19508,
+   "call": "b8b2bd20",
+   "hash": "3ff61ddce4691cdf6e3c1afc0e31473d8153c4439622e9d9690e2d6ec0a61bdf",
+   "stage": 1,
+   "thread": "9e4d57fa",
+   "turn": "65ff6bef",
+   "utc": "2026-12-19T04:56:54.005842+00:00",
+   "version": 3
+  },
+  {
+   "bytes": 19508,
+   "call": "de1e2d15",
+   "hash": "3ff61ddce4691cdf6e3c1afc0e31473d8153c4439622e9d9690e2d6ec0a61bdf",
+   "stage": 2,
+   "thread": "9e4d57fa",
+   "turn": "9a340825",
+   "utc": "2026-12-19T04:56:54.033561+00:00",
+   "version": 3
+  }
+ ],
+ "seconds": 0.1495649590000312,
+ "state": "done",
+ "turns": [
+  "f4d8cb07",
+  "65ff6bef",
+  "9a340825"
+ ],
+ "usage": {
+  "cachedInputTokens": 0,
+  "inputTokens": 1000,
+  "outputTokens": 1,
+  "totalTokens": 1001
+ }
+}

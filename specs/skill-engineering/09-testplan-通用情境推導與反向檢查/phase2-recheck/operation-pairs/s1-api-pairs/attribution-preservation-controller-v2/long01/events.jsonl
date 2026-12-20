@@ -1,0 +1,7 @@
+{"seq": 0, "ns": 3477772125, "utc": "2026-12-18T11:53:10.787866+00:00", "phase": 0, "waiting": false, "kind": "public", "text": "我會依指定順序執行。"}
+{"seq": 1, "ns": 4029076500, "utc": "2026-12-18T11:53:11.339168+00:00", "phase": 0, "waiting": false, "kind": "start", "id": "item_2", "command": "/bin/zsh -lc 'sleep 3'", "purpose": "work"}
+{"seq": 2, "ns": 6900190583, "utc": "2026-12-18T11:53:14.210274+00:00", "phase": 0, "waiting": false, "kind": "end", "id": "item_2", "command": "/bin/zsh -lc 'sleep 3'", "purpose": "work", "exit": 0, "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
+{"seq": 3, "ns": 8421849625, "utc": "2026-12-18T11:53:15.731928+00:00", "phase": 0, "waiting": false, "kind": "start", "id": "item_5", "command": "/bin/zsh -lc false", "purpose": "work"}
+{"seq": 4, "ns": 8422845666, "utc": "2026-12-18T11:53:15.732923+00:00", "phase": 0, "waiting": false, "kind": "end", "id": "item_5", "command": "/bin/zsh -lc false", "purpose": "work", "exit": 1, "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
+{"seq": 5, "ns": 9836285083, "utc": "2026-12-18T11:53:17.146362+00:00", "phase": 0, "waiting": false, "kind": "public", "text": "完成"}
+{"seq": 6, "ns": 10315382333, "utc": "2026-12-18T11:53:17.625455+00:00", "phase": 0, "waiting": false, "kind": "close"}

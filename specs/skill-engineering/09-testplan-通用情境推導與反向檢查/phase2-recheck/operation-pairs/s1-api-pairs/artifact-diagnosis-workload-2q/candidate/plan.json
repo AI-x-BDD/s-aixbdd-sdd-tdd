@@ -1,0 +1,78 @@
+{
+ "scope": "offline only",
+ "code": {
+  "check_sizes.py": "f19f47ef1dcdd4b9fdfadcd88e5d9161c8c21e0c8142a8b69b7c0020f0fbe3d0",
+  "checks.py": "eb6349ab187d386abb7dbf48c584dd3469be8d41385984398eddefbfa5957f37",
+  "derive.py": "8ffac505b061aaf57008f6180c1eeda1e8d3ae248efbecca8c02a2d5700b7a2c",
+  "domain.py": "e483c474d98fbf0799b9fa3133a19da0f558b1a7d46b6a97bf1765b63fe33317",
+  "generate.py": "b43ac5be5fda1b3766268949ce83f27146902152288dc35dd876aa12a3888b85",
+  "negative.py": "10729b969cb009ef1777a5b4326971e2c3d5d6afa587e3a6a148c25dbcf05c91",
+  "seal.py": "ac0c1535dce3f9c625d4007c35a65a7ce192af404a3918af18e3a9ea96b732db",
+  "validate.py": "62ed68e202fb83c011a9ef5443d60c65ca991fab6aeba3c25c4b77172e935888",
+  "instructions.json": "0951ec840bfa6c87b21d595c236d81775959e73317232aaaa4cdb49f6834b0f0",
+  "protocol.md": "935d3fbdc5578f4d5f3d25de3924f7b47424e378ef4a0b45d80902f4e1c881ec"
+ },
+ "limits": {
+  "P1": [
+   48,
+   [
+    30,
+    40
+   ],
+   [
+    12,
+    18
+   ],
+   [
+    4000,
+    8000
+   ],
+   [
+    800,
+    2000
+   ],
+   80
+  ],
+  "P2": [
+   64,
+   [
+    36,
+    48
+   ],
+   [
+    16,
+    24
+   ],
+   [
+    6000,
+    12000
+   ],
+   [
+    1200,
+    3000
+   ],
+   85
+  ],
+  "P3": [
+   72,
+   [
+    45,
+    60
+   ],
+   [
+    20,
+    30
+   ],
+   [
+    8000,
+    16000
+   ],
+   [
+    1000,
+    4000
+   ],
+   90
+  ]
+ },
+ "expectedNegatives": 90
+}

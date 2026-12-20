@@ -1,0 +1,94 @@
+{
+  "scope": "stopped-before-reveal",
+  "start": "2026-12-19T00:22:14.367526+00:00",
+  "close": "2026-12-19T00:37:11.579489+00:00",
+  "stop": {
+    "error": "budget",
+    "utc": "2026-12-19T00:37:11.684729+00:00"
+  },
+  "usage": {
+    "cacheWriteInputTokens": 0,
+    "cachedInputTokens": 14273647,
+    "inputTokens": 14440421,
+    "outputTokens": 34310,
+    "reasoningOutputTokens": 2511,
+    "totalTokens": 14474731
+  },
+  "settlement": {
+    "confirmed": {},
+    "inFlight": {},
+    "lowerBound": 14474731,
+    "notDispatched": [],
+    "unknown": [],
+    "used": 14474731
+  },
+  "remaining": 186464367,
+  "projected": 200939098,
+  "turns": [
+    {
+      "turn": 1,
+      "tokens": 2060900,
+      "updates": 44,
+      "peak": 98377,
+      "events": {
+        "release": 1,
+        "request": 43,
+        "read_page": 40,
+        "result": 43,
+        "draft": 2,
+        "attempt": 1,
+        "sealed": 1,
+        "close": 1
+      },
+      "projectedBefore": 197414730
+    },
+    {
+      "turn": 2,
+      "tokens": 6723639,
+      "updates": 58,
+      "peak": 124923,
+      "events": {
+        "release": 1,
+        "request": 57,
+        "read_page": 2,
+        "result": 57,
+        "draft": 50,
+        "no_change": 4,
+        "attempt": 1,
+        "sealed": 1,
+        "close": 1
+      },
+      "projectedBefore": 197414730
+    },
+    {
+      "turn": 3,
+      "tokens": 5690192,
+      "updates": 36,
+      "peak": 166368,
+      "events": {
+        "release": 1,
+        "request": 35,
+        "read_page": 9,
+        "result": 35,
+        "draft": 25,
+        "attempt": 1,
+        "sealed": 1,
+        "close": 1
+      },
+      "projectedBefore": 198203577
+    }
+  ],
+  "receipts": 3,
+  "positionsStarted": 1,
+  "judgesStarted": 0,
+  "locks": 0,
+  "sourceLock": "333bd857fda0c287f342d161033f964367aa3b992367a543ddd020e94f0c38e6",
+  "record": "aa1f01c67e1aa8d5b47256f9a8012e94a353eb50ccf0af3beb86dcc1fdbe785a",
+  "sources": {
+    "ledger.jsonl": "980cd29a9196a3d4d694df080d8bedd0fe259de893e3d3abb6adc0b6f1534a39",
+    "turns.jsonl": "f637f3a00ffc130e59ddf473463e3ed3a267ed2eea80e3dc051d7bcee41f9cda",
+    "STOP.json": "c3dbcca54461eebb8e01e49c1b6b09566afa3897e510b097b8d3cfbec1d57211",
+    "settlement.json": "bd749af8ce50614034767b012862a9fc0c92127440ab0122cb8d55f005bd5f64",
+    "start.json": "129af4ef87f91a1bb34fe7f82508c7ec8833fe2b5a53cd45c12ccc62ffc0bfb8"
+  }
+}

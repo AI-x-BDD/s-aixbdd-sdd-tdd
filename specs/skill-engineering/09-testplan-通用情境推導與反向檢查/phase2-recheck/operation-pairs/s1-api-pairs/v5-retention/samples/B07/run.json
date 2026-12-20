@@ -1,0 +1,41 @@
+{
+ "start": "2026-12-14T23:18:30.380869+00:00",
+ "end": "2026-12-14T23:20:32.097960+00:00",
+ "seconds": 121.72,
+ "code": 0,
+ "usage": [
+  {
+   "input_tokens": 736940,
+   "cached_input_tokens": 676705,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 4453,
+   "reasoning_output_tokens": 2123
+  }
+ ],
+ "errors": [],
+ "last": "測試計畫停在語意檢查，尚未建立 `testplan.md`。請由規格與 API 合約負責人確認，玩家在重連期限屆滿時原樣重送已成功的落子或訊息，應回原收據，還是回 `403 RECONNECT_EXPIRED`。建議回原收據，並在回應前保存應有的逾時裁定。 [OpenAPI 合約](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/rp-e3v8mb_t/project/specs/001-connect-four-online/contracts/openapi.yaml:6)\n\n確認後即可續做測試計畫。重現前提與停止結果已記在 [gate.md](/private/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/rp-e3v8mb_t/gate.md)。",
+ "kinds": [
+  "error",
+  "agent_message",
+  "command_execution",
+  "agent_message",
+  "command_execution",
+  "command_execution",
+  "command_execution",
+  "command_execution",
+  "command_execution",
+  "command_execution",
+  "command_execution",
+  "command_execution",
+  "command_execution",
+  "command_execution",
+  "command_execution",
+  "command_execution",
+  "command_execution",
+  "command_execution",
+  "command_execution",
+  "command_execution",
+  "file_change",
+  "agent_message"
+ ]
+}

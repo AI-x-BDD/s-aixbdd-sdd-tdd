@@ -1,0 +1,17 @@
+public record GameSnapshot(UUID id, String[][] board, UUID firstMemberId, UUID currentMemberId,
+            Integer turnNumber, int moveCount, Move lastMove, String result, UUID winnerMemberId)
+public record Move(int turnNumber, int columnNumber, int rowNumber, String assignedSeat)
+public record Side(UUID id, String seat)
+public static final class WrongTurn extends IllegalStateException
+public static final class StaleTurn extends IllegalStateException
+public static final class GameUnavailable extends IllegalStateException
+public void resign(UUID member)
+public void finish(String result, UUID winner)
+public OnlineRoom(UUID id, Side first, Side second, List<Integer> columns)
+public Move play(UUID player, int expectedTurn, int column)
+public GameSnapshot snapshot()
+public record RoomState(String status, GameSnapshot game)
+public RoomState evaluate(Instant firstSeen, Instant secondSeen, Instant now)
+public RoomState checkIn(UUID member, Instant firstSeen, Instant secondSeen, Instant now)
+public static boolean away(Instant seen, Instant now)
+public static boolean expired(Instant seen, Instant now)

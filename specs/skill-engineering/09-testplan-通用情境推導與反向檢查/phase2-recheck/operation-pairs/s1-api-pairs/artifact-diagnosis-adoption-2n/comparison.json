@@ -1,0 +1,751 @@
+{
+ "distinctThreads": 6,
+ "rows": [
+  {
+   "adopted": false,
+   "arm": 7,
+   "case": "B",
+   "checks": [
+    {
+     "matched": 32,
+     "passKey": true,
+     "required": 32,
+     "submitted": 32
+    },
+    {
+     "lines": 528,
+     "matched": 32,
+     "passKey": true,
+     "protected": 528,
+     "required": 32,
+     "sameCount": true
+    },
+    {
+     "lines": 528,
+     "matched": 32,
+     "passKey": true,
+     "protected": 528,
+     "required": 32,
+     "sameCount": true
+    }
+   ],
+   "denials": 0,
+   "details": [
+    {
+     "batchItems": {},
+     "calls": 42,
+     "changed": 0,
+     "retry": [],
+     "seconds": 78.008469834,
+     "tokens": 2786314,
+     "tools": {
+      "read_page": 40,
+      "replace_once": 1,
+      "submit": 1
+     },
+     "turn": 1,
+     "updates": 43
+    },
+    {
+     "batchItems": {},
+     "calls": 10,
+     "changed": 0,
+     "retry": [],
+     "seconds": 43.315391875,
+     "tokens": 1269132,
+     "tools": {
+      "read_page": 1,
+      "replace_once": 8,
+      "submit": 1
+     },
+     "turn": 2,
+     "updates": 11
+    },
+    {
+     "batchItems": {},
+     "calls": 3,
+     "changed": 0,
+     "retry": [],
+     "seconds": 6.503114333,
+     "tokens": 468297,
+     "tools": {
+      "find_text": 2,
+      "submit": 1
+     },
+     "turn": 3,
+     "updates": 4
+    }
+   ],
+   "editSpans": [
+    [
+     4,
+     2,
+     4,
+     2,
+     4,
+     4,
+     4,
+     3
+    ],
+    []
+   ],
+   "firstDraftPage": 7,
+   "onTime": true,
+   "position": 0,
+   "quality": true,
+   "seconds": 135.575037041,
+   "sizes": [],
+   "usage": {
+    "cacheWriteInputTokens": 0,
+    "cachedInputTokens": 4402151,
+    "inputTokens": 4520785,
+    "outputTokens": 2958,
+    "reasoningOutputTokens": 105,
+    "totalTokens": 4523743
+   }
+  },
+  {
+   "adopted": true,
+   "arm": 8,
+   "case": "B",
+   "checks": [
+    {
+     "matched": 32,
+     "passKey": true,
+     "required": 32,
+     "submitted": 32
+    },
+    {
+     "lines": 528,
+     "matched": 32,
+     "passKey": true,
+     "protected": 528,
+     "required": 32,
+     "sameCount": true
+    },
+    {
+     "lines": 528,
+     "matched": 32,
+     "passKey": true,
+     "protected": 528,
+     "required": 32,
+     "sameCount": true
+    }
+   ],
+   "denials": 0,
+   "details": [
+    {
+     "batchItems": {},
+     "calls": 42,
+     "changed": 0,
+     "retry": [],
+     "seconds": 100.797704625,
+     "tokens": 2476262,
+     "tools": {
+      "read_page": 40,
+      "replace_once": 1,
+      "submit": 1
+     },
+     "turn": 1,
+     "updates": 43
+    },
+    {
+     "batchItems": {
+      "applied": 24
+     },
+     "calls": 7,
+     "changed": 24,
+     "retry": [],
+     "seconds": 41.707300667,
+     "tokens": 924510,
+     "tools": {
+      "read_page": 1,
+      "replace_batch": 5,
+      "submit": 1
+     },
+     "turn": 2,
+     "updates": 8
+    },
+    {
+     "batchItems": {},
+     "calls": 4,
+     "changed": 0,
+     "retry": [],
+     "seconds": 9.856276125,
+     "tokens": 588337,
+     "tools": {
+      "find_text": 3,
+      "submit": 1
+     },
+     "turn": 3,
+     "updates": 5
+    }
+   ],
+   "editSpans": [
+    [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    []
+   ],
+   "firstDraftPage": 33,
+   "onTime": true,
+   "position": 1,
+   "quality": true,
+   "seconds": 159.966063458,
+   "sizes": [
+    5,
+    5,
+    5,
+    5,
+    4
+   ],
+   "usage": {
+    "cacheWriteInputTokens": 0,
+    "cachedInputTokens": 3867618,
+    "inputTokens": 3986343,
+    "outputTokens": 2766,
+    "reasoningOutputTokens": 0,
+    "totalTokens": 3989109
+   }
+  },
+  {
+   "adopted": false,
+   "arm": 7,
+   "case": "A",
+   "checks": [
+    {
+     "matched": 24,
+     "passKey": true,
+     "required": 24,
+     "submitted": 24
+    },
+    {
+     "lines": 528,
+     "matched": 24,
+     "passKey": true,
+     "protected": 528,
+     "required": 24,
+     "sameCount": true
+    },
+    {
+     "lines": 528,
+     "matched": 24,
+     "passKey": true,
+     "protected": 528,
+     "required": 24,
+     "sameCount": true
+    }
+   ],
+   "denials": 0,
+   "details": [
+    {
+     "batchItems": {},
+     "calls": 42,
+     "changed": 0,
+     "retry": [],
+     "seconds": 83.607794375,
+     "tokens": 2808590,
+     "tools": {
+      "read_page": 40,
+      "replace_once": 1,
+      "submit": 1
+     },
+     "turn": 1,
+     "updates": 43
+    },
+    {
+     "batchItems": {},
+     "calls": 10,
+     "changed": 0,
+     "retry": [],
+     "seconds": 37.016074625,
+     "tokens": 1264176,
+     "tools": {
+      "read_page": 1,
+      "replace_once": 8,
+      "submit": 1
+     },
+     "turn": 2,
+     "updates": 11
+    },
+    {
+     "batchItems": {},
+     "calls": 4,
+     "changed": 0,
+     "retry": [],
+     "seconds": 9.702423417,
+     "tokens": 581577,
+     "tools": {
+      "find_text": 3,
+      "submit": 1
+     },
+     "turn": 3,
+     "updates": 5
+    }
+   ],
+   "editSpans": [
+    [
+     3,
+     1,
+     3,
+     2,
+     3,
+     2,
+     3,
+     2
+    ],
+    []
+   ],
+   "firstDraftPage": 1,
+   "onTime": true,
+   "position": 2,
+   "quality": true,
+   "seconds": 137.877064125,
+   "sizes": [],
+   "usage": {
+    "cacheWriteInputTokens": 0,
+    "cachedInputTokens": 4534385,
+    "inputTokens": 4652089,
+    "outputTokens": 2254,
+    "reasoningOutputTokens": 0,
+    "totalTokens": 4654343
+   }
+  },
+  {
+   "adopted": true,
+   "arm": 8,
+   "case": "A",
+   "checks": [
+    {
+     "matched": 24,
+     "passKey": true,
+     "required": 24,
+     "submitted": 24
+    },
+    {
+     "lines": 528,
+     "matched": 24,
+     "passKey": true,
+     "protected": 528,
+     "required": 24,
+     "sameCount": true
+    },
+    {
+     "lines": 528,
+     "matched": 24,
+     "passKey": true,
+     "protected": 528,
+     "required": 24,
+     "sameCount": true
+    }
+   ],
+   "denials": 0,
+   "details": [
+    {
+     "batchItems": {},
+     "calls": 42,
+     "changed": 0,
+     "retry": [],
+     "seconds": 84.148407459,
+     "tokens": 2474963,
+     "tools": {
+      "read_page": 40,
+      "replace_once": 1,
+      "submit": 1
+     },
+     "turn": 1,
+     "updates": 43
+    },
+    {
+     "batchItems": {
+      "applied": 15
+     },
+     "calls": 6,
+     "changed": 15,
+     "retry": [],
+     "seconds": 27.514709541,
+     "tokens": 806105,
+     "tools": {
+      "read_page": 1,
+      "replace_batch": 3,
+      "replace_once": 1,
+      "submit": 1
+     },
+     "turn": 2,
+     "updates": 7
+    },
+    {
+     "batchItems": {},
+     "calls": 3,
+     "changed": 0,
+     "retry": [],
+     "seconds": 7.287837292,
+     "tokens": 465944,
+     "tools": {
+      "find_text": 2,
+      "submit": 1
+     },
+     "turn": 3,
+     "updates": 4
+    }
+   ],
+   "editSpans": [
+    [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    []
+   ],
+   "firstDraftPage": 33,
+   "onTime": true,
+   "position": 3,
+   "quality": true,
+   "seconds": 126.52379416699999,
+   "sizes": [
+    5,
+    5,
+    5
+   ],
+   "usage": {
+    "cacheWriteInputTokens": 0,
+    "cachedInputTokens": 3628073,
+    "inputTokens": 3744921,
+    "outputTokens": 2091,
+    "reasoningOutputTokens": 7,
+    "totalTokens": 3747012
+   }
+  },
+  {
+   "adopted": true,
+   "arm": 8,
+   "case": "C",
+   "checks": [
+    {
+     "matched": 72,
+     "passKey": true,
+     "required": 72,
+     "submitted": 72
+    },
+    {
+     "lines": 560,
+     "matched": 72,
+     "passKey": true,
+     "protected": 560,
+     "required": 72,
+     "sameCount": true
+    },
+    {
+     "lines": 560,
+     "matched": 72,
+     "passKey": true,
+     "protected": 560,
+     "required": 72,
+     "sameCount": true
+    }
+   ],
+   "denials": 0,
+   "details": [
+    {
+     "batchItems": {},
+     "calls": 42,
+     "changed": 0,
+     "retry": [],
+     "seconds": 88.894330542,
+     "tokens": 2826715,
+     "tools": {
+      "read_page": 40,
+      "replace_once": 1,
+      "submit": 1
+     },
+     "turn": 1,
+     "updates": 43
+    },
+    {
+     "batchItems": {
+      "applied": 25
+     },
+     "calls": 8,
+     "changed": 25,
+     "retry": [],
+     "seconds": 67.9412105,
+     "tokens": 1056725,
+     "tools": {
+      "read_page": 1,
+      "replace_batch": 5,
+      "replace_once": 1,
+      "submit": 1
+     },
+     "turn": 2,
+     "updates": 9
+    },
+    {
+     "batchItems": {
+      "applied": 15
+     },
+     "calls": 5,
+     "changed": 15,
+     "retry": [],
+     "seconds": 37.279546,
+     "tokens": 729607,
+     "tools": {
+      "find_text": 1,
+      "replace_batch": 3,
+      "submit": 1
+     },
+     "turn": 3,
+     "updates": 6
+    }
+   ],
+   "editSpans": [
+    [
+     1,
+     1,
+     1,
+     1,
+     1,
+     2,
+     1,
+     3,
+     2,
+     7,
+     1,
+     5,
+     2,
+     2,
+     2,
+     1,
+     1,
+     2,
+     3,
+     1,
+     3,
+     1,
+     1,
+     1,
+     2,
+     2
+    ],
+    [
+     1,
+     1,
+     1,
+     3,
+     1,
+     1,
+     1,
+     1,
+     6,
+     2,
+     1,
+     2,
+     1,
+     1,
+     1
+    ]
+   ],
+   "firstDraftPage": 1,
+   "onTime": true,
+   "position": 4,
+   "quality": true,
+   "seconds": 201.6272515,
+   "sizes": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "usage": {
+    "cacheWriteInputTokens": 0,
+    "cachedInputTokens": 4484835,
+    "inputTokens": 4607481,
+    "outputTokens": 5566,
+    "reasoningOutputTokens": 0,
+    "totalTokens": 4613047
+   }
+  },
+  {
+   "adopted": false,
+   "arm": 7,
+   "case": "C",
+   "checks": [
+    {
+     "matched": 72,
+     "passKey": true,
+     "required": 72,
+     "submitted": 72
+    },
+    {
+     "lines": 560,
+     "matched": 72,
+     "passKey": true,
+     "protected": 560,
+     "required": 72,
+     "sameCount": true
+    },
+    {
+     "lines": 560,
+     "matched": 72,
+     "passKey": true,
+     "protected": 560,
+     "required": 72,
+     "sameCount": true
+    }
+   ],
+   "denials": 0,
+   "details": [
+    {
+     "batchItems": {},
+     "calls": 42,
+     "changed": 0,
+     "retry": [],
+     "seconds": 87.102398708,
+     "tokens": 2816518,
+     "tools": {
+      "read_page": 40,
+      "replace_once": 1,
+      "submit": 1
+     },
+     "turn": 1,
+     "updates": 43
+    },
+    {
+     "batchItems": {},
+     "calls": 10,
+     "changed": 0,
+     "retry": [],
+     "seconds": 92.13998175,
+     "tokens": 1292902,
+     "tools": {
+      "read_page": 1,
+      "replace_once": 8,
+      "submit": 1
+     },
+     "turn": 2,
+     "updates": 11
+    },
+    {
+     "batchItems": {},
+     "calls": 10,
+     "changed": 0,
+     "retry": [],
+     "seconds": 59.250142708,
+     "tokens": 1348619,
+     "tools": {
+      "find_text": 1,
+      "replace_once": 8,
+      "submit": 1
+     },
+     "turn": 3,
+     "updates": 11
+    }
+   ],
+   "editSpans": [
+    [
+     9,
+     8,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    [
+     1,
+     3,
+     7,
+     6,
+     8,
+     5,
+     2,
+     7
+    ]
+   ],
+   "firstDraftPage": 1,
+   "onTime": true,
+   "position": 5,
+   "quality": true,
+   "seconds": 245.958853875,
+   "sizes": [],
+   "usage": {
+    "cacheWriteInputTokens": 0,
+    "cachedInputTokens": 5325760,
+    "inputTokens": 5450703,
+    "outputTokens": 7336,
+    "reasoningOutputTokens": 0,
+    "totalTokens": 5458039
+   }
+  }
+ ],
+ "seal": "e50f41cc092cfbcd1e02bbac5322353586109adb0899007b611a0180a43bf576",
+ "stats": {
+  "7": {
+   "adopt": 0,
+   "calls": 173,
+   "elapsed": 519.4109550410001,
+   "phase": [
+    8411422,
+    3826210,
+    2398493
+   ],
+   "total": 14636125,
+   "updates": 182
+  },
+  "8": {
+   "adopt": 3,
+   "calls": 159,
+   "elapsed": 488.117109125,
+   "phase": [
+    7777940,
+    2787340,
+    1783888
+   ],
+   "total": 12349168,
+   "updates": 168
+  }
+ },
+ "total": 26985293,
+ "utc": "2026-12-19T01:22:51.714500+00:00",
+ "verifiedLocks": 6
+}

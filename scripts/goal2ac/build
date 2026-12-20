@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+w=$(pwd)
+test ! -e "$2.log"
+cd "$1/codex-rs"
+"$w/offline" env RUSTY_V8_ARCHIVE="$w/librusty_v8_ptrcomp_sandbox_release_aarch64-apple-darwin.a.gz" RUSTY_V8_SRC_BINDING_PATH="$w/src_binding_ptrcomp_sandbox_release_aarch64-apple-darwin.rs" cargo build --offline --locked -p codex-cli --bin codex >"$w/$2.log" 2>&1
+cp "$w/target/debug/codex" "$w/$2"

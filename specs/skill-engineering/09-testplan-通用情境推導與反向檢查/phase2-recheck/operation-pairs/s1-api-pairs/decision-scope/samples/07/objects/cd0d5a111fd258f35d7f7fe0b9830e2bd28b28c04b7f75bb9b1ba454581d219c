@@ -1,0 +1,114 @@
+from pathlib import Path
+import re,sys
+doc=Path('review.md').read_text()
+template=Path('project/.agents/skills/testplan/templates/testplan.md').read_text()
+def edit(case,fields):
+    global doc
+    old=re.search(rf'^#### {case} .*?(?=^#|\Z)',doc,re.M|re.S)[0]
+    new=old
+    for field,value in fields.items():
+        new,n=re.subn(rf'^- \*\*{field}\*\*：.*?(?=^- \*\*|\Z)',lambda _:f'- **{field}**：{value}\n',new,1,re.M|re.S)
+        assert n,(case,field)
+    doc=doc.replace(old,new.rstrip()+'\n\n',1)
+
+doc=doc.replace('#### DB-04 雙方到期才作廢','#### DB-04 一席到期時保留等待')
+doc=doc.replace('BE-61／53 或 BE-65','BE-61、BE-62 或 BE-65').replace('BE-63／55／57','BE-63、BE-64、BE-66')
+doc=doc.replace('及UUID','及 UUID').replace('由小明送 完整重送','小明以原 Bearer 完整重送')
+doc=doc.replace('除同步分支所指定者外，兩席 lastSeenAt 相等。','兩席 lastSeenAt 各自與操作前相等。')
+doc=doc.replace('（HTTP 對照','（HTTP 對應')
+edit('DB-02',{'前置條件':'Fixture「Store 小明房」；t=0 用 `addMember(roomId, 小華 ID, 小華, YELLOW, 小華原雜湊, now)`，公開回傳 true。'})
+for key,seen in [('DB-08',26),('DB-14',10)]:
+    edit(key,{'前置條件':f'Fixture「Store 期限時序」；t=0 小華以原雜湊、原 gameId、UUID 12、其請求摘要及第 2 手欄 2 呼叫 Store.play，先確認保存並輪到小明。小華於 t={seen} 以原雜湊同步。'})
+for key,seen in [('DB-13',26),('DB-20',10)]:
+    edit(key,{'前置條件':f'Fixture「Store 小明房」；t=0 加小華黃席並用小明先手建局，做法同 DB-02，保留空盤。小明以原雜湊呼叫 Store.play，原 gameId、UUID 7、原請求摘要、第 1 手欄 1，保留成功回傳 ReceiptData。小華於 t={seen} 以原雜湊同步。',
+        '觀測通道':'比較 play 的公開回傳 ReceiptData；在目標時點，操作前及回傳後立即唯讀 `savedGame(roomId)`、`members(roomId)`，期間僅本案寫入。'})
+edit('DB-18',{'觀測通道':'查看 Store.sync 公開 Membership 的 Room，並在目標前及回傳後立即首讀 `savedGame(roomId)`、`members(roomId)`。',
+    '預期輸出':'Room.status=paused；保存 in_progress、無勝方，小明不續期。'})
+edit('DB-19',{'輸入':'獨立房各在 t=30、t=39.999999 由小華以原雜湊、原房 ID 與固定在輸入時點的 Clock 呼叫 sync。',
+    '預期輸出':'小華時間等於輸入時點，保存 timeout、小華勝。'})
+edit('BE-25',{'需求依據':'FR-010、FR-011、FR-015、US2-3'})
+edit('BE-35',{'預期輸出':'200、receipt 與原值相等、room.status=finished、room.canAct=false；room.game 與保存結果均為 timeout、小華勝。'})
+edit('BE-42',{'預期輸出':'200、receipt 與原值相等、room.status=paused、room.canAct=false；保存結果為 in_progress，無勝方。'})
+edit('FE-05',{'前置條件':'環境「雙頁」的小明新頁，位於模式選單。','必須不變':'無。輸入前沒有棋步。','預期輸出':'玩家棋落欄 1 底格。電腦走棋時停用輸入，接著出現一顆合法電腦棋，原玩家棋位置保留並交回合。'})
+for key,group in [('BE-70','B2'),('BE-71','B1'),('BE-72','B1'),('BE-73','B1')]:
+    route= re.search(rf'^#### {key} .*?^- \*\*介面／seam\*\*：[^\n]*?／([^\n]*)$',doc,re.M|re.S)[1]
+    edit(key,{'介面／seam':f'{group}、B4／'+route})
+# Establish Store.sync and token-based Store.play before the deadline cases
+# that require them in their setup.
+anchor='#### DB-03 '
+doc=doc.replace(anchor,'''#### DB-90 原席的 Store 同步更新在線時間
+
+- **類型**：TDD Slice
+- **介面／seam**：D1、D3／`OnlineRoomStore.sync`
+- **意圖**：防止原席同步續期寫到另一個座位。
+- **前置條件**：Fixture「Store 期限時序」。
+- **輸入**：t=1 小華用原房 ID、原雜湊及固定於 t=1 的 Clock 呼叫 sync。
+- **觀測通道**：回傳 Membership 與首次唯讀 `members(roomId)`、`savedGame(roomId)`。
+- **預期輸出**：回傳小華原 memberId，已保存小華最後在線 t=1。
+- **必須不變**：小明時間 t=0、原雙席與原棋步。
+- **預期 Red**：小華仍是 t=0，或小明被改為 t=1。
+- **需求依據**：FR-010
+
+'''+anchor,1)
+# Use the skeleton's section order for the step 7 format checks.
+names={}
+def take(start,end):
+    return doc.split(start,1)[1].split(end,1)[0].strip()
+order=take('| --- | --- | --- | --- |\n| 1 |','\n\n## 測試資料與環境')
+order='| 1 | '+order
+interface=take('| --- | --- | --- | --- | --- | --- |','## 測試組')
+groups='''| 後端 | B1、B2、B3、B4、D1、D2、D3、D4 | JUnit 5、Spring Boot Test、Testcontainers MySQL、JaCoCo；公開 Store 與真 MySQL、HTTP 整合 | `mvn -f connect-four/backend/pom.xml verify` |
+| 前端 | F1、F2、F3、F4 | Playwright Chromium 畫面與雙頁驗收 | `npm --prefix connect-four/frontend run test:e2e`（research.md §4 規劃命令，參考 package.json 尚未提供） |'''
+environment=take('### 環境','### Fixtures')
+fixtures=take('| Fixture | 內容 | 建立方式 | 最早可用 |\n| --- | --- | --- | --- |','## 測試案例')
+cases=take('## 測試案例','## NFR 涵蓋')
+compare=cases.split('\n\n### US1',1)[0].removeprefix('比對方式：').strip()
+cases='### US1'+cases.split('\n\n### US1',1)[1]
+seams=[]
+for match in re.finditer(r'^(### US[^\n]+)\n\n#### Seams\n\n(.*?)(?=^#### [A-Z]+-\d+ )',cases,re.M|re.S):
+    heading,seam=match.groups()
+    seams.append(f'{heading}\n\n{seam.strip()}')
+    cases=cases.replace(f'{heading}\n\n#### Seams\n\n{seam}',f'{heading}\n\n',1)
+case_limits=cases.split('\n\n歸因限制：',1)
+cases=case_limits[0]
+risk=doc.split('## 風險與未涵蓋',1)[1].strip()+'\n'+case_limits[1].strip()
+nfr=take('## NFR 涵蓋','## 需求涵蓋').splitlines()[-1]
+coverage=take('| 需求 | User Story | 案例 |\n| --- | --- | --- |','## 風險與未涵蓋')
+rows,notes=coverage.split('\n\n',1)
+notes += '\n\nFR-007 的清席和準備值由後端唯讀驗證；前端僅核對已關房碼的提示。FR-014 的純文字呈現由前端驗證，HTTP 的原文回傳是輸入來源。'
+data={
+'FEATURE_TITLE':'四子棋線上雙人對戰',
+'PLANNING_SOURCES':'spec.md、plan.md、research.md、techstack.md、contracts/openapi.yaml、data/data-model.dbml、ui/plan.md，以及 reference 內的能力摘錄與限制。',
+'OUT_OF_SCOPE_ITEMS':'  - 公開配對、會員、排行榜、對戰技能、線上再戰、單方重開、跨裝置接管及歷史清單，依 spec.md 的 Out of Scope。FR、NFR、SC 均有對應案例。',
+'DEVELOPMENT_ORDER_ROWS':order,
+'DEVELOPMENT_ORDER_NOTE':'US2 依賴 US1 的原雙席、開局與首手；US3 另依賴 US2 的停機續局與期限。',
+'INTERFACE_ROWS':interface,
+'TEST_GROUP_ROWS':groups,
+'INTERFACE_NOTES':'介面名稱與端點類型取自 plan.md。跨故事共用的 seam 依案例列出具體操作與責任。',
+'SEAM_GROUP_BLOCKS':'\n\n'.join(seams),
+'ENVIRONMENT_ITEMS':environment,
+'FIXTURE_ROWS':fixtures,
+'FIXTURE_CALCULATIONS':'直連四、橫連四在第 7 手，兩個斜向在第 13 手。滿盤和局與末格連四均在第 42 手，後者由小華獲勝。期限按各席最後在線加 5 秒或 30 秒計算，等於即生效。每個案例獨立重建 Fixture。',
+'COMPARISON_ITEMS':compare,
+'USER_STORY_SECTION_BLOCKS':cases,
+'NFR_COVERAGE_ROWS':nfr,
+'COVERAGE_ROWS':rows,
+'COVERAGE_NOTES':notes,
+'RISK_ITEMS':risk,
+}
+doc=re.sub(r'{{([A-Z_]+)}}',lambda m:data[m[1]],template)
+# Carry the shared chat/presence usages through the interface index.
+doc=re.sub(r'(\| B1 \|.*?\| )US1( \| 後端 \|)',r'\1US1、US2、US3\2',doc)
+doc=re.sub(r'(\| B2 \|.*?\| )US1( \| 後端 \|)',r'\1US1、US2、US3\2',doc)
+doc=re.sub(r'(\| B3 \|.*?\| )US1、US2( \| 後端 \|)',r'\1US1、US2、US3\2',doc)
+doc=re.sub(r'(\| D2 \|.*?\| )US1、US2( \| 後端 \|)',r'\1US1、US2、US3\2',doc)
+doc=re.sub(r'(\| D3 \|.*?\| )US2( \| 後端 \|)',r'\1US2、US3\2',doc)
+counter=0
+mapping={}
+for old in re.findall(r'^#### (DB-\d+) ',doc,re.M):
+    counter+=1
+    mapping[old]=f'DB-{counter:02}'
+doc=re.sub(r'\bDB-\d+\b',lambda m:mapping.get(m[0],m[0]),doc)
+doc=doc.replace('| FR-010 | US2、US3 | DB-04、','| FR-010 | US2、US3 | DB-03、DB-04、')
+doc=doc.replace('| SC-004 | US2、US3 | BE-25、BE-59、BE-60 |','| SC-004 | US2、US3 | BE-59、BE-60 |')
+Path(sys.argv[1]).write_text(doc)

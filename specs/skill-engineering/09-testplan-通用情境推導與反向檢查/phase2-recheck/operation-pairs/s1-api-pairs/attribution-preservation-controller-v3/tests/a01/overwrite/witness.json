@@ -1,0 +1,44 @@
+{
+  "processes": [
+    {
+      "ns": 6616046500,
+      "process": "sandbox-exec",
+      "pid": 86698
+    },
+    {
+      "ns": 6638978708,
+      "process": "codex",
+      "pid": 86698
+    },
+    {
+      "ns": 10608744583,
+      "process": "sandbox-exec",
+      "pid": 86729
+    },
+    {
+      "ns": 10623778833,
+      "process": "zsh",
+      "pid": 86729
+    }
+  ],
+  "zsh": [
+    86729
+  ],
+  "events": [
+    {
+      "ns": 10728300416,
+      "flags": [],
+      "delta": {
+        "a.txt": [
+          "cba06b5736faf67e54b07b561eae94395e774c517a7d910a54369e1263ccfbd4",
+          "11507a0e2f5e69d5dfa40a62a1bd7b6ee57e6bcd85c67c9b8431b36fff21c437"
+        ]
+      }
+    }
+  ],
+  "final": {
+    ".zshenv": "5483c2056941446ae5f3a08e5ed1200551b902e5a763924c3d84c9148999f0fa",
+    "a.txt": "11507a0e2f5e69d5dfa40a62a1bd7b6ee57e6bcd85c67c9b8431b36fff21c437"
+  },
+  "fault": null
+}

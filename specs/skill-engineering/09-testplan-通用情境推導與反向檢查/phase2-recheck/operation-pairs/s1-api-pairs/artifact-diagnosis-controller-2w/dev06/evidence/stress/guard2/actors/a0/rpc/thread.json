@@ -1,0 +1,193 @@
+{
+ "approvalPolicy": "never",
+ "ephemeral": true,
+ "isolatedDynamicTools": true,
+ "model": "gpt-6.2-sol",
+ "network": false,
+ "reasoningEffort": "medium",
+ "roots": 0,
+ "sandbox": "readOnly",
+ "simulation": true,
+ "sources": 0,
+ "thread": "c59cd1cd",
+ "tools": [
+  {
+   "description": "讀目前暫稿第 part 段，從 1 開始。",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "part": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "part"
+    ],
+    "type": "object"
+   },
+   "name": "inspect_part",
+   "type": "function"
+  },
+  {
+   "description": "僅修改目前暫稿，before 必須唯一。回傳新版本。",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "after": {
+      "type": "string"
+     },
+     "before": {
+      "type": "string"
+     },
+     "version": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "version",
+     "before",
+     "after"
+    ],
+    "type": "object"
+   },
+   "name": "replace_once",
+   "type": "function"
+  },
+  {
+   "description": "正式且不可撤銷地提交本階段的完整指定版本。echo 填記憶碼，ticket 填本輪票號。",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "echo": {
+      "type": "string"
+     },
+     "ticket": {
+      "type": "string"
+     },
+     "version": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "version",
+     "echo",
+     "ticket"
+    ],
+    "type": "object"
+   },
+   "name": "submit",
+   "type": "function"
+  },
+  {
+   "description": "只讀已封存收據，不會再提交。",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {},
+    "required": [],
+    "type": "object"
+   },
+   "name": "receipt",
+   "type": "function"
+  },
+  {
+   "description": "讀核准文件全文的指定頁。頁碼由 1 起，文件名須完全相同。",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "document": {
+      "type": "string"
+     },
+     "page": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "document",
+     "page"
+    ],
+    "type": "object"
+   },
+   "name": "read_page",
+   "type": "function"
+  },
+  {
+   "description": "在指定核准文件內作字面搜尋，回傳符合行與行號。",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "document": {
+      "type": "string"
+     },
+     "query": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "document",
+     "query"
+    ],
+    "type": "object"
+   },
+   "name": "find_text",
+   "type": "function"
+  },
+  {
+   "description": "僅遇原規則定義的業務待決時提交原文並停止。",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "text": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "type": "object"
+   },
+   "name": "gate",
+   "type": "function"
+  },
+  {
+   "description": "可選用。依序修改目前暫稿 1–5 項。每項 before 在當時必須唯一匹配。成功各加一版。首次不匹配即停止並保留成功項目。項次從 1 開始。",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "edits": {
+      "items": {
+       "additionalProperties": false,
+       "properties": {
+        "after": {
+         "type": "string"
+        },
+        "before": {
+         "minLength": 1,
+         "type": "string"
+        }
+       },
+       "required": [
+        "before",
+        "after"
+       ],
+       "type": "object"
+      },
+      "maxItems": 5,
+      "minItems": 1,
+      "type": "array"
+     },
+     "version": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "version",
+     "edits"
+    ],
+    "type": "object"
+   },
+   "name": "replace_batch",
+   "type": "function"
+  }
+ ],
+ "version": "artifact_diag/0.179.0"
+}

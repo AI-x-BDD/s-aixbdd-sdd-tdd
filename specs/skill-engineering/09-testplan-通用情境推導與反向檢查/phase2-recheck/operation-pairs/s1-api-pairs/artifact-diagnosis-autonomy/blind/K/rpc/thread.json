@@ -1,0 +1,82 @@
+{
+ "activePermissionProfile": {
+  "extends": null,
+  "id": "sealed"
+ },
+ "approvalPolicy": "never",
+ "ephemeral": true,
+ "isolatedDynamicTools": true,
+ "model": "gpt-6.2-sol",
+ "network": false,
+ "reasoningEffort": "medium",
+ "roots": 0,
+ "sandbox": "readOnly",
+ "sources": 0,
+ "thread": "01a2896b-1c59-7191-abb4-8e972555173a",
+ "tools": [
+  {
+   "description": "讀核准文件全文的指定頁。頁碼由 1 起，文件名須完全相同。",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "document": {
+      "type": "string"
+     },
+     "page": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "document",
+     "page"
+    ],
+    "type": "object"
+   },
+   "name": "read_page",
+   "type": "function"
+  },
+  {
+   "description": "在指定核准文件內作字面搜尋，回傳符合行與行號。",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "document": {
+      "type": "string"
+     },
+     "query": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "document",
+     "query"
+    ],
+    "type": "object"
+   },
+   "name": "find_text",
+   "type": "function"
+  },
+  {
+   "description": "一次提交分數、證據及發現。",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "codes": {
+      "type": "string"
+     },
+     "report": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "codes",
+     "report"
+    ],
+    "type": "object"
+   },
+   "name": "score",
+   "type": "function"
+  }
+ ],
+ "version": "artifact_diag/0.179.0"
+}

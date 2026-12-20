@@ -1,0 +1,4 @@
+{"utc": "2026-12-19T04:58:24.969396+00:00", "mono": 226344875, "method": "turn/started", "params": {"threadId": "th", "turnId": "u", "turn": {"id": "u", "status": null}}, "seq": 2}
+{"utc": "2026-12-19T04:58:24.969545+00:00", "mono": 226494416, "method": "item/started", "params": {"threadId": "th", "turnId": "u", "item": {"type": "dynamicToolCall", "id": "k", "tool": "receipt", "arguments": {}}}, "seq": 3}
+{"utc": "2026-12-19T04:58:24.969694+00:00", "mono": 226642625, "method": "item/tool/call", "params": {"threadId": "th", "turnId": "u", "tool": "receipt", "callId": "k", "arguments": {}}, "seq": 4}
+{"utc": "2026-12-19T04:58:24.970293+00:00", "mono": 227242625, "method": "turn/completed", "params": {"threadId": "th", "turnId": "u", "turn": {"id": "u", "status": "completed"}}, "seq": 6}

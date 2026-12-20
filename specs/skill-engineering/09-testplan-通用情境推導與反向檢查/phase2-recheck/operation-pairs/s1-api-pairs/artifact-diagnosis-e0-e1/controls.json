@@ -1,0 +1,86 @@
+{
+ "D": [
+  18,
+  9
+ ],
+ "F": [
+  24,
+  12
+ ],
+ "K": [
+  31,
+  16
+ ],
+ "R": [
+  24,
+  12
+ ],
+ "T": [
+  25,
+  13
+ ],
+ "ledger": [
+  {
+   "action": "check",
+   "mono": 67583291,
+   "remaining": 1000,
+   "reserve": 0,
+   "role": "R",
+   "task": "a",
+   "used": 0,
+   "utc": "2026-12-18T14:21:41.379043+00:00"
+  },
+  {
+   "action": "check",
+   "mono": 67717583,
+   "remaining": 900,
+   "reserve": 100,
+   "role": "R",
+   "task": "b",
+   "used": 0,
+   "utc": "2026-12-18T14:21:41.379329+00:00"
+  },
+  {
+   "action": "closed",
+   "mono": 67811666,
+   "task": "a",
+   "used": 70,
+   "utc": "2026-12-18T14:21:41.379425+00:00"
+  },
+  {
+   "action": "closed",
+   "mono": 67899500,
+   "task": "b",
+   "used": 137,
+   "utc": "2026-12-18T14:21:41.379513+00:00"
+  },
+  {
+   "action": "check",
+   "mono": 67983500,
+   "remaining": 800,
+   "reserve": 0,
+   "role": "R",
+   "task": "c",
+   "used": 199999999,
+   "utc": "2026-12-18T14:21:41.379597+00:00"
+  }
+ ],
+ "one": {
+  "other_read": "rpc thread not loaded: 01a2897e-3135-7351-90e1-b7ad6ee3935f",
+  "visible": 1
+ },
+ "smoke01": [
+  3,
+  17,
+  "finished"
+ ],
+ "synth01/actor": [
+  3,
+  44,
+  "finished"
+ ],
+ "two": {
+  "other_read": "rpc thread not loaded: 01a2897e-1323-7b02-b8a6-06a6cda8b806",
+  "visible": 1
+ }
+}

@@ -1,0 +1,156 @@
+from pathlib import Path
+import re, tempfile, os
+s=Path('draft.md').read_text()
+def sub(a,b):
+ global s
+ assert a in s,a
+ s=s.replace(a,b,1)
+def case(id,**fields):
+ global s
+ m=re.search(r'(?ms)^#### '+id+r' [^\n]*\n(.*?)(?=^#{2,4} |\Z)',s)
+ assert m,id
+ b=m[1]
+ labels=dict(seam='介面／seam',intent='意圖',pre='前置條件',inp='輸入',obs='觀測通道',out='預期輸出',keep='必須不變',red='預期 Red',req='需求依據')
+ for k,v in fields.items():
+  b,n=re.subn(r'(?ms)^- \*\*'+labels[k]+r'\*\*：.*?(?=\n- \*\*|\n\n|\Z)',lambda _: '- **'+labels[k]+'**：'+v,b,count=1)
+  assert n,(id,k)
+ s=s[:m.start(1)]+b+s[m.end(1):]
+def before(anchor,content):
+ global s
+ n=s.index(anchor); s=s[:n]+content+s[n:]
+sub('獨立 Store 案不啟動 HTTP context。HTTP 整合重啟與 Clock 有參考入口，是否能控制排程須在實作時驗證。','''獨立 Store 案全程使用該案同一隔離庫，無 HTTP context、瀏覽器及定時程序。前提建立後以 savedGame、members、moves 確認棋局 ID、先手、結果、勝方、棋步、有效席及在線時間。固定原角色、憑證、棋局、回合及 Clock，只執行指定寫入。操作完成立即用同一組公開唯讀查詢首讀，再作任何同步、GET 或重播。
+- **HTTP 首讀**：目標回應後立即以上述查詢讀結果，只放行案例指定的同房請求。注入 Clock 仍可能有 online 排程。保存歸因須有同場排程隔離或獨立的寫入者和順序證據。''')
+rows=[]
+for kind,entry,ver in [('Store','以小華原摘要呼叫 Store.sync，Clock 為','US2 DB-04A'),('HTTP','小華以原 Bearer POST /api/online/rooms/{roomId}/sync，時間','US1 BE-05')]:
+ for base,times in [('空局',[26]),('一手',[26,10])]+([('有訊息',[26,10])] if kind=='HTTP' else []):
+  for t in times:
+   first='US3 BE-33' if base=='有訊息' else ver
+   rows.append(f'| {kind} {base}黃席 T+{t} | 原情境，紅 T、黃 T+{t} | {kind} {base}；{entry} T+{t}；首讀 members 確認原席及時間 | {first} 之後 |')
+before('\n## 測試案例','\n'.join(rows)+'\n')
+sub('不執行同步與裁定 | DB-01～03','沒有房間 status 或已離席者在線時間 | DB-01～03')
+sub('DB-04～09 |','DB-04～DB-17 |')
+sub('時間樣本均從 T 累算，原棋步在 T 保存。表示在線的 T+26 同步是小華；等待樣本改成小華最後確認 T+10。每案指定的最後確認完成後，只發該案明列的請求。','''時間由 T 累算，原棋步在 T 保存。T+26 的小華在小明到期時在線。T+10 的小華此時暫離且仍有資格。前提時間以 members 確認實際寫入。
+
+- OpenAPI 的落子、離房與同步保留原 Bearer、參數、狀態碼、錯誤碼、收據及快照。OnlineRoomService.play/leave/sync 同樣接收原 Authorization，research.md §3 的宣告尚缺獨立建構、實際授權及真庫交易接線證據。Store.play/leave/sync 以原席摘要、同一業務參數及真庫執行，用隔離首讀驗證交易。HTTP 案仍保留傳輸、授權及可見結果，AJ-02 保留原頁整合。
+- Store.assessRooms(Clock) 可另寫裁定，適用 DB-05、DB-06 的定時評估。排程或其他同房同步可於目標操作之前或回應至首讀間補寫，無法代替原角色的拒絕、認輸、續期或重播。
+- OnlineRoom.evaluate/checkIn/away/expired/play/resign/finish/snapshot 支援領域判定，其中 checkIn 有返回效果。這些入口缺同等成員授權、收據及真庫提交。Store.addMove/createGame 等底層寫入略過原命令條件。savedGame/members/moves 的 SELECT 只用於首讀。in_progress 表示尚無終局，房態以公開命令快照觀察。''')
+read='操作完成立即首讀 savedGame、members、moves，早於其他評估、命令及重播。'
+case('DB-04',seam='D2、D3／Store.play、members、moves',intent='防止合法落子延長期限',inp='小明於 T+1 以原紅席摘要與新鍵落第 1 手第 1 欄',obs='play 回傳及立即首讀 members、moves',out='只保存第 1 手第 1 欄',keep='兩席及最後確認均為 T',red='棋步正確但小明 lastSeenAt=T+1',req='FR-005、FR-010、FR-015')
+def db(id,title,m,i,f,p,o,k,r,q):
+ return f'''#### {id} {title}
+
+- **類型**：TDD Slice
+- **介面／seam**：D1、D2、D3／Store.{m}、savedGame、members、moves
+- **意圖**：{i}
+- **前置條件**：Fixture「Store {f}」；環境「直接資料邊界」，首讀原棋局、兩席時間和棋步
+- **輸入**：{p}
+- **觀測通道**：原命令結果或拒絕。{read}
+- **預期輸出**：{o}
+- **必須不變**：{k}
+- **預期 Red**：{r}
+- **需求依據**：{q}
+
+'''
+before('#### DB-05 ',db('DB-04A','合法同步只續期原席','sync','防止合法同步遺失在線確認','空局','T+2 由小明以原紅席摘要和 T+2 的 Clock 同步','回原席且首讀小明 lastSeenAt=T+2','小華仍 T，原棋局、先手、零手、in_progress','回原席但首讀小明仍 T','FR-010、FR-015'))
+case('DB-05',pre='Fixture「Store 一手黃席 T+26」',obs=read,seam='D2、D3、B3／Store.assessRooms、savedGame、members、moves',req='FR-010、FR-015、US2-4')
+case('DB-06',pre='Fixture「Store 一手」及另一樣本 Fixture「Store 一手黃席 T+10」',inp='第一組 T+30 單獨評估；第二組 T+40 首次評估',obs=read,seam='D2、D3、B3／Store.assessRooms、savedGame、members、moves',keep='原棋局、先手、首手及各組 T/T 或 T/T+10')
+case('DB-07',pre='Fixture「Store 一手黃席 T+10」；到 T+30 無先前終局',obs=read,seam='D1、D2、D3／Store.leave、savedGame、members、moves',red='首讀為 timeout 小華勝、仍 in_progress，或有效黃席仍在',req='FR-008、FR-010、FR-015、US2-1、US2-4')
+case('DB-08',pre='Fixture「Store 空局黃席 T+26」；輪小明',obs='落子拒絕。'+read,req='FR-005、FR-010、FR-015、US2-4')
+case('DB-09',pre='Fixture「Store 一手黃席 T+26」；保留小明原 play 收據與輸入',obs='原命令回應。'+read,seam='D1、D2、D3／Store.play、savedGame、members、moves',keep='原棋局、先手、唯一首手及兩席 T/T+26')
+q='FR-010、FR-015、US2-4'
+k='原棋局 ID、紅先、唯一首手'
+data=[
+('DB-10','五秒界線由落子判定','play','防止行棋漏判五秒暫離','一手','小華於 T+4 原席 sync 並以 members 確認 T/T+4；獨立樣本在 T+4.999999、T+5、T+5.000001 以原黃席摘要及新鍵下第 2 手第 2 欄','門檻前保存第二手第 2 欄；等於及超過門檻拒絕且只有首手。三組均 in_progress、勝方 null。','原棋局、先手、首手及 T/T+4','恰在 T+5 仍保存第二手','FR-005、FR-009、US2-2'),
+('DB-11','逾期同步保存終局','sync','防止逾期同步只回裁定而漏提交','一手黃席 T+26','原紅席小明以原摘要及指定 Clock 在 T+30 sync，首讀後在 T+31 重作唯讀裁定同步','T+30 回傳 finished，首讀 timeout、小華勝；T+31 的回傳及首讀維持相同裁定',k+'及 T/T+26','回傳已逾時但首次讀取 in_progress，或小明時間被續期',q),
+('DB-12','逾期離房拒絕仍保存終局','leave','防止拒絕離房回滾已生效裁定','一手黃席 T+26','T+30 原紅席小明以新鍵、原摘要及 T+30 Clock 離房','離房遭拒，首讀 timeout、小華勝',k+'及有效兩席 T/T+26','離房遭拒但首讀仍 in_progress 或紅席已消失',q),
+('DB-13','在線當前玩家落子前保存逾時勝負','play','防止在線對手落子遭拒時漏提交逾時裁定','一手黃席 T+26','T+30 原黃席小華輪到第 2 手，以原摘要及新鍵下第 2 欄','落子遭終局拒絕，首讀 timeout、小華勝',k+'及 T/T+26','落子遭拒但首讀 in_progress 或多了第二手','FR-005、'+q),
+('DB-14','在線黃席離房保留逾時勝負','leave','防止離房先判認輸蓋過已生效勝負','一手黃席 T+26','T+30 原黃席小華以新鍵、原摘要及 T+30 Clock 離房，此前無評估','首讀 timeout、小華勝，有效黃席已釋出',k+'及小明原紅席和時間 T','黃席已離開但首讀 resignation 小明勝或仍 in_progress','FR-008、'+q),
+('DB-15','暫離未到期的當前玩家落子遭拒','play','防止暫離當前玩家透過落子返回','一手黃席 T+10','T+30 原黃席小華以原摘要與新鍵下第 2 手第 2 欄','落子遭暫停拒絕，首讀 in_progress、勝方 null',k+'及有效兩席 T/T+10','首讀多第二手、黃席被續期或棋局已有終局','FR-005、'+q),
+('DB-16','合法返回保存等待轉勝','sync','防止合法返回只產生勝負快照而未提交','一手黃席 T+10','T+30 只放行原紅席小明 sync 並首讀；T+39 只放行原黃席小華 sync 並首讀','第一次回傳 paused，首讀 in_progress、勝方 null、T/T+10；第二次回傳 finished，首讀 timeout、小華勝、小華時間 T+39',k+'及小明最後確認 T','小華已續期且回傳勝方，但第二次首讀仍 in_progress',q),
+('DB-17','到期等待後同步保存雙到期作廢','sync','防止到期同步漏存雙到期作廢','一手黃席 T+10','獨立樣本在 T+30 或 T+30.000001 由小明以原紅席摘要同步並各自首讀；小華全程不送請求，T+40 小明以原摘要再同步','首次回傳 paused，首讀 in_progress、勝方 null；T+40 回傳 finished，首讀 void、勝方 null',k+'及 T/T+10','首次首讀紅席被續期，或 T+40 回傳作廢但首讀仍 in_progress',q)]
+before('#### BE-18 ','\n'.join(db(*x) for x in data))
+case('BE-18',seam='B3、D1、D2、D3／leave、savedGame、members、moves',obs='首次 HTTP 回應後立即讀 savedGame、members、moves，再重播並核對相同欄位',out='首次 200，首讀 resignation、小華勝、紅席已釋出、小華仍 T；重播 200、原收據、room=null',red='首次 200 但首讀無小華勝或紅席仍有效')
+case('BE-19',obs='HTTP 回應及首讀 savedGame、members、moves，然後小華 sync；DB-10 驗證同前提的落子判定。',keep='各樣本原棋局、首手、in_progress、勝方 null 及兩席 T/T+4')
+case('BE-20',obs='HTTP 快照與立即首讀 members、moves、savedGame；playing 取自快照、續期取自 members。',red='回應 paused，或回應 playing 而首讀小明仍 T')
+rows=[
+('sync','一手黃席 T+26','防止逾期同步恢復已失資格的原席','兩次 200、finished、timeout、小華勝、canAct=false、messages=[]；每次首讀亦為 timeout、小華勝','原首手、先手、T/T+26','正確快照但首讀仍 in_progress 或小明被續期','DB-11'),
+('moves','空局黃席 T+26','防止到期的當前玩家仍能落子','403 RECONNECT_EXPIRED；首讀 timeout、小華勝、零手','空盤、先手、T/T+26','403 正確但首讀未裁定或多首手','DB-08'),
+('leave','一手黃席 T+26','防止逾期離房釋出原紅席','403 RECONNECT_EXPIRED；首讀 timeout、小華勝','原首手、先手、有效紅黃席、T/T+26','403 正確但紅席消失或首讀未裁定逾時','DB-12'),
+('moves','一手黃席 T+26','防止在線當前玩家在對手到期後仍落子','409 GAME_FINISHED；首讀 timeout、小華勝','原首手、先手、T/T+26','409 正確但多了第二手或首讀仍 in_progress','DB-13'),
+('leave','一手黃席 T+26','防止在線逾時勝方因離房被判認輸','200；首讀 timeout、小華勝，有效黃席消失','首手、先手、小明最後確認 T','200 後首讀 resignation 小明勝或黃席仍在','DB-14'),
+('moves','一手黃席 T+10','防止暫離未到期的當前玩家靠落子返回','409 GAME_PAUSED；首讀 in_progress、勝方 null、唯一首手','首手、先手、T/T+10','409 正確但讀到第二手、黃席續期或已有終局','DB-15'),
+('leave','一手黃席 T+10','防止把暫離者離房當成合法同步返回','200；首讀 resignation、小明勝、黃席已釋出','首手、先手、小明最後確認 T','200 卻保存 timeout 小華勝或黃席仍在','DB-07'),
+('sync','一手黃席 T+10','防止合法返回未完成等待中的逾時勝負','第一次 200、paused、canAct=false、messages=[]，首讀 in_progress、勝方 null、T/T+10。第二次 200、finished、timeout、小華勝，首讀同勝負且小華 T+39。','首手、先手、小明最後確認 T','第二次快照正確但首次讀取仍 in_progress 或小華仍 T+10','DB-16'),
+('sync','一手黃席 T+10','防止等待中的到期原席同步重新開始期限','第一次 200、paused、canAct=false、messages=[]，首讀 in_progress、勝方 null、T/T+10；T+40 回應和首讀皆 void、勝方 null','首手、先手、T/T+10','首次讀到小明被續期，或 T+40 首讀未保存 void','DB-17'),
+('moves','一手黃席 T+26','防止舊棋步重播使當前裁定回退','與原操作相同的 200 與原棋步收據；當前 room 為 finished、timeout、小華勝、canAct=false、messages=[]；首讀保存 timeout、小華勝','原棋局、先手、唯一首手及 T/T+26','原收據正確但當前快照仍進行中，或首讀裁定未保存','DB-09')]
+for n,(op,f,i,o,k,r,d) in enumerate(rows,21):
+ extra={22:'；空盤且輪小明',24:'；輪小華',26:'；輪小華',30:'；保留原 HTTP 狀態、原成功收據、鍵及本文'}.get(n,'')
+ case(f'BE-{n}',seam=('B2' if op=='moves' else 'B3')+'、D2、D3／'+op+'、savedGame、members、moves',intent=i,pre=f'Fixture「HTTP {f}」'+extra,obs='原 HTTP 回應後立即首讀 savedGame、members、moves，早於其他同步。'+d+' 提供同前提的交易證據。',out=o,keep=k,red=r)
+case('BE-31',obs='RoomState、GameSnapshot 提供領域判定證據；DB-16 驗證原席返回的提交。')
+case('BE-32',seam='B3、B1、D2、D3／sync、join、savedGame、members、moves',inp='重啟後先唯讀既存棋局、棋步和席位。再由小美以原碼和暱稱小美 join，首讀席位後讓小華原憑證先 sync、小明再 sync。終局分組於 T+1 前小華 leave 並保存基線，重啟後先唯讀再由小明同步。',obs='重啟前後 savedGame、moves、members，之後才觀察 HTTP 回應與原席同步快照',out='進行中分組原棋局、原兩席及首手均可首讀；小美 409（ROOM_FULL 或 ROOM_UNAVAILABLE）且未占原席，同步後仍小華下一手。終局分組首讀與原席同步都為原 resignation、小明勝，黃席仍已釋出。')
+case('AJ-02',inp='\n  1. T 小明點欄 1，等實際成功回應及小華頁看到首手，再隔離小明頁。\n  2. 各獨立樣本於 T+5 放行小華同步，等完成回應和等待畫面後嘗試欄 2。\n  3. T+29 放行小華同步並等回應。續局樣本同一 T+29 恢復小明原頁連線並重整，待其首次同步完成才放行小華下一次同步。逾時樣本到 T+30 才放行小明原頁重整的首次同步，待回應後讓小華更新。',obs='同步請求及完成回應，兩頁的房碼、席位、棋盤、手數、回合、勝方與可用欄。以 Clock 及完成事件安排次序。')
+before('#### BE-33 ','''對 BE-40～BE-44，B4 保留原 Bearer、操作鍵、實際 HTTP 回應、訊息及棋局可見效果。有讀權的原黃席小華可用 GET 純讀清單，savedGame/members/moves 讀已提交的棋局、有效席與時間。POST sync 可續期及裁定，排程亦可裁定，兩者均不能代替發訊。research.md §2–4 所據的 Service/Store 宣告未列聊天命令，OnlineRoom 沒有發訊、收據及交易邊界。現有證據以 B4 驗證整合，保存歸因依「風險與未涵蓋」的同場證據條件。
+
+''')
+case('BE-40',seam='B4、D2、D3／GET messages、savedGame、members、moves',pre='Fixture「HTTP 有訊息黃席 T+26」；時鐘推進前唯讀記錄既有 in_progress、無勝方、首手及 T/T+26',obs='小明、小華各自 HTTP 回應，每次立即唯讀 savedGame、members、moves，期間沒有同步',keep='兩席 T/T+26、原首手、先手、棋局結果及勝方。純 GET 不補裁定，排程的同場歸因限制見「風險與未涵蓋」。',red='小明成功讀到「你好」，或同次純讀後最後在線改為 T+30')
+case('BE-41',seam='B4、B3、D2、D3／POST/GET messages、sync、savedGame、members、moves',pre='分用 Fixture「HTTP 有訊息黃席 T+26」及「HTTP 有訊息黃席 T+10」；各組小華在該次同步後送「收到」。先由小華 GET 確認序號1小明「你好」、序號2小華「收到」，保存小明原發訊狀態與收據。',inp='各組於 T+30 由小明以原憑證、原鍵及相同本文重送「你好」。目標回應後首讀同庫，再讓小華 GET，最後才可補充同步。',obs='原 HTTP 回應；首次 savedGame、members、moves；原黃席小華有權 GET；其後的同步回應',out='兩組皆為原 HTTP 200、原本人收據「你好」及當前 room 的 canAct=false、messages=[]；在線組為 finished，首讀 timeout、小華勝；暫離組為 paused，首讀 in_progress、勝方 null。',keep='兩則原文及原序號、原棋步、兩席最後確認各組 T/T+26 或 T/T+10',red='原收據正確但快照仍含「收到」、清單增為三則，或在線組首讀仍 in_progress')
+for n,t,obs,out,keep,red in [
+ (42,26,'原拒絕回應後立即 savedGame、members、moves，再由小華 GET','403 RECONNECT_EXPIRED；首讀 timeout、小華勝；清單仍只有原第 1 則','原棋局、首手、兩席 T/T+26 及原訊息','403 正確但首讀 in_progress，或小華 GET 發現「新訊息」'),
+ (43,26,'原 HTTP 回應後立即 savedGame、members、moves，再由小華 GET','200，序號2小華「收到」；room.status=finished，首讀 timeout、小華勝','原棋局、首手、兩席 T/T+26、原第 1 則','訊息新增且快照為終局，首讀卻仍 in_progress'),
+ (44,10,'原 HTTP 回應後立即 savedGame、members、moves，再由小華 GET','200，序號2小華「收到」；room.status=paused，快照及首讀皆 in_progress、勝方 null','原棋局、首手、序號1、原有效兩席及 T/T+10','發訊成功但首讀小華時間變成 T+30，或保存 timeout')]:
+ case(f'BE-{n}',seam='B4、D2、D3／POST/GET messages、savedGame、members、moves',pre=f'Fixture「HTTP 有訊息黃席 T+{t}」',obs=obs,out=out,keep=keep,red=red)
+case('BE-04',seam='B1、D1、D2／create、join、members、savedGame',obs='拒絕前後以 members、savedGame 比對兩例涉及的原房；記錄 HTTP 回應中的公開結果，不用同步作首讀',keep='原有效席、暱稱及準備值與基線相同、savedGame 均無資料；拒絕回應無新房或新席',red='409 正確但新增席位、修改準備值或產生棋局；回應新增房或席也算失敗')
+case('BE-05',seam='B2、B3、D2／moves、sync、savedGame、Store.moves',obs='各次回應後先以 savedGame 和 Store.moves 讀該手，再讓雙方同步',out='200，首手紅在欄1列1，第二手黃在欄1列2；各手首讀棋步和欄號一致，手數1/2，換到下一席且雙方同步值一致')
+case('BE-07',obs='每個離開回應後首讀 members，最後觀察使用原碼的 join',red='舊碼使小美取得 201，或離房重播遺失原收據')
+bad={11:'空盤首讀多出小華的第 1 手',12:'原第 1 手後多出一筆過時落子或改寫原首手',13:'六手後首讀多出第 7 手',14:'原空盤首讀出現第 0 或第 8 欄棋步',15:'首讀出現第 8 手或原 connect_four 小明勝被改寫',16:'原空盤首讀出現房外小美引起的棋步'}
+for n,msg in bad.items():
+ case(f'BE-{n}',red='拒絕代碼正確，但'+msg,req='FR-005、US1-5'+('、FR-016' if n==16 else ''))
+case('BE-17',obs='兩次 HTTP 回應及首次 savedGame、Store.moves，再放行雙席同步',seam='B2、D2／moves、savedGame、Store.moves')
+case('FE-01',obs='實際舊回應交付後、下一個新回應交付前，讀兩頁棋盤、手數、回合及欄位可用性')
+case('FE-02',intent='防止新增線上模式使同機雙人無法輪流下棋',inp='選「同機雙人」，依次點欄 1、2，再回模式選單',out='紅棋欄1列1、黃棋欄2列1，各一顆',red='第二次有效輸入後仍只有一顆紅棋')
+before('#### FE-03 ','''#### FE-02A 人機入口可完成一輪
+
+- **類型**：TDD Slice
+- **介面／seam**：F1／模式選單
+- **意圖**：防止新增線上模式使人機模式無法完成一輪
+- **前置條件**：環境「瀏覽器」
+- **輸入**：選「人機對戰」，選第 1 欄
+- **觀測通道**：模式、棋盤及行棋控制
+- **預期輸出**：可辨認玩家和電腦席；電腦行棋期間控制停用；電腦完成一手合法落子後玩家可以繼續
+- **必須不變**：原模式可返回模式選單
+- **預期 Red**：電腦一手未完成，或電腦行棋期間可再下第二顆玩家棋
+- **需求依據**：FR-017、US1-8
+
+''')
+case('FE-03',inp='小明點欄 1，先確認紅棋欄1列1；小華再點欄 2，確認黃棋欄2列1，再讀紅黃兩顆棋的樣式')
+case('FE-04',obs='同一已確認棋步的成功回應、對手畫面的棋步及新回合，使用同一單調時鐘')
+case('FE-05',out='小明回模式頁；小華見「小華獲勝。小明已認輸」，欄停用')
+case('BE-33',seam='B4、D4、D2／POST/GET messages、savedGame、Store.moves',obs='兩次回應後各先用 savedGame、Store.moves 讀同一棋局，再由兩原席 GET',out='兩次 200；雙方依序讀到序號1、原紅席作者小明「你好」，及序號2、原黃席作者小華「收到」')
+case('BE-34',obs='HTTP 回應後立即由有權小明 GET；讀完整序號、作者與文字')
+case('BE-38',obs='各次 HTTP 回應及小明有權 GET；讀原棋局的 savedGame、moves',seam='B4、D4、D2／POST/GET messages、savedGame、Store.moves')
+case('BE-39',inp='小華送 messageText=<b>將軍</b>；兩席 GET 記錄順序及文字。T+1 重啟同庫，原兩席先 GET，再放行任何寫入。')
+case('AJ-03',inp='\n  1. 小明在聊天輸入「你好」並傳送。\n  2. 小華輸入「<b>將軍</b>」並傳送；在同一原小華頁先讀順序與棋局，再重整，首次顯示後再讀相同欄位。期間不重發訊息。\n  3. 小美只持房碼，嘗試由房外讀取該房訊息。',out='\n  1. 兩頁收到小明「你好」。\n  2. 兩頁皆按小明、小華排序；小華的字串完整可見且以文字節點呈現，無 b 標記元素。原小華頁重整前後順序及棋局相同。\n  3. 小美取得 0 則房內訊息；403 ROOM_FORBIDDEN。')
+# Reconcile coverage references with the revised case fields.
+prefix,coverage=s.split('## 需求涵蓋',1)
+refs={}
+for id,req in re.findall(r'(?ms)^#### ((?:DB|BE|FE|AJ)-\d+[A-Z]?) [^\n]*\n(?:(?!^#{2,4} ).)*?^- \*\*需求依據\*\*：([^\n]+)',prefix):
+ for ref in re.findall(r'(?:FR|NFR|SC)-\d+',req):
+  refs.setdefault(ref,[]).append(id)
+def row(m):
+ return m[1]+'、'.join(refs[m[2]])+' |'
+coverage=re.sub(r'(?m)^(\| ((?:FR|NFR|SC)-\d+) \| [^\n]*? \| )[^\n]*? \|$',row,coverage)
+s=prefix+'## 需求涵蓋'+coverage
+s=s.split('## 風險與未涵蓋')[0]+'''## 風險與未涵蓋
+
+- 依 research.md §1，隔離根無可執行原應用。FE-02、FE-02A 驗文件確認的同機及人機行為。既有 AI 策略缺細節，FE-01 的回應交付順序若無可靠控制則無法證明舊回應確實遭拒。
+- research.md §3–4 的 online 固定延遲排程會請求房間評估，尚無已確認的公開停止、暫停、排空或辨識寫入者能力。BE-19、BE-21～BE-30、BE-32、AJ-02 保留原 HTTP/UI 路徑及首讀。缺同場隔離或獨立順序與寫入證據時，首讀只能證明觀測時的提交結果。DB-04～DB-17 只提供所列 Store 命令的交易證據。排程實際接線、HTTP 交易映射及 Bearer 轉摘要仍需各自的整合證據。
+- BE-18 的 T+1 認輸具有原玩家離房的可區別效果，當時定時評估或同房同步無法產生 resignation。BE-20 的原紅席續期可由首讀歸因於原紅席同步，排程及黃席同步無法更新該紅席時間。BE-20、BE-26、BE-28、BE-29、BE-41、BE-44 的 playing 或 paused 取自公開快照。既有純讀查詢無房態欄位，無法證明房態已單獨保存。members 只列有效席，離席後無法讀該席最後確認時間。
+- BE-40 的讀權分別由兩個 GET 回應驗證。若排程在 GET 前後裁定，無法只用首讀歸因結果變動。BE-41 在線組的 timeout 可能由排程補寫，暫離組只能確認首讀尚無終局與既有清單，缺已保存 paused 的唯讀證據。BE-42 的拒絕、BE-43 的成功發訊都有可能由排程補裁定，其他 Store 切片不能證明 B4 寫入。BE-44 首讀可觀察黃席是否被續期以及有無誤終局，等待房態及裁定寫入者仍受同一能力限制。
+- D4 的訊息順序、重播及保存依有權 GET 和同庫重啟驗證。缺公開聊天寫入交易邊界，無法獨立確認訊息、收據及已生效裁定的同交易歸因。未確認交易中斷的精準故障注入能力，現有案例涵蓋可觀測結果與實際並行請求，故障點的回滾和讀寫交錯尚未驗證。
+'''
+with tempfile.NamedTemporaryFile(dir='.',prefix='.review-',delete=False) as f:
+ f.write(s.encode()); tmp=f.name
+try:
+ os.link(tmp,'review.md')
+finally:
+ os.unlink(tmp)

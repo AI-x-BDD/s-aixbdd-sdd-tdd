@@ -1,0 +1,16 @@
+{
+ "args": [
+  "uv",
+  "run",
+  "--script",
+  "scripts/check_testplan.py",
+  "--spec",
+  "/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/trial-v7schjwo/project/specs/001-connect-four-online/spec.md",
+  "--testplan",
+  "/Volumes/data/Projects-practice/wsa-tdd/specs/skill-engineering/09-testplan-通用情境推導與反向檢查/phase2-recheck/operation-pairs/s1-api-pairs/late-release/samples/04/plan.md"
+ ],
+ "sha": "efabbe1b24564b57d0d98afa66076d31eb1972a548160b0b378c6396c8a191f9",
+ "exit": 0,
+ "stdout": "{\n  \"findings\": [\n    {\n      \"check\": \"story_order\",\n      \"location\": \"NV-01\",\n      \"message\": \"與 Journey 不同前綴的 TDD Slice 必須排在 FE-01 之前\"\n    }\n  ]\n}\n",
+ "stderr": ""
+}

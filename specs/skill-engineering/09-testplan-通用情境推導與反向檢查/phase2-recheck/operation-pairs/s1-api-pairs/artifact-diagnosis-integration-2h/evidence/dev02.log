@@ -1,0 +1,17 @@
+0 {'cachedInputTokens': 0, 'inputTokens': 5999999, 'outputTokens': 1, 'totalTokens': 6000000} 2026-12-18T23:51:47.698754+00:00
+0 {'cachedInputTokens': 0, 'inputTokens': 2999999, 'outputTokens': 1, 'totalTokens': 3000000} 2026-12-18T23:51:47.821735+00:00
+1 {'cachedInputTokens': 0, 'inputTokens': 10999999, 'outputTokens': 1, 'totalTokens': 11000000} 2026-12-18T23:51:47.832670+00:00
+Traceback (most recent call last):
+  File "/Volumes/data/Projects-practice/wsa-tdd/specs/skill-engineering/09-testplan-通用情境推導與反向檢查/phase2-recheck/operation-pairs/s1-api-pairs/artifact-diagnosis-integration-2h/stress.py", line 157, in <module>
+    stress(HERE/'evidence'/sys.argv[1])
+  File "/Volumes/data/Projects-practice/wsa-tdd/specs/skill-engineering/09-testplan-通用情境推導與反向檢查/phase2-recheck/operation-pairs/s1-api-pairs/artifact-diagnosis-integration-2h/stress.py", line 100, in stress
+    b.price_all(m,lambda s,n:DATA)
+  File "/Volumes/data/Projects-practice/wsa-tdd/specs/skill-engineering/09-testplan-通用情境推導與反向檢查/phase2-recheck/operation-pairs/s1-api-pairs/artifact-diagnosis-integration-2h/ledger.py", line 73, in price_all
+    self.enforce()
+  File "/Volumes/data/Projects-practice/wsa-tdd/specs/skill-engineering/09-testplan-通用情境推導與反向檢查/phase2-recheck/operation-pairs/s1-api-pairs/artifact-diagnosis-integration-2h/ledger.py", line 34, in enforce
+    allowed(self.used,self.remaining(),sum(self.running.values()))
+  File "/Volumes/data/Projects-practice/wsa-tdd/specs/skill-engineering/09-testplan-通用情境推導與反向檢查/phase2-recheck/operation-pairs/s1-api-pairs/artifact-diagnosis-controller-recovery/controller/scheduler.py", line 51, in allowed
+    check(used is not None and used<200000000 and used+remaining+reserve<=200000000,'budget')
+  File "/Volumes/data/Projects-practice/wsa-tdd/specs/skill-engineering/09-testplan-通用情境推導與反向檢查/phase2-recheck/operation-pairs/s1-api-pairs/artifact-diagnosis-controller-recovery/controller/common.py", line 8, in check
+    if not ok:raise ValueError(why)
+ValueError: budget

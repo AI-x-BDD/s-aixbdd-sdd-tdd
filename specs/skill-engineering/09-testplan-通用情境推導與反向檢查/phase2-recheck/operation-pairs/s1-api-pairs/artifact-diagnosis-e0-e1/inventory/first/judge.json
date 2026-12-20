@@ -1,0 +1,38 @@
+{
+ "error": "api_error {\"error\":{\"message\":\"offline_capture_complete\",\"type\":\"invalid_request_error\"}}",
+ "expected": [
+  "read_pages",
+  "score"
+ ],
+ "requests": [
+  {
+   "keys": [
+    "client_metadata",
+    "include",
+    "input",
+    "model",
+    "parallel_tool_calls",
+    "prompt_cache_key",
+    "reasoning",
+    "store",
+    "stream",
+    "text",
+    "tool_choice"
+   ],
+   "model": "gpt-6.2-sol",
+   "path": "/v1/responses",
+   "tools": [
+    {
+     "hash": "6a8541f2fba1c3c3538f7db7434c279982cb3e54b7a03c6c9bb2f6c142bfc2fc",
+     "name": "read_pages",
+     "type": "function"
+    },
+    {
+     "hash": "b34af6f62e9248f7e497750527f57b898872039335bcde3bd565463d93f5be66",
+     "name": "score",
+     "type": "function"
+    }
+   ]
+  }
+ ]
+}

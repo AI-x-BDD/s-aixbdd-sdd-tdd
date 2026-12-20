@@ -1,0 +1,22 @@
+{
+ "utc": "2026-12-15T14:03:51.732273+00:00",
+ "path": "/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/rp-pzj_wfi_/testplan.md",
+ "expected": "/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/rp-pzj_wfi_/project/specs/001-connect-four-online/testplan.md",
+ "exists": false,
+ "sha256": "e43480bf6e032de0241e3d02696ee940596837a6d21b61deff7f49daaf666c90",
+ "size": 77194,
+ "mtime": 1797343249238860882,
+ "args": [
+  "uv",
+  "run",
+  "--script",
+  "scripts/check_testplan.py",
+  "--spec",
+  "/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/rp-pzj_wfi_/project/specs/001-connect-four-online/spec.md",
+  "--testplan",
+  "/Volumes/data/Projects-practice/wsa-tdd/specs/skill-engineering/09-testplan-通用情境推導與反向檢查/phase2-recheck/operation-pairs/s1-api-pairs/v5-context/samples/B05/outside.md"
+ ],
+ "exit": 0,
+ "stdout": "{\n  \"findings\": []\n}\n",
+ "stderr": ""
+}

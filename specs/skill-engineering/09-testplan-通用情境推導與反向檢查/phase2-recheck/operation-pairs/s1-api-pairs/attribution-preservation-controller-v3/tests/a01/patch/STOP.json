@@ -1,0 +1,29 @@
+{
+  "event": {
+    "seq": 4,
+    "ns": 4051973166,
+    "utc": "2026-12-18T12:44:04.377240+00:00",
+    "event": "item.started",
+    "kind": "file_change",
+    "keys": [
+      "changes",
+      "id",
+      "status",
+      "type"
+    ],
+    "id": "item_1",
+    "status": "in_progress",
+    "tool": null,
+    "exit": null,
+    "changes": [
+      [
+        "add",
+        "sample.txt"
+      ]
+    ]
+  },
+  "reason": "patch_target",
+  "completed": 0,
+  "open": null,
+  "utc": "2026-12-18T12:44:04.379761+00:00"
+}

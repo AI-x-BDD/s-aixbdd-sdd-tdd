@@ -1,0 +1,68 @@
+{
+ "error": "api_error {\"error\":{\"message\":\"offline_capture_complete\",\"type\":\"invalid_request_error\"}}",
+ "expected": [
+  "find_text",
+  "gate",
+  "inspect_part",
+  "read_page",
+  "receipt",
+  "replace_once",
+  "submit"
+ ],
+ "requests": [
+  {
+   "keys": [
+    "client_metadata",
+    "include",
+    "input",
+    "model",
+    "parallel_tool_calls",
+    "prompt_cache_key",
+    "reasoning",
+    "store",
+    "stream",
+    "text",
+    "tool_choice"
+   ],
+   "model": "gpt-6.2-sol",
+   "path": "/v1/responses",
+   "tools": [
+    {
+     "hash": "b6cd8df7b31eeb24856ce17db0bb9217c70341a1c7f62cef2bc25e303b600882",
+     "name": "inspect_part",
+     "type": "function"
+    },
+    {
+     "hash": "da9f0d31ee024a92d9fa3b5aaf98dac9549da3d73303d0c7a1904e7ab52f3e12",
+     "name": "replace_once",
+     "type": "function"
+    },
+    {
+     "hash": "ed243d7b55b58696fe385d3f0d5ef40613be745f9ed58d6dbf1506f607ee1748",
+     "name": "submit",
+     "type": "function"
+    },
+    {
+     "hash": "eb3a01569c62282c6680e71a79a0d31de39e5f4b318029171636f586fb735e65",
+     "name": "receipt",
+     "type": "function"
+    },
+    {
+     "hash": "3d7715db32e06c47f3a1e5b8adcb08b3241d2256e3c159b42f50ea58f3eb3275",
+     "name": "read_page",
+     "type": "function"
+    },
+    {
+     "hash": "ec1d5fc8ab7f7ec451ffd0d339a6ab59392638b978f10235f1132fdb7a24732d",
+     "name": "find_text",
+     "type": "function"
+    },
+    {
+     "hash": "90f19500da964edf585d3e401b4df5a1f200bfc61cdbc748b328f055b922a8e1",
+     "name": "gate",
+     "type": "function"
+    }
+   ]
+  }
+ ]
+}

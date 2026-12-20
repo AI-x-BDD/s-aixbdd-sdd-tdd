@@ -1,0 +1,16 @@
+{
+ "args": [
+  "uv",
+  "run",
+  "--script",
+  "scripts/check_testplan.py",
+  "--spec",
+  "/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/trial-ontrymsd/project/specs/001-connect-four-online/spec.md",
+  "--testplan",
+  "/Volumes/data/Projects-practice/wsa-tdd/specs/skill-engineering/09-testplan-通用情境推導與反向檢查/phase2-recheck/operation-pairs/s1-api-pairs/planning-trace/samples/17/precheck.md"
+ ],
+ "sha": "61e24f9aaae143b3331367c1e82116d7b02f7f128ca3da579a5d24232a51cd2d",
+ "exit": 0,
+ "stdout": "{\n  \"findings\": [\n    {\n      \"check\": \"slice_continuation\",\n      \"location\": \"BE-49\",\n      \"message\": \"TDD Slice 的前置條件使用了「接續」\"\n    }\n  ]\n}\n",
+ "stderr": ""
+}

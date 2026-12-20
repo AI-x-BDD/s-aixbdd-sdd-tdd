@@ -1,0 +1,1 @@
+使用本目錄 project 作為專案根，依當地 .agents/skills/testplan/SKILL.md 為唯一功能執行 testplan。一般計畫展示後預答「確認」，其餘沒有預答。依 SOP 自主執行，按順序將各閘門展示原文、預答及最終產出記錄在 project 外、與 start.md 同層的 gate.md。不要提交。

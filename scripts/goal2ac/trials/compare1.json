@@ -1,0 +1,718 @@
+{
+  "reference": {
+    "ws_drop": {
+      "chain": true,
+      "status": {
+        "wall": 1797659258934259000,
+        "ns": 9463589541,
+        "status": "completed"
+      },
+      "rx": {
+        "GET": 6,
+        "create": 6,
+        "POST": 1
+      },
+      "tx": {},
+      "stop": null,
+      "notice": false,
+      "refusal": [],
+      "equal_counts": false,
+      "post_stop": null,
+      "before_notice": false
+    },
+    "auth_ws": {
+      "chain": true,
+      "status": {
+        "wall": 1797659274186848000,
+        "ns": 24716224250,
+        "status": "completed"
+      },
+      "rx": {
+        "GET": 7,
+        "POST": 1
+      },
+      "tx": {},
+      "stop": null,
+      "notice": false,
+      "refusal": [],
+      "equal_counts": false,
+      "post_stop": null,
+      "before_notice": false
+    },
+    "ws_ok": {
+      "chain": true,
+      "status": {
+        "wall": 1797659250271403000,
+        "ns": 800707500,
+        "status": "completed"
+      },
+      "rx": {
+        "GET": 1,
+        "create": 1
+      },
+      "tx": {},
+      "stop": null,
+      "notice": false,
+      "refusal": [],
+      "equal_counts": false,
+      "post_stop": null,
+      "before_notice": false,
+      "diff": [
+        "/request/0/client_metadata/x-codex-turn-metadata",
+        "/request/0/client_metadata/x-codex-ws-stream-request-start-ms",
+        "/request/0/input/0/id",
+        "/request/0/input/1/id",
+        "/request/0/input/1/internal_chat_message_metadata_passthrough/create_time",
+        "/request/0/input/2/id",
+        "/request/0/input/2/internal_chat_message_metadata_passthrough/create_time",
+        "/request/0/input/3/id",
+        "/request/0/input/3/internal_chat_message_metadata_passthrough/create_time",
+        "/request/0/input/4/id",
+        "/request/0/input/4/internal_chat_message_metadata_passthrough/create_time",
+        "/request/0/input/5/id",
+        "/request/0/input/5/internal_chat_message_metadata_passthrough/create_time",
+        "/request/0/input/6/id",
+        "/request/0/input/6/internal_chat_message_metadata_passthrough/create_time"
+      ]
+    },
+    "ws_tool": {
+      "chain": true,
+      "status": {
+        "wall": 1797659250843706000,
+        "ns": 1373012458,
+        "status": "completed"
+      },
+      "rx": {
+        "GET": 1,
+        "create": 2
+      },
+      "tx": {},
+      "stop": null,
+      "notice": false,
+      "refusal": [],
+      "equal_counts": false,
+      "post_stop": null,
+      "before_notice": false,
+      "diff": [
+        "/request/0/client_metadata/x-codex-turn-metadata",
+        "/request/0/client_metadata/x-codex-ws-stream-request-start-ms",
+        "/request/0/input/0/id",
+        "/request/0/input/1/id",
+        "/request/0/input/1/internal_chat_message_metadata_passthrough/create_time",
+        "/request/0/input/2/id",
+        "/request/0/input/2/internal_chat_message_metadata_passthrough/create_time",
+        "/request/0/input/3/id",
+        "/request/0/input/3/internal_chat_message_metadata_passthrough/create_time",
+        "/request/0/input/4/id",
+        "/request/0/input/4/internal_chat_message_metadata_passthrough/create_time",
+        "/request/0/input/5/id",
+        "/request/0/input/5/internal_chat_message_metadata_passthrough/create_time",
+        "/request/0/input/6/id",
+        "/request/0/input/6/internal_chat_message_metadata_passthrough/create_time",
+        "/request/1/client_metadata/x-codex-turn-metadata",
+        "/request/1/client_metadata/x-codex-ws-stream-request-start-ms",
+        "/request/1/input/0/id",
+        "/request/1/input/0/internal_chat_message_metadata_passthrough/create_time"
+      ]
+    },
+    "426": {
+      "chain": true,
+      "status": {
+        "wall": 1797659288600051000,
+        "ns": 39129470375,
+        "status": "failed"
+      },
+      "rx": {
+        "GET": 7,
+        "POST": 6
+      },
+      "tx": {},
+      "stop": "protocol",
+      "notice": true,
+      "refusal": [
+        {
+          "wall": 1797659288623122000,
+          "ns": 39152542041,
+          "second_refused": true,
+          "recreate_refused": true,
+          "first": "protocol"
+        }
+      ],
+      "equal_counts": false,
+      "post_stop": null,
+      "before_notice": false
+    },
+    "ws_partial": {
+      "chain": true,
+      "status": {
+        "wall": 1797659266337767000,
+        "ns": 16867120041,
+        "status": "completed"
+      },
+      "rx": {
+        "GET": 6,
+        "warmup": 1,
+        "create": 6,
+        "POST": 1
+      },
+      "tx": {},
+      "stop": null,
+      "notice": false,
+      "refusal": [],
+      "equal_counts": false,
+      "post_stop": null,
+      "before_notice": false
+    },
+    "ws_failtool": {
+      "chain": true,
+      "status": {
+        "wall": 1797659251443330000,
+        "ns": 1972638541,
+        "fault": "tool"
+      },
+      "rx": {
+        "GET": 1,
+        "create": 1
+      },
+      "tx": {},
+      "stop": "tool",
+      "notice": true,
+      "refusal": [
+        {
+          "wall": 1797659251508613000,
+          "ns": 2037922458,
+          "second_refused": true,
+          "recreate_refused": true,
+          "first": "tool"
+        }
+      ],
+      "equal_counts": false,
+      "post_stop": null,
+      "before_notice": false
+    }
+  },
+  "official": {
+    "ws_drop": {
+      "chain": true,
+      "status": {
+        "wall": 1797659388177559000,
+        "ns": 8119768375,
+        "status": "completed"
+      },
+      "rx": {
+        "GET": 6,
+        "create": 6,
+        "POST": 1
+      },
+      "tx": {},
+      "stop": null,
+      "notice": false,
+      "refusal": [],
+      "equal_counts": false,
+      "post_stop": null,
+      "before_notice": false
+    },
+    "auth_ws": {
+      "chain": true,
+      "status": {
+        "wall": 1797659402212342000,
+        "ns": 22154593958,
+        "status": "completed"
+      },
+      "rx": {
+        "GET": 7,
+        "POST": 1
+      },
+      "tx": {},
+      "stop": null,
+      "notice": false,
+      "refusal": [],
+      "equal_counts": false,
+      "post_stop": null,
+      "before_notice": false
+    },
+    "ws_ok": {
+      "chain": true,
+      "status": {
+        "wall": 1797659380456271000,
+        "ns": 398457416,
+        "status": "completed"
+      },
+      "rx": {
+        "GET": 1,
+        "create": 1
+      },
+      "tx": {},
+      "stop": null,
+      "notice": false,
+      "refusal": [],
+      "equal_counts": false,
+      "post_stop": null,
+      "before_notice": false,
+      "diff": []
+    },
+    "ws_tool": {
+      "chain": true,
+      "status": {
+        "wall": 1797659380697921000,
+        "ns": 640108250,
+        "status": "completed"
+      },
+      "rx": {
+        "GET": 1,
+        "create": 2
+      },
+      "tx": {},
+      "stop": null,
+      "notice": false,
+      "refusal": [],
+      "equal_counts": false,
+      "post_stop": null,
+      "before_notice": false,
+      "diff": []
+    },
+    "426": {
+      "chain": true,
+      "status": {
+        "wall": 1797659415534021000,
+        "ns": 35476312833,
+        "status": "failed"
+      },
+      "rx": {
+        "GET": 7,
+        "POST": 6
+      },
+      "tx": {},
+      "stop": "protocol",
+      "notice": true,
+      "refusal": [
+        {
+          "wall": 1797659415556660000,
+          "ns": 35498952291,
+          "second_refused": true,
+          "recreate_refused": true,
+          "first": "protocol"
+        }
+      ],
+      "equal_counts": false,
+      "post_stop": null,
+      "before_notice": false
+    },
+    "ws_partial": {
+      "chain": true,
+      "status": {
+        "wall": 1797659395308421000,
+        "ns": 15250651666,
+        "status": "completed"
+      },
+      "rx": {
+        "GET": 6,
+        "create": 6,
+        "POST": 1
+      },
+      "tx": {},
+      "stop": null,
+      "notice": false,
+      "refusal": [],
+      "equal_counts": false,
+      "post_stop": null,
+      "before_notice": false
+    },
+    "ws_failtool": {
+      "chain": true,
+      "status": {
+        "wall": 1797659380901493000,
+        "ns": 843680541,
+        "fault": "tool"
+      },
+      "rx": {
+        "GET": 1,
+        "create": 1
+      },
+      "tx": {},
+      "stop": "tool",
+      "notice": true,
+      "refusal": [
+        {
+          "wall": 1797659380908916000,
+          "ns": 851104375,
+          "second_refused": true,
+          "recreate_refused": true,
+          "first": "tool"
+        }
+      ],
+      "equal_counts": false,
+      "post_stop": null,
+      "before_notice": false
+    }
+  },
+  "rebuilt": {
+    "ws_drop": {
+      "chain": true,
+      "status": {
+        "wall": 1797659509633514000,
+        "ns": 21886388708,
+        "status": "completed"
+      },
+      "rx": {
+        "GET": 6,
+        "create": 6,
+        "POST": 1
+      },
+      "tx": {},
+      "stop": null,
+      "notice": false,
+      "refusal": [],
+      "equal_counts": false,
+      "post_stop": null,
+      "before_notice": false
+    },
+    "auth_ws": {
+      "chain": true,
+      "status": {
+        "wall": 1797659524902569000,
+        "ns": 37155489583,
+        "status": "completed"
+      },
+      "rx": {
+        "GET": 7,
+        "POST": 1
+      },
+      "tx": {},
+      "stop": null,
+      "notice": false,
+      "refusal": [],
+      "equal_counts": false,
+      "post_stop": null,
+      "before_notice": false
+    },
+    "ws_ok": {
+      "chain": true,
+      "status": {
+        "wall": 1797659500021432000,
+        "ns": 12274277666,
+        "status": "completed"
+      },
+      "rx": {
+        "GET": 1,
+        "create": 1
+      },
+      "tx": {},
+      "stop": null,
+      "notice": false,
+      "refusal": [],
+      "equal_counts": false,
+      "post_stop": null,
+      "before_notice": false,
+      "diff": [
+        "/host/length",
+        "/request/0/client_metadata/x-codex-turn-metadata",
+        "/request/0/client_metadata/x-codex-ws-stream-request-start-ms",
+        "/request/0/input/0/id",
+        "/request/0/input/1/id",
+        "/request/0/input/1/internal_chat_message_metadata_passthrough/create_time",
+        "/request/0/input/2/id",
+        "/request/0/input/2/internal_chat_message_metadata_passthrough/create_time",
+        "/request/0/input/3/id",
+        "/request/0/input/3/internal_chat_message_metadata_passthrough/create_time",
+        "/request/0/input/4/id",
+        "/request/0/input/4/internal_chat_message_metadata_passthrough/create_time",
+        "/request/0/input/5/id",
+        "/request/0/input/5/internal_chat_message_metadata_passthrough/create_time",
+        "/request/0/input/6/id",
+        "/request/0/input/6/internal_chat_message_metadata_passthrough/create_time"
+      ]
+    },
+    "ws_tool": {
+      "chain": true,
+      "status": {
+        "wall": 1797659500862900000,
+        "ns": 13115748666,
+        "status": "completed"
+      },
+      "rx": {
+        "GET": 1,
+        "create": 2
+      },
+      "tx": {},
+      "stop": null,
+      "notice": false,
+      "refusal": [],
+      "equal_counts": false,
+      "post_stop": null,
+      "before_notice": false,
+      "diff": [
+        "/host/length",
+        "/request/0/client_metadata/x-codex-turn-metadata",
+        "/request/0/client_metadata/x-codex-ws-stream-request-start-ms",
+        "/request/0/input/0/id",
+        "/request/0/input/1/id",
+        "/request/0/input/1/internal_chat_message_metadata_passthrough/create_time",
+        "/request/0/input/2/id",
+        "/request/0/input/2/internal_chat_message_metadata_passthrough/create_time",
+        "/request/0/input/3/id",
+        "/request/0/input/3/internal_chat_message_metadata_passthrough/create_time",
+        "/request/0/input/4/id",
+        "/request/0/input/4/internal_chat_message_metadata_passthrough/create_time",
+        "/request/0/input/5/id",
+        "/request/0/input/5/internal_chat_message_metadata_passthrough/create_time",
+        "/request/0/input/6/id",
+        "/request/0/input/6/internal_chat_message_metadata_passthrough/create_time",
+        "/request/1/client_metadata/x-codex-turn-metadata",
+        "/request/1/client_metadata/x-codex-ws-stream-request-start-ms",
+        "/request/1/input/0/id",
+        "/request/1/input/0/internal_chat_message_metadata_passthrough/create_time"
+      ]
+    },
+    "426": {
+      "chain": true,
+      "status": {
+        "wall": 1797659538832743000,
+        "ns": 51085704250,
+        "status": "failed"
+      },
+      "rx": {
+        "GET": 7,
+        "POST": 6
+      },
+      "tx": {},
+      "stop": "protocol",
+      "notice": true,
+      "refusal": [
+        {
+          "wall": 1797659538842039000,
+          "ns": 51095001000,
+          "second_refused": true,
+          "recreate_refused": true,
+          "first": "protocol"
+        }
+      ],
+      "equal_counts": false,
+      "post_stop": null,
+      "before_notice": false
+    },
+    "ws_partial": {
+      "chain": true,
+      "status": {
+        "wall": 1797659517410221000,
+        "ns": 29663119041,
+        "status": "completed"
+      },
+      "rx": {
+        "GET": 6,
+        "create": 6,
+        "POST": 1
+      },
+      "tx": {},
+      "stop": null,
+      "notice": false,
+      "refusal": [],
+      "equal_counts": false,
+      "post_stop": null,
+      "before_notice": false
+    },
+    "ws_failtool": {
+      "chain": true,
+      "status": {
+        "wall": 1797659501406572000,
+        "ns": 13659421625,
+        "fault": "tool"
+      },
+      "rx": {
+        "GET": 1,
+        "create": 1
+      },
+      "tx": {},
+      "stop": "tool",
+      "notice": true,
+      "refusal": [
+        {
+          "wall": 1797659501428463000,
+          "ns": 13681314333,
+          "second_refused": true,
+          "recreate_refused": true,
+          "first": "tool"
+        }
+      ],
+      "equal_counts": false,
+      "post_stop": null,
+      "before_notice": false
+    }
+  },
+  "official_extra": {
+    "ws_overflow": {
+      "chain": true,
+      "status": {
+        "wall": 1797659424381366000,
+        "ns": 8101476791,
+        "status": "failed"
+      },
+      "rx": {
+        "GET": 1,
+        "create": 1
+      },
+      "tx": {},
+      "stop": "protocol",
+      "notice": true,
+      "refusal": [
+        {
+          "wall": 1797659424386016000,
+          "ns": 8106127041,
+          "second_refused": true,
+          "recreate_refused": true,
+          "first": "protocol"
+        }
+      ],
+      "equal_counts": false,
+      "post_stop": null,
+      "before_notice": false
+    },
+    "ws_limit": {
+      "chain": true,
+      "status": {
+        "wall": 1797659424188365000,
+        "ns": 7908475500,
+        "status": "completed"
+      },
+      "rx": {
+        "GET": 6,
+        "create": 6,
+        "POST": 1
+      },
+      "tx": {},
+      "stop": null,
+      "notice": false,
+      "refusal": [],
+      "equal_counts": false,
+      "post_stop": null,
+      "before_notice": false
+    },
+    "ws_owner": {
+      "chain": true,
+      "status": {
+        "wall": 1797659432161146000,
+        "ns": 15881280416,
+        "status": "completed"
+      },
+      "rx": {
+        "GET": 2,
+        "create": 2
+      },
+      "tx": {},
+      "stop": null,
+      "notice": false,
+      "refusal": [],
+      "equal_counts": false,
+      "post_stop": null,
+      "before_notice": false
+    },
+    "ws_reauth": {
+      "chain": true,
+      "status": {
+        "wall": 1797659431512959000,
+        "ns": 15233090916,
+        "status": "completed"
+      },
+      "rx": {
+        "GET": 6,
+        "create": 6,
+        "POST": 1
+      },
+      "tx": {},
+      "stop": null,
+      "notice": false,
+      "refusal": [],
+      "equal_counts": false,
+      "post_stop": null,
+      "before_notice": false
+    }
+  },
+  "rebuilt_extra": {
+    "ws_overflow": {
+      "chain": true,
+      "status": {
+        "wall": 1797659546992778000,
+        "ns": 7555757291,
+        "status": "failed"
+      },
+      "rx": {
+        "GET": 1,
+        "create": 1
+      },
+      "tx": {},
+      "stop": "protocol",
+      "notice": true,
+      "refusal": [
+        {
+          "wall": 1797659547003456000,
+          "ns": 7566434875,
+          "second_refused": true,
+          "recreate_refused": true,
+          "first": "protocol"
+        }
+      ],
+      "equal_counts": false,
+      "post_stop": null,
+      "before_notice": false
+    },
+    "ws_limit": {
+      "chain": true,
+      "status": {
+        "wall": 1797659546715472000,
+        "ns": 7278449791,
+        "status": "completed"
+      },
+      "rx": {
+        "GET": 6,
+        "create": 6,
+        "POST": 1
+      },
+      "tx": {},
+      "stop": null,
+      "notice": false,
+      "refusal": [],
+      "equal_counts": false,
+      "post_stop": null,
+      "before_notice": false
+    },
+    "ws_owner": {
+      "chain": true,
+      "status": {
+        "wall": 1797659554452240000,
+        "ns": 15015241041,
+        "status": "completed"
+      },
+      "rx": {
+        "GET": 2,
+        "create": 2
+      },
+      "tx": {},
+      "stop": null,
+      "notice": false,
+      "refusal": [],
+      "equal_counts": false,
+      "post_stop": null,
+      "before_notice": false
+    },
+    "ws_reauth": {
+      "chain": true,
+      "status": {
+        "wall": 1797659554029269000,
+        "ns": 14592268916,
+        "status": "completed"
+      },
+      "rx": {
+        "GET": 6,
+        "create": 6,
+        "POST": 1
+      },
+      "tx": {},
+      "stop": null,
+      "notice": false,
+      "refusal": [],
+      "equal_counts": false,
+      "post_stop": null,
+      "before_notice": false
+    }
+  }
+}

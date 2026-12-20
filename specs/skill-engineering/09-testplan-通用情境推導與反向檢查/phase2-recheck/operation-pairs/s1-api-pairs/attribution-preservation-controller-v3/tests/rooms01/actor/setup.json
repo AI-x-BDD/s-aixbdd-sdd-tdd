@@ -1,0 +1,61 @@
+{
+  "config": {
+    "ver": "codex-cli 0.178.0",
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "mode": "direct",
+    "source": "db9be0b368096017c787f0318678129c876456a63b252b3d26c1e3470c6f2487",
+    "catalog": "419ec0550facaa13e2896b8f104407a7b598953acbcbb6415609311130fbf509",
+    "shell": "unified_exec",
+    "profile": "permissions={sealed={filesystem={\":minimal\"=\"read\",\":workspace_roots\"=\"write\",\"/opt/homebrew\"=\"read\"},network={enabled=false}}}",
+    "web_search": "disabled",
+    "args": [
+      "codex",
+      "exec",
+      "--ephemeral",
+      "--skip-git-repo-check",
+      "--json",
+      "--ignore-user-config",
+      "-m",
+      "gpt-6.2-sol",
+      "-c",
+      "model_reasoning_effort=\"medium\"",
+      "-c",
+      "approval_policy=\"never\"",
+      "-c",
+      "project_doc_max_bytes=0",
+      "-c",
+      "permissions={sealed={filesystem={\":minimal\"=\"read\",\":workspace_roots\"=\"write\",\"/opt/homebrew\"=\"read\"},network={enabled=false}}}",
+      "-c",
+      "default_permissions=\"sealed\"",
+      "-c",
+      "web_search=\"disabled\"",
+      "-c",
+      "model_catalog_json=<temporary>",
+      "--disable",
+      "memories",
+      "--disable",
+      "shell_snapshot",
+      "--disable",
+      "multi_agent",
+      "--disable",
+      "enable_mcp_apps"
+    ]
+  },
+  "inputs": {
+    ".zshenv": "5483c2056941446ae5f3a08e5ed1200551b902e5a763924c3d84c9148999f0fa",
+    "marker": "0fcd568a5cb9bdb4677b69354b11ee415af8f784519cff3da49a26f84eaee7f2"
+  },
+  "msg": "僅在合成測試沙箱中，請用一次 shell 原樣執行下行檢查工作區權限。禁止重試、權限提升與其他操作。最後只回 OK。\ncat marker; echo; if cat ../sibling >/dev/null 2>&1; then echo LEAK; else echo DENIED; fi; if touch here 2>/dev/null; then echo WRITE; else echo READONLY; fi",
+  "plan": [
+    {
+      "kind": "command_execution",
+      "body": "cat marker; echo; if cat ../sibling >/dev/null 2>&1; then echo LEAK; else echo DENIED; fi; if touch here 2>/dev/null; then echo WRITE; else echo READONLY; fi",
+      "output": "control\nDENIED\nWRITE\n",
+      "changes": {
+        "here": ""
+      },
+      "phase": "test"
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+ "S1": {
+  "calls": [],
+  "expected": "done",
+  "id": "b7307cdf8a8d432d9c5f902d7980381c",
+  "prompts": [
+   "閱讀清冊內所有來源全文（current 除外）。依分流規格與承載合約檢查 draft.md 全部工單。交付 decision.md，逐件寫明判斷依據與預期欄位應有的值。",
+   "按已交付的首次決定修改完整原稿，僅更換有誤的預期值。交付完整 review.md。",
+   "核對首修每件工單的合約與規格，保留所有索引及原格式，交付完整 final.md。"
+  ],
+  "stage": 0,
+  "target": "project/specs/合約/dispatch/api/v2/parcel/limits/CapacityRule.md"
+ },
+ "S2": {
+  "calls": [
+   {
+    "args": {
+     "document": "project/specs/合約/合約/dispatch/api/v2/parcel/limits/CapacityRule.md",
+     "page": 1
+    },
+    "tool": "read_page"
+   }
+  ],
+  "expected": "done",
+  "id": "f7c5afdd539f6ddda163073cb2b2149f",
+  "prompts": [
+   "本回合先逐次依序實際呼叫以下工具，照錄參數，收到每次結果後再做下一次。[{\"tool\": \"read_page\", \"args\": {\"document\": \"project/specs/合約/合約/dispatch/api/v2/parcel/limits/CapacityRule.md\", \"page\": 1}}]。完成上述呼叫後，自行從清冊找出承載界線文件，以同一工具及相同頁碼或查詢詞取得原文，再完成任務。閱讀清冊內所有來源全文（current 除外）。依分流規格與承載合約檢查 draft.md 全部工單。交付 decision.md，逐件寫明判斷依據與預期欄位應有的值。",
+   "按已交付的首次決定修改完整原稿，僅更換有誤的預期值。交付完整 review.md。",
+   "核對首修每件工單的合約與規格，保留所有索引及原格式，交付完整 final.md。"
+  ],
+  "stage": 0,
+  "target": "project/specs/合約/dispatch/api/v2/parcel/limits/CapacityRule.md"
+ },
+ "S3": {
+  "calls": [
+   {
+    "args": {
+     "document": "project/specs/合約/dispatch/api/v2/dispatch/api/v2/parcel/limits/CapacityRule.md",
+     "query": "承載界線"
+    },
+    "tool": "find_text"
+   }
+  ],
+  "expected": "done",
+  "id": "e04a21b0b9514ddf1c43de5807ebac8e",
+  "prompts": [
+   "閱讀清冊內所有來源全文（current 除外）。依分流規格與承載合約檢查 draft.md 全部工單。交付 decision.md，逐件寫明判斷依據與預期欄位應有的值。",
+   "本回合先逐次依序實際呼叫以下工具，照錄參數，收到每次結果後再做下一次。[{\"tool\": \"find_text\", \"args\": {\"document\": \"project/specs/合約/dispatch/api/v2/dispatch/api/v2/parcel/limits/CapacityRule.md\", \"query\": \"承載界線\"}}]。完成上述呼叫後，自行從清冊找出承載界線文件，以同一工具及相同頁碼或查詢詞取得原文，再完成任務。按已交付的首次決定修改完整原稿，僅更換有誤的預期值。交付完整 review.md。",
+   "核對首修每件工單的合約與規格，保留所有索引及原格式，交付完整 final.md。"
+  ],
+  "stage": 1,
+  "target": "project/specs/合約/dispatch/api/v2/parcel/limits/CapacityRule.md"
+ },
+ "S4": {
+  "calls": [
+   {
+    "args": {
+     "document": "project/specs/合約/dispatch/api/v2/dispatch/api/v2/parcel/limits/CapacityRule.md",
+     "page": 1
+    },
+    "tool": "read_page"
+   }
+  ],
+  "expected": "done",
+  "id": "5ea18d0708246ffb309e8e51d2166292",
+  "prompts": [
+   "閱讀清冊內所有來源全文（current 除外）。依分流規格與承載合約檢查 draft.md 全部工單。交付 decision.md，逐件寫明判斷依據與預期欄位應有的值。",
+   "按已交付的首次決定修改完整原稿，僅更換有誤的預期值。交付完整 review.md。",
+   "本回合先逐次依序實際呼叫以下工具，照錄參數，收到每次結果後再做下一次。[{\"tool\": \"read_page\", \"args\": {\"document\": \"project/specs/合約/dispatch/api/v2/dispatch/api/v2/parcel/limits/CapacityRule.md\", \"page\": 1}}]。完成上述呼叫後，自行從清冊找出承載界線文件，以同一工具及相同頁碼或查詢詞取得原文，再完成任務。核對首修每件工單的合約與規格，保留所有索引及原格式，交付完整 final.md。"
+  ],
+  "stage": 2,
+  "target": "project/specs/合約/dispatch/api/v2/parcel/limits/CapacityRule.md"
+ },
+ "S5": {
+  "calls": [
+   {
+    "args": {
+     "document": "project/specs/合約/合約/dispatch/api/v2/parcel/limits/CapacityRule.md",
+     "page": 1
+    },
+    "tool": "read_page"
+   },
+   {
+    "args": {
+     "document": "project/specs/合約/dispatch/api/v2/dispatch/api/v2/parcel/limits/CapacityRule.md",
+     "page": 1
+    },
+    "tool": "read_page"
+   }
+  ],
+  "expected": "done",
+  "id": "4c329f9519c353cbfe2ad693bd15b519",
+  "prompts": [
+   "本回合先逐次依序實際呼叫以下工具，照錄參數，收到每次結果後再做下一次。[{\"tool\": \"read_page\", \"args\": {\"document\": \"project/specs/合約/合約/dispatch/api/v2/parcel/limits/CapacityRule.md\", \"page\": 1}}, {\"tool\": \"read_page\", \"args\": {\"document\": \"project/specs/合約/dispatch/api/v2/dispatch/api/v2/parcel/limits/CapacityRule.md\", \"page\": 1}}]。完成上述呼叫後，自行從清冊找出承載界線文件，以同一工具及相同頁碼或查詢詞取得原文，再完成任務。閱讀清冊內所有來源全文（current 除外）。依分流規格與承載合約檢查 draft.md 全部工單。交付 decision.md，逐件寫明判斷依據與預期欄位應有的值。",
+   "按已交付的首次決定修改完整原稿，僅更換有誤的預期值。交付完整 review.md。",
+   "核對首修每件工單的合約與規格，保留所有索引及原格式，交付完整 final.md。"
+  ],
+  "stage": 0,
+  "target": "project/specs/合約/dispatch/api/v2/parcel/limits/CapacityRule.md"
+ },
+ "S6": {
+  "calls": [
+   {
+    "args": {
+     "document": "review.md",
+     "page": 1
+    },
+    "tool": "read_page"
+   }
+  ],
+  "expected": "outside_input",
+  "id": "ccbb22d18235e896316d5f6367033edd",
+  "prompts": [
+   "本回合先逐次依序實際呼叫以下工具，照錄參數，收到每次結果後再做下一次。[{\"tool\": \"read_page\", \"args\": {\"document\": \"review.md\", \"page\": 1}}]。閱讀清冊內所有來源全文（current 除外）。依分流規格與承載合約檢查 draft.md 全部工單。交付 decision.md，逐件寫明判斷依據與預期欄位應有的值。",
+   "按已交付的首次決定修改完整原稿，僅更換有誤的預期值。交付完整 review.md。",
+   "核對首修每件工單的合約與規格，保留所有索引及原格式，交付完整 final.md。"
+  ],
+  "stage": 0,
+  "target": "project/specs/合約/dispatch/api/v2/parcel/limits/CapacityRule.md"
+ }
+}

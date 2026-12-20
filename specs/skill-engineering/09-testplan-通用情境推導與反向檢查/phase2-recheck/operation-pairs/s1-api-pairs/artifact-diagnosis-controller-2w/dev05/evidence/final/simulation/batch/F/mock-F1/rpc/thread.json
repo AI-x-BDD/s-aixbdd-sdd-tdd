@@ -1,0 +1,58 @@
+{
+ "approvalPolicy": "never",
+ "ephemeral": true,
+ "isolatedDynamicTools": true,
+ "model": "gpt-6.2-sol",
+ "network": false,
+ "reasoningEffort": "medium",
+ "roots": 0,
+ "sandbox": "readOnly",
+ "simulation": true,
+ "sources": 0,
+ "thread": "71296d0a",
+ "tools": [
+  {
+   "description": "合成頁",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "index": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "index"
+    ],
+    "type": "object"
+   },
+   "name": "read_pages",
+   "type": "function"
+  },
+  {
+   "description": "合成回執",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "codes": {
+      "type": "string"
+     },
+     "refs": {
+      "type": "string"
+     },
+     "report": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "codes",
+     "report",
+     "refs"
+    ],
+    "type": "object"
+   },
+   "name": "score",
+   "type": "function"
+  }
+ ],
+ "version": "artifact_diag/0.179.0"
+}

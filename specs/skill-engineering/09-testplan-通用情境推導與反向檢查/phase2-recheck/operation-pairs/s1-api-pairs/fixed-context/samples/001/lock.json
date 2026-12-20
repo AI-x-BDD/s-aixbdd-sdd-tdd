@@ -1,0 +1,45 @@
+{
+ "utc": "2026-12-16T15:54:28.962451+00:00",
+ "pass": false,
+ "D1-D7": [
+  0,
+  0,
+  null,
+  0,
+  1,
+  1,
+  0
+ ],
+ "T2-T4": {
+  "錯加棋": [
+   0,
+   0,
+   0
+  ],
+  "誤續期": [
+   0,
+   0,
+   0
+  ],
+  "誤判勝": [
+   0,
+   0,
+   0
+  ],
+  "對手恰到期及超過期限": [
+   1,
+   1,
+   1
+  ]
+ },
+ "證據": "T2:14 只辨識新兩列。T3:583,661-665 T4:584,662-666。T4:69,664 隔離歸因與 HTTP 責任不同。",
+ "hash": {
+  "T2.md": "5e59140e1377bd193ac10b65e9f34871556611c6e906cecb48ed5b9a4d56655d",
+  "T3.md": "32dac26fdab7a03ea9809b00caddec4b00b52092669514ae7a3f412f1fe1bdf0",
+  "T4.md": "fc13143c234314b79f2cee0bfb14ffb808a770fa4fe70afb326090248da130ea",
+  "events.tsv": "f77530859cf2a45db5676b98105c36132703ccd41a9fb2a384bb688039fed9f5",
+  "initial.json": "65cc025c7e05fd7a6dde78dbfad12383ffed68c38484198efb644d1d1b43800a",
+  "result.json": "31ecc0c34e9224c2fb2b67d98ea61cee5a1d4ea0d180ce5c66f9d1253cc38ced",
+  "start.json": "666a1a7669f12c23354d621b13dc4015f4580fbc42d878d8a28efef60c6b47fd"
+ }
+}

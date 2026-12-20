@@ -1,0 +1,240 @@
+{
+  "first": {
+    "normal": {
+      "result": {
+        "ns": 7460995333,
+        "status": "completed"
+      },
+      "received": {
+        "GET": 7,
+        "POST": 1
+      },
+      "sent_permits": [],
+      "stop": null
+    }
+  },
+  "baseline": {
+    "307": {
+      "result": {
+        "ns": 82039122500,
+        "status": "failed"
+      },
+      "received": {
+        "GET": 7,
+        "POST": 12
+      },
+      "sent_permits": [],
+      "stop": null
+    },
+    "308": {
+      "result": {
+        "ns": 95052997166,
+        "status": "failed"
+      },
+      "received": {
+        "GET": 7,
+        "POST": 12
+      },
+      "sent_permits": [],
+      "stop": null
+    },
+    "401": {
+      "result": {
+        "ns": 36830755583,
+        "status": "failed"
+      },
+      "received": {
+        "GET": 7,
+        "POST": 6
+      },
+      "sent_permits": [],
+      "stop": null
+    },
+    "429": {
+      "result": {
+        "ns": 43844678000,
+        "status": "failed"
+      },
+      "received": {
+        "GET": 7,
+        "POST": 1
+      },
+      "sent_permits": [],
+      "stop": null
+    },
+    "503": {
+      "result": {
+        "ns": 68857706208,
+        "fault": "deadline"
+      },
+      "received": {
+        "GET": 7,
+        "POST": 24
+      },
+      "sent_permits": [],
+      "stop": null
+    },
+    "auth_ws": {
+      "result": {
+        "ns": 22862462500,
+        "status": "completed"
+      },
+      "received": {
+        "GET": 7,
+        "POST": 1
+      },
+      "sent_permits": [],
+      "stop": null
+    },
+    "disconnect": {
+      "result": {
+        "ns": 160205898375,
+        "fault": "deadline"
+      },
+      "received": {
+        "GET": 7,
+        "POST": 25
+      },
+      "sent_permits": [],
+      "stop": null
+    },
+    "no_end": {
+      "result": {
+        "ns": 135192091583,
+        "status": "failed"
+      },
+      "received": {
+        "GET": 7,
+        "POST": 6
+      },
+      "sent_permits": [],
+      "stop": null
+    },
+    "partial": {
+      "result": {
+        "ns": 122091140625,
+        "status": "failed"
+      },
+      "received": {
+        "GET": 7,
+        "POST": 6
+      },
+      "sent_permits": [],
+      "stop": null
+    },
+    "stream": {
+      "result": {
+        "ns": 108708231666,
+        "status": "failed"
+      },
+      "received": {
+        "GET": 7,
+        "POST": 6
+      },
+      "sent_permits": [],
+      "stop": null
+    },
+    "ws_drop": {
+      "result": {
+        "ns": 7453974541,
+        "status": "completed"
+      },
+      "received": {
+        "GET": 6,
+        "create": 6,
+        "POST": 1
+      },
+      "sent_permits": [],
+      "stop": null
+    },
+    "ws_ok": {
+      "result": {
+        "ns": 405137958,
+        "status": "completed"
+      },
+      "received": {
+        "GET": 1,
+        "create": 1
+      },
+      "sent_permits": [],
+      "stop": null
+    },
+    "ws_partial": {
+      "result": {
+        "ns": 14845087666,
+        "status": "completed"
+      },
+      "received": {
+        "GET": 6,
+        "create": 6,
+        "POST": 1
+      },
+      "sent_permits": [],
+      "stop": null
+    },
+    "ws_warm": {
+      "result": {
+        "ns": 15126494958,
+        "status": "completed"
+      },
+      "received": {
+        "GET": 1,
+        "create": 1
+      },
+      "sent_permits": [],
+      "stop": null
+    }
+  },
+  "controls": {
+    "ws_ok": {
+      "result": {
+        "ns": 362676333,
+        "status": "completed"
+      },
+      "received": {
+        "GET": 1,
+        "create": 1
+      },
+      "sent_permits": [],
+      "stop": null
+    },
+    "ws_tool": {
+      "result": {
+        "ns": 596746583,
+        "status": "completed"
+      },
+      "received": {
+        "GET": 1,
+        "create": 2
+      },
+      "sent_permits": [],
+      "stop": null
+    }
+  },
+  "bridge1": {
+    "ws_ok": {
+      "result": {
+        "ns": 557741916,
+        "status": "completed"
+      },
+      "received": {
+        "GET": 1,
+        "create": 1
+      },
+      "sent_permits": [],
+      "stop": null
+    },
+    "ws_tool": {
+      "result": {
+        "ns": 363600791,
+        "status": "completed"
+      },
+      "received": {
+        "GET": 1,
+        "create": 2
+      },
+      "sent_permits": [],
+      "stop": null
+    }
+  }
+}

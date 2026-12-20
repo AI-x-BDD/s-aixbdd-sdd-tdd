@@ -1,0 +1,25 @@
+{
+  "event": {
+    "seq": 5,
+    "ns": 8017384041,
+    "utc": "2026-12-18T12:46:34.215805+00:00",
+    "event": "item.completed",
+    "kind": "tool_call",
+    "keys": [
+      "id",
+      "tool",
+      "type"
+    ],
+    "id": "item_2",
+    "status": null,
+    "tool": "write_stdin",
+    "exit": null
+  },
+  "reason": "unbound_write_stdin",
+  "completed": 0,
+  "open": [
+    "item_1",
+    "command_execution"
+  ],
+  "utc": "2026-12-18T12:46:34.217100+00:00"
+}

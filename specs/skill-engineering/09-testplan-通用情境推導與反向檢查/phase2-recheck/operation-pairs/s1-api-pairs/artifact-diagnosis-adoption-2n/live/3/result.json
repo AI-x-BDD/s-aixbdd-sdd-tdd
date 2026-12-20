@@ -1,0 +1,234 @@
+{
+ "adopted": true,
+ "checks": [
+  {
+   "matched": 24,
+   "passKey": true,
+   "required": 24,
+   "submitted": 24
+  },
+  {
+   "lines": 528,
+   "matched": 24,
+   "passKey": true,
+   "protected": 528,
+   "required": 24,
+   "sameCount": true
+  },
+  {
+   "lines": 528,
+   "matched": 24,
+   "passKey": true,
+   "protected": 528,
+   "required": 24,
+   "sameCount": true
+  }
+ ],
+ "details": [
+  {
+   "batchItems": {},
+   "calls": 42,
+   "changed": 0,
+   "retry": [],
+   "seconds": 84.148407459,
+   "tokens": 2474963,
+   "tools": {
+    "read_page": 40,
+    "replace_once": 1,
+    "submit": 1
+   },
+   "turn": 1,
+   "updates": 43
+  },
+  {
+   "batchItems": {
+    "applied": 15
+   },
+   "calls": 6,
+   "changed": 15,
+   "retry": [],
+   "seconds": 27.514709541,
+   "tokens": 806105,
+   "tools": {
+    "read_page": 1,
+    "replace_batch": 3,
+    "replace_once": 1,
+    "submit": 1
+   },
+   "turn": 2,
+   "updates": 7
+  },
+  {
+   "batchItems": {},
+   "calls": 3,
+   "changed": 0,
+   "retry": [],
+   "seconds": 7.287837292,
+   "tokens": 465944,
+   "tools": {
+    "find_text": 2,
+    "submit": 1
+   },
+   "turn": 3,
+   "updates": 4
+  }
+ ],
+ "info": {
+  "closedTimeout": false,
+  "elapsed": 126.52379416699999,
+  "first_input": {
+   "all": 40,
+   "read": 40,
+   "unread": []
+  },
+  "observation": {
+   "batches": [
+    {
+     "applied": 5,
+     "call": "call_03a4d59a50ad45219bd224189b6954e4",
+     "changed": 5,
+     "currentVersion": 5,
+     "failedIndex": null,
+     "matchCount": null,
+     "notExecuted": [],
+     "reason": null,
+     "size": 5,
+     "status": "success",
+     "turn": 2
+    },
+    {
+     "applied": 5,
+     "call": "call_b540fbbde8bc417c96fbd0ff6307245b",
+     "changed": 5,
+     "currentVersion": 10,
+     "failedIndex": null,
+     "matchCount": null,
+     "notExecuted": [],
+     "reason": null,
+     "size": 5,
+     "status": "success",
+     "turn": 2
+    },
+    {
+     "applied": 5,
+     "call": "call_d2d83d7b35f34f978b6b4bbc67694432",
+     "changed": 5,
+     "currentVersion": 15,
+     "failedIndex": null,
+     "matchCount": null,
+     "notExecuted": [],
+     "reason": null,
+     "size": 5,
+     "status": "success",
+     "turn": 2
+    }
+   ],
+   "byTurn": [
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 1
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "find_text",
+     "turn": 1
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 2
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "find_text",
+     "turn": 2
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 3
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "find_text",
+     "turn": 3
+    }
+   ],
+   "corrections": null,
+   "events": [],
+   "opportunity": false,
+   "thread": "01a28bdb-a3f4-7d23-9f4b-09d99960afd1",
+   "usage": {
+    "cacheWriteInputTokens": 0,
+    "cachedInputTokens": 3628073,
+    "inputTokens": 3744921,
+    "outputTokens": 2091,
+    "reasoningOutputTokens": 7,
+    "totalTokens": 3747012
+   }
+  },
+  "thread": "01a28bdb-a3f4-7d23-9f4b-09d99960afd1",
+  "turns": [
+   {
+    "counts": {
+     "attempt": 1,
+     "close": 1,
+     "draft": 1,
+     "read_page": 40,
+     "release": 1,
+     "request": 42,
+     "result": 42,
+     "sealed": 1
+    },
+    "file": "decision.md",
+    "seconds": 84.119,
+    "size": 143
+   },
+   {
+    "counts": {
+     "attempt": 1,
+     "batch_item": 15,
+     "close": 1,
+     "draft": 1,
+     "read_page": 1,
+     "release": 1,
+     "request": 6,
+     "result": 6,
+     "sealed": 1
+    },
+    "file": "review.md",
+    "seconds": 27.485,
+    "size": 74800
+   },
+   {
+    "counts": {
+     "attempt": 1,
+     "close": 1,
+     "find_text": 2,
+     "release": 1,
+     "request": 3,
+     "result": 3,
+     "sealed": 1
+    },
+    "file": "final.md",
+    "seconds": 7.264,
+    "size": 74800
+   }
+  ]
+ },
+ "onTime": true,
+ "quality": true
+}

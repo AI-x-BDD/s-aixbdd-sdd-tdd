@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+w=$(dirname "$0")
+exec env -i PATH="$w/tool/bin:/usr/bin:/bin" HOME="$w/home" CARGO_HOME="$w/home/cache" CARGO_TARGET_DIR="$w/target" CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 TMPDIR="$w/home/" CODEX_HOME="$w/home/cdx" /usr/bin/sandbox-exec -p '(version 1)(allow default)(deny network*)(deny file-read* (subpath "/Users/steve"))(deny mach-lookup (global-name "com.apple.securityd"))' "$@"

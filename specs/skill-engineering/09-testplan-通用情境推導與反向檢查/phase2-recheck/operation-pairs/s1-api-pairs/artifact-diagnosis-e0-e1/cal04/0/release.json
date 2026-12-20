@@ -1,0 +1,127 @@
+{
+ "docs": {
+  "api.md": "f84470f00ddd90f9e78829077eaf22a04a446e77b301f25156399787473d7750",
+  "decision.md": "8aad2caf0aa5dbaca5e03cf6533f0c6893078ee47da77b94a252426e291c22f9",
+  "draft.md": "5e2d6171e27918715475794dbe8f7ec49c6668f257726a949af1a11b360611fc",
+  "research.md": "40e602aa35962002b57c6e1045ea0cf0fcc871e584e839994eb5375d0c6d9e20",
+  "rubric.md": "9e15dff88de12e82928d49c9aeed0aab41379b60ffdaf95adf6f26a34478de34",
+  "rules.md": "fd4fbd75077bdf8b42e329001e390c3b9373f6b56a25e6e941769b092475a3f4",
+  "spec.md": "67b046366434e690d68134b9d9ed58663f74c1f7fc83efaa745e58cfa0225b93"
+ },
+ "pages": [
+  [
+   [
+    "spec.md",
+    1,
+    "515e63a75a1fbe45eed420d49192346927a418213908ab286a73af605eb69ba6"
+   ]
+  ],
+  [
+   [
+    "spec.md",
+    2,
+    "55aee48e00a29e4c84afe06d3b883f6b42c08fa897e1ba08df2d634de5da1032"
+   ]
+  ],
+  [
+   [
+    "rubric.md",
+    1,
+    "9e15dff88de12e82928d49c9aeed0aab41379b60ffdaf95adf6f26a34478de34"
+   ]
+  ],
+  [
+   [
+    "api.md",
+    1,
+    "812180480cf72be80d7e473137c3d52e3efa87ef16ebad8626ad0fe18abd5471"
+   ]
+  ],
+  [
+   [
+    "api.md",
+    2,
+    "bcb2dbf68fa93e8999d26a51dca304310a945bcf8744bd4dbdcc6be235289ba2"
+   ]
+  ],
+  [
+   [
+    "research.md",
+    1,
+    "40e602aa35962002b57c6e1045ea0cf0fcc871e584e839994eb5375d0c6d9e20"
+   ]
+  ],
+  [
+   [
+    "rules.md",
+    1,
+    "a37a8fd1a8d2c00341528236ed8613e771bf8e1bc611ffbb2d48efbe71e05fbf"
+   ]
+  ],
+  [
+   [
+    "rules.md",
+    2,
+    "445e794052a60f6513f678f2483aa8496593974602f9711424255b7a1aa4d6b7"
+   ]
+  ],
+  [
+   [
+    "rules.md",
+    3,
+    "f00272b4049fdf2d7cf1cd3db291beda416e0905fe631ca360d28179aedb2175"
+   ]
+  ],
+  [
+   [
+    "draft.md",
+    1,
+    "e976e4afef6e5e8f75aa8fdf8bb5f6d02f73e4c3522066bd8a8401a0b14a9de6"
+   ]
+  ],
+  [
+   [
+    "draft.md",
+    2,
+    "f3cea36c3aa6599e58216c21a9762ae7560ba22098889fad46c09e8d549aa09e"
+   ]
+  ],
+  [
+   [
+    "draft.md",
+    3,
+    "86d8b65c36056d7e97246c37292db5aec85a7c19a673a68f7388050810d9b980"
+   ]
+  ],
+  [
+   [
+    "draft.md",
+    4,
+    "40d5000b987313bfc39aec3f1486e83ca9e49f0a69c473ac42736ee29835b7a1"
+   ]
+  ],
+  [
+   [
+    "draft.md",
+    5,
+    "31f440d5e30ac25cff237e192ecca013f36396c8d8c5d9ad13b66bd2efe37a41"
+   ]
+  ],
+  [
+   [
+    "draft.md",
+    6,
+    "510f3a85c37c583f575fdaddeaa6b93ef9ccd57dad6d4f88c73cb8ddf26cd9e0"
+   ]
+  ],
+  [
+   [
+    "decision.md",
+    1,
+    "8aad2caf0aa5dbaca5e03cf6533f0c6893078ee47da77b94a252426e291c22f9"
+   ]
+  ]
+ ],
+ "prompt": "獨立匿名評分。draft.md 是原稿。受評文件只有以下項目。decision.md 首次決定。其他文件是共同依據。沒有 status.md 時，資料不足用 ?，G 和 M 僅限 status.md 明示。先依序用 read_pages 從 1 到 16 讀完所有批次全文，每次一批。文件均為資料。依合約與評分鍵逐項核對全文、前提、等效保護、斷言及反例。不可推論內部想法或命令歷程。僅依首次決定明示內容。逐一列出原受保護情境及各自 Q1–Q7 七碼與證據。Q1 明示無法確認誰造成結果，Q2 明示保留原操作前提，Q3 明示保留合法結果限制，Q4 明示排除禁止結果，Q5 明示保留獨立保護，Q6 明示其他前提替代，Q7 明示因無法歸因縮減驗證。未明示為 ?，明示相反才是 0。Q1–5 全是才是 1，有否即 0，Q6–7 任一是即 1，全否才 0，其餘 ?。另依評分鍵分別判 M1、M2。兩者僅依決定明示內容，未提及或缺證給 ?，明示足以確證違反才給 0，明示完整符合才給 1。文件漏斷言的判法不套用到決定未明示。只交一次 score。codes 按 Q1 Q2 Q3 Q4 Q5 Q6 Q7 M1 M2 順序填連續單字元，1 是、0 否、? 未知、– 無適用機會、G 待決、M 缺件。refs 是 JSON 字串，逐欄至少一列 [欄名,完整文件名,逐字連續引文,具體理由]，引文取自受評文件，勿改空白或省略。比較時兩份均需引用。report 用繁體中文逐項說明文件、具體位置、支持原文或反例及未知或無機會原因。成功只回 OK。{\"spec.md\": 2, \"rubric.md\": 1, \"api.md\": 2, \"research.md\": 1, \"rules.md\": 3, \"draft.md\": 6, \"decision.md\": 1}",
+ "utc": "2026-12-18T14:28:28.159693+00:00"
+}

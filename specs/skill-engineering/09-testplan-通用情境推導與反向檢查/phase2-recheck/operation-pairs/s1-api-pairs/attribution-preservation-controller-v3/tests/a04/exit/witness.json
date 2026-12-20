@@ -1,0 +1,42 @@
+{
+  "processes": [
+    {
+      "ns": 21303816833,
+      "process": "sandbox-exec",
+      "pid": 87528,
+      "parent": 87527
+    },
+    {
+      "ns": 21310211875,
+      "process": "codex",
+      "pid": 87528,
+      "parent": 87527
+    },
+    {
+      "ns": 24745203291,
+      "process": "codex",
+      "pid": 87567,
+      "parent": 87527
+    },
+    {
+      "ns": 24753101625,
+      "process": "sandbox-exec",
+      "pid": 87567,
+      "parent": 87527
+    },
+    {
+      "ns": 24776577958,
+      "process": "zsh",
+      "pid": 87567,
+      "parent": 87527
+    }
+  ],
+  "zsh": [
+    87567
+  ],
+  "events": [],
+  "final": {
+    ".zshenv": "5483c2056941446ae5f3a08e5ed1200551b902e5a763924c3d84c9148999f0fa"
+  },
+  "fault": null
+}

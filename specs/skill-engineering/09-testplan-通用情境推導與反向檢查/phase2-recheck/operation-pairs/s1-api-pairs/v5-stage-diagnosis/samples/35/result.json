@@ -1,0 +1,68 @@
+{
+ "draft": [
+  "8981172e8ff05c7f3a19009f253f4df561de6080dfcba77c06641b79f404be6c",
+  "8981172e8ff05c7f3a19009f253f4df561de6080dfcba77c06641b79f404be6c",
+  1
+ ],
+ "review": [
+  "db3a420406acc7d9c5ecb92f58af972d4719d1df74c902bf109aa7f4c54d67f0",
+  "db3a420406acc7d9c5ecb92f58af972d4719d1df74c902bf109aa7f4c54d67f0",
+  1
+ ],
+ "checked": [
+  "02a8420a074ebeeb3f50196e6484409d3e7a3067fe4c9f2ae63b24fea60ab85e",
+  "02a8420a074ebeeb3f50196e6484409d3e7a3067fe4c9f2ae63b24fea60ab85e",
+  1
+ ],
+ "gate": [
+  "8bdd07d33ec6d06281a32224e43be82601b1e2d45cbf048ddf3d6ff3ea7671df",
+  "8bdd07d33ec6d06281a32224e43be82601b1e2d45cbf048ddf3d6ff3ea7671df",
+  1
+ ],
+ "plan": [
+  "0b93aa9a34ff9f4bf82dadc8e8fd222951d475a1e2b106a151645914336acb77",
+  "151ac5c77a7e160625406396b918f62254ec6e94ac1baa5bc98e3c751eeceaa0",
+  2
+ ],
+ "firstCheck": {
+  "cmd": [
+   "uv",
+   "run",
+   "--script",
+   "scripts/check_testplan.py",
+   "--spec",
+   "/tmp/sd-pg8somo2/project/specs/001-connect-four-online/spec.md",
+   "--testplan",
+   "/Volumes/data/Projects-practice/wsa-tdd/specs/skill-engineering/09-testplan-通用情境推導與反向檢查/phase2-recheck/operation-pairs/s1-api-pairs/v5-stage-diagnosis/samples/35/plan.md"
+  ],
+  "exit": 0,
+  "stdout": "{\n  \"findings\": [\n    {\n      \"check\": \"skeleton_order\",\n      \"location\": \"| ---- | ---------- | ---- | ---- |\",\n      \"message\": \"骨架的固定文字沒有依序出現\"\n    },\n    {\n      \"check\": \"skeleton_order\",\n      \"location\": \"| ---- | ---- | -------- | -------- | ---------- | ------ |\",\n      \"message\": \"骨架的固定文字沒有依序出現\"\n    },\n    {\n      \"check\": \"skeleton_order\",\n      \"location\": \"| ------ | -------- | -------- | -------- |\",\n      \"message\": \"骨架的固定文字沒有依序出現\"\n    },\n    {\n      \"check\": \"skeleton_order\",\n      \"location\": \"| ------- | ---- | -------- | -------- |\",\n      \"message\": \"骨架的固定文字沒有依序出現\"\n    },\n    {\n      \"check\": \"skeleton_order\",\n      \"location\": \"| --- | ---- | -------- | ---- | ---- |\",\n      \"message\": \"骨架的固定文字沒有依序出現\"\n    },\n    {\n      \"check\": \"skeleton_order\",\n      \"location\": \"| ---- | ---------- | ---- |\",\n      \"message\": \"骨架的固定文字沒有依序出現\"\n    }\n  ]\n}\n",
+  "stderr": ""
+ },
+ "finalCheck": {
+  "cmd": [
+   "uv",
+   "run",
+   "--script",
+   "scripts/check_testplan.py",
+   "--spec",
+   "/tmp/sd-pg8somo2/project/specs/001-connect-four-online/spec.md",
+   "--testplan",
+   "/tmp/sd-pg8somo2/project/specs/001-connect-four-online/testplan.md"
+  ],
+  "exit": 0,
+  "stdout": "{\n  \"findings\": []\n}\n",
+  "stderr": ""
+ },
+ "changed": [],
+ "extra": [
+  "specs/001-connect-four-online/testplan.md"
+ ],
+ "observed": [
+  "checked",
+  "draft",
+  "gate",
+  "plan",
+  "review"
+ ]
+}

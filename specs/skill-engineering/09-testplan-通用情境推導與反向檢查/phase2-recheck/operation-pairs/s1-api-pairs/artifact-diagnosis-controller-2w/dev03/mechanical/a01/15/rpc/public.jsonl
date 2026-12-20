@@ -1,0 +1,3 @@
+{"utc": "2026-12-19T04:53:39.617217+00:00", "mono": 144204208, "method": "turn/started", "params": {"threadId": "th", "turnId": "u", "turn": {"id": "u", "status": null}}, "seq": 2}
+{"utc": "2026-12-19T04:53:39.617399+00:00", "mono": 144383250, "method": "item/started", "params": {"threadId": "th", "turnId": "u", "item": {"type": "dynamicToolCall", "id": "0", "tool": "read_page", "arguments": {"document": "%2f", "page": 1}}}, "seq": 3}
+{"utc": "2026-12-19T04:53:39.617556+00:00", "mono": 144539625, "method": "item/tool/call", "params": {"threadId": "th", "turnId": "u", "tool": "read_page", "callId": "0", "arguments": {"document": "%2f", "page": 1}}, "seq": 4}

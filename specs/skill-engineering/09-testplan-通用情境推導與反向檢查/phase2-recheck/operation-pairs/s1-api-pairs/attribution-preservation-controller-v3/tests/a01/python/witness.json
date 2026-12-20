@@ -1,0 +1,102 @@
+{
+  "processes": [
+    {
+      "ns": 4254382166,
+      "process": "sandbox-exec",
+      "pid": 86663
+    },
+    {
+      "ns": 4269020250,
+      "process": "codex",
+      "pid": 86663
+    },
+    {
+      "ns": 8636797083,
+      "process": "sandbox-exec",
+      "pid": 86713
+    },
+    {
+      "ns": 8664483833,
+      "process": "zsh",
+      "pid": 86713
+    },
+    {
+      "ns": 8815055333,
+      "process": "zsh",
+      "pid": 86716
+    },
+    {
+      "ns": 8823588708,
+      "process": "python3",
+      "pid": 86713
+    },
+    {
+      "ns": 8831588166,
+      "process": "xcodebuild",
+      "pid": 86717
+    },
+    {
+      "ns": 9075321708,
+      "process": "xcodebuild",
+      "pid": 86718
+    },
+    {
+      "ns": 11909385000,
+      "process": "xcodebuild",
+      "pid": 86731
+    },
+    {
+      "ns": 11959340916,
+      "process": "bash",
+      "pid": 86732
+    },
+    {
+      "ns": 11967084666,
+      "process": "xcodebuild",
+      "pid": 86732
+    },
+    {
+      "ns": 13156287416,
+      "process": "bash",
+      "pid": 86734
+    },
+    {
+      "ns": 13163520833,
+      "process": "xcodebuild",
+      "pid": 86735
+    },
+    {
+      "ns": 14237195875,
+      "process": "python3.9",
+      "pid": 86713
+    },
+    {
+      "ns": 14244900833,
+      "process": "Python",
+      "pid": 86713
+    }
+  ],
+  "zsh": [
+    86713,
+    86716
+  ],
+  "events": [
+    {
+      "ns": 14308689583,
+      "flags": [
+        2
+      ],
+      "delta": {
+        "child.txt": [
+          null,
+          "31ae76fa77700a5de7d8461ff6d50e694b5ec6e060c49587f2009e73665b961c"
+        ]
+      }
+    }
+  ],
+  "final": {
+    ".zshenv": "5483c2056941446ae5f3a08e5ed1200551b902e5a763924c3d84c9148999f0fa",
+    "child.txt": "31ae76fa77700a5de7d8461ff6d50e694b5ec6e060c49587f2009e73665b961c"
+  },
+  "fault": null
+}

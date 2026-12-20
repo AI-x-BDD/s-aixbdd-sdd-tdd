@@ -1,0 +1,16 @@
+{
+ "args": [
+  "uv",
+  "run",
+  "--script",
+  "scripts/check_testplan.py",
+  "--spec",
+  "/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/trial-djbhu6ep/project/specs/001-connect-four-online/spec.md",
+  "--testplan",
+  "/Volumes/data/Projects-practice/wsa-tdd/specs/skill-engineering/09-testplan-通用情境推導與反向檢查/phase2-recheck/operation-pairs/s1-api-pairs/late-release/samples/09/precheck.md"
+ ],
+ "sha": "2d363bdde235d3ab3f2f6bc39432455ed7641e8a924cfd7b6dc817304b4b1a30",
+ "exit": 0,
+ "stdout": "{\n  \"findings\": [\n    {\n      \"check\": \"skeleton_order\",\n      \"location\": \"User Story 依彼此的依賴排序，不依 spec.md 的優先序；排在後面的 User Story 才能依賴前面的 User Story。\",\n      \"message\": \"骨架的固定文字沒有依序出現\"\n    }\n  ]\n}\n",
+ "stderr": ""
+}

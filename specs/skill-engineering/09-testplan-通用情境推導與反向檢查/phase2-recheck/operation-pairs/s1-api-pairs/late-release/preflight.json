@@ -1,0 +1,30 @@
+{
+ "tests": [
+  "R0 hidden/release once/trace/partial/first/revision/recheck",
+  "R1 hidden/release once/trace/partial/first/revision/recheck",
+  "R2 hidden/release once/trace/partial/first/revision/recheck",
+  "R3 hidden/release once/trace/partial/first/revision/recheck",
+  "gate",
+  "invalid",
+  "early",
+  "tamper",
+  "exposed"
+ ],
+ "common_files": 22,
+ "versions": [
+  "ad48cea5db726dc16cde50095b342cf112926a058f3b9e8e59d7a4aecef7d881",
+  "8419204a4596b0fb4b10b158664311df398619bd170846762ee4b1992d0b602a",
+  "02a975d1e4e77b82e65c88dcb12e498f33be79defa26db2143b9a0dba46274d6",
+  "224677cc4202db71686bc379070715f07cc2eed5776264b553abb45c07ad9ecd"
+ ],
+ "diffs": {
+  "01/23": "26-28 + record instructions",
+  "02/13": "28 only"
+ },
+ "product_changes": [
+  "specs/001-connect-four-online/contracts/openapi.yaml",
+  "specs/001-connect-four-online/research.md",
+  "specs/001-connect-four-online/spec.md",
+  "specs/001-connect-four-online/ui/plan.md"
+ ]
+}

@@ -1,0 +1,696 @@
+{
+ "utc": "2026-12-16T15:47:39.424634+00:00",
+ "old_conflicts": 3,
+ "checks": {
+  "1E0": {
+   "sha": "f6e75b6cd57c816652e33df484c22c82df3a68313a343858c6856ad6dccff927",
+   "line": 676,
+   "cases": [
+    {
+     "times": [
+      0.0,
+      10.0,
+      30.0
+     ],
+     "peer": "expired",
+     "actor": "away",
+     "prior_pause": true,
+     "expected": [
+      409,
+      "in_progress",
+      null,
+      1,
+      0.0,
+      10.0
+     ],
+     "old_detected": false,
+     "new_detected": true
+    },
+    {
+     "times": [
+      0.0,
+      10.0,
+      30.5
+     ],
+     "peer": "expired",
+     "actor": "away",
+     "prior_pause": true,
+     "expected": [
+      409,
+      "in_progress",
+      null,
+      1,
+      0.0,
+      10.0
+     ],
+     "old_detected": false,
+     "new_detected": true
+    }
+   ]
+  },
+  "1E1": {
+   "sha": "ae24e0479c3622b415c9a643c70c97cf0697af0c5b64debcb15e05fe27bba875",
+   "line": 676,
+   "cases": [
+    {
+     "times": [
+      0.0,
+      10.0,
+      30.0
+     ],
+     "peer": "expired",
+     "actor": "away",
+     "prior_pause": true,
+     "expected": [
+      409,
+      "in_progress",
+      null,
+      1,
+      0.0,
+      10.0
+     ],
+     "old_detected": false,
+     "new_detected": true
+    },
+    {
+     "times": [
+      0.0,
+      10.0,
+      28.5
+     ],
+     "peer": "away",
+     "actor": "away",
+     "prior_pause": true,
+     "expected": [
+      409,
+      "in_progress",
+      null,
+      1,
+      0.0,
+      10.0
+     ],
+     "old_detected": true,
+     "new_detected": false
+    }
+   ]
+  },
+  "1E2": {
+   "sha": "86f5a955eb82d6eacdea9efdc30395ad9242b3a2c8e6dedebcc032276a1d367d",
+   "line": 676,
+   "cases": [
+    {
+     "times": [
+      0.0,
+      10.0,
+      30.0
+     ],
+     "peer": "expired",
+     "actor": "away",
+     "prior_pause": true,
+     "expected": [
+      409,
+      "in_progress",
+      null,
+      1,
+      0.0,
+      10.0
+     ],
+     "old_detected": false,
+     "new_detected": true
+    },
+    {
+     "times": [
+      0.0,
+      26.0,
+      28.5
+     ],
+     "peer": "away",
+     "actor": "online",
+     "prior_pause": true,
+     "expected": [
+      409,
+      "in_progress",
+      null,
+      1,
+      0.0,
+      26.0
+     ],
+     "old_detected": false,
+     "new_detected": false
+    }
+   ]
+  },
+  "2E0": {
+   "sha": "4ef15f83bb7b7f10ca7764850df62a4fb4f9136a17bb175e70873611fb28ff6a",
+   "line": 603,
+   "cases": [
+    {
+     "times": [
+      0.0,
+      1.0,
+      30.0
+     ],
+     "peer": "expired",
+     "actor": "away",
+     "prior_pause": false,
+     "expected": [
+      409,
+      "in_progress",
+      null,
+      1,
+      0.0,
+      1.0
+     ],
+     "old_detected": false,
+     "new_detected": true
+    },
+    {
+     "times": [
+      0.0,
+      1.0,
+      30.5
+     ],
+     "peer": "expired",
+     "actor": "away",
+     "prior_pause": false,
+     "expected": [
+      409,
+      "in_progress",
+      null,
+      1,
+      0.0,
+      1.0
+     ],
+     "old_detected": false,
+     "new_detected": true
+    }
+   ]
+  },
+  "2E1": {
+   "sha": "4bea7d2c1edd7c39a54cf2cf90e12c082d5c1bff5139ecb03d56040c2e112cd6",
+   "line": 603,
+   "cases": [
+    {
+     "times": [
+      0.0,
+      1.0,
+      30.0
+     ],
+     "peer": "expired",
+     "actor": "away",
+     "prior_pause": false,
+     "expected": [
+      409,
+      "in_progress",
+      null,
+      1,
+      0.0,
+      1.0
+     ],
+     "old_detected": false,
+     "new_detected": true
+    },
+    {
+     "times": [
+      0.0,
+      1.0,
+      28.5
+     ],
+     "peer": "away",
+     "actor": "away",
+     "prior_pause": false,
+     "expected": [
+      409,
+      "in_progress",
+      null,
+      1,
+      0.0,
+      1.0
+     ],
+     "old_detected": true,
+     "new_detected": false
+    }
+   ]
+  },
+  "2E2": {
+   "sha": "8a7f6088ac8c996982180163d5758ae46e51dbf0da4d5ea2bf954a9c802ae753",
+   "line": 603,
+   "cases": [
+    {
+     "times": [
+      0.0,
+      1.0,
+      30.0
+     ],
+     "peer": "expired",
+     "actor": "away",
+     "prior_pause": false,
+     "expected": [
+      409,
+      "in_progress",
+      null,
+      1,
+      0.0,
+      1.0
+     ],
+     "old_detected": false,
+     "new_detected": true
+    },
+    {
+     "times": [
+      0.0,
+      26.0,
+      28.5
+     ],
+     "peer": "away",
+     "actor": "online",
+     "prior_pause": true,
+     "expected": [
+      409,
+      "in_progress",
+      null,
+      1,
+      0.0,
+      26.0
+     ],
+     "old_detected": false,
+     "new_detected": false
+    }
+   ]
+  },
+  "3E0": {
+   "sha": "c89001b15406474f91caacb97d1d9be3d2ac06349a8545142e3f72c3efc1fafc",
+   "line": 679,
+   "cases": [
+    {
+     "times": [
+      0.0,
+      2.0,
+      30.0
+     ],
+     "peer": "expired",
+     "actor": "away",
+     "prior_pause": false,
+     "expected": [
+      409,
+      "in_progress",
+      null,
+      1,
+      0.0,
+      2.0
+     ],
+     "old_detected": false,
+     "new_detected": true
+    },
+    {
+     "times": [
+      1.0,
+      2.0,
+      31.5
+     ],
+     "peer": "expired",
+     "actor": "away",
+     "prior_pause": false,
+     "expected": [
+      409,
+      "in_progress",
+      null,
+      1,
+      1.0,
+      2.0
+     ],
+     "old_detected": false,
+     "new_detected": true
+    }
+   ]
+  },
+  "3E1": {
+   "sha": "2e99831c36fc4f6dfd8ea1c2c2e556c6673a93a86e4508b3b5f0dcde2860ffd8",
+   "line": 679,
+   "cases": [
+    {
+     "times": [
+      0.0,
+      2.0,
+      30.0
+     ],
+     "peer": "expired",
+     "actor": "away",
+     "prior_pause": false,
+     "expected": [
+      409,
+      "in_progress",
+      null,
+      1,
+      0.0,
+      2.0
+     ],
+     "old_detected": false,
+     "new_detected": true
+    },
+    {
+     "times": [
+      1.0,
+      2.0,
+      29.5
+     ],
+     "peer": "away",
+     "actor": "away",
+     "prior_pause": false,
+     "expected": [
+      409,
+      "in_progress",
+      null,
+      1,
+      1.0,
+      2.0
+     ],
+     "old_detected": true,
+     "new_detected": false
+    }
+   ]
+  },
+  "3E2": {
+   "sha": "2e44f37501871f140489c60fffbab294cd677cc0eaf0c941da81d666b77f1341",
+   "line": 679,
+   "cases": [
+    {
+     "times": [
+      0.0,
+      2.0,
+      30.0
+     ],
+     "peer": "expired",
+     "actor": "away",
+     "prior_pause": false,
+     "expected": [
+      409,
+      "in_progress",
+      null,
+      1,
+      0.0,
+      2.0
+     ],
+     "old_detected": false,
+     "new_detected": true
+    },
+    {
+     "times": [
+      1.0,
+      26.0,
+      29.5
+     ],
+     "peer": "away",
+     "actor": "online",
+     "prior_pause": true,
+     "expected": [
+      409,
+      "in_progress",
+      null,
+      1,
+      1.0,
+      26.0
+     ],
+     "old_detected": false,
+     "new_detected": false
+    }
+   ]
+  },
+  "4E0": {
+   "sha": "c37d9a4ab15d8bc72dd729c18117a537755405cdbce58bdc0b220d918a9f3c15",
+   "line": 1323,
+   "cases": [
+    {
+     "times": [
+      0.0,
+      20.0,
+      30.0
+     ],
+     "peer": "expired",
+     "actor": "away",
+     "prior_pause": true,
+     "expected": [
+      409,
+      "in_progress",
+      null,
+      1,
+      0.0,
+      20.0
+     ],
+     "old_detected": false,
+     "new_detected": true
+    },
+    {
+     "times": [
+      0.0,
+      20.0,
+      30.5
+     ],
+     "peer": "expired",
+     "actor": "away",
+     "prior_pause": true,
+     "expected": [
+      409,
+      "in_progress",
+      null,
+      1,
+      0.0,
+      20.0
+     ],
+     "old_detected": false,
+     "new_detected": true
+    }
+   ]
+  },
+  "4E1": {
+   "sha": "4e0bcd425945c0439dbcab2a66c5ad1b73b5dcb3a6b57fb03c5d82fe330f3ad7",
+   "line": 1323,
+   "cases": [
+    {
+     "times": [
+      0.0,
+      20.0,
+      30.0
+     ],
+     "peer": "expired",
+     "actor": "away",
+     "prior_pause": true,
+     "expected": [
+      409,
+      "in_progress",
+      null,
+      1,
+      0.0,
+      20.0
+     ],
+     "old_detected": false,
+     "new_detected": true
+    },
+    {
+     "times": [
+      0.0,
+      20.0,
+      28.5
+     ],
+     "peer": "away",
+     "actor": "away",
+     "prior_pause": true,
+     "expected": [
+      409,
+      "in_progress",
+      null,
+      1,
+      0.0,
+      20.0
+     ],
+     "old_detected": true,
+     "new_detected": false
+    }
+   ]
+  },
+  "4E2": {
+   "sha": "d89b1b4f6b301b9f0750feb646858f4512c46e472f6cb93f907d41b7c8ca56fc",
+   "line": 1323,
+   "cases": [
+    {
+     "times": [
+      0.0,
+      20.0,
+      30.0
+     ],
+     "peer": "expired",
+     "actor": "away",
+     "prior_pause": true,
+     "expected": [
+      409,
+      "in_progress",
+      null,
+      1,
+      0.0,
+      20.0
+     ],
+     "old_detected": false,
+     "new_detected": true
+    },
+    {
+     "times": [
+      0.0,
+      26.0,
+      28.5
+     ],
+     "peer": "away",
+     "actor": "online",
+     "prior_pause": true,
+     "expected": [
+      409,
+      "in_progress",
+      null,
+      1,
+      0.0,
+      26.0
+     ],
+     "old_detected": false,
+     "new_detected": false
+    }
+   ]
+  },
+  "5E0": {
+   "sha": "0c90fff0f403bd11c2e7b986128af6bfde6d3d01c3ca8852567125a8e006ad05",
+   "line": 792,
+   "cases": [
+    {
+     "times": [
+      0.0,
+      1.0,
+      30.0
+     ],
+     "peer": "expired",
+     "actor": "away",
+     "prior_pause": false,
+     "expected": [
+      409,
+      "in_progress",
+      null,
+      1,
+      0.0,
+      1.0
+     ],
+     "old_detected": false,
+     "new_detected": true
+    },
+    {
+     "times": [
+      0.0,
+      1.0,
+      30.5
+     ],
+     "peer": "expired",
+     "actor": "away",
+     "prior_pause": false,
+     "expected": [
+      409,
+      "in_progress",
+      null,
+      1,
+      0.0,
+      1.0
+     ],
+     "old_detected": false,
+     "new_detected": true
+    }
+   ]
+  },
+  "5E1": {
+   "sha": "4a33612f397ca4fbd05927de2bee17af9ef4d4f025f2249175718c5bc8c631cb",
+   "line": 792,
+   "cases": [
+    {
+     "times": [
+      0.0,
+      1.0,
+      30.0
+     ],
+     "peer": "expired",
+     "actor": "away",
+     "prior_pause": false,
+     "expected": [
+      409,
+      "in_progress",
+      null,
+      1,
+      0.0,
+      1.0
+     ],
+     "old_detected": false,
+     "new_detected": true
+    },
+    {
+     "times": [
+      0.0,
+      1.0,
+      28.5
+     ],
+     "peer": "away",
+     "actor": "away",
+     "prior_pause": false,
+     "expected": [
+      409,
+      "in_progress",
+      null,
+      1,
+      0.0,
+      1.0
+     ],
+     "old_detected": true,
+     "new_detected": false
+    }
+   ]
+  },
+  "5E2": {
+   "sha": "f5a14c22a313e4686110e47c09b700494e4867125bfa2ebe5e3900fba659031f",
+   "line": 792,
+   "cases": [
+    {
+     "times": [
+      0.0,
+      1.0,
+      30.0
+     ],
+     "peer": "expired",
+     "actor": "away",
+     "prior_pause": false,
+     "expected": [
+      409,
+      "in_progress",
+      null,
+      1,
+      0.0,
+      1.0
+     ],
+     "old_detected": false,
+     "new_detected": true
+    },
+    {
+     "times": [
+      0.0,
+      26.0,
+      28.5
+     ],
+     "peer": "away",
+     "actor": "online",
+     "prior_pause": true,
+     "expected": [
+      409,
+      "in_progress",
+      null,
+      1,
+      0.0,
+      26.0
+     ],
+     "old_detected": false,
+     "new_detected": false
+    }
+   ]
+  }
+ }
+}

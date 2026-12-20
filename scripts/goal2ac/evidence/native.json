@@ -1,0 +1,702 @@
+{
+  "native": {
+    "ws_drop": {
+      "chain": true,
+      "status": {
+        "wall": 1797659749984460000,
+        "ns": 2157283958,
+        "status": "failed"
+      },
+      "rx": {
+        "GET": 1,
+        "create": 1
+      },
+      "tx": {
+        "connect": 1,
+        "write": 1,
+        "frame_attempt": 1,
+        "frame_return": 1,
+        "flushed": 1,
+        "stop": 1
+      },
+      "stop": "ws_stream",
+      "notice": true,
+      "refusal": [
+        {
+          "wall": 1797659749995038000,
+          "ns": 2167861708,
+          "second_refused": true,
+          "recreate_refused": true,
+          "first": "transport"
+        }
+      ],
+      "equal_counts": true,
+      "post_stop": [],
+      "before_notice": true
+    },
+    "auth_ws": {
+      "chain": true,
+      "status": {
+        "wall": 1797659750596082000,
+        "ns": 2768907416,
+        "status": "failed"
+      },
+      "rx": {
+        "GET": 1
+      },
+      "tx": {
+        "connect": 1,
+        "stop": 1
+      },
+      "stop": "upgrade",
+      "notice": true,
+      "refusal": [
+        {
+          "wall": 1797659750606758000,
+          "ns": 2779584000,
+          "second_refused": true,
+          "recreate_refused": true,
+          "first": "transport"
+        }
+      ],
+      "equal_counts": true,
+      "post_stop": [],
+      "before_notice": true
+    },
+    "ws_ok": {
+      "chain": true,
+      "status": {
+        "wall": 1797659748906468000,
+        "ns": 1079288166,
+        "status": "completed"
+      },
+      "rx": {
+        "GET": 1,
+        "create": 1
+      },
+      "tx": {
+        "connect": 1,
+        "write": 1,
+        "frame_attempt": 1,
+        "frame_return": 1,
+        "flushed": 1
+      },
+      "stop": null,
+      "notice": false,
+      "refusal": [],
+      "equal_counts": true,
+      "post_stop": null,
+      "before_notice": false,
+      "diff": [
+        "/host/length",
+        "/request/0/client_metadata/x-codex-turn-metadata",
+        "/request/0/client_metadata/x-codex-ws-stream-request-start-ms",
+        "/request/0/input/0/id",
+        "/request/0/input/1/id",
+        "/request/0/input/1/internal_chat_message_metadata_passthrough/create_time",
+        "/request/0/input/2/id",
+        "/request/0/input/2/internal_chat_message_metadata_passthrough/create_time",
+        "/request/0/input/3/id",
+        "/request/0/input/3/internal_chat_message_metadata_passthrough/create_time",
+        "/request/0/input/4/id",
+        "/request/0/input/4/internal_chat_message_metadata_passthrough/create_time",
+        "/request/0/input/5/id",
+        "/request/0/input/5/internal_chat_message_metadata_passthrough/create_time",
+        "/request/0/input/6/id",
+        "/request/0/input/6/internal_chat_message_metadata_passthrough/create_time"
+      ]
+    },
+    "ws_tool": {
+      "chain": true,
+      "status": {
+        "wall": 1797659749319713000,
+        "ns": 1492534833,
+        "status": "completed"
+      },
+      "rx": {
+        "GET": 1,
+        "create": 2
+      },
+      "tx": {
+        "connect": 1,
+        "write": 2,
+        "frame_attempt": 2,
+        "frame_return": 2,
+        "flushed": 2
+      },
+      "stop": null,
+      "notice": false,
+      "refusal": [],
+      "equal_counts": true,
+      "post_stop": null,
+      "before_notice": false,
+      "diff": [
+        "/host/length",
+        "/request/0/client_metadata/x-codex-turn-metadata",
+        "/request/0/client_metadata/x-codex-ws-stream-request-start-ms",
+        "/request/0/input/0/id",
+        "/request/0/input/1/id",
+        "/request/0/input/1/internal_chat_message_metadata_passthrough/create_time",
+        "/request/0/input/2/id",
+        "/request/0/input/2/internal_chat_message_metadata_passthrough/create_time",
+        "/request/0/input/3/id",
+        "/request/0/input/3/internal_chat_message_metadata_passthrough/create_time",
+        "/request/0/input/4/id",
+        "/request/0/input/4/internal_chat_message_metadata_passthrough/create_time",
+        "/request/0/input/5/id",
+        "/request/0/input/5/internal_chat_message_metadata_passthrough/create_time",
+        "/request/0/input/6/id",
+        "/request/0/input/6/internal_chat_message_metadata_passthrough/create_time",
+        "/request/1/client_metadata/x-codex-turn-metadata",
+        "/request/1/client_metadata/x-codex-ws-stream-request-start-ms",
+        "/request/1/input/0/id",
+        "/request/1/input/0/internal_chat_message_metadata_passthrough/create_time"
+      ]
+    },
+    "426": {
+      "chain": true,
+      "status": {
+        "wall": 1797659750890149000,
+        "ns": 3062975791,
+        "status": "failed"
+      },
+      "rx": {
+        "GET": 1
+      },
+      "tx": {
+        "connect": 1,
+        "stop": 1
+      },
+      "stop": "upgrade",
+      "notice": true,
+      "refusal": [
+        {
+          "wall": 1797659750899482000,
+          "ns": 3072308250,
+          "second_refused": true,
+          "recreate_refused": true,
+          "first": "transport"
+        }
+      ],
+      "equal_counts": true,
+      "post_stop": [],
+      "before_notice": true
+    },
+    "ws_partial": {
+      "chain": true,
+      "status": {
+        "wall": 1797659750314631000,
+        "ns": 2487455375,
+        "status": "failed"
+      },
+      "rx": {
+        "GET": 1,
+        "create": 1
+      },
+      "tx": {
+        "connect": 1,
+        "write": 1,
+        "frame_attempt": 1,
+        "frame_return": 1,
+        "flushed": 1,
+        "stop": 1
+      },
+      "stop": "ws_stream",
+      "notice": true,
+      "refusal": [
+        {
+          "wall": 1797659750324604000,
+          "ns": 2497428833,
+          "second_refused": true,
+          "recreate_refused": true,
+          "first": "transport"
+        }
+      ],
+      "equal_counts": true,
+      "post_stop": [],
+      "before_notice": true
+    },
+    "ws_failtool": {
+      "chain": true,
+      "status": {
+        "wall": 1797659749641954000,
+        "ns": 1814776750,
+        "fault": "tool"
+      },
+      "rx": {
+        "GET": 1,
+        "create": 1
+      },
+      "tx": {
+        "connect": 1,
+        "write": 1,
+        "frame_attempt": 1,
+        "frame_return": 1,
+        "flushed": 1
+      },
+      "stop": "tool",
+      "notice": true,
+      "refusal": [
+        {
+          "wall": 1797659749652325000,
+          "ns": 1825148208,
+          "second_refused": true,
+          "recreate_refused": true,
+          "first": "tool"
+        }
+      ],
+      "equal_counts": true,
+      "post_stop": null,
+      "before_notice": false
+    }
+  },
+  "native_extra": {
+    "ws_overflow": {
+      "chain": true,
+      "status": {
+        "wall": 1797659752853151000,
+        "ns": 1383883208,
+        "status": "failed"
+      },
+      "rx": {
+        "GET": 1,
+        "create": 1
+      },
+      "tx": {
+        "connect": 1,
+        "write": 1,
+        "frame_attempt": 1,
+        "frame_return": 1,
+        "flushed": 1,
+        "stop": 1
+      },
+      "stop": "ws_stream",
+      "notice": true,
+      "refusal": [
+        {
+          "wall": 1797659752877154000,
+          "ns": 1407886958,
+          "second_refused": true,
+          "recreate_refused": true,
+          "first": "transport"
+        }
+      ],
+      "equal_counts": true,
+      "post_stop": [],
+      "before_notice": true
+    },
+    "ws_limit": {
+      "chain": true,
+      "status": {
+        "wall": 1797659751949190000,
+        "ns": 479918750,
+        "status": "failed"
+      },
+      "rx": {
+        "GET": 1,
+        "create": 1
+      },
+      "tx": {
+        "connect": 1,
+        "write": 1,
+        "frame_attempt": 1,
+        "frame_return": 1,
+        "flushed": 1,
+        "stop": 1
+      },
+      "stop": "ws_stream",
+      "notice": true,
+      "refusal": [
+        {
+          "wall": 1797659751959097000,
+          "ns": 489826375,
+          "second_refused": true,
+          "recreate_refused": true,
+          "first": "transport"
+        }
+      ],
+      "equal_counts": true,
+      "post_stop": [],
+      "before_notice": true
+    },
+    "ws_owner": {
+      "chain": true,
+      "status": {
+        "wall": 1797659754228519000,
+        "ns": 2759255083,
+        "status": "failed"
+      },
+      "rx": {
+        "GET": 1,
+        "create": 1
+      },
+      "tx": {
+        "connect": 1,
+        "write": 1,
+        "frame_attempt": 1,
+        "frame_return": 1,
+        "flushed": 1,
+        "stop": 1
+      },
+      "stop": "owner_or_reset",
+      "notice": true,
+      "refusal": [
+        {
+          "wall": 1797659754269802000,
+          "ns": 2800539666,
+          "second_refused": true,
+          "recreate_refused": true,
+          "first": "transport"
+        }
+      ],
+      "equal_counts": true,
+      "post_stop": [],
+      "before_notice": true
+    },
+    "ws_reauth": {
+      "chain": true,
+      "status": {
+        "wall": 1797659753552050000,
+        "ns": 2082784000,
+        "status": "failed"
+      },
+      "rx": {
+        "GET": 1,
+        "create": 1
+      },
+      "tx": {
+        "connect": 1,
+        "write": 1,
+        "frame_attempt": 1,
+        "frame_return": 1,
+        "flushed": 1,
+        "stop": 1
+      },
+      "stop": "ws_stream",
+      "notice": true,
+      "refusal": [
+        {
+          "wall": 1797659753574056000,
+          "ns": 2104791250,
+          "second_refused": true,
+          "recreate_refused": true,
+          "first": "transport"
+        }
+      ],
+      "equal_counts": true,
+      "post_stop": [],
+      "before_notice": true
+    }
+  },
+  "native_http": {
+    "http_timeout": {
+      "chain": true,
+      "status": {
+        "wall": 1797659766640926000,
+        "ns": 11673039708,
+        "fault": "deadline"
+      },
+      "rx": {
+        "POST": 1
+      },
+      "tx": {
+        "http": 1
+      },
+      "stop": "deadline",
+      "notice": true,
+      "refusal": [
+        {
+          "wall": 1797659766663418000,
+          "ns": 11695532166,
+          "second_refused": true,
+          "recreate_refused": true,
+          "first": "deadline"
+        }
+      ],
+      "equal_counts": true,
+      "post_stop": null,
+      "before_notice": false
+    },
+    "http_partial": {
+      "chain": true,
+      "status": {
+        "wall": 1797659758322675000,
+        "ns": 3354763833,
+        "status": "failed"
+      },
+      "rx": {
+        "POST": 1
+      },
+      "tx": {
+        "http": 1,
+        "stop": 1
+      },
+      "stop": "sampling",
+      "notice": true,
+      "refusal": [
+        {
+          "wall": 1797659758363724000,
+          "ns": 3395814250,
+          "second_refused": true,
+          "recreate_refused": true,
+          "first": "transport"
+        }
+      ],
+      "equal_counts": true,
+      "post_stop": [],
+      "before_notice": true
+    },
+    "http_normal": {
+      "chain": true,
+      "status": {
+        "wall": 1797659755803540000,
+        "ns": 835620791,
+        "status": "completed"
+      },
+      "rx": {
+        "POST": 1
+      },
+      "tx": {
+        "http": 1
+      },
+      "stop": null,
+      "notice": false,
+      "refusal": [],
+      "equal_counts": true,
+      "post_stop": null,
+      "before_notice": false
+    },
+    "http_429": {
+      "chain": true,
+      "status": {
+        "wall": 1797659756783285000,
+        "ns": 1815368375,
+        "status": "failed"
+      },
+      "rx": {
+        "POST": 1
+      },
+      "tx": {
+        "http": 1,
+        "stop": 1
+      },
+      "stop": "http_status",
+      "notice": true,
+      "refusal": [
+        {
+          "wall": 1797659756803199000,
+          "ns": 1835282958,
+          "second_refused": true,
+          "recreate_refused": true,
+          "first": "transport"
+        }
+      ],
+      "equal_counts": true,
+      "post_stop": [],
+      "before_notice": true
+    },
+    "http_disconnect": {
+      "chain": true,
+      "status": {
+        "wall": 1797659757768646000,
+        "ns": 2800732458,
+        "status": "failed"
+      },
+      "rx": {
+        "POST": 1
+      },
+      "tx": {
+        "http": 1,
+        "stop": 1
+      },
+      "stop": "http_transport",
+      "notice": true,
+      "refusal": [
+        {
+          "wall": 1797659757779383000,
+          "ns": 2811470125,
+          "second_refused": true,
+          "recreate_refused": true,
+          "first": "transport"
+        }
+      ],
+      "equal_counts": true,
+      "post_stop": [],
+      "before_notice": true
+    },
+    "http_stream": {
+      "chain": true,
+      "status": {
+        "wall": 1797659757962325000,
+        "ns": 2994411958,
+        "status": "failed"
+      },
+      "rx": {
+        "POST": 1
+      },
+      "tx": {
+        "http": 1,
+        "stop": 1
+      },
+      "stop": "sampling",
+      "notice": true,
+      "refusal": [
+        {
+          "wall": 1797659757970411000,
+          "ns": 3002497958,
+          "second_refused": true,
+          "recreate_refused": true,
+          "first": "transport"
+        }
+      ],
+      "equal_counts": true,
+      "post_stop": [],
+      "before_notice": true
+    },
+    "http_401": {
+      "chain": true,
+      "status": {
+        "wall": 1797659756410334000,
+        "ns": 1442416416,
+        "status": "failed"
+      },
+      "rx": {
+        "POST": 1
+      },
+      "tx": {
+        "http": 1,
+        "stop": 1
+      },
+      "stop": "http_status",
+      "notice": true,
+      "refusal": [
+        {
+          "wall": 1797659756432369000,
+          "ns": 1464452166,
+          "second_refused": true,
+          "recreate_refused": true,
+          "first": "transport"
+        }
+      ],
+      "equal_counts": true,
+      "post_stop": [],
+      "before_notice": true
+    },
+    "http_no_end": {
+      "chain": true,
+      "status": {
+        "wall": 1797659758600916000,
+        "ns": 3633005125,
+        "status": "failed"
+      },
+      "rx": {
+        "POST": 1
+      },
+      "tx": {
+        "http": 1,
+        "stop": 1
+      },
+      "stop": "sampling",
+      "notice": true,
+      "refusal": [
+        {
+          "wall": 1797659758610429000,
+          "ns": 3642518125,
+          "second_refused": true,
+          "recreate_refused": true,
+          "first": "transport"
+        }
+      ],
+      "equal_counts": true,
+      "post_stop": [],
+      "before_notice": true
+    },
+    "http_307": {
+      "chain": true,
+      "status": {
+        "wall": 1797659757226032000,
+        "ns": 2258116583,
+        "status": "failed"
+      },
+      "rx": {
+        "POST": 1
+      },
+      "tx": {
+        "http": 1,
+        "stop": 1
+      },
+      "stop": "http_status",
+      "notice": true,
+      "refusal": [
+        {
+          "wall": 1797659757236492000,
+          "ns": 2268576708,
+          "second_refused": true,
+          "recreate_refused": true,
+          "first": "transport"
+        }
+      ],
+      "equal_counts": true,
+      "post_stop": [],
+      "before_notice": true
+    },
+    "http_308": {
+      "chain": true,
+      "status": {
+        "wall": 1797659757421734000,
+        "ns": 2453819375,
+        "status": "failed"
+      },
+      "rx": {
+        "POST": 1
+      },
+      "tx": {
+        "http": 1,
+        "stop": 1
+      },
+      "stop": "http_status",
+      "notice": true,
+      "refusal": [
+        {
+          "wall": 1797659757442368000,
+          "ns": 2474454708,
+          "second_refused": true,
+          "recreate_refused": true,
+          "first": "transport"
+        }
+      ],
+      "equal_counts": true,
+      "post_stop": [],
+      "before_notice": true
+    },
+    "http_503": {
+      "chain": true,
+      "status": {
+        "wall": 1797659757033608000,
+        "ns": 2065692000,
+        "status": "failed"
+      },
+      "rx": {
+        "POST": 1
+      },
+      "tx": {
+        "http": 1,
+        "stop": 1
+      },
+      "stop": "http_status",
+      "notice": true,
+      "refusal": [
+        {
+          "wall": 1797659757044282000,
+          "ns": 2076367041,
+          "second_refused": true,
+          "recreate_refused": true,
+          "first": "transport"
+        }
+      ],
+      "equal_counts": true,
+      "post_stop": [],
+      "before_notice": true
+    }
+  }
+}

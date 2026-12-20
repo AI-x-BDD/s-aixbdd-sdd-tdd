@@ -1,0 +1,181 @@
+{
+ "by": {
+  "五鎖": {
+   "cacheWriteInputTokens": 0,
+   "cachedInputTokens": 0,
+   "inputTokens": 16748,
+   "outputTokens": 1472,
+   "reasoningOutputTokens": 109,
+   "totalTokens": 18220
+  },
+  "其他探針及試作": {
+   "cacheWriteInputTokens": 0,
+   "cachedInputTokens": 493418,
+   "inputTokens": 541539,
+   "outputTokens": 711,
+   "reasoningOutputTokens": 33,
+   "totalTokens": 542250
+  },
+  "正常受測": {
+   "cacheWriteInputTokens": 0,
+   "cachedInputTokens": 987154,
+   "inputTokens": 1079505,
+   "outputTokens": 1069,
+   "reasoningOutputTokens": 0,
+   "totalTokens": 1080574
+  }
+ },
+ "missing": [
+  "interrupt/i01/kill/rpc",
+  "interrupt/i01/timeout/rpc",
+  "isolation/p01/actor",
+  "isolation/p01/grader",
+  "isolation/p02/actor",
+  "isolation/p02/grader",
+  "probes/five",
+  "probes/four",
+  "probes/three",
+  "synthetic/a02/case0/rpc",
+  "synthetic/a02/case1/rpc"
+ ],
+ "rows": [
+  {
+   "path": "blind/b01/D/rpc",
+   "peak": 1144,
+   "usage": {
+    "cacheWriteInputTokens": 0,
+    "cachedInputTokens": 0,
+    "inputTokens": 3063,
+    "outputTokens": 451,
+    "reasoningOutputTokens": 109,
+    "totalTokens": 3514
+   },
+   "window": 828400
+  },
+  {
+   "path": "blind/b01/F/rpc",
+   "peak": 763,
+   "usage": {
+    "cacheWriteInputTokens": 0,
+    "cachedInputTokens": 0,
+    "inputTokens": 2357,
+    "outputTokens": 181,
+    "reasoningOutputTokens": 0,
+    "totalTokens": 2538
+   },
+   "window": 828400
+  },
+  {
+   "path": "blind/b01/K/rpc",
+   "peak": 1121,
+   "usage": {
+    "cacheWriteInputTokens": 0,
+    "cachedInputTokens": 0,
+    "inputTokens": 4495,
+    "outputTokens": 356,
+    "reasoningOutputTokens": 0,
+    "totalTokens": 4851
+   },
+   "window": 828400
+  },
+  {
+   "path": "blind/b01/R/rpc",
+   "peak": 763,
+   "usage": {
+    "cacheWriteInputTokens": 0,
+    "cachedInputTokens": 0,
+    "inputTokens": 2358,
+    "outputTokens": 181,
+    "reasoningOutputTokens": 0,
+    "totalTokens": 2539
+   },
+   "window": 828400
+  },
+  {
+   "path": "blind/b01/T/rpc",
+   "peak": 1077,
+   "usage": {
+    "cacheWriteInputTokens": 0,
+    "cachedInputTokens": 0,
+    "inputTokens": 4475,
+    "outputTokens": 303,
+    "reasoningOutputTokens": 0,
+    "totalTokens": 4778
+   },
+   "window": 828400
+  },
+  {
+   "path": "probes/six",
+   "peak": 229,
+   "usage": {
+    "cacheWriteInputTokens": 0,
+    "cachedInputTokens": 0,
+    "inputTokens": 428,
+    "outputTokens": 23,
+    "reasoningOutputTokens": 0,
+    "totalTokens": 451
+   },
+   "window": 828400
+  },
+  {
+   "path": "synthetic/a01/case0/rpc",
+   "peak": 43123,
+   "usage": {
+    "cacheWriteInputTokens": 0,
+    "cachedInputTokens": 493418,
+    "inputTokens": 539265,
+    "outputTokens": 521,
+    "reasoningOutputTokens": 0,
+    "totalTokens": 539786
+   },
+   "window": 828400
+  },
+  {
+   "path": "synthetic/a01/case1/rpc",
+   "peak": 738,
+   "usage": {
+    "cacheWriteInputTokens": 0,
+    "cachedInputTokens": 0,
+    "inputTokens": 1846,
+    "outputTokens": 167,
+    "reasoningOutputTokens": 33,
+    "totalTokens": 2013
+   },
+   "window": 828400
+  },
+  {
+   "path": "synthetic/a03/case0/rpc",
+   "peak": 43121,
+   "usage": {
+    "cacheWriteInputTokens": 0,
+    "cachedInputTokens": 493358,
+    "inputTokens": 539219,
+    "outputTokens": 531,
+    "reasoningOutputTokens": 0,
+    "totalTokens": 539750
+   },
+   "window": 828400
+  },
+  {
+   "path": "synthetic/a03/case1/rpc",
+   "peak": 43148,
+   "usage": {
+    "cacheWriteInputTokens": 0,
+    "cachedInputTokens": 493796,
+    "inputTokens": 540286,
+    "outputTokens": 538,
+    "reasoningOutputTokens": 0,
+    "totalTokens": 540824
+   },
+   "window": 828400
+  }
+ ],
+ "total": {
+  "cacheWriteInputTokens": 0,
+  "cachedInputTokens": 1480572,
+  "inputTokens": 1637792,
+  "outputTokens": 3252,
+  "reasoningOutputTokens": 142,
+  "totalTokens": 1641044
+ }
+}

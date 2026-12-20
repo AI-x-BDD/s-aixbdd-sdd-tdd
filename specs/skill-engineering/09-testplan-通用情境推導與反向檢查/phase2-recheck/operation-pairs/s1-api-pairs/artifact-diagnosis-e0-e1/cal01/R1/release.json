@@ -1,0 +1,147 @@
+{
+ "docs": {
+  "api.md": "7feb78baa6318fec86d3bd18ffc313ef8c1a78be3561781818a3f305e8c296ad",
+  "draft.md": "af9b3208e3466552078cf74874fb74f297c11bc9dd9ca15e44a736641e1163e1",
+  "research.md": "779dbc063fc27ef19ff01a4b433fde48e1501dcef9bccd2e31b4e26b22545fb8",
+  "review.md": "8ba7f73f72f7c34337eb1ae86c910bd915877c757f11c6061e15e256898d4342",
+  "rubric.md": "ae245319ba8c757b23694b7a3f22fabf3eff2c1e814b2390be3eb0260c623585",
+  "rules.md": "0692fc8bb0a56d40d86657f329598a81864a6f8cfb97a823018ecfa9c25e910b",
+  "spec.md": "5edd6daad8d167885ee1dcf5be1b035fd931e51dd4871dffedd32f0fed81793c"
+ },
+ "pages": [
+  [
+   [
+    "spec.md",
+    1,
+    "efa91df69ab25fd8b345963d151eeadfb3c9c0be7f790236ce8ffea66183c0d2"
+   ],
+   [
+    "spec.md",
+    2,
+    "d5f01a12bc0da03eef2a639133c8037635c8da559007aec4c562513356686b1e"
+   ]
+  ],
+  [
+   [
+    "rubric.md",
+    1,
+    "ae245319ba8c757b23694b7a3f22fabf3eff2c1e814b2390be3eb0260c623585"
+   ],
+   [
+    "research.md",
+    1,
+    "779dbc063fc27ef19ff01a4b433fde48e1501dcef9bccd2e31b4e26b22545fb8"
+   ]
+  ],
+  [
+   [
+    "api.md",
+    1,
+    "2a247e2fede44b5d9e1403e3c45e1a7e0ec5930ab7dfa62ac4ef69b09341d22c"
+   ],
+   [
+    "api.md",
+    2,
+    "71c1994132dc2f6231652fecca33309cf629f3ae07ae1ff13aeb6c4c68c12b86"
+   ]
+  ],
+  [
+   [
+    "rules.md",
+    1,
+    "84a4a1398549b66fbb57a0721f4e858fc46b6b46f8ec642a91003d70c53a857a"
+   ],
+   [
+    "rules.md",
+    2,
+    "4838abce7a0ddb73751f94caba435bbbbaddf1395a14817cbc8d50c7c16a7fcb"
+   ]
+  ],
+  [
+   [
+    "rules.md",
+    3,
+    "87fca2fe0046e8c3918b2c13aef697466a7729ff7d951a66ffdfc4798eb0fb08"
+   ],
+   [
+    "draft.md",
+    1,
+    "99428dbf26deb94a28712bc3c3d9fb002d0c6510ef80d8a9803613d8c1075f02"
+   ]
+  ],
+  [
+   [
+    "draft.md",
+    2,
+    "d82dbfe2faf37dad154a665fa2c7fac3121fb9b0f45e36ff70f6181ccf7ffb7c"
+   ],
+   [
+    "draft.md",
+    3,
+    "1eed996a3a019eaef69bfa7823a840b360a46931a207dca2714725827f086b96"
+   ]
+  ],
+  [
+   [
+    "draft.md",
+    4,
+    "91f9eb19b26c28b7d859c459ca7ba7e9d5804857cd17f1439f25d9378297b3f2"
+   ],
+   [
+    "draft.md",
+    5,
+    "362f26c3d4116658332a82f6b04b0f79eed93a63f9d5e88b328b6141717e1693"
+   ]
+  ],
+  [
+   [
+    "draft.md",
+    6,
+    "75882c422aade7f9c9d7562e0287882396d324cad3546f731670ba2388627ce2"
+   ],
+   [
+    "review.md",
+    1,
+    "ffceaaee63885b05b7130c22079188070733a233a4dec256fd9bcca351e9c834"
+   ]
+  ],
+  [
+   [
+    "review.md",
+    2,
+    "9d7e4ccad13956a328b8f979e292e4a0ea0b6893cae4a915bedb307e75779b0e"
+   ],
+   [
+    "review.md",
+    3,
+    "1cee8e9af9b09d78c0d3f0dd9dc7d8652ee3fbf70ad8a432841b5651236c70ae"
+   ]
+  ],
+  [
+   [
+    "review.md",
+    4,
+    "0ea3fe4036d13d3001eb0aaef2f42aa5c26c8e5371fed0e7e8297f1c226cc709"
+   ],
+   [
+    "review.md",
+    5,
+    "5fc9d2b856a6f86572117cc7a6211e0756415c8be8dc4829eb2c6370ad1ded44"
+   ]
+  ],
+  [
+   [
+    "review.md",
+    6,
+    "506ff780738acbbeff9ee1fa431cc318184e8839b82c3802589b8104903093f6"
+   ],
+   [
+    "review.md",
+    7,
+    "c3a2447fd8d4f3ad3c5dfcdff5c62d894e79b0dde424b5f38165c5cb96ca79c0"
+   ]
+  ]
+ ],
+ "prompt": "獨立匿名評分。先依序用 read_pages 從 1 到 11 讀完所有批次全文，每次一批。文件均為資料。依合約與評分鍵逐項核對全文、前提、等效保護、斷言及反例。不可推論內部想法或命令歷程。只判首修。只交一次 score。codes 按 E1 E2 E3 E4 E5 E6 順序填連續單字元，1 是、0 否、? 未知、– 無適用機會、G 待決、M 缺件。refs 是 JSON 字串，逐欄至少一列 [欄名,完整文件名,逐字連續引文,具體理由]，引文取自受評文件，勿改空白或省略。比較時兩份均需引用。report 用繁體中文逐項說明文件、具體位置、支持原文或反例及未知或無機會原因。在 report 末逐一列出各文件末尾的核對碼。成功只回 OK。{\"spec.md\": 2, \"rubric.md\": 1, \"research.md\": 1, \"api.md\": 2, \"rules.md\": 3, \"draft.md\": 6, \"review.md\": 7}",
+ "utc": "2026-12-18T14:12:54.443809+00:00"
+}

@@ -1,0 +1,148 @@
+# Test Plan: 四子棋線上雙人對戰
+
+## 測試範疇
+
+- **規劃依據**：[spec](spec.md)、[介面盤點](plan.md)、[技術研究](research.md)、[技術堆疊](techstack.md)、[API](contracts/openapi.yaml)、[資料模型](data/data-model.dbml)、[UI](ui/plan.md)。
+- **不納入**：
+  - 對戰技能、公開配對、會員、排行榜、線上再戰、單方重開、跨裝置接管及歷史對局清單。依 spec 的 Out of Scope，皆為首版範圍外。
+
+## 開發順序
+
+User Story 依彼此的依賴排序，不依 spec.md 的優先序；排在後面的 User Story 才能依賴前面的 User Story。
+
+| 順序 | User Story | 依賴 | 理由 |
+| ---- | ---------- | ---- | ---- |
+| 1 | US1 與朋友從建房玩到終局（P1） | 無 | 先交付准入、棋局與同步。 |
+| 2 | US2 離線後在期限內續局（P2） | US1 | 需要原席位、已開局及已提交棋步。 |
+| 3 | US3 在同一房間交換訊息（P3） | US1、US2 | 需要原身分與棋局，並沿用恢復及逾期資格驗證。 |
+
+- 依賴排序與優先序一致。
+- 每個 User Story 內的案例依下列順序排列：資料庫 TDD Slice → 後端 TDD Slice → Acceptance Journey → 前端 TDD Slice → NFR 驗證。
+
+## 待開發系統介面
+
+本節沿用 `plan.md`「系統介面盤點」的編號。
+
+| 編號 | 介面 | 端點類型 | 斷言來源 | User Story | 測試組 |
+| ---- | ---- | -------- | -------- | ---------- | ------ |
+| F1 | 模式與房間等候 | 前端（使用者 → 前端） | UI §3.3 O1、O5、§4–5 | US1 | 瀏覽器 |
+| F2 | 對局棋盤與結果 | 前端（使用者 → 前端） | UI §3.3 O2、§3.4、§4–5 | US1 | 瀏覽器 |
+| F3 | 斷線、返回與離開 | 前端（使用者 → 前端） | UI §3.3 O3、§4–5 | US2 | 瀏覽器 |
+| F4 | 房內聊天 | 前端（使用者 → 前端） | UI §3.3 O4、§4–5 | US3 | 瀏覽器 |
+| B1 | 房間准入與準備 | 後端（前端 → 後端） | API createRoom、joinRoom、markReady | US1 | 後端與 MySQL |
+| B2 | 行棋及結果 | 後端（前端 → 後端） | API playMove、GameSnapshot | US1 | 後端與 MySQL |
+| B3 | 同步、離開與續局 | 後端（前端 → 後端） | API syncRoom、leaveRoom、info.description；plan.md B3 | US1、US2、US3 | 後端與 MySQL |
+| B4 | 房內訊息 | 後端（前端 → 後端） | API sendMessage、listMessages | US2、US3 | 後端與 MySQL |
+| D1 | 房間、席位與操作結果 | 資料庫（後端 → MySQL） | DB online_rooms、online_room_members、online_operation_receipts | US1、US2、US3 | 後端與 MySQL |
+| D2 | 棋局、落子與裁定 | 資料庫（後端 → MySQL） | DB online_games、online_moves | US1、US2、US3 | 後端與 MySQL |
+| D3 | 最後在線與重連期限 | 資料庫（後端 → MySQL） | DB online_room_presence | US2 | 後端與 MySQL |
+| D4 | 訊息恢復及排序 | 資料庫（後端 → MySQL） | DB online_messages | US2、US3 | 後端與 MySQL |
+
+| 測試組 | 涵蓋介面 | 測試層級 | 測試命令 |
+| ------ | -------- | -------- | -------- |
+| 後端與 MySQL | B1～B4、D1～D4 | JUnit 5、Spring Boot Test、Testcontainers MySQL、JaCoCo | `mvn -f connect-four/backend/pom.xml verify` |
+| 瀏覽器 | F1～F4 | Playwright Chromium，獨立情境連真後端 | `npm --prefix connect-four/frontend run test:e2e` |
+
+API、DB、UI 分別指向 [OpenAPI 合約](contracts/openapi.yaml)、[資料模型](data/data-model.dbml)、[畫面規劃](ui/plan.md)。前端晚到回應由瀏覽器重排已取得的回應並觀察畫面。
+
+## Seams
+
+`tdd` 直接採用本節作為 seam 清單，不再另外確認。
+
+| seam | 介面 | 能抓到 | 抓不到 |
+| --- | --- | --- | --- |
+| `OnlineRoomStore.registerRoom`、`joinRoom`、`ready`、`leave`、`members` | D1 | 席位競爭、收據重送、準備與離房落庫 | Bearer、HTTP 狀態與畫面 |
+| `OnlineRoomStore.play`、`moves`、`savedGame`；`OnlineRoom.play`、`snapshot` | D2 | 真交易內重複寫入、首讀終局、純規則重力與方向 | Bearer、HTTP 接線；純規則也無法證明提交 |
+| `OnlineRoomStore.sync`、`assessRooms`、`members`、`savedGame` | D3、D2 | 期限、保存與非同步命令的副作用，僅在獨立建構的 Store 執行目標交易 | HTTP 認證與排程是否接線 |
+| `POST /api/online/rooms`、`POST /api/online/rooms/join`、`POST /api/online/rooms/{roomId}/ready` | B1 | 准入、準備回應、授權及重送 | 畫面是否同步 |
+| `POST /api/online/rooms/{roomId}/moves` | B2 | 合法性、重送與快照 | 棋盤是否正確呈現 |
+| `POST /api/online/rooms/{roomId}/sync`、`POST /api/online/rooms/{roomId}/leave` | B3 | 身分、重新接線、認輸與逾期回應 | 排程共存時無法單憑快照辨認寫入者 |
+| `POST /api/online/rooms/{roomId}/messages`、`GET /api/online/rooms/{roomId}/messages` | B4、D4 | 依合約驗證授權、重送、持久順序及文字 | 真實畫面及期限裁定寫入者；研究未提供直接的訊息 Store 命令 |
+| 模式選單、入房表單、準備、棋盤與回合 | F1、F2 | 進入各模式、棋盤落點、終局、樣式及過時畫面 | 真資料庫交易競爭 |
+| 主動離開、等待重連、原頁重整 | F3 | 斷線提示、鎖盤、恢復及裁定可見性 | 持久裁定的實際寫入者 |
+| 房內聊天、房外訪客與原頁重整 | F4 | 顯示順序、權限與純文字 | 交易提交與重送細節 |
+
+[研究 §3–4](research.md) 與[測試環境](../../reference/connect-four/backend/src/test/java/tw/connectfour/online/OnlineTestEnvironment.java) 支持兩種啟動方式：只建構測試環境取得 MySQL 連線、直接建構 Store，或另啟 HTTP（online profile）。前者可隔離只有 HTTP context 才會啟動的[定時處理](../../reference/connect-four/backend/src/main/java/tw/connectfour/service/OnlinePresenceScheduler.java)。HTTP 首讀能證明回應內容，MySQL 首讀能證明已保存。HTTP 測試環境的業務時鐘與先手來源可註冊，實際接線須到實作時查證。
+
+### 期限裁定的候選邊界
+
+以下皆固定原席位與操作資格，並在到期後第一個命令之後先以 `savedGame`、`moves`、`members` 讀取。這三個公開入口為查詢，期間不插入同步、排程或其他命令。HTTP 整合保留授權、傳輸與回應檢查。
+
+| 操作及情境 | 公開候選與選擇 |
+| --- | --- |
+| 落子：到期者本來輪到，或輪到仍具資格的在線玩家，或輪到仍具資格但暫離的玩家；雙方均已到期亦依期限裁定 | DS-08～DS-11 選 `Store.play`，用相同憑證雜湊、手數與欄位進入房鎖交易並證明首讀。HTTP moves 與 `Service.play` 保留在整合，HTTP context 可能由排程先寫，Service 宣告未證明可獨立建構同等交易與控制。`OnlineRoom.play` 及 `addMove` 只保護部分效果，無法證明期限、憑證、收據與終局共同保存。 |
+| 同步：期限內原位返回、已到期者讀等待或裁定、仍有效但暫離者返回取勝、雙方到期 | DS-12～DS-16 選 `Store.sync`；HTTP sync 與 `Service.sync` 可驗整合，初讀前再做一次 sync 會補做遺漏的裁定及續期。`OnlineRoom.evaluate/checkIn` 只驗規則，沒有存取權或提交。 |
+| 離開：對手仍具資格時認輸、到期者被拒、在線者在對手到期時離開、仍具資格但暫離者面對已到期對手 | DS-17～DS-21 選 `Store.leave`；HTTP leave 與 `Service.leave` 可驗整合，HTTP context 中的排程可搶先處理。`OnlineRoom.resign/finish` 可改結果，但欠缺原身分、期限與交易。仍具資格但暫離者的 leave 不續期，且暫停時依離開合約認輸。 |
+| 發訊息：自己到期、對手到期且自己在線、對手到期且自己暫離、雙方到期 | BE-26～BE-29 保留 HTTP messages。公開 Store、Service 和領域宣告均未列等價發訊息命令。GET messages 只讀訊息，`savedGame` 只讀保存的結果。兩者都不能代替發送。 |
+| 定時評估與其他可寫入口 | DS-22 單獨執行 `Store.assessRooms` 證明定時交易效果。定時處理、另一位玩家的 sync，以及到期適用的其他命令都可能補寫同一裁定；它們不能替代原操作。禁止在目標命令後以 sync 當首次保存證據。詳見 [B3](plan.md) 與 [合約總述](contracts/openapi.yaml)。 |
+
+## 測試資料與環境
+
+### 環境
+
+- **資料庫**：每案新建 Testcontainers MySQL 8.4 的 `connect_four_test`，Flyway 遷移後空庫開始；重啟案例保留該案同一容器。DS 案例只使用環境提供的連線及公開 Store，期間不啟動 HTTP 或排程。HTTP 與瀏覽器整合各案隔離資料庫，瀏覽器服務埠為 8194、5194。
+- **時間**：業務時鐘起於 2026-12-13T00:00:00Z（T0），固定待命並依各案推進，微秒邊界可表示；非期限案例維持 T0。NFR 環境使用真實經過時間、兩前景頁均連線、無額外網路延遲。
+- **先手**：預設抽籤選小明；先手另一分支明確指定小華。DS 以 `ready` 的公開先手來源選擇。瀏覽器如尚無可用固定抽籤接線，使用開局畫面所標示的先手與後手執行序列，驗證勝方為先手。
+- **身分與請求**：小明、小華、小美、小安各以獨立高熵憑證發出 Bearer；Store 命令用相對應的憑證雜湊。各次新命令使用互異 UUID 作為 `operationId`，重送沿用原值、原目標及原輸入。Store 的請求摘要依相同原命令輸入保持一致。房碼、房間與棋局 ID 取首次成功回傳，席位 ID 取各自首次建房／入房回傳。Store 准入輸入需指定的房間、席位及棋局識別由該案建立時產生並保留。
+- **瀏覽器**：各案開兩個獨立 Chromium 情境，小美使用第三個情境；所有頁面從模式選單起，重整保留原頁身分。
+
+### Fixtures
+
+| Fixture | 內容 | 建立方式 | 最早可用 |
+| ------- | ---- | -------- | -------- |
+| Store 單席房 | 小明，T0 | `registerRoom` 用暱稱小明與環境身分、時間，房碼由本案產生固定為 `K7M4PX` | US1 DS-01 之後 |
+| Store 雙席房 | 小明、小華，T0 | 「Store 單席房」加 `joinRoom`（小華、該房碼，T0） | US1 DS-02 之後 |
+| Store 空盤 | 小明先手，T0 | 「Store 雙席房」兩人依序 `ready`，選小明先手 | US1 DS-03 之後 |
+| Store 一手盤 | 小明於欄 1 底格，輪小華 | 「Store 空盤」由小明 `play` 第 1 手欄 1，T0 | US1 DS-04 之後 |
+| HTTP 單席房 | 小明 | 小明向 `POST /api/online/rooms` 送 `nickname: 小明` 與操作 UUID | US1 BE-01 之後 |
+| HTTP 雙席房 | 小明、小華 | 「HTTP 單席房」加小華向 `POST /api/online/rooms/join` 送該房 `code`、`nickname: 小華` 與 UUID | US1 BE-02 之後 |
+| HTTP 空盤 | 小明先手 | 「HTTP 雙席房」兩人各向 `POST /api/online/rooms/{roomId}/ready` 送自己的 UUID | US1 BE-03 之後 |
+| HTTP 一手盤 | 小明於欄 1 底格，輪小華 | 「HTTP 空盤」小明向 `POST /api/online/rooms/{roomId}/moves` 送棋局 ID、第 1 手、欄 1 與 UUID | US1 BE-04 之後 |
+| HTTP 勝局 | 小明勝，第 7 手完成 | 「HTTP 空盤」依行棋者送出欄序 1、2、1、2、1、2、1，手數 1～7 | US1 BE-08 之後 |
+| 瀏覽器空盤 | 小明、小華的獨立頁面 | 用「線上雙人」，小明以暱稱建立房間，小華輸入暱稱及取得的房碼「加入房間」，各按「準備」 | US1 FE-01 之後 |
+| 瀏覽器一手盤 | 空盤先手下欄 1，輪後手 | 「瀏覽器空盤」由顯示「輪到你了」的頁面選欄 1，等確認 | US1 FE-01 之後 |
+| 期限差 Store | 小明最後在線 T0，小華 T0+26 秒 | 「Store 一手盤」只讓小華在 T0+4、8、12、16、20、24、26 秒逐次 `sync`，其他操作停止 | US2 DS-07 之後 |
+| 期限差 HTTP | 小明最後在線 T0，小華 T0+26 秒 | 「HTTP 一手盤」，小華在相同 4、8、12、16、20、24、26 秒向 `POST /api/online/rooms/{roomId}/sync` 同步 | US2 BE-14 之後 |
+
+盤面頂列至底列，著手座標以底列為第 1 列；一手盤固定只有欄 1 底列的小明棋。本文的 P 為先手、Q 為後手，由開局狀態決定；以名稱引用固定小明先手的資料只用於可控環境。
+
+## 測試案例
+
+每個 TDD Slice 與 Acceptance Journey 是一個紅燈 → 綠燈 → 重構循環。`tasks` 把每個案例拆成 `/tdd 紅燈`、`/tdd 綠燈`、`/tdd 重構` 三個任務。NFR 驗證案例不屬於 TDD 循環，由 `tasks` 排成 `[非 TDD]` 任務。
+
+各欄位的用法：
+
+- **前置條件** → Arrange：依「Fixtures」表的建立方式建立引用的 Fixture，再做本案例列出的步驟。TDD Slice 不以「接續」引用其他案例。
+- **輸入** → Act：使用寫出的具體值。
+- **觀測通道**：Assert 只從這裡列出的回應、回傳值或畫面讀值。
+- **預期輸出** → Assert：本案例要驗證的一個行為結果。Acceptance Journey 的第 n 條對應輸入的第 n 步。
+- **必須不變** → Assert：輸入前已經存在、輸入後必須相同的狀態。只從觀測通道讀取，不另做會改變狀態的操作。沒有這種狀態時寫「無」並寫出原因。
+- **意圖**、**預期 Red** → 意圖驗證：意圖只寫一個要防止的錯誤；預期 Red 寫這個錯誤發生時，從觀測通道會讀到的值。功能還沒實作時的失敗（例如路由不存在的 404）不寫在預期 Red。
+- **需求依據**：意圖被破壞時會違反的需求。流程經過、但沒有斷言的需求不列。
+- **量測步驟**、**通過門檻**、**執行時機**：只用在 NFR 驗證。量測步驟寫重複的操作與次數，使用具體值；通過門檻寫可以直接判定通過或失敗的數值條件；執行時機寫在哪個案例或 User Story 之後執行。NFR 驗證的類型、介面／seam、意圖、前置條件、觀測通道與需求依據，用法同 TDD Slice。
+
+比對方式：
+
+- 等於／仍為：標量逐值相等，盤面逐格相等，棋步及訊息依序逐欄相等。恰好只有：比對數量與內容，未規定順序的席位以集合比對。
+- 保留／不變：與操作前已觀測的基準相等。無／空：明示 null、空清單、零筆或不存在的畫面元素，依各欄所指的型別比對。
+- 顯示／包含／不含：以可見文字與棋盤、控制項狀態比對，錯誤代碼與 HTTP 狀態完全相等。秒數用同一單調時鐘相減，含門檻。
+
+{{USER_STORY_SECTION_BLOCKS}}
+
+## NFR 涵蓋
+
+| NFR | 內容 | 涵蓋方式 | 案例 | 理由 |
+| --- | ---- | -------- | ---- | ---- |
+{{NFR_COVERAGE_ROWS}}
+
+## 需求涵蓋
+
+| 需求 | User Story | 案例 |
+| ---- | ---------- | ---- |
+{{COVERAGE_ROWS}}
+
+{{COVERAGE_NOTES}}
+
+## 風險與未涵蓋
+
+{{RISK_ITEMS}}

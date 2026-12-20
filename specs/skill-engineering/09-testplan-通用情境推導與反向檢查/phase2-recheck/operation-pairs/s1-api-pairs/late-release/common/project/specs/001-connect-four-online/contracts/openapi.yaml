@@ -1,0 +1,405 @@
+openapi: 3.1.0
+info:
+  title: 四子棋線上雙人對戰
+  version: 0.1.0
+  description: |
+    線上房間、行棋、同步和訊息 REST JSON。所有回應停用快取，憑證只經 Authorization 傳送，回應不含憑證。
+    建房、加入、準備、落子、離開、訊息以憑證與 operationId 識別，重送相同請求回原收據及原 HTTP 狀態。到期但尚未離席者以原憑證重送本人先前成功的相同操作，可重取原 HTTP 狀態及原收據，不重做操作、不續期、不改判，應生效的裁定仍須在回應前保存。此時 room 為當前有權讀取的等待或終局快照，canAct=false。
+    操作成功回傳的 room 是讀取時的當前快照。若已離開，重送只回原收據且 room 為 null。收據不取代房間狀態。
+    相同憑證及 operationId 改用不同動作、目標或輸入得到 OPERATION_CONFLICT。受保護操作先核對原身分，房外無法讀取房內狀態。
+    目前盤面和成員由最新的同房 revision 識別；無可見狀態變化時不必遞增版本。若同一回應中的手數相關欄位為空，房間暫停或已終局時不得落子。
+    FR-010、FR-016：重連期限自最後確認在線起滿 30 秒即生效。對局中的落子、同步、離開及發送訊息均受該期限約束。應有的等待、勝負或作廢狀態依 FR-010 決定，不因定時處理尚未完成而延後。受影響的操作須在回應前完成並保存應有裁定，即使該操作遭拒亦同。已確定的終局不得改寫。服務停機或延後評估時，依各期限生效時點的在線狀態判定，已生效的終局不得因延後評估而改判。只有同步能確認在線及續期。
+servers:
+  - url: http://localhost:8193
+    description: 本機後端
+tags:
+  - name: B1 房間准入與準備
+  - name: B2 行棋及結果
+  - name: B3 同步、離開與續局
+  - name: B4 房內訊息
+security:
+  - SeatBearer: []
+paths:
+  /api/online/rooms:
+    post:
+      tags: [B1 房間准入與準備]
+      operationId: createRoom
+      summary: 建立房間
+      description: >-
+        FR-001、FR-015、FR-016：用暱稱建立房間、分配第一個有效席位並回傳系統產生的房碼。重送保留首次成功的房間、席位和收據。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateRoom' }
+      responses:
+        '201':
+          description: 已確認的操作結果或房間內容
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CommandResponse' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '400':
+          description: "暱稱缺少或格式錯誤（INVALID_NICKNAME）、請求格式錯誤（INVALID_REQUEST）。"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: "操作識別和原請求衝突（OPERATION_CONFLICT）。"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/online/rooms/join:
+    post:
+      tags: [B1 房間准入與準備]
+      operationId: joinRoom
+      summary: 使用房碼加入
+      description: >-
+        FR-001、FR-002、FR-011、FR-016：核對房碼與可用席位，在同一房間只分配可用空席。同一操作重送取得原席位；房碼不能取得舊席位。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/JoinRoom' }
+      responses:
+        '201':
+          description: 已確認的操作結果或房間內容
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CommandResponse' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '400':
+          description: "暱稱或房碼錯誤（INVALID_NICKNAME、INVALID_ROOM_CODE），或請求格式錯誤（INVALID_REQUEST）。"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: "房碼不存在或已關閉（ROOM_NOT_FOUND）。"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: "房間已滿（ROOM_FULL）、對局已開始或已結束而不可加入（ROOM_UNAVAILABLE）、本憑證已在房內（ALREADY_JOINED）或操作衝突（OPERATION_CONFLICT）。"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/online/rooms/{roomId}/ready:
+    parameters:
+      - $ref: '#/components/parameters/RoomId'
+    post:
+      tags: [B1 房間准入與準備]
+      operationId: markReady
+      summary: 確認準備
+      description: >-
+        FR-003、FR-016：記錄目前席位準備。第二席也準備時只啟動一局，隨機選兩位中的先手並回傳空盤；相同或後續準備不建立第二局。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Operation' }
+      responses:
+        '200':
+          description: 已確認的操作結果或房間內容
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CommandResponse' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: "無房內操作權限（ROOM_FORBIDDEN、RECONNECT_EXPIRED）。"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: "房間狀態不允許（ROOM_UNAVAILABLE）或操作衝突（OPERATION_CONFLICT）。"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/online/rooms/{roomId}/moves:
+    parameters:
+      - $ref: '#/components/parameters/RoomId'
+    post:
+      tags: [B2 行棋及結果]
+      operationId: playMove
+      summary: 提交一手落子
+      description: >-
+        FR-004、FR-005、FR-006、FR-009、FR-016、SC-001、SC-003：只在可行棋、棋局識別和手數相符且輪到此席時落子。合法棋子落入該欄最低空格，增加一手並更新回合。橫、直、斜連四優先於滿盤和局，終局只確認一次。被拒絕的落子不改變棋盤或手數，結果仍適用重連期限的裁定與保存規則（FR-010）。同一操作重送回原棋步的收據，盤面只增加一顆棋。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PlayMove' }
+      responses:
+        '200':
+          description: 已確認的操作結果或房間內容
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CommandResponse' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '400':
+          description: "欄位越界（INVALID_COLUMN）或請求格式錯誤（INVALID_REQUEST）。"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: "無房內操作權限（ROOM_FORBIDDEN、RECONNECT_EXPIRED）。"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: "不是當前玩家（WRONG_TURN）、舊棋局或錯誤手數（STALE_TURN）、滿欄（COLUMN_FULL）、棋局暫停（GAME_PAUSED）、未開局（GAME_UNAVAILABLE）、已終局（GAME_FINISHED）、操作衝突（OPERATION_CONFLICT）。"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/online/rooms/{roomId}/sync:
+    parameters:
+      - $ref: '#/components/parameters/RoomId'
+    post:
+      tags: [B3 同步、離開與續局]
+      operationId: syncRoom
+      summary: 同步並依原憑證續局
+      description: >-
+        FR-004、FR-009、FR-010、FR-011、FR-015、NFR-001、SC-002、SC-004：回傳已確認的最新快照。前景頁面每秒同步一次，以 revision 避免晚到回應改寫畫面。對局中以同步前的最後確認時間判斷，在 5 秒門檻暫停。在 30 秒前原身分可返回，若兩席均仍有行棋資格且在線便恢復；兩席之一已到期時，另一位在線者獲勝，尚可續局但仍離線時維持等待，兩位皆到期時作廢。30 秒門檻含等於。原身分到期僅可讀當前等待或確定裁定，無法續期與操作。終局、兩個期限及最後已確認盤面跨服務重啟有效。到期後限讀等待或終局裁定，拒絕讀取聊天清單，同步與重播快照的 messages 均為空陣列；本人原成功發訊的收據仍可重取。
+      responses:
+        '200':
+          description: 已確認的操作結果或房間內容
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RoomSnapshot' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: "房間無此會員身分或席位已主動離開（ROOM_FORBIDDEN）。"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/online/rooms/{roomId}/leave:
+    parameters:
+      - $ref: '#/components/parameters/RoomId'
+    post:
+      tags: [B3 同步、離開與續局]
+      operationId: leaveRoom
+      summary: 離開房間
+      description: >-
+        FR-007、FR-008、FR-010、FR-016：等候房離開會釋出席位。有剩餘席位時清除準備；最後一位離開關房且房碼失效。進行或暫停對局的仍具資格成員離開皆判認輸，對手獲勝並停止落子。已裁定狀態只離開而不改判。一席到期，對手仍在期限內但暫離且未有終局時，維持等待；該對手直接離房依暫停對局認輸，離房不使其恢復在線。重送回首次離開收據，沒有房間快照。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Operation' }
+      responses:
+        '200':
+          description: 已確認的操作結果或房間內容
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CommandResponse' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: "無房內操作權限（ROOM_FORBIDDEN、RECONNECT_EXPIRED）。"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: "操作識別和原請求衝突（OPERATION_CONFLICT）。"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/online/rooms/{roomId}/messages:
+    parameters:
+      - $ref: '#/components/parameters/RoomId'
+    post:
+      tags: [B4 房內訊息]
+      operationId: sendMessage
+      summary: 送出房內訊息
+      description: >-
+        FR-012、FR-013、FR-014、FR-015、FR-016：仍具資格的合法房內席位送出 1 至 100 個 Unicode 碼位且至少一個非空白碼位的字串。保留原純文字，提供發訊者暱稱及房內遞增 sequenceNumber。重送回原訊息收據，不能新增第二筆。同房棋盤與回合不變。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SendMessage' }
+      responses:
+        '200':
+          description: 已確認的操作結果或房間內容
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CommandResponse' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '400':
+          description: "訊息純空白（MESSAGE_BLANK）、超過 100 字（MESSAGE_TOO_LONG）或請求格式錯誤（INVALID_REQUEST）。"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: "僅房內玩家可讀取或傳送訊息（ROOM_FORBIDDEN、RECONNECT_EXPIRED）。"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: "操作識別和原請求衝突（OPERATION_CONFLICT）。"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+    get:
+      tags: [B4 房內訊息]
+      operationId: listMessages
+      summary: 讀取房內訊息
+      description: >-
+        FR-012、FR-013、FR-014、FR-015、SC-005：只給該房仍有會籍且未到期的原席位，到期者拒絕讀取；對有權讀取者，按 sequenceNumber 由小至大讀回純文字與發訊者暱稱。終局保留順序，房外回應不含任何訊息。讀取不更新最後在線或棋局。
+      responses:
+        '200':
+          description: 已確認的操作結果或房間內容
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MessageList' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: "無房內讀取資格或已到期（ROOM_FORBIDDEN）。"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+components:
+  securitySchemes:
+    SeatBearer:
+      type: http
+      scheme: bearer
+      description: 分頁先生成的高熵不透明憑證，跨同頁重整保留。房碼不能代替憑證。
+  parameters:
+    RoomId:
+      in: path
+      name: roomId
+      required: true
+      schema: { type: string, format: uuid }
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      description: "共用錯誤格式，message 為使用者可理解的繁體中文提示。"
+      properties:
+        code: { type: string, enum: [UNAUTHORIZED, INVALID_REQUEST, INVALID_NICKNAME, INVALID_ROOM_CODE, INVALID_COLUMN, ROOM_NOT_FOUND, ROOM_FULL, ROOM_UNAVAILABLE, ALREADY_JOINED, ROOM_FORBIDDEN, RECONNECT_EXPIRED, OPERATION_CONFLICT, WRONG_TURN, STALE_TURN, COLUMN_FULL, GAME_PAUSED, GAME_UNAVAILABLE, GAME_FINISHED, MESSAGE_BLANK, MESSAGE_TOO_LONG] }
+        message: { type: string }
+    Operation:
+      type: object
+      required: [operationId]
+      properties:
+        operationId: { type: string, format: uuid }
+    CreateRoom:
+      type: object
+      required: [operationId, nickname]
+      properties:
+        operationId: { type: string, format: uuid }
+        nickname: { type: string, minLength: 1, maxLength: 100 }
+    JoinRoom:
+      type: object
+      required: [operationId, code, nickname]
+      properties:
+        operationId: { type: string, format: uuid }
+        code: { type: string, minLength: 1, maxLength: 32 }
+        nickname: { type: string, minLength: 1, maxLength: 100 }
+    PlayMove:
+      type: object
+      required: [operationId, gameId, turnNumber, columnNumber]
+      properties:
+        operationId: { type: string, format: uuid }
+        gameId: { type: string, format: uuid }
+        turnNumber: { type: integer, minimum: 1, maximum: 42 }
+        columnNumber: { type: integer, minimum: 1, maximum: 7 }
+    SendMessage:
+      type: object
+      required: [operationId, messageText]
+      properties:
+        operationId: { type: string, format: uuid }
+        messageText: { type: string, minLength: 1, maxLength: 100 }
+    RoomMember:
+      type: object
+      required: [id, nickname, assignedSeat, ready, presence]
+      description: "presence 依最後確認時間計算；可用席位以有效會員為準。"
+      properties:
+        id: { type: string, format: uuid }
+        nickname: { type: string, minLength: 1, maxLength: 100 }
+        assignedSeat: { type: string, enum: [red, yellow] }
+        ready: { type: boolean }
+        presence: { type: string, enum: [online, away, expired] }
+    Move:
+      type: object
+      required: [turnNumber, columnNumber, rowNumber, assignedSeat]
+      description: "列從最底列開始編號，欄從左向右。"
+      properties:
+        turnNumber: { type: integer, minimum: 1, maximum: 42 }
+        columnNumber: { type: integer, minimum: 1, maximum: 7 }
+        rowNumber: { type: integer, minimum: 1, maximum: 6 }
+        assignedSeat: { type: string, enum: [red, yellow] }
+    GameSnapshot:
+      type: object
+      required: [id, board, firstMemberId, currentMemberId, turnNumber, moveCount, lastMove, result, winnerMemberId]
+      description: "棋盤陣列由頂列往底列，同列由左向右。currentMemberId 和 turnNumber 表示下一手，暫停時可留待原回合；終局為空且保留結果。"
+      properties:
+        id: { type: string, format: uuid }
+        board: { type: array, minItems: 6, maxItems: 6, items: { type: array, minItems: 7, maxItems: 7, items: { anyOf: [{ type: string, enum: [red, yellow] }, { type: 'null' }] } } }
+        firstMemberId: { type: string, format: uuid }
+        currentMemberId: { anyOf: [{ type: string, format: uuid }, { type: 'null' }] }
+        turnNumber: { anyOf: [{ type: integer, minimum: 1, maximum: 42 }, { type: 'null' }] }
+        moveCount: { type: integer, minimum: 0, maximum: 42 }
+        lastMove: { anyOf: [{ $ref: '#/components/schemas/Move' }, { type: 'null' }] }
+        result: { type: string, enum: [in_progress, connect_four, draw, resignation, timeout, void] }
+        winnerMemberId: { anyOf: [{ type: string, format: uuid }, { type: 'null' }] }
+    Message:
+      type: object
+      required: [sequenceNumber, senderMemberId, nickname, messageText]
+      properties:
+        sequenceNumber: { type: integer, format: int64, minimum: 1 }
+        senderMemberId: { type: string, format: uuid }
+        nickname: { type: string, minLength: 1, maxLength: 100 }
+        messageText: { type: string, maxLength: 100 }
+    MessageList:
+      type: object
+      required: [messages]
+      properties:
+        messages: { type: array, items: { $ref: '#/components/schemas/Message' } }
+    RoomSnapshot:
+      type: object
+      required: [id, code, revision, status, youMemberId, canAct, members, game, messages]
+      description: "youMemberId 為請求者，canAct 表示仍具會員操作資格。落子另須檢查 status 為 playing、輪到本人與該欄未滿。到期者的同步與原操作重播僅返回受限快照，canAct=false，messages 為空陣列。"
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string, minLength: 1, maxLength: 32 }
+        revision: { type: integer, format: int64, minimum: 0 }
+        status: { type: string, enum: [waiting, playing, paused, finished, closed] }
+        youMemberId: { type: string, format: uuid }
+        canAct: { type: boolean }
+        members: { type: array, maxItems: 2, items: { $ref: '#/components/schemas/RoomMember' } }
+        game: { anyOf: [{ $ref: '#/components/schemas/GameSnapshot' }, { type: 'null' }] }
+        messages: { type: array, items: { $ref: '#/components/schemas/Message' } }
+    Receipt:
+      type: object
+      required: [operationId, operationKind, roomId, memberId, outcomeCode, gameId, move, result, winnerMemberId, message]
+      description: "原操作結果。未產生對應欄位時回 null；重送時棋步、勝方及原聊天序號均相同。"
+      properties:
+        operationId: { type: string, format: uuid }
+        operationKind: { type: string, enum: [create, join, ready, play, leave, chat] }
+        roomId: { type: string, format: uuid }
+        memberId: { type: string, format: uuid }
+        outcomeCode: { type: string }
+        gameId: { anyOf: [{ type: string, format: uuid }, { type: 'null' }] }
+        move: { anyOf: [{ $ref: '#/components/schemas/Move' }, { type: 'null' }] }
+        result: { anyOf: [{ type: string, enum: [in_progress, connect_four, draw, resignation, timeout, void] }, { type: 'null' }] }
+        winnerMemberId: { anyOf: [{ type: string, format: uuid }, { type: 'null' }] }
+        message: { anyOf: [{ $ref: '#/components/schemas/Message' }, { type: 'null' }] }
+    CommandResponse:
+      type: object
+      required: [room, receipt]
+      properties:
+        room: { anyOf: [{ $ref: '#/components/schemas/RoomSnapshot' }, { type: 'null' }] }
+        receipt: { $ref: '#/components/schemas/Receipt' }
+  responses:
+    Unauthorized:
+      description: 缺少或無效的分頁憑證（UNAUTHORIZED）。
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }

@@ -1,0 +1,37 @@
+{"utc": "2026-12-19T04:56:53.286067+00:00", "mono": 3032992166, "name": "replace-once"}
+{"utc": "2026-12-19T04:56:53.286399+00:00", "mono": 3033324458, "name": "repeat", "reason": "turn order"}
+{"utc": "2026-12-19T04:56:53.287291+00:00", "mono": 3034216125, "name": "rollback", "reason": "cumulative"}
+{"utc": "2026-12-19T04:56:53.288263+00:00", "mono": 3035188291, "name": "warning-at-boundary"}
+{"utc": "2026-12-19T04:56:53.288981+00:00", "mono": 3035906125, "name": "exact-projected"}
+{"utc": "2026-12-19T04:56:53.290047+00:00", "mono": 3036972125, "name": "over-by-one", "reason": "budget"}
+{"utc": "2026-12-19T04:56:53.395840+00:00", "mono": 3142766250, "name": "stop-before-2", "reason": "budget"}
+{"utc": "2026-12-19T04:56:53.396098+00:00", "mono": 3143023625, "name": "settled-1", "amount": 6000000}
+{"utc": "2026-12-19T04:56:53.516467+00:00", "mono": 3263393083, "name": "stop-before-3", "reason": "budget"}
+{"utc": "2026-12-19T04:56:53.516736+00:00", "mono": 3263662125, "name": "settled-2", "amount": 11000000}
+{"utc": "2026-12-19T04:56:53.624954+00:00", "mono": 3371880541, "name": "unacknowledged", "reason": "no reply"}
+{"utc": "2026-12-19T04:56:53.625154+00:00", "mono": 3372080000, "name": "prior-closed-only", "lower": 841}
+{"utc": "2026-12-19T04:56:53.626346+00:00", "mono": 3373272833, "name": "unknown-tail"}
+{"utc": "2026-12-19T04:56:53.626571+00:00", "mono": 3373497750, "name": "no-grade-before-price", "reason": "pricing missing"}
+{"utc": "2026-12-19T04:56:53.650709+00:00", "mono": 3397635458, "name": "per-job-rounding-and-transfer", "total": 88624197}
+{"utc": "2026-12-19T04:56:53.651107+00:00", "mono": 3398033208, "name": "changed-view", "reason": "projection drift"}
+{"utc": "2026-12-19T04:56:53.675934+00:00", "mono": 3422860083, "name": "projection-over", "reason": "budget"}
+{"utc": "2026-12-19T04:56:53.701830+00:00", "mono": 3448758041, "name": "concurrent-excess", "states": ["budget", "done"]}
+{"utc": "2026-12-19T04:56:53.702013+00:00", "mono": 3448939500, "name": "no-next-wave", "reason": "start"}
+{"utc": "2026-12-19T04:56:53.702710+00:00", "mono": 3449636875, "name": "version", "reason": "service"}
+{"utc": "2026-12-19T04:56:53.703054+00:00", "mono": 3449980625, "name": "reentry-version", "reason": "reentry"}
+{"utc": "2026-12-19T04:56:53.703856+00:00", "mono": 3450782708, "name": "cli", "reason": "service"}
+{"utc": "2026-12-19T04:56:53.704172+00:00", "mono": 3451098625, "name": "reentry-cli", "reason": "reentry"}
+{"utc": "2026-12-19T04:56:53.704979+00:00", "mono": 3451905333, "name": "authenticated", "reason": "service"}
+{"utc": "2026-12-19T04:56:53.705290+00:00", "mono": 3452216916, "name": "reentry-authenticated", "reason": "reentry"}
+{"utc": "2026-12-19T04:56:53.706066+00:00", "mono": 3452992083, "name": "model", "reason": "service"}
+{"utc": "2026-12-19T04:56:53.706441+00:00", "mono": 3453367500, "name": "reentry-model", "reason": "reentry"}
+{"utc": "2026-12-19T04:56:53.707285+00:00", "mono": 3454211500, "name": "interrupt-service", "reason": "injected"}
+{"utc": "2026-12-19T04:56:53.707493+00:00", "mono": 3454419500, "name": "unsafe-service", "reason": "reentry"}
+{"utc": "2026-12-19T04:56:53.708539+00:00", "mono": 3455465041, "name": "interrupt-assignment", "reason": "injected"}
+{"utc": "2026-12-19T04:56:53.708712+00:00", "mono": 3455638208, "name": "unsafe-assignment", "reason": "reentry"}
+{"utc": "2026-12-19T04:56:53.710174+00:00", "mono": 3457100000, "name": "interrupt-batch", "reason": "injected"}
+{"utc": "2026-12-19T04:56:53.710348+00:00", "mono": 3457274583, "name": "unsafe-batch", "reason": "reentry"}
+{"utc": "2026-12-19T04:56:53.711985+00:00", "mono": 3458911916, "name": "tamper-service.json"}
+{"utc": "2026-12-19T04:56:53.713548+00:00", "mono": 3460474416, "name": "tamper-lock"}
+{"utc": "2026-12-19T04:56:53.715674+00:00", "mono": 3462600416, "name": "tamper-batch-stop"}
+{"utc": "2026-12-19T04:56:53.717324+00:00", "mono": 3464250875, "name": "exclusive"}

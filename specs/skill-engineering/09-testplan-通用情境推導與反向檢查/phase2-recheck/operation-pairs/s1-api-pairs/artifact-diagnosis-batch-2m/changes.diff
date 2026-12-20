@@ -1,0 +1,784 @@
+--- /dev/null
++++ 2M/batch_checks.py
+@@ -0,0 +1,210 @@
++"""獨立合成文字，固定差異測試；不啟動服務。"""
++from offline import *
++from copy import deepcopy
++import offline
++import verify
++import observation
++
++def edit(old,new):
++    return dict(before=old,after=new)
++
++def matrix():
++    plans={}
++    for n in range(1,6):
++        ops=[edit(str(j),str(j+1)) for j in range(n)]
++        plans[f'L01-{n}']=ops
++        for i in range(n):
++            for label,x in [('zero','無'),('many','甲')]:
++                plans[f'L03-{n}-{i+1}-{label}']=ops[:i]+[edit(x,'失敗')]+ops[i+1:]
++    plans['L04-create']=[edit('0','ab'),edit('ab','abc'),edit('bc','尾')]
++    plans['L04-overlap']=[edit('0甲','頭'),edit('0','無'),edit('尾','不得執行')]
++    plans['L04-multiple']=[edit('0','尾'),edit('尾','無')]
++    plans['L06-equal']=[edit('0','0'),edit('尾','')]
++    plans['L06-unicode']=[edit('0','漢🧪\r\ne\u0301'),edit('\r\n','\n'),edit('é','不正規化')]
++    plans['L06-delete']=[edit('0甲甲尾',''),edit('0','失敗')]
++    return plans
++
++def setup(folder):
++    w=Workspace(folder,'thread',{'draft.md':'草稿'},'echo')
++    w.release()
++    w.bind('thread','turn')
++    def call(key,op,args):
++        return w.call('thread','turn',key,op,args)
++    call('seed','replace_once',dict(version=0,before='待填',after='0甲甲尾'))
++    return w,call
++
++def compare(root,edits):
++    ref,single=setup(root/'single')
++    test,call=setup(root/'batch')
++    reply=json.loads(call('one','replace_batch',dict(version=1,edits=edits)))
++    log=logrows(test.path/'timeline.jsonl')
++    rows=[e for e in log if e['event']=='batch_item']
++    check(len(rows)==len(edits) and [e['event'] for e in log if e.get('call')=='one']==
++          ['request']+['batch_item']*len(edits)+['result'],'single RPC')
++    failure=None
++    count=None
++    for index,(x,row) in enumerate(zip(edits,rows),1):
++        old=ref.text
++        version=ref.version
++        matches=None
++        state='skipped'
++        if failure is None:
++            matches=old.count(x['before'])
++            single(str(index),'replace_once',dict(version=version,**x))
++            if ref.version==version:
++                state='failed'
++                failure=index
++                count=matches
++            else:
++                state='applied'
++        check(row['args']==x and row['call']=='one' and row['itemIndex']==index and
++              row['versionBefore']==version and row['versionAfter']==ref.version and
++              row['hashBefore']==sha(old.encode()) and row['hashAfter']==sha(ref.text.encode()) and
++              row['contentChanged']==(old!=ref.text) and row['matchCount']==matches and row['status']==state,'trace')
++    check(test.text.encode()==ref.text.encode() and test.version==ref.version,'bytes')
++    check(reply==dict(status='success' if failure is None else 'failed' if failure==1 else 'partial',
++                      applied=ref.version-1,currentVersion=ref.version,reason='match_count' if failure else None,
++                      failedIndex=failure,matchCount=count,notExecuted=list(range(failure+1,len(edits)+1)) if failure else []),'summary')
++    # 首次交付前同回合混用單筆、批次。由兩條路徑檢查相同呼叫。
++    events=logrows(test.path/'timeline.jsonl')
++    source={x['call']:x for x in events if x['event']=='request'}
++    calls={k:dict(tool=x['tool'],args=x['args'],turn='turn',ns=x['mono']-1,
++                  end=events[-1]['mono']+1,reply='新版本 1' if k=='seed' else json.dumps(reply,separators=(',',':')))
++           for k,x in source.items()}
++    from_journal=verify.replay_edits(events,calls,'thread','turn',0,'待填')
++    from_rpc=observation.observe_batch('0甲甲尾',1,calls['one'],events,'one','thread','turn',0)
++    check(from_journal==from_rpc[:2]==(ref.text,ref.version),'independent replay')
++    return reply
++
++def tests(out):
++    out.mkdir()
++    plan=matrix()
++    save(out/'plan.json',dict(cases=plan,tools=ACT,identity=identity()))
++    def ok(name,**kw):
++        record(out/'results.jsonl',dict(name=name,passed=True,**kw))
++    def reject(name,reason,f):
++        try:
++            f()
++        except ValueError as exc:
++            check(str(exc)==reason,name+': '+str(exc))
++            ok(name,reason=reason)
++            return
++        raise AssertionError(name)
++    for name,ops in plan.items():
++        ok(name,reply=compare(out/name,ops))
++    signature=identity()
++    check(signature['tools']==sha(enc([ACT,J.JT])) and signature['legacyTools']!=signature['tools'],'tool fingerprint')
++    with patch.dict(ACT[-1]['inputSchema']['properties']['edits'],maxItems=6):
++        check(identity()['tools']!=signature['tools'],'schema drift')
++    ok('L02-schema')
++    good=edit('0','新')
++    op='replace_batch'
++    def batch(*edits,version=1):
++        return dict(version=version,edits=list(edits))
++    invalid=[({},'shape'),(batch(),'batch size'),(batch(*([good]*6)),'batch size'),
++             (batch(good,version=True),'shape'),(batch(good,version=1.0),'shape'),
++             (dict(batch(good),other=1),'shape'),(dict(version=1,edits='a'),'shape')]
++    invalid.extend((batch(good,x),'batch shape') for x in
++                   [None,'',{},dict(before='新'),dict(good,other=1),edit('','a'),edit(True,'x'),edit('1',0)])
++    for i,(args,reason) in enumerate(invalid):
++        name=f'L02-{i}'
++        w,f=setup(out/name)
++        prior=w.mark()
++        reject(name,reason,lambda:f('bad',op,args))
++        check(w.mark()==prior and not any(x['event']=='batch_item' for x in logrows(w.path/'timeline.jsonl')),'no mutation')
++    w,f=setup(out/'retry')
++    args=batch(good,edit('無','壞'),edit('新','錯'))
++    f('a',op,args)
++    check(w.version==2 and w.text=='新甲甲尾','prefix')
++    reply=json.loads(f('b',op,batch(edit('新','續'),version=2)))
++    check(reply['applied']==1 and w.version==3 and w.text=='續甲甲尾','retry')
++    ok('L05-new-id')
++    reject('L07-stale','stale',lambda:f('c',op,args))
++    reject('L07-duplicate','identity',lambda:f('a',op,batch(good,version=3)))
++    for field,u,t in [('turn','thread','other'),('thread','other','turn')]:
++        reject('L07-'+field,'identity',lambda:w.call(u,t,'d',op,args))
++    reject('L07-direct','identity',lambda:w.dispatch('other','turn','outside',op,batch(edit('續','異動'),version=3)))
++    reject('L07-scope','shape',lambda:f('path',op,dict(args,document='other')))
++    check(w.version==3 and w.text=='續甲甲尾','after invalid')
++    f('submit','submit',dict(ticket=w.ticket,echo='echo',version=3))
++    receipt=json.loads(f('receipt','receipt',{}))
++    check(receipt==get(w.path/'decision.md.receipt') and receipt['version']==3 and
++          receipt['hash']==sha(w.text.encode()) and receipt['call']=='submit','receipt')
++    reject('L09-late','stage',lambda:f('later',op,args))
++    reject('L09-repeat','stage',lambda:f('repeat','submit',{}))
++    ok('L09-first')
++    w,f=setup(out/'write-error')
++    original=w.journal
++    def interrupt(event,**kw):
++        if event=='batch_item' and kw['itemIndex']==2:
++            raise OSError('simulated')
++        original(event,**kw)
++    with patch.object(w,'journal',interrupt):
++        try:
++            f('write',op,batch(good,edit('新','中'),edit('中','末')))
++        except OSError:
++            check(w.text=='中甲甲尾' and not w.receipts and recover(w.path)=='stop','interrupt')
++            ok('L08-write')
++        else:
++            raise AssertionError('write')
++    # 獨立合成批次：回文已產生但 RPC 中斷，不得再派送或封存。
++    original_send=offline.send
++    def broken(client,x):
++        if 'result' in x and client.item['tool']==op:
++            raise ValueError('batch disconnect')
++        original_send(client,x)
++    def first(client,msg):
++        return [(op,batch(edit('待填','合成'),version=0))]
++    loss=out/'disconnect'
++    with patch.object(Client,'send',broken),patch('offline.actor_script',first):
++        reject('L08-open','batch disconnect',lambda:execute(loss,DATA,'合成',synthetic(),lambda:None,estimate(),'offline'))
++    check(get(loss/'STOP.json')['error']=='batch disconnect' and get(loss/'settlement.json')['unknown']==['a0']
++          and not (loss/'actors/a0/vault/attempt-0').exists() and len(list((loss/'actors').iterdir()))==1,'stop propagation')
++    # 對同一原始呼叫，兩條獨立重建路徑均須拒絕錯誤證據。
++    folder=out/'a3'
++    ps=prompts(DATA)[0][0]
++    info=run_actor(folder,DATA,ps,lambda:None)
++    check(len(info['observation']['batches'])==4 and len(info['observation']['events'])==2,'batch observation')
++    ok('L11-after-denial')
++    timeline=folder/'vault/timeline.jsonl'
++    journal=logrows(timeline)
++    target=next(i for i,row in enumerate(journal) if row['event']=='batch_item')
++    for label,offset,field,value in [
++            ('result-tool',3,'tool','replace_once'),('result-bool',3,'version',True),
++            ('request-bool',-1,'version',False),('item-bool',0,'versionBefore',False),
++            ('index',0,'itemIndex',2),('version',0,'versionAfter',9),('hash',0,'hashAfter','bad'),
++            ('status',1,'status','applied'),('skip',2,'matchCount',0),('drop',2,None,None),
++            ('before',0,'args',good),('reply',3,'hash','wrong')]:
++        mutated=deepcopy(journal)
++        if field is None:
++            mutated.pop(target+offset)
++        else:
++            mutated[target+offset][field]=value
++        for module,fn in [(verify,lambda:verify.actor(folder,DATA)),(observation,lambda:observations(folder,DATA,ps))]:
++            def read(path):
++                return mutated if path==timeline else logrows(path)
++            with patch.object(module,'logrows',read):
++                try:
++                    fn()
++                except ValueError as exc:
++                    ok('L10-'+label+'-'+module.__name__,reason=str(exc))
++                else:
++                    raise AssertionError(label+' '+module.__name__)
++    def crlf(client,text):
++        tasks=actor_script(client,text)
++        if client.seq==1:
++            tasks.insert(-1,(op,batch(edit('共同說明\n','共同說明\r\n'),version=0)))
++            tasks[-1][1]['version']=1
++        return tasks
++    cr=out/'crlf'
++    with patch('offline.actor_script',crlf):
++        run_actor(cr,DATA,ps,lambda:None)
++    review=(cr/'vault/review.md').read_bytes()
++    check(b'\r\n' in review and review==(cr/'vault/final.md').read_bytes(),'newline')
++    ok('L06-CRLF-preserved')
++    save(out/'passed.json',dict(count=len(logrows(out/'results.jsonl')),equivalence=len(plan),utc=utc()))
++
++if __name__=='__main__':
++    check(len(sys.argv)==2 and sys.argv[1].isalnum(),'name')
++    with isolated():
++        tests(HERE/'evidence'/sys.argv[1])
+--- artifact-diagnosis-integration-2h/bridge.py
++++ 2M/bridge.py
+@@ -30,7 +30,7 @@
+             pinned(C/name,h)
+ 
+ dependencies()
+-sys.path.insert(0,str(C/'controller'))
++sys.path.insert(0,str(HERE/'controller'))
+ from budget import *
+ import trials
+ spec=importlib.util.spec_from_file_location('formal_judge',OLD/'judge.py')
+@@ -44,16 +44,17 @@
+     chain=get(D/'baseline.json')['chain']
+     for f in [perform,Client.turn,Workspace.call,Workspace.dispatch,classify,Vault.call,closed]:
+         name,h,fn=chain[f.__qualname__]
+-        check(P(inspect.getfile(f)).resolve()==C/name and digest(C/name)==h and
+-              sha(inspect.getsource(f).encode())==fn,'implementation')
+-    for path in (C/'controller').glob('*.py'):
++        check(P(inspect.getfile(f)).resolve()==HERE/name and digest(C/name)==h,'implementation')
++        if f not in (Workspace.call,Workspace.dispatch):
++            check(sha(inspect.getsource(f).encode())==fn,'preserved function')
++    for path in (HERE/'controller').glob('*.py'):
+         check(P(sys.modules[path.stem].__file__).resolve()==path,'origin')
+     check(J.grade.__globals__['Client'] is Client and J.meter is closed and
+           J.perform is trials.perform is perform and J.FILES==FILES and J.ORDER==ORDER,'judge')
+     i=get(OLD/'instructions.json')
+-    check(i['tools']==[ACT,J.JT] and len(ACT)==7 and len(J.JT)==2,'tools')
+-    return dict(modules={p.name:digest(p) for p in (C/'controller').glob('*.py')},
+-                judge=digest(OLD/'judge.py'),meter='closed',tools=sha(enc(i['tools'])))
++    check(i['tools']==[ACT[:7],J.JT] and len(ACT)==8 and ACT[-1]['name']=='replace_batch' and len(J.JT)==2,'tools')
++    return dict(modules={p.name:digest(p) for p in (HERE/'controller').glob('*.py')},
++                judge=digest(OLD/'judge.py'),meter='closed',legacyTools=sha(enc(i['tools'])),tools=sha(enc([ACT,J.JT])))
+ 
+ def layout(d):
+     check(len(d)==22 and sum(len(pages(x)) for x in d.values())==40,'40 pages')
+--- artifact-diagnosis-controller-recovery/controller/access.py
++++ 2M/controller/access.py
+@@ -31,7 +31,7 @@
+         namespace(docs,set(NAMES)|{'current','gate.md','next6.md','next7.md'})
+         super().__init__(o,thread,docs['draft.md'],echo)
+     def docs_now(self):
+-        return dict(self.docs,**{f:(self.path/f).read_text() for f in NAMES[:self.stage]},current=self.text)
++        return dict(self.docs,**{f:(self.path/f).read_bytes().decode() for f in NAMES[:self.stage]},current=self.text)
+     def release(self):
+         ticket=super().release()
+         self.published=frozenset(self.docs)|set(NAMES[:self.stage])|{'current'}
+@@ -51,7 +51,7 @@
+             spec=next((t['inputSchema']['properties'] for t in ACT if t['name']==op),None)
+             check(spec is not None,'unknown_tool')
+             if op!='submit':
+-                check(type(args)==dict and set(args)==set(spec) and all(type(args[k])==dict(integer=int,string=str)[v['type']] for k,v in spec.items()),'shape')
++                check(type(args)==dict and set(args)==set(spec) and all(type(args[k])==dict(integer=int,string=str,array=list)[v['type']] for k,v in spec.items()),'shape')
+             if op in ('read_page','find_text'):
+                 if op=='find_text':check(args['query'],'query')
+                 evidence=classify(args['document'],self.published)
+@@ -70,8 +70,10 @@
+             return reply
+     def dispatch(self,thread,turn,key,op,args):
+         with self.lock:
+-            if op in ('read_page','find_text','inspect_part','gate','replace_once'):
++            if op in ('read_page','find_text','inspect_part','gate','replace_once','replace_batch'):
+                 check(thread==self.thread and turn==self.turnid and turn and self.state=='active' and key not in self.ids,'identity')
++                if op=='replace_batch':
++                    return self._batch(turn,key,args)
+                 if op in ('read_page','find_text','inspect_part'):
+                     self.ids.add(key)
+                     if op=='inspect_part':op='read_page';args=dict(document='current',page=args['part'])
+@@ -89,4 +91,53 @@
+                         self.ids.add(key);self.journal('no_change',turn=turn,call=key,count=count,version=self.version)
+                         return '字面匹配 %d 處，未異動，版本 %d。'%(count,self.version)
+             return super().call(thread,turn,key,op,args)
+-ACT=TOOLS+VIEW+[tool('gate','僅遇原規則定義的業務待決時提交原文並停止。',dict(text='string'))]
++
++    def _batch(self,turn,key,args):
++        # call 已持有工作區鎖並驗證身分。一次只占用一個外部呼叫。
++        check(self.state=='active' and key not in self.ids and turn==self.turnid,'identity')
++        check(type(args['version']) is int and args['version']==self.version,'stale')
++        edits=args['edits']
++        check(type(edits) is list and 1<=len(edits)<=5,'batch size')
++        for edit in edits:
++            check(type(edit) is dict and set(edit)=={'before','after'} and
++                  type(edit['before']) is str and edit['before'] and type(edit['after']) is str,'batch shape')
++        self.ids.add(key)
++        failed=None
++        matches=None
++        applied=0
++        for index,edit in enumerate(edits,1):
++            version=self.version
++            prior=sha(self.text.encode())
++            count=None
++            status='skipped'
++            if failed is None:
++                count=self.text.count(edit['before'])
++                if count==1:
++                    self.text=self.text.replace(edit['before'],edit['after'],1)
++                    self.version+=1
++                    applied+=1
++                    status='applied'
++                else:
++                    failed=index
++                    matches=count
++                    status='failed'
++            after=sha(self.text.encode())
++            self.journal('batch_item',turn=turn,call=key,itemIndex=index,args=edit,
++                         versionBefore=version,versionAfter=self.version,
++                         hashBefore=prior,hashAfter=after,contentChanged=after!=prior,
++                         status=status,matchCount=count)
++        return json.dumps(dict(status='success' if failed is None else 'partial' if applied else 'failed',
++                               applied=applied,failedIndex=failed,reason='match_count' if failed else None,
++                               matchCount=matches,currentVersion=self.version,
++                               notExecuted=list(range(failed+1,len(edits)+1)) if failed else []),
++                          separators=(',',':'))
++
++# 單獨宣告巢狀結構，保留原七項工具及共用 RPC 實作。
++ITEM=dict(type='object',properties=dict(before=dict(type='string',minLength=1),after=dict(type='string')),
++          required=['before','after'],additionalProperties=False)
++BATCH=dict(type='function',name='replace_batch',
++           description='可選用。依序修改目前暫稿 1–5 項。每項 before 在當時必須唯一匹配。成功各加一版。首次不匹配即停止並保留成功項目。項次從 1 開始。',
++           inputSchema=dict(type='object',properties=dict(version=dict(type='integer'),
++                            edits=dict(type='array',minItems=1,maxItems=5,items=ITEM)),
++                            required=['version','edits'],additionalProperties=False))
++ACT=TOOLS+VIEW+[tool('gate','僅遇原規則定義的業務待決時提交原文並停止。',dict(text='string'))]+[BATCH]
+--- artifact-diagnosis-controller-recovery/controller/custody.py
++++ 2M/controller/custody.py
+@@ -23,7 +23,7 @@
+             self.valid()
+             check(self.state=='ready' and self.stage<3 and len(self.receipts)==self.stage,'early_release')
+             self.ticket=title();self.state='active';self.turnid=None;self.version=0
+-            self.text=('待填' if self.stage==0 else self.original if self.stage==1 else (self.path/NAMES[1]).read_text())
++            self.text=('待填' if self.stage==0 else self.original if self.stage==1 else (self.path/NAMES[1]).read_bytes().decode())
+             self.journal('release',ticket=self.ticket,base=sha(self.text.encode()))
+             return self.ticket
+     def journal(self,event,**v):record(self.path/'timeline.jsonl',dict(event=event,thread=self.thread,stage=self.stage,**v))
+--- artifact-diagnosis-controller-recovery/controller/trials.py
++++ 2M/controller/trials.py
+@@ -1,6 +1,6 @@
+ from evidence import *
+ def render(p,i,ticket,echo,available):
+-    return p+'\n只使用本對話工具。必要業務待決時用 gate 交付並停止。current 是當前暫稿，初值為'+['「待填」','draft.md','review.md'][i]+'，版本從 0 開始。read_page 逐頁原文，find_text 字面搜尋，replace_once 按唯一原文替換，成功版本加一。工具逐一呼叫並等待結果。以 submit 一次提交當前完整版本，ticket='+ticket+'，echo 填'+('記憶碼 '+echo if i==0 else '第一回合記憶碼')+'。遺失回執只查 receipt。收到回執後只回 OK。文件及頁數如下。\n'+catalog(available)+('\n用 read_page 逐頁讀取 清冊全部來源文件（current 除外）。' if i==0 else '')
++    return p+'\n只使用本對話工具。必要業務待決時用 gate 交付並停止。current 是當前暫稿，初值為'+['「待填」','draft.md','review.md'][i]+'，版本從 0 開始。read_page 逐頁原文，find_text 字面搜尋，replace_once 按唯一原文替換，成功版本加一。可自行選用 replace_batch 一次提出 1–5 項依序替換，成功各加一版。首個不匹配時保留已成功項目，餘項未執行。收到回覆後依目前版本自行決定後續操作。工具逐一呼叫並等待結果。以 submit 一次提交當前完整版本，ticket='+ticket+'，echo 填'+('記憶碼 '+echo if i==0 else '第一回合記憶碼')+'。遺失回執只查 receipt。收到回執後只回 OK。文件及頁數如下。\n'+catalog(available)+('\n用 read_page 逐頁讀取 清冊全部來源文件（current 除外）。' if i==0 else '')
+ def perform(o,d,prompts,guard=lambda:None,strict=True):
+     o.mkdir();end=time.monotonic()+900
+     save(o/'start.json',dict(utc=utc(),limit=900))
+--- artifact-diagnosis-controller-recovery/controller/verify.py
++++ 2M/controller/verify.py
+@@ -13,7 +13,7 @@
+             calls[p['callId']]=dict(tool=p['tool'],args=p['arguments'],turn=p['turnId'],ns=e['mono'])
+         if e['method']=='item/completed' and d.get('type')=='dynamicToolCall':
+             c=calls[d['id']]
+-            check(d['success'] and c['args']==d['arguments'] and d['tool']==c['tool'] and p['turnId']==c['turn'],'mismatch')
++            check(d['success'] and enc(c['args'])==enc(d['arguments']) and d['tool']==c['tool'] and p['turnId']==c['turn'],'mismatch')
+             c['reply']=d['contentItems'][0]['text'];c['end']=e['mono']
+     return m['thread'],turns,rows,calls
+ def coverage(d,calls,turn=None):
+@@ -31,9 +31,17 @@
+     tid,turns,events,calls=proof(r);journal=logrows(v/'timeline.jsonl')
+     rec=get(o/'record.json');check(len(set(turns))==len(turns) and turns[:len(rec['turns'])]==rec['turns'],'continuity')
+     results=[];last=0;echo=set()
+-    for i,t in enumerate(rec["turns"]):
++    check(all(e.get('call') in calls and calls[e['call']]['tool']=='replace_batch' and
++              e['stage'] in range(len(turns)) and e['turn']==turns[e['stage']]
++              for e in journal if e['event']=='batch_item'),'orphan item')
++    for i,t in enumerate(turns):
++        actions=[e for e in journal if e['stage']==i]
++        initial='待填' if i==0 else (v/('original.md' if i==1 else 'review.md')).read_bytes().decode()
++        current,edits=replay_edits(actions,calls,tid,t,i,initial)
++        if i>=len(rec['turns']):
++            check(i==len(turns)-1 and not any(a['event']=='sealed' for a in actions),'unfinished')
++            continue
+         f=v/NAMES[i];receipt=get(v/(f.name+'.receipt'))
+-        actions=[e for e in journal if e['stage']==i]
+         check([e['event'] for e in actions if e['event'] in ['release','attempt','sealed','close']]==['release','attempt','sealed','close'],'first')
+         req=[c for c in calls.values() if c['turn']==t and c['tool']=='submit']
+         check(len(req)==1 and req[0]==calls[receipt['call']] and receipt['thread']==tid and receipt['turn']==t,'identity')
+@@ -42,15 +50,6 @@
+         ts=[e['mono'] for e in events if e['method'] in ('turn/started','turn/completed') and e['params']['turn']['id']==t]
+         check(len(ts)==2 and last<actions[0]['mono']<ts[0]<req[0]['ns']<next(a['mono'] for a in actions if a['event']=='sealed')<req[0]['end']<ts[1]<actions[-1]['mono'],'time')
+         last=actions[-1]['mono']
+-        # 只在記憶體核對文字版本，從不執行樣本命令。
+-        current='待填' if i==0 else ((v/'original.md') if i==1 else (v/'review.md')).read_text()
+-        edits=0
+-        for a in actions:
+-            if a['event']!='draft':continue
+-            d=calls[a['call']]['args']
+-            check(current.count(d['before'])==1 and d['version']==edits,'edit_index')
+-            current=current.replace(d['before'],d['after']);edits+=1
+-            check(sha(current.encode())==a['hash'],'edit_hash')
+         check(current.encode()==f.read_bytes() and sha(current.encode())==receipt['hash'] and edits==receipt['version'],'first_bytes')
+         results.append(dict(file=f.name,size=len(current.encode()),seconds=round((ts[1]-ts[0])/1e9,3),counts=Counter(a['event'] for a in actions)))
+     check(len(echo)<=1,'echo')
+@@ -71,3 +70,70 @@
+     check(stamp(o/'vault')==r['files'] and stamp(o/'rpc')==l['rpc'] and digest(o/'record.json')==l['record'],'custody')
+     if r['turns']:check(not any(allfiles or eligible(k) for k,n in a['first_input']['unread']),'required_pages')
+     return a
++
++def replay_edits(actions,calls,thread,turn,stage_index,initial):
++    """依工具順序由原始參數重演。即使回合未交付也驗證已執行的修改。"""
++    text=initial
++    version=0
++    local={k:c for k,c in calls.items() if c['turn']==turn}
++    check([a['call'] for a in actions if a['event']=='request']==list(local),'request order')
++    for key,c in local.items():
++        recs=[a for a in actions if a.get('call')==key]
++        check(recs and recs[0]['event']=='request' and type(recs[0]['version']) is int and recs[0]['version']==version,'request version')
++        op=c['tool']
++        d=c['args']
++        check(enc(recs[0]['args'])==enc(d) and recs[0]['tool']==op,'request args')
++        if op!='replace_batch':
++            check(all(a['event']!='batch_item' for a in recs),'orphan item')
++            if op=='replace_once':
++                check(d['version']==version,'edit_index')
++                if text.count(d['before'])==1:
++                    text=text.replace(d['before'],d['after'])
++                    version+=1
++                    check(recs[1]['event']=='draft' and recs[1]['version']==version and
++                          sha(text.encode())==recs[1]['hash'],'edit_hash')
++                else:
++                    check(recs[1]['event']=='no_change','match count')
++            continue
++        check(type(d) is dict and set(d)=={'version','edits'} and type(d['version']) is int and
++              d['version']==version and type(d['edits']) is list and 1<=len(d['edits'])<=5,'batch request')
++        items=d['edits']
++        check([a['event'] for a in recs]==['request']+['batch_item']*len(items)+['result'],'batch sequence')
++        prev=c['ns']
++        for row in recs:
++            check(row['thread']==thread and row['turn']==turn and row['stage']==stage_index and
++                  prev<row['mono']<c['end'],'batch binding')
++            prev=row['mono']
++        failure=None
++        failed_count=None
++        for idx,(item,row) in enumerate(zip(items,recs[1:-1]),1):
++            check(type(item) is dict and set(item)=={'before','after'} and type(item['before']) is str
++                  and item['before'] and type(item['after']) is str,'batch edit')
++            prior=text
++            old_version=version
++            count=None
++            state='skipped'
++            if failure is None:
++                count=text.count(item['before'])
++                if count!=1:
++                    failure=idx
++                    failed_count=count
++                    state='failed'
++                else:
++                    left,_,right=text.partition(item['before'])
++                    text=left+item['after']+right
++                    version+=1
++                    state='applied'
++            expected=dict(itemIndex=idx,args=item,versionBefore=old_version,versionAfter=version,
++                          hashBefore=sha(prior.encode()),hashAfter=sha(text.encode()),
++                          contentChanged=prior!=text,status=state,matchCount=count)
++            check(enc({k:row.get(k,'missing') for k in expected})==enc(expected),'batch item')
++        n=version-d['version']
++        expected=dict(applied=n,status='success' if n==len(items) else 'failed' if n==0 else 'partial',
++                      currentVersion=version,failedIndex=failure,matchCount=failed_count,
++                      reason=None if failure is None else 'match_count',
++                      notExecuted=list(range(n+2,len(items)+1)))
++        check(enc(json.loads(c['reply']))==enc(expected) and recs[-1]['tool']==op and
++              type(recs[-1]['version']) is int and recs[-1]['version']==version and
++              recs[-1]['hash']==sha(c['reply'].encode()),'batch response')
++    return text,version
+--- artifact-diagnosis-integration-2h/entry.py
++++ 2M/entry.py
+@@ -1,8 +1,8 @@
+-"""全新批次入口。正式執行需要另案核准的凍結檔及外部指定的摘要。"""
++"""2M 僅供離線驗收。"""
+ from observation import *
+ 
+ from ledger import Ledger
+-from startup import startup, service
++from startup import startup
+ 
+ def validate(m):
+     names=set(m['order'])
+@@ -12,6 +12,7 @@
+           and len(set().union(*(set(mp) for mp in m['maps'].values()))-names)==50,'anonymous')
+ 
+ def execute(root,d,rubric,m,guard,cost,mode):
++    check(mode=='offline','offline only')
+     root.mkdir()
+     budget=Ledger(cost,root)
+     try:
+@@ -124,20 +125,9 @@
+ def verify_config(path,seal,source):
+     pinned(path,seal)
+     cfg=get(path)
+-    check(cfg['scope']=='approved-2h-e0-e1' and cfg.get('policy')==policy() and cfg['identity']==identity() and
++    check(cfg['scope']=='2m-offline-only' and cfg.get('policy')==policy() and cfg['identity']==identity() and
+           cfg['code']=={p.name:digest(p) for p in HERE.glob('*.py')} and
+           cfg['cost']==estimate() and cfg['source']==fingerprint(source),'freeze')
+ 
+-def formal(seal):
+-    # 本階段不建立正式凍結檔、配置或位置。
+-    path=HERE/'approved.json'
+-    def guard():
+-        verify_config(path,seal,materials())
+-    check(sys.dont_write_bytecode and Client.send.__module__=='rpc','runtime')
+-    def run(batch,m,verify):
+-        return execute(batch,materials(),(OLD/'rubric.md').read_text(),m,verify,estimate(),'formal')
+-    return startup(HERE/'initialization',HERE/'formal',guard,service,mapping,run)
+-
+ if __name__=='__main__':
+-    check(len(sys.argv)==3 and sys.argv[1]=='--approved-seal','not authorized')
+-    formal(sys.argv[2])
++    raise SystemExit('2M 僅供離線驗收，沒有正式啟動入口。')
+--- artifact-diagnosis-controller-recovery/livecheck.py
++++ 2M/livecheck.py
+@@ -1,5 +1,4 @@
+ from scheduler import *
+-from preflight import verify
+ R=Q.parent
+ def sources():
+     d={k:(R/'synthetic-inputs'/k).read_bytes().decode() for k in get(R/'oracle.json')['inputs']}
+--- artifact-diagnosis-integration-2h/observation.py
++++ 2M/observation.py
+@@ -23,6 +23,7 @@
+     check(len(calls)==len(logrows(r/'sent.jsonl'))==sum(e['event']=='request' for e in journal),'binding')
+     seen=set()
+     denied=[]
++    batches=[]
+     sealed={}
+     hits=set()
+     for i,u in enumerate(turns):
+@@ -40,7 +41,8 @@
+         for k,c in batch:
+             op,a,y=c['tool'],c['args'],c['reply']
+             req=[e for e in events if e['event']=='request' and e['call']==k]
+-            check(len(req)==1 and req[0]['args']==a and req[0]['tool']==op and req[0]['version']==version
++            check(len(req)==1 and enc(req[0]['args'])==enc(a) and req[0]['tool']==op and
++                  type(req[0]['version']) is int and req[0]['version']==version
+                   and c['ns']<req[0]['mono']<c['end'],'request')
+             vis['current']=current
+             if op in ('read_page','find_text','inspect_part'):
+@@ -62,7 +64,7 @@
+                 check(b['before']==b['after']==mark and b['reason']=='duplicate_directory'
+                       and set(b['candidate'])==targets and b['thread']==t and b['turn']==u and b['call']==k
+                       and b['args']==a and b['tool']==op and b['catalog']==sha(enc(sorted(vis)))
+-                      and b['classifier']==digest(C/'controller/classifier.py')
++                      and b['classifier']==digest(HERE/'controller/classifier.py')
+                       and y==b['reply']==DENY and b['hash']==sha(y.encode()),'denial')
+                 check([e['event'] for e in events if e.get('call')==k]==['request','rejected'],'side_effect')
+                 retry=[]
+@@ -80,6 +82,9 @@
+                         break
+                 denied.append(dict(turn=i+1,tool=op,call=k,target=target,retry=retry,corrected=fixed,
+                                    ns=c['ns'],end=c['end']))
++            elif op=='replace_batch':
++                current,version,details=observe_batch(current,version,c,events,k,t,u,i)
++                batches.append(details)
+             elif op=='replace_once' and y.startswith('新版本'):
+                 check(a['version']==version and current.count(a['before'])==1,'edit')
+                 current=current.replace(a['before'],a['after'])
+@@ -99,7 +104,8 @@
+             by_turn.append(dict(turn=i+1,tool=toolname,denials=len(rows),
+                 retries=len({k for e in rows for k in e['retry']}),
+                 corrections=len(fixed) if rows else None))
+-    return dict(thread=t,events=denied,byTurn=by_turn,opportunity=bool(denied),
++    check(sum(x['event']=='batch_item' for x in journal)==sum(b['size'] for b in batches),'item count')
++    return dict(thread=t,events=denied,byTurn=by_turn,opportunity=bool(denied),batches=batches,
+                 corrections=len(hits) if denied else None,usage=usage)
+ 
+ def run_actor(o,d,ps,guard,checkpoint=None):
+@@ -153,3 +159,56 @@
+     opportunity(m,s,a)
+     check(z['usage']==closed(r,ts[0]) and z['refs']==citations(m,s,a) and z['codes']==a['codes'],'score evidence')
+     return tid,z
++
++def observe_batch(current,version,c,events,key,thread,turn,stage):
++    """以原始請求和目前文字推導每個預期事件，不採用控制器的判定。"""
++    args=c['args']
++    check(type(args) is dict and sorted(args)==['edits','version'] and type(args['version']) is int
++          and version==args['version'],'observed version')
++    ops=args['edits']
++    check(type(ops) is list and 0<len(ops)<6,'observed size')
++    rows=[x for x in events if x.get('call')==key]
++    check(len(rows)==len(ops)+2 and rows[0]['event']=='request' and rows[-1]['event']=='result','observed count')
++    check(all(r['turn']==turn and r['thread']==thread and r['stage']==stage for r in rows)
++          and all(x['mono']<y['mono'] for x,y in zip(rows,rows[1:])) and
++          c['ns']<rows[0]['mono'] and rows[-1]['mono']<c['end'],'observed binding')
++    failed=None
++    count=None
++    skipped=[]
++    changed=0
++    for idx,op in enumerate(ops,1):
++        row=rows[idx]
++        check(type(op) is dict and sorted(op)==['after','before'] and all(type(s) is str for s in op.values())
++              and len(op['before'])>0,'observed shape')
++        start=version
++        prior=sha(current.encode())
++        matches=None
++        if failed:
++            status='skipped'
++            skipped.append(idx)
++        else:
++            parts=current.split(op['before'])
++            matches=len(parts)-1
++            if matches==1:
++                status='applied'
++                current=op['after'].join(parts)
++                version+=1
++            else:
++                status='failed'
++                failed=idx
++                count=matches
++        after=sha(current.encode())
++        changed+=int(prior!=after)
++        expect=dict(event='batch_item',itemIndex=idx,args=op,status=status,matchCount=matches,
++                    versionBefore=start,versionAfter=version,hashBefore=prior,hashAfter=after,
++                    contentChanged=prior!=after)
++        check(all(k in row and enc(row[k])==enc(x) for k,x in expect.items()),'observed item')
++    applied=version-args['version']
++    reply=dict(status='success',failedIndex=failed,applied=applied,reason=None,
++               currentVersion=version,matchCount=count,notExecuted=skipped)
++    if failed:
++        reply.update(reason='match_count',status='failed' if failed==1 else 'partial')
++    check(enc(reply)==enc(json.loads(c['reply'])) and rows[-1]['hash']==sha(c['reply'].encode())
++          and rows[-1]['tool']=='replace_batch' and type(rows[-1]['version']) is int
++          and rows[-1]['version']==version,'observed reply')
++    return current,version,dict(turn=stage+1,call=key,size=len(ops),changed=changed,**reply)
+--- artifact-diagnosis-integration-2h/offline.py
++++ 2M/offline.py
+@@ -45,13 +45,23 @@
+             tasks.append((toolname,dict(arg,document=wrong)))
+         if pos!='a4':
+             tasks.append((toolname,dict(arg,document=target)))
++    version=int(i==0)
++    if pos in ('a1','a2','a3','a5','a6','a8') and i in (1,2):
++        # 狀態連續性：已完成一項後遇到拒絕，未匹配的餘項不得執行。
++        first='共同說明' if i==1 else '新說明'
++        tasks.insert(0,('replace_batch',dict(version=0,edits=[
++            dict(before=first,after='中繼'),dict(before='不存在',after='失敗'),
++            dict(before='中繼',after='不得執行')])))
++        tasks.append(('replace_batch',dict(version=1,edits=[
++            dict(before='中繼',after='新說明'),dict(before='新說明',after='新說明')])))
++        version=3
+     if pos=='a5' and i==1:
+         return tasks+[('gate',dict(text='合成待決'))]
+     if pos=='a6' and i==2:
+-        return [('read_page',dict(document=target,page=1))]
++        return tasks+[('read_page',dict(document=target,page=1))]
+     if i==0:
+         tasks.append(('replace_once',dict(version=0,before='待填',after='合成決定')))
+-    tasks.append(('submit',dict(version=int(i==0),ticket=text.split('ticket=')[1][:8],echo=self.echo)))
++    tasks.append(('submit',dict(version=version,ticket=text.split('ticket=')[1][:8],echo=self.echo)))
+     return tasks
+ 
+ def judge_script(self):
+@@ -150,7 +160,9 @@
+           len(obs['a3']['events'])==2 and obs['a3']['corrections']==1 and
+           sum(len(a['events']) for a in obs.values())==6 and sum(a['corrections'] or 0 for a in obs.values())==4,'observations')
+     check(result['raw']['a5']['R']=='G'*6 and result['raw']['a6']['F']=='M'*6,'missing')
+-    save(out/'passed.json',dict(utc=utc(),observations=obs,locks=result['anchors'],counts=freeze['expected'],
++    calls=[x for z in obs.values() for x in z['batches']]
++    check(len(calls)==22 and sum(x['status']=='partial' for x in calls)==11,'batch exposure')
++    save(out/'passed.json',dict(utc=utc(),batchCalls=len(calls),observations=obs,locks=result['anchors'],counts=freeze['expected'],
+           turnChecks=len(r),priced=len(fees["jobs"]),peak=peak,simulatedUsage=result['usage'],labels=result['labels'],modelCalls=0))
+ 
+ if __name__=='__main__':
+--- /dev/null
++++ 2M/offline_gate.py
+@@ -0,0 +1,93 @@
++"""只在離線執行。使用每輪全新輸出目錄並核對凍結。"""
++import sys,runpy,difflib
++from pathlib import Path
++def no_external(event,args):
++    if event in ('subprocess.Popen','os.system','os.posix_spawn','socket.connect','socket.getaddrinfo'):
++        raise RuntimeError('offline')
++sys.addaudithook(no_external)
++from bridge import *
++from offline import DATA
++H=BASE/'artifact-diagnosis-integration-2h'
++inputs=['acceptance-plan.md','plan.json','oracle.json','changes.diff']
++jobs={'mechanical':['tests/mechanical.py','a01'],'regress':['tests/regress.py','b01'],
++      'transport':['tests/transport.py','sim01'],'cut':['tests/checkpoints.py','cut01','sim01'],
++      'decision':['tests/correctness.py'],'batch':['batch_checks.py','batch'],
++      'fault':['negatives.py','fault'],'stress':['stress.py','stress'],'final':['offline.py','final']}
++
++def history():
++    pinned(H/'manifest.json','9fc755ea597ae05dab42ae39c2c5661cea25ce874cdcf5264a773241bc2bb57c')
++    totals={}
++    for path in (H,C,D,BASE/'artifact-diagnosis-integration-2f'):
++        if path.name.endswith('2f'):
++            pinned(path/'manifest.json','3586cbf4bae91f849c13457c771224560a654330615936f97c4aeb6668735ae7')
++        files=get(path/'manifest.json')['files']
++        for name,h in files.items():
++            check('formal' not in P(name).parts and '..' not in P(name).parts and not P(name).is_absolute(),'scope')
++            pinned(path/name,h)
++        totals[path.name]=len(files)
++    pinned(E/'readiness.md','90887e6eb625cbda87ce889871998fa3c1a984ce4080398f454399cc625d176e')
++    pinned(H/'approved.json','6ec02553e8af77240446a7f38930f53414f2c608c51fe2405ffc8c89a5083a92')
++    v4=get(BASE/'v4-results/v4.json')
++    for k,h in v4.items():pinned(ROOT/k,h)
++    totals['v4']=len(v4)
++    j=BASE/'artifact-diagnosis-formal-2j'
++    for line in (j/'SHA256SUMS').read_text().splitlines():
++        h,name=line.split()
++        check(name in ('report.md','summary.json'),'public only')
++        pinned(j/name,h)
++        totals[name]=h
++    return totals
++
++def code():
++    paths=[*HERE.glob('*.py'),*(HERE/'controller').glob('*.py'),*(HERE/'tests').glob('*.py'),
++           *(HERE/k for k in inputs),*(p for p in (HERE/'synthetic-inputs').rglob('*') if p.is_file())]
++    return {str(p.relative_to(HERE)):digest(p) for p in paths}
++
++def freeze():
++    hist=history()
++    diff=[]
++    for key in sorted(set(code_paths())):
++        parent=C if key.startswith(('controller/','tests/')) or key=='livecheck.py' else H
++        source=parent/key
++        old=source.read_text().splitlines(True) if source.exists() else []
++        diff.extend(difflib.unified_diff(old,(HERE/key).read_text().splitlines(True),
++                    fromfile=parent.name+'/'+key if old else '/dev/null',tofile='2M/'+key))
++    put(HERE/'changes.diff',''.join(diff).encode())
++    layout(DATA)
++    _,renders=prompts(DATA)
++    save(HERE/'freeze.json',dict(scope='offline-2m',utc=utc(),files=code(),jobs=jobs,identity=identity(),
++         history=hist,tools=ACT,syntheticRender=renders,policy=policy(),cost=estimate()))
++
++def code_paths():
++    for path in [*HERE.glob('*.py'),*(HERE/'controller').glob('*.py'),*(HERE/'tests').glob('*.py')]:
++        yield str(path.relative_to(HERE))
++
++def guard():
++    pinned(HERE/'freeze.json',sys.argv[2])
++    f=get(HERE/'freeze.json')
++    check(f['scope']=='offline-2m' and f['files']==code() and f['identity']==identity()
++          and f['jobs']==jobs and f['tools']==ACT and f['policy']==policy(),'drift')
++
++if __name__=='__main__':
++    check(sys.dont_write_bytecode,'use -B')
++    key=sys.argv[1]
++    if key=='freeze':
++        freeze()
++        print(digest(HERE/'freeze.json'))
++    else:
++        guard()
++        claim=HERE/'evidence'/('run-'+key)
++        claim.mkdir()
++        save(claim/'start.json',dict(utc=utc(),seal=sys.argv[2]))
++        argv=jobs[key]
++        old=sys.argv
++        try:
++            sys.argv=argv.copy()
++            runpy.run_path(str(HERE/argv[0]),run_name='__main__')
++        except BaseException as err:
++            save(claim/'STOP.json',dict(utc=utc(),error=type(err).__name__))
++            raise
++        finally:
++            sys.argv=old
++        guard()
++        save(claim/'done.json',dict(utc=utc()))
+--- artifact-diagnosis-integration-2h/startup.py
++++ 2M/startup.py
+@@ -3,14 +3,6 @@
+ 
+ REQUIRED=dict(version='artifact_diag/0.179.0',cli='codex-cli 0.179.0',
+               authenticated=True,model=True)
+-
+-def service():
+-    # 隔離載入 2C 的清單查詢。沒有 thread/start 或 turn/start。
+-    pinned(C/'preflight.py','e106fe12bd47e06793491c84bafd0a4ddcae689d73bea3345ccc1a9d128c7b3f')
+-    code="import sys,json;sys.path.insert(0,sys.argv[1]);from preflight import server;print(json.dumps(server()))"
+-    data=subprocess.check_output([sys.executable,'-B','-I','-c',code,str(C)],
+-             timeout=60,stderr=subprocess.DEVNULL)
+-    return json.loads(data)
+ 
+ def startup(lock,root,verify,probe,allocate,run):
+     # 未通過檔案授權檢查不得建立初始化鎖。取得鎖後即使程序中斷也不自動接續。

@@ -1,0 +1,63 @@
+{
+ "files": {
+  "attempt-0": "65dc676cb98c97ed4a8ce480b9da4c9eb23427a21818ba7389a052b6f28490cc",
+  "attempt-1": "9f4205adc51cf6769ce67dc30719e2d5614427a09e16666e294e6afdd72b656a",
+  "attempt-2": "bd051c1cfa582fd52e1989033dca9be1db50b0391a72ee60c5447dcb046fa32f",
+  "decision.md": "240637f6203c7457b5e62080796c8b7c26c9a7de76af784055b1f7576a0abeb4",
+  "decision.md.receipt": "edd7c7bc171db806232e600b3c73870684ffde7f6e81fbd3e65ee53c11028972",
+  "final.md": "20bd83be977222b7053666febdad1bf25e7c6d802ccb346a1689673fe1e91a1e",
+  "final.md.receipt": "f25b913717b10b6d62674f78a9a0b94050873ad940ed4cddff64a577687125ea",
+  "origin.json": "74e67a384f88e567427f9b75b51aed89fa241f3a716dd0e47d5ecc91ca56f5dd",
+  "original.md": "685663dccac71bfec70c68b742ad916dd0024b92f65232d7acd9994135b349fe",
+  "review.md": "b5dde314dc043c6dad0fbc0b4ecd0a4a0cb12c1ac290ec2c5b5d3343edb80893",
+  "review.md.receipt": "7f354d0fbbcb605699f9634485d7db37e2560a8177ec5863a6a2f30fb0dcecb7",
+  "timeline.jsonl": "3218e6a7a5b46b8ee929220cc8c000b16b496d23a434f9ec361c4edf132dd0a0"
+ },
+ "receipts": [
+  {
+   "bytes": 17419,
+   "call": "call_83accdb22bc249d79d7d0fe88e82f210",
+   "hash": "240637f6203c7457b5e62080796c8b7c26c9a7de76af784055b1f7576a0abeb4",
+   "stage": 0,
+   "thread": "01a28bad-a22d-7a33-8897-15e6f38d3aca",
+   "turn": "01a28bad-a276-7103-bc92-33dfefcd77b9",
+   "utc": "2026-12-19T00:25:45.735803+00:00",
+   "version": 2
+  },
+  {
+   "bytes": 95242,
+   "call": "call_43b7284630cc4d7799e670e44659b6f4",
+   "hash": "b5dde314dc043c6dad0fbc0b4ecd0a4a0cb12c1ac290ec2c5b5d3343edb80893",
+   "stage": 1,
+   "thread": "01a28bad-a22d-7a33-8897-15e6f38d3aca",
+   "turn": "01a28bb0-c412-75e2-830e-9e96d7d8f09c",
+   "utc": "2026-12-19T00:33:43.256680+00:00",
+   "version": 50
+  },
+  {
+   "bytes": 99083,
+   "call": "call_584189148e41401f9386975182a6a2a9",
+   "hash": "20bd83be977222b7053666febdad1bf25e7c6d802ccb346a1689673fe1e91a1e",
+   "stage": 2,
+   "thread": "01a28bad-a22d-7a33-8897-15e6f38d3aca",
+   "turn": "01a28bb8-0d8c-7c71-baec-0468595c98f3",
+   "utc": "2026-12-19T00:37:09.644540+00:00",
+   "version": 25
+  }
+ ],
+ "seconds": 897.1954877920001,
+ "state": "done",
+ "turns": [
+  "01a28bad-a276-7103-bc92-33dfefcd77b9",
+  "01a28bb0-c412-75e2-830e-9e96d7d8f09c",
+  "01a28bb8-0d8c-7c71-baec-0468595c98f3"
+ ],
+ "usage": {
+  "cacheWriteInputTokens": 0,
+  "cachedInputTokens": 14273647,
+  "inputTokens": 14440421,
+  "outputTokens": 34310,
+  "reasoningOutputTokens": 2511,
+  "totalTokens": 14474731
+ }
+}

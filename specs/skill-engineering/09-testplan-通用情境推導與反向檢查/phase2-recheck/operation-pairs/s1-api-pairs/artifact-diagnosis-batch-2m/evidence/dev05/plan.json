@@ -1,0 +1,33 @@
+{
+ "code": {
+  "batch_checks.py": "03500011883bb1a5e5c7301fa8e7f0027f3fd78c3276e7fe2565e534b79efada",
+  "bridge.py": "015af0f9db5ffb70768df777f9637912aff616b6e2fc867b3a03bf32a176360d",
+  "entry.py": "38e210bda68fdbf412938c4ae2542102b0841a2a1bf5ceebf7ef687a70f96257",
+  "ledger.py": "523bb1ee8c80ea02e9b1d9c15539399499e1459dec69efa682413ca70401b859",
+  "livecheck.py": "75b68d7a8503379e47c2bf49ff74e951c518063cb8099b03b2d1861be1558bf2",
+  "negatives.py": "90f614c0fa5bd252c121a4eeb4ea67abc3d2f6be2ff51ac5b769aca44c408364",
+  "observation.py": "ab2adb662d03d12d00359d51b7eca62155fe58d612b67261eabb87dfdde0b500",
+  "offline.py": "103c321513d126f5cbe65723acec2699bac4af1ab7f0890bd6e58093cb1edbe6",
+  "startup.py": "818b3670e16b665f09d5c43dd155dbd58aeacf35b9e78a4fb97817686f079889",
+  "stress.py": "126a92f6f41e5e46173237b8e7f3f801a3163711a923b1d659cf6b8bea978398"
+ },
+ "policy": {
+  "basePages": {
+   "D": 18,
+   "F": 24,
+   "K": 31,
+   "R": 24,
+   "T": 25
+  },
+  "buffer": 614671,
+  "exponent": 2,
+  "floor": 10950363,
+  "stop": 200000000,
+  "turns": [
+   3315692,
+   4680000,
+   2340000
+  ],
+  "warning": 150000000
+ }
+}

@@ -1,0 +1,286 @@
+[
+ [
+  "#### DB-03 Store 同步保存本人在線時間",
+  549,
+  559,
+  {
+   "前置條件": [
+    "Fixture「已確認一手」；關閉建立前提用的 HTTP context 後才推進時鐘。",
+    "Fixture「隔離的一手棋局」；A 在 T0+28 秒使用 Store.sync(R, A 原雜湊, 該時點 Clock)，members 確認 A=T0+28、B=T0。",
+    "已一手」；關閉建立前提用的HP context 後才推進時鐘"
+   ],
+   "輸入": [
+    "以後手的原雜湊呼叫 sync(R, 後手雜湊, T0+29.999999 秒的 Clock)，先手在 T0+28 秒剛同步。",
+    "B 使用 Store.sync(R, B 原雜湊, T0+29.999999 秒的 Clock)。",
+    "以後手的原雜湊呼叫後手，先手在 T0+28 秒剛同步"
+   ]
+  }
+ ],
+ [
+  "#### DB-04 定時評估自行保存逾時裁定",
+  562,
+  572,
+  {
+   "前置條件": [
+    "Fixture「已確認一手」；後手 B 在 T0+29 秒同步，A 自 T0 未同步。關掉 HTTP context，獨立 Store 連同庫。",
+    "Fixture「隔離的期限對局」；B 於 T0+29 秒同步，A 最後 T0；savedGame 為 in_progress/null。",
+    "已確認一手後手 在自未同步。關掉HTTP cntext，獨立 Sto 連同庫"
+   ]
+  }
+ ],
+ [
+  "#### BE-24 對局成員離開只認輸一次",
+  575,
+  702,
+  {
+   "前置條件": [
+    "Fixture「已確認一手」；時間 T0。",
+    "Fixture「已確認一手」；兩席最後 T0。",
+    "時間"
+   ],
+   "必須不變": [
+    "棋局識別、先手、已確認棋步及其欄位與輸入前相同；重送前後裁定與小華 lastSeenAt 相同。",
+    "原棋局、先手與棋步不變；小華在第一次操作前後及重送後的 lastSeenAt 均為 T0，重送前後裁定維持。",
+    "識別、已確認其欄位與輸入前相同；前裁定與小華相同"
+   ]
+  }
+ ],
+ [
+  "#### BE-30 move 在 30 秒時由到期席發出",
+  653,
+  780,
+  {
+   "觀測通道": [
+    "首個 HTTP 回應；立即 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`；若席位仍有效再讀 members。",
+    "首個 HTTP 回應，隨即由獨立連線讀 savedGame(R)、members(R)，中間無其他同房請求。",
+    "；立 操作完成後立即在`OnlineRoomStore.roomId`；若席位仍有效再讀 "
+   ],
+   "必須不變": [
+    "棋局識別、先手、已確認棋步及其欄位與輸入前相同。A 未離席且 lastSeenAt 仍為 T0。",
+    "原棋局 ID、先手、棋步與有效席不變；A lastSeenAt=T0、B lastSeenAt=T0+29 秒。",
+    "識別已確認及其欄位輸入前相同。 未離席且 仍為 "
+   ]
+  }
+ ],
+ [
+  "#### BE-31 move 在 30 秒時由在線席發出",
+  666,
+  793,
+  {
+   "觀測通道": [
+    "首個 HTTP 回應；立即 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`；若席位仍有效再讀 members。",
+    "首個 HTTP 回應，隨即由獨立連線讀 savedGame(R)、members(R)，中間無其他同房請求。",
+    "；立 操作完成後立即在`OnlineRoomStore.roomId`；若席位仍有效再讀 "
+   ],
+   "必須不變": [
+    "棋局識別、先手、已確認棋步及其欄位與輸入前相同。兩席 lastSeenAt 不變。",
+    "原棋局 ID、先手、棋步與有效席不變；A lastSeenAt=T0、B lastSeenAt=T0+29 秒。",
+    "識別已確認及其欄位輸入前相同。兩不變"
+   ]
+  }
+ ],
+ [
+  "#### BE-32 move 在 30 秒時由可續局的離線席發出",
+  679,
+  806,
+  {
+   "前置條件": [
+    "Fixture「已確認一手」；A 最後同步 T0+1 秒，B 最後同步 T0+2 秒。目標請求在 T0+30 秒。",
+    "Fixture「已確認一手」；A 最後 T0，B 最後 T0+2 秒。請求時 T0+30 秒，A 到期，B 已離線 28 秒且輪到 B。",
+    "同步+1 秒同步目標在"
+   ],
+   "觀測通道": [
+    "首個 HTTP 回應；立即 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`；若席位仍有效再讀 members。",
+    "首個 HTTP 回應，隨即由獨立連線讀 savedGame(R)、members(R)，中間無其他同房請求。",
+    "；立 操作完成後立即在`OnlineRoomStore.roomId`；若席位仍有效再讀 "
+   ],
+   "預期輸出": [
+    "409 GAME_PAUSED，仍待 B 回來，無人獲勝。",
+    "409 GAME_PAUSED；savedGame 為 in_progress/null。",
+    "，仍待B回來，無人獲勝"
+   ]
+  }
+ ],
+ [
+  "#### BE-33 sync 在 30 秒時由到期席發出",
+  692,
+  819,
+  {
+   "觀測通道": [
+    "首個 HTTP 回應；立即 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`；若席位仍有效再讀 members。",
+    "首個 HTTP 回應，隨即由獨立連線讀 savedGame(R)、members(R)，中間無其他同房請求。",
+    "；立 操作完成後立即在`OnlineRoomStore.roomId`；若席位仍有效再讀 "
+   ],
+   "必須不變": [
+    "棋局識別、先手、已確認棋步及其欄位與輸入前相同。A 未離席且 lastSeenAt 仍為 T0。",
+    "原棋局 ID、先手、棋步與有效席不變；A lastSeenAt=T0、B lastSeenAt=T0+29 秒。",
+    "識別已確認及其欄位輸入前相同。 未離席且 仍為 "
+   ]
+  }
+ ],
+ [
+  "#### BE-34 sync 在 30 秒時由在線席發出",
+  705,
+  832,
+  {
+   "觀測通道": [
+    "首個 HTTP 回應；立即 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`；若席位仍有效再讀 members。",
+    "首個 HTTP 回應，隨即由獨立連線讀 savedGame(R)、members(R)，中間無其他同房請求。",
+    "；立 操作完成後立即在`OnlineRoomStore.roomId`；若席位仍有效再讀 "
+   ]
+  }
+ ],
+ [
+  "#### BE-35 leave 在 30 秒時由到期席發出",
+  718,
+  845,
+  {
+   "觀測通道": [
+    "首個 HTTP 回應；立即 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`；若席位仍有效再讀 members。",
+    "首個 HTTP 回應，隨即由獨立連線讀 savedGame(R)、members(R)，中間無其他同房請求。",
+    "；立 操作完成後立即在`OnlineRoomStore.roomId`；若席位仍有效再讀 "
+   ],
+   "必須不變": [
+    "棋局識別、先手、已確認棋步及其欄位與輸入前相同。A 未離席且 lastSeenAt 仍為 T0。",
+    "原棋局 ID、先手、棋步與有效席不變；A lastSeenAt=T0、B lastSeenAt=T0+29 秒。",
+    "識別已確認及其欄位輸入前相同。 未離席且 仍為 "
+   ]
+  }
+ ],
+ [
+  "#### BE-36 leave 在 30 秒時由在線席發出",
+  731,
+  858,
+  {
+   "觀測通道": [
+    "首個 HTTP 回應；立即 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`；若席位仍有效再讀 members。",
+    "首個 HTTP 回應，隨即由獨立連線讀 savedGame(R)、members(R)，中間無其他同房請求。",
+    "；立 操作完成後立即在`OnlineRoomStore.roomId`；若席位仍有效再讀 "
+   ],
+   "預期輸出": [
+    "200，離開回應 room=null，保存 timeout、B 獲勝，沒有改判認輸。",
+    "200、room=null；首讀保存 timeout/B，members(R) 的有效席恰為 A。",
+    "，離開回應 ，、獲勝，沒改判認輸"
+   ],
+   "必須不變": [
+    "棋局識別、先手、已確認棋步及其欄位與輸入前相同。",
+    "棋局、先手、棋步及 A 有效席和最後時間 T0 不變。",
+    "識別已確認其欄位與輸入前相同"
+   ]
+  }
+ ],
+ [
+  "#### BE-37 leave 在 30 秒時由可續局的離線席發出",
+  744,
+  871,
+  {
+   "觀測通道": [
+    "首個 HTTP 回應；立即 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`；若席位仍有效再讀 members。",
+    "首個 HTTP 回應，隨即由獨立連線讀 savedGame(R)、members(R)，中間無其他同房請求。",
+    "；立 操作完成後立即在`OnlineRoomStore.roomId`；若席位仍有效再讀 "
+   ],
+   "預期輸出": [
+    "200，離開回應 room=null，保存 resignation、A 獲勝。",
+    "200、room=null；首讀保存 resignation/A，members(R) 的有效席恰為 A。",
+    "，離開回應 ，、獲勝"
+   ],
+   "必須不變": [
+    "棋局識別、先手、已確認棋步及其欄位與輸入前相同。",
+    "棋局、先手、棋步及 A 有效席和最後時間 T0 不變。",
+    "識別已確認其欄位與輸入前相同"
+   ]
+  }
+ ],
+ [
+  "#### BE-41 同一聊天操作重送只存一則",
+  834,
+  987,
+  {
+   "觀測通道": [
+    "兩回應與其後原身分唯讀 GET",
+    "兩 POST 回應及收據；完成後先由獨立連線讀 savedGame(R)，再由雙方原憑證用唯讀 GET 讀訊息。",
+    "與其身分"
+   ],
+   "必須不變": [
+    "第1手及原回合由成功快照保持。",
+    "成功快照顯示原盤與 B 的第2手；savedGame 的原棋局、先手、第1手欄1、in_progress、空勝方不變。",
+    "第1手及原回合由保持"
+   ]
+  }
+ ],
+ [
+  "#### BE-42 同房不同訊息並行仍有唯一順序",
+  847,
+  1000,
+  {
+   "觀測通道": [
+    "兩收據與完成後雙方 GET",
+    "兩 POST 回應及收據；完成後先由獨立連線讀 savedGame(R)，再由雙方原憑證用唯讀 GET 讀訊息。",
+    "與"
+   ],
+   "必須不變": [
+    "第1手及原回合由成功快照保持。",
+    "成功快照顯示原盤與 B 的第2手；savedGame 的原棋局、先手、第1手欄1、in_progress、空勝方不變。",
+    "第1手及原回合由保持"
+   ]
+  }
+ ],
+ [
+  "#### BE-48 期限交會時到期席送訊息",
+  925,
+  1078,
+  {
+   "觀測通道": [
+    "首個 HTTP 回應，立即唯讀 savedGame、members，其後由仍有會籍的席位 GET messages。",
+    "首個 HTTP 回應後立即由獨立連線讀 savedGame、members，再用仍保有會籍的 B 原憑證 GET messages；首讀無法辨別 HTTP 或排程誰先寫入。",
+    "，唯其後由席位"
+   ]
+  }
+ ],
+ [
+  "#### BE-49 期限交會時在線席送訊息",
+  938,
+  1091,
+  {
+   "觀測通道": [
+    "首個 HTTP 回應，立即唯讀 savedGame、members，其後由仍有會籍的席位 GET messages。",
+    "首個 HTTP 回應後立即由獨立連線讀 savedGame、members，再用仍保有會籍的 B 原憑證 GET messages；首讀無法辨別 HTTP 或排程誰先寫入。",
+    "，唯其後由席位"
+   ]
+  }
+ ],
+ [
+  "#### BE-50 期限交會時可續局離線席送訊息",
+  951,
+  1104,
+  {
+   "觀測通道": [
+    "首個 HTTP 回應，立即唯讀 savedGame、members，其後由仍有會籍的席位 GET messages。",
+    "首個 HTTP 回應後立即由獨立連線讀 savedGame、members，再用仍保有會籍的 B 原憑證 GET messages；首讀無法辨別 HTTP 或排程誰先寫入。",
+    "，唯其後由席位"
+   ]
+  }
+ ],
+ [
+  "#### BE-51 期限交會時雙方均到期送訊息",
+  964,
+  1117,
+  {
+   "前置條件": [
+    "Fixture「房內已有兩則」；A 最後 T0，B 最後 T0+0 秒，目標 T0+30 秒。",
+    "Fixture「房內已有兩則」；兩席最後均 T0，兩席會籍仍保留，目標 T0+30 秒。",
+    "A B 最後 T0+0 秒"
+   ],
+   "觀測通道": [
+    "首個 HTTP 回應，立即唯讀 savedGame、members，其後由仍有會籍的席位 GET messages。",
+    "首個 HTTP 回應後立即由獨立連線讀 savedGame、members，再用仍保有會籍的 B 原憑證 GET messages；首讀無法辨別 HTTP 或排程誰先寫入。",
+    "，唯其後由席位"
+   ],
+   "預期輸出": [
+    "403 RECONNECT_EXPIRED，訊息總數仍2。 已保存 result=void、無勝方。",
+    "POST 403 RECONNECT_EXPIRED；首讀 void/null；按 GET 的原席會籍條件，B 的原憑證讀取為 200、恰為原兩則。",
+    "，訊息總數仍2。已保存 result=無勝方"
+   ]
+  }
+ ]
+]

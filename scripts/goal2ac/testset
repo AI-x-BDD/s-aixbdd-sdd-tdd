@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+bin=$1
+label=$2
+./run "$label" "$bin" ws_ok ws_tool ws_failtool ws_drop ws_partial auth_ws 426 >"$label.log" 2>&1
+./extra_run "${label}_extra" "$bin" ws_limit ws_overflow ws_reauth ws_owner >"${label}_extra.log" 2>&1
+if [ "$3" = edit ]; then
+ ./run "${label}_http" "$bin" http_normal http_401 http_429 http_503 http_307 http_308 http_disconnect http_stream http_partial http_no_end http_timeout >"${label}_http.log" 2>&1
+fi

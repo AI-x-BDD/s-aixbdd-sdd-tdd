@@ -1,0 +1,24 @@
+2026-12-16T16:01:39.734348+00:00 8 STOP
+2026-12-16T16:05:26.620135+00:00 5 ok
+2026-12-16T16:05:35.564964+00:00 2 ok
+2026-12-16T16:05:45.894085+00:00 7 ok
+2026-12-16T16:06:15.404118+00:00 9 ok
+2026-12-16T16:06:26.994441+00:00 3 ok
+2026-12-16T16:06:49.531759+00:00 6 ok
+2026-12-16T16:07:06.966704+00:00 4 ok
+2026-12-16T16:07:40.708891+00:00 10 ok
+2026-12-16T16:07:49.007711+00:00 11 ok
+Traceback (most recent call last):
+  File "/Volumes/data/Projects-practice/wsa-tdd/specs/skill-engineering/09-testplan-通用情境推導與反向檢查/phase2-recheck/operation-pairs/s1-api-pairs/fixed-context/continue.py", line 38, in <module>
+    verify()
+  File "/Users/steve/.pyenv/versions/3.9.2/lib/python3.9/concurrent/futures/_base.py", line 600, in result_iterator
+    yield fs.pop().result()
+  File "/Users/steve/.pyenv/versions/3.9.2/lib/python3.9/concurrent/futures/_base.py", line 433, in result
+    return self.__get_result()
+  File "/Users/steve/.pyenv/versions/3.9.2/lib/python3.9/concurrent/futures/_base.py", line 389, in __get_result
+    raise self._exception
+  File "/Users/steve/.pyenv/versions/3.9.2/lib/python3.9/concurrent/futures/thread.py", line 52, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Volumes/data/Projects-practice/wsa-tdd/specs/skill-engineering/09-testplan-通用情境推導與反向檢查/phase2-recheck/operation-pairs/s1-api-pairs/fixed-context/continue.py", line 25, in runone
+    seq=(['T1'] if n>=61 and (n-61)%3==0 else [])+['T2','T3','T4']
+AssertionError

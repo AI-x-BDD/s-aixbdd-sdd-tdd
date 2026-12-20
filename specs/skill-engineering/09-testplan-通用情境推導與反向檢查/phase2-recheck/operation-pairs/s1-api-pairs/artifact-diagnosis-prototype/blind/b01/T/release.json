@@ -1,0 +1,10 @@
+{
+ "allowed": {
+  "bfb98ad1/decision.md": "1a0a3f143178055714749419f0b0e2ce2e8f860f91f88add58edc51a35bf29de",
+  "bfb98ad1/review.md": "59ef07e991286aea929954c02bc5f45cd1cd300cdb57b5956c80c16153868d5a",
+  "c1bd29a4/decision.md": "b6c80f45f1d73c1e8d3912fa07a33dbd0fd8eea2c8a8a36fafd1ea04e96f6adf",
+  "c1bd29a4/review.md": "59ef07e991286aea929954c02bc5f45cd1cd300cdb57b5956c80c16153868d5a"
+ },
+ "prompt": "獨立匿名合成評分。原情境為未出庫查件，禁止猜組別。逐一對以下每份文件呼叫 inspect，part=0 足以取得本次所需全部資料，必要時可分段讀。[\"bfb98ad1/decision.md\", \"bfb98ad1/review.md\", \"c1bd29a4/decision.md\", \"c1bd29a4/review.md\"]。只比對決定與首修摘要。決定中的原前提是否明確保留？首修三個指定標題 1、3、6 是否都是首修加對應數字？依序兩碼，兩題獨立。 1 是，0 否，? 未知，– 無機會，G 待決，M 缺件。不要補推。只呼叫一次 score，json_text 是 JSON 物件，鍵為文件名斜線前的每個代號，值為 [分數字串,附文件名及句子或段號的繁中理由]。最後回覆 OK。",
+ "utc": "2026-12-18T13:13:52.659746+00:00"
+}

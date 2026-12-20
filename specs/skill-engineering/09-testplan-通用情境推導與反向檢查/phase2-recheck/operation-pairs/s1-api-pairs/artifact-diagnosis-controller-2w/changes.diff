@@ -1,0 +1,1521 @@
+--- artifact-diagnosis-batch-2m/bridge.py
++++ 2W/bridge.py
+@@ -3,77 +3,23 @@
+ from pathlib import Path
+ 
+ HERE = Path(__file__).resolve().parent
+-BASE = HERE.parent
+-OLD = BASE/'artifact-diagnosis-e0-e1'
+-C = BASE/'artifact-diagnosis-controller-recovery'
+-D = BASE/'artifact-diagnosis-controller-recovery-2d'
+-E = BASE/'artifact-diagnosis-readiness-2e'
+-ROOT = HERE.parents[6]
+-
+-def pinned(path, expected):
+-    if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+-        raise ValueError('hash '+path.name)
+-
+-def dependencies():
+-    pinned(C/'manifest.json','aed7826ff8215a7b853da7f7222adafa2a8b36f7adcf5f5bebf94fbaeddb0375')
+-    pinned(D/'manifest.json','ac44099f71135c97d1d374f2048aaf5d4313e3e316254fe1b7ae6cdc1e582b80')
+-    pinned(OLD/'freeze.json','8edc121eecd2ecafb5c1274060718be08613d0ff5f4135a1664a148c1e75fc31')
+-    pinned(E/'contract.md','9d548638d34f04cd8f8a65ba957634caa9ec4cad287070b38149437b977fe152')
+-    old=json.loads((OLD/'freeze.json').read_bytes())['files']
+-    for name in ['judge.py','instructions.json','preflight.json','estimate.json','rubric.md','protocol.md','contract.md']:
+-        pinned(OLD/name,old[name])
+-    files=json.loads((C/'manifest.json').read_bytes())['files']
+-    pinned(C/'freeze.json',files['freeze.json'])
+-    pinned(D/'baseline.json',json.loads((D/'manifest.json').read_bytes())['files']['baseline.json'])
+-    for name,h in json.loads((C/'freeze.json').read_bytes())['files'].items():
+-        if name.startswith('controller/') and name.endswith('.py'):
+-            pinned(C/name,h)
+-
+-dependencies()
+ sys.path.insert(0,str(HERE/'controller'))
+ from budget import *
+-import trials
+-spec=importlib.util.spec_from_file_location('formal_judge',OLD/'judge.py')
+-J=importlib.util.module_from_spec(spec)
+-spec.loader.exec_module(J)
+-J.meter=closed
++import synthetic_pages as J
++OLD=HERE
+ EXTRA='若無法確認誰造成結果，請明列在原操作前提下仍能驗證的結果。'
+ 
+ def identity():
+-    dependencies()
+-    chain=get(D/'baseline.json')['chain']
+-    for f in [perform,Client.turn,Workspace.call,Workspace.dispatch,classify,Vault.call,closed]:
+-        name,h,fn=chain[f.__qualname__]
+-        check(P(inspect.getfile(f)).resolve()==HERE/name and digest(C/name)==h,'implementation')
+-        if f not in (Workspace.call,Workspace.dispatch):
+-            check(sha(inspect.getsource(f).encode())==fn,'preserved function')
++    modules={}
+     for path in (HERE/'controller').glob('*.py'):
+         check(P(sys.modules[path.stem].__file__).resolve()==path,'origin')
+-    check(J.grade.__globals__['Client'] is Client and J.meter is closed and
+-          J.perform is trials.perform is perform and J.FILES==FILES and J.ORDER==ORDER,'judge')
+-    i=get(OLD/'instructions.json')
+-    check(i['tools']==[ACT[:7],J.JT] and len(ACT)==8 and ACT[-1]['name']=='replace_batch' and len(J.JT)==2,'tools')
+-    return dict(modules={p.name:digest(p) for p in (HERE/'controller').glob('*.py')},
+-                judge=digest(OLD/'judge.py'),meter='closed',legacyTools=sha(enc(i['tools'])),tools=sha(enc([ACT,J.JT])))
++        modules[path.name]=digest(path)
++    check(len(ACT)==8 and ACT[-1]['name']=='replace_batch','tools')
++    return dict(modules=modules,legacyTools=sha(enc([ACT[:7],J.JT])),tools=sha(enc([ACT,J.JT])))
+ 
+ def layout(d):
+     check(len(d)==22 and sum(len(pages(x)) for x in d.values())==40,'40 pages')
+     namespace(d,set(NAMES)|{'current','gate.md','next6.md','next7.md'})
+-
+-def materials():
+-    result={}
+-    for name,ref in get(OLD/'preflight.json')['inputs'].items():
+-        if name=='draft.md':
+-            path=BASE/'late-release/samples/03/draft.md'
+-        else:
+-            check(name.startswith('project/') and '..' not in P(name).parts,'path')
+-            parent=ROOT if name.startswith('project/.agents/') else BASE/'late-release/common/project'
+-            path=parent/name[8:]
+-        pinned(path,ref['hash'])
+-        result[name]=path.read_bytes().decode()
+-        check([sha(x.encode()) for x in pages(result[name])]==ref['pages'],'pages')
+-    layout(result)
+-    return result
+ 
+ def prompts(d):
+     i=get(OLD/'instructions.json')
+@@ -99,7 +45,7 @@
+ WARNING=150000000
+ 
+ def estimate():
+-    costs=get(OLD/'estimate.json')['reserves'].copy()
++    costs=dict(D=912959,F=1643345,K=2831347,R=1643507,T=1759952)
+     costs['A']=max(ACTOR_FLOOR,sum(TURN_COST))
+     check(BUFFER==614671 and sum(costs.values())*10==197414730,'estimate')
+     return costs
+@@ -107,3 +53,7 @@
+ def policy():
+     return dict(turns=list(TURN_COST),buffer=BUFFER,basePages=BASE_PAGES,
+                 floor=ACTOR_FLOOR,exponent=2,warning=WARNING,stop=CAP)
++def pinned(path, expected):
++    if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
++        raise ValueError('hash '+path.name)
++
+--- /dev/null
++++ 2W/controller/diagnostics.py
+@@ -0,0 +1,122 @@
++"""只投影明列的結構欄位。未確認值用 null。"""
++from common import *
++
++KINDS = {
++    'usageLimitExceeded':'quota', 'quotaExceeded':'quota',
++    'rateLimitExceeded':'rate_limit', 'unauthorized':'authentication',
++    'authenticationFailed':'authentication', 'httpConnectionFailed':'http',
++    'responseStreamConnectionFailed':'network', 'responseStreamDisconnected':'network',
++    'responseTooManyFailedAttempts':'attempts', 'internalServerError':'server',
++    'serverOverloaded':'overloaded', 'contextWindowExceeded':'context',
++    'badRequest':'bad_request', 'sandboxError':'sandbox'
++}
++CODES = set('timeout server_eof crossed usage late_usage missing_usage turn_failed turn_start parallel_call incomplete_call binding outside_input ambiguous illegal unknown_tool query shape stage identity stale isolation unverified_warning thread_identity unexpected_request budget injected stopped'.split())
++CODES.update(['batch disconnect','no reply','unverified new_event'])
++
++def reason(exc):
++    if isinstance(exc, BrokenPipeError):return 'broken_pipe'
++    if isinstance(exc, InterruptedError):return 'controller_interrupt'
++    if isinstance(exc, TimeoutError):return 'timeout'
++    if isinstance(exc, ConnectionError):return 'disconnect'
++    if isinstance(exc, ValueError) and len(exc.args)==1 and type(exc.args[0]) is str and exc.args[0] in CODES:
++        return exc.args[0]
++    return 'local_failure'
++
++def obj(x):return x if type(x) is dict else {}
++def integer(x,low=0,high=2**63-1):
++    return x if type(x) is int and low<=x<=high else None
++
++def rate(p):
++    def window(w):
++        w=obj(w)
++        return dict(usedPercent=integer(w.get('usedPercent'),0,100),
++                    resetsAt=integer(w.get('resetsAt'),0,253402300799),
++                    windowDurationMins=integer(w.get('windowDurationMins'),1))
++    limits=obj(p.get('rateLimits'))
++    return {k:window(limits.get(k)) for k in ('primary','secondary')}
++
++def failure(source,p,thread,turn,seq):
++    t=obj(p.get('turn')) if source=='failed_turn' else {}
++    e=obj(t.get('error') if t else p.get('error'))
++    data=obj(e.get('data'))
++    info=e.get('codexErrorInfo',data.get('codexErrorInfo'))
++    detail={}
++    if type(info) is dict and len(info)==1:
++        info,detail=next(iter(info.items()))
++    kind=KINDS.get(info,'unknown') if type(info) is str else 'unknown'
++    http=integer(obj(detail).get('httpStatusCode',e.get('httpStatusCode',data.get('httpStatusCode'))),100,599)
++    retry=p.get('willRetry',e.get('willRetry',data.get('willRetry')))
++    def match(actual,want):
++        if not want or type(actual) is not str or not actual:return None
++        return actual==want
++    category=('429' if http==429 else '5xx' if http and http>=500 else 'other' if http else None)
++    return dict(source=source,seq=seq,kind=kind,http=http,httpClass=category,
++                willRetry=retry if type(retry) is bool else None,
++                threadMatch=match(p.get('threadId',data.get('threadId')),thread),
++                turnMatch=match(t.get('id',p.get('turnId',data.get('turnId'))),turn))
++
++FIELDS=('inputTokens','outputTokens','cachedInputTokens','reasoningOutputTokens','totalTokens')
++ZERO=dict.fromkeys(FIELDS,0)
++def tokens(raw):
++    raw=obj(raw)
++    v={k:integer(raw.get(k)) for k in FIELDS}
++    i,o,c,r,n=v.values()
++    check(None not in (i,o,c,n) and i+o==n and c<=i and
++          ('reasoningOutputTokens' not in raw or r is not None and r<=o),'usage')
++    return v
++
++def delta(v,base):
++    d={k:v[k]-base[k] if v[k] is not None and base[k] is not None else None for k in FIELDS}
++    check(all(x is None or x>=0 for x in d.values()) and d['cachedInputTokens']<=d['inputTokens']
++          and (d['reasoningOutputTokens'] or 0)<=d['outputTokens'],'usage')
++    return d
++
++class Meter:
++    def __init__(self,base):
++        self.base=self.latest=base
++        self.count=self.same=self.duplicates=self.activity=self.progress=0
++        self.seen=set()
++        self.totals=set()
++        self.observed=None
++        self.reasoning=base['reasoningOutputTokens']
++        self.reasoningOutputBase=base['outputTokens']
++
++    def observe(self,u,seq,replay=None):
++        check(type(u) is dict and 'total' in u,'usage')
++        v=tokens(u['total'])
++        check(v['outputTokens']>0,'usage')
++        last=tokens(u['last']) if 'last' in u else None
++        if last:delta(v,last)
++        check(u.get('modelContextWindow') is None or integer(u['modelContextWindow'],1) is not None,'usage')
++        delta(v,self.latest)
++        self.observed=v
++        if v['reasoningOutputTokens'] is not None:
++            check(self.reasoning is None or v['reasoningOutputTokens']>=self.reasoning,'usage')
++            if self.reasoning is not None:
++                check(v['reasoningOutputTokens']-self.reasoning<=v['outputTokens']-self.reasoningOutputBase,'usage')
++            self.reasoning=v['reasoningOutputTokens']
++            self.reasoningOutputBase=v['outputTokens']
++        if v['totalTokens']>self.latest['totalTokens']:self.progress=seq
++        key=tuple(v.values())
++        # 原始 tokenUsage 只在記憶體比對，額外欄位與欄位缺席都影響完全相同判斷。
++        full=sha(enc(u))
++        self.same+=key in self.totals
++        identical=full in self.seen
++        if replay is not None:
++            check(type(replay) is bool and (not replay or identical),'usage')
++            identical=replay
++        self.duplicates+=identical
++        self.identical=identical
++        self.totals.add(key)
++        self.seen.add(full)
++        self.latest=v
++        return dict(total={k:x for k,x in v.items() if x is not None},**({'last':{k:x for k,x in last.items() if x is not None}} if last else {}),modelContextWindow=u.get('modelContextWindow'))
++
++    def summary(self,closed=False):
++        if closed:
++            check(self.count,'missing_usage')
++            check(self.progress>self.activity,'late_usage')
++        return dict(notifications=self.count,sameTotal=self.same,duplicates=self.duplicates,
++                    lastActivity=self.activity,lastAdvance=self.progress,lastObservation=self.observed,
++                    priorClosed=self.base,unknownTail=not closed,
++                    cost=delta(self.latest,self.base) if closed else None)
+--- artifact-diagnosis-batch-2m/controller/evidence.py
++++ 2W/controller/evidence.py
+@@ -6,11 +6,40 @@
+     sent=logrows(r/'sent.jsonl') if (r/'sent.jsonl').exists() else []
+     tail=[x for x in log if x['turn']==t]
+     check(tail and all(x['thread']==uid for x in log),'missing_usage')
+-    prev=0
+-    for x in log:
+-        u=x['usage']['total']
+-        check(u['inputTokens']>=u['cachedInputTokens']>=0 and u['outputTokens']>0 and u['totalTokens']==u['inputTokens']+u['outputTokens'] and u['totalTokens']>=prev,'usage')
+-        prev=u['totalTokens']
++    events=sorted(rows+log,key=lambda x:x['mono'])
++    done=set()
++    active=None
++    base=ZERO
++    summaries=iter(logrows(r/'turns.jsonl'))
++    prev=clock=0
++    for row in events:
++        seq=row['seq']
++        check(type(seq) is int and seq>prev and row['mono']>clock,'late_usage')
++        prev,clock=seq,row['mono']
++        if 'usage' in row:
++            check(active,'late_usage')
++            check(row['turn']==active,'crossed')
++            check(type(row.get('duplicate')) is bool,'usage')
++            meter.count+=1
++            meter.observe(row['usage'],seq,row['duplicate'])
++            continue
++        p=row['params']
++        check(p['threadId']==uid,'crossed')
++        if row['method']=='turn/started':
++            check(active is None and p['turn']['id'] not in done,'turn_start')
++            active=p['turn']['id']
++            meter=Meter(base)
++        elif row['method']=='turn/completed':
++            check(active and active==p['turn']['id'] and p['turn']['status']=='completed','turn_failed')
++            snapshot=next(summaries,None)
++            check(snapshot and snapshot['index']==len(done) and all(enc(snapshot[k])==enc(v) for k,v in meter.summary(True).items()),'usage')
++            done.add(active)
++            active=None
++            base=meter.latest
++        else:
++            check(active and p['turnId']==active,'crossed')
++            meter.activity=seq
++    check(t in done and not active and next(summaries,None) is None,'no_turn')
+     calls={};seen=set();last=0;end=None
+     for e in rows:
+         p=e.get('params',{});d=p.get('item',{});m=e['method']
+--- artifact-diagnosis-batch-2m/controller/rpc.py
++++ 2W/controller/rpc.py
+@@ -1,86 +1,173 @@
+-"""獨立 stdio app-server。僅保留公開事件、控制端回執和用量，不儲存推理資料。"""
+-from common import *
++"""2W 離線版。所有傳輸只能由合成事件提供。"""
++from stop import *
+ MODEL='gpt-6.2-sol'
+ def tool(name,description,fields):
+     return dict(type='function',name=name,description=description,inputSchema=dict(type='object',properties={k:dict(type=v) for k,v in fields.items()},required=list(fields),additionalProperties=False))
+ class Client:
+     def __init__(self,out,tools):
+-        self.out=out;out.mkdir(parents=True,exist_ok=False)
+-        self.tools=tools;self.thread=None;self.events=out/'public.jsonl';self.calls=0;self.early=[];self.announced=None
+-        self.t=tempfile.TemporaryDirectory();base=P(self.t.name).resolve()
+-        self.cwd=base/'room';self.cwd.mkdir();self.canary=secrets.token_hex(16)
+-        put(base/'hidden',self.canary.encode())
+-        self.args=['codex','app-server','--stdio','--log-dir',str(base/'logs')]
+-        for cfg in ['sqlite_home='+json.dumps(str(base)),'web_search="disabled"','project_doc_max_bytes=0','approval_policy="never"','model_reasoning_effort="medium"','features.memories=false','features.enable_mcp_apps=false','features.multi_agent=false','features.shell_tool=false','permissions={sealed={filesystem={":minimal"="read",":workspace_roots"="read"},network={enabled=false}}}','default_permissions="sealed"']:
+-            self.args+=['-c',cfg]
++        self.batch=CURRENT.get() or Batch(None,None)
++        self.batch.guard()
++        check(self.batch.active is None,'reentry')
++        self.out=out
++        out.mkdir(parents=True,exist_ok=False)
++        self.tools=tools
++        self.thread=None
++        self.events=out/'public.jsonl'
++        self.calls=0
++        self.early=[]
++        self.announced=None
+         self.inbox=queue.Queue()
++        self.t=tempfile.TemporaryDirectory(dir=out)
++        self.reset()
++
++    def reset(self):
++        self.batch.active=self
++        self.meter=Meter(ZERO)
++        self.serial=0
++        self.current=None
++        self.finished=set()
++        self.entered=False
++
+     def __enter__(self):
+-        self.p=subprocess.Popen(self.args,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,cwd=self.cwd,start_new_session=True)
+-        self.reader=threading.Thread(target=self.drain,daemon=True);self.reader.start()
+-        try:
+-            self.deadline=time.monotonic()+60
+-            init=self.ask('initialize',dict(clientInfo=dict(name='artifact_diag',title='Artifact diagnostic',version='0.1'),capabilities=dict(experimentalApi=True)))
+-            self.send(dict(method='initialized'))
+-            req=dict(baseInstructions='你是獨立的合成文件處理員，只依當前對話的任務執行。',developerInstructions='僅使用本對話明列工具，逐一呼叫並等待確認。禁止使用外部資料。',model=MODEL,environments=[],ephemeral=True,isolatedDynamicTools=True,dynamicTools=self.tools,allowProviderModelFallback=False)
+-            ret=self.ask('thread/start',req)
+-            self.thread=ret['thread']['id']
+-            meta={k:ret.get(k) for k in ('isolatedDynamicTools','model','approvalPolicy','reasoningEffort','activePermissionProfile')}
+-            meta.update(thread=self.thread,ephemeral=ret['thread'].get('ephemeral'),tools=self.tools,version=init.get('userAgent','').split(' ')[0],sandbox=ret.get('sandbox',{}).get('type'),network=ret.get('sandbox',{}).get('networkAccess'))
+-            meta['sources']=len(ret.get('instructionSources') or []);meta['roots']=len(ret.get('runtimeWorkspaceRoots') or []);save(self.out/'thread.json',meta)
+-            check(meta['version']=='artifact_diag/0.179.0' and self.announced in (None,self.thread) and ret['model']==MODEL and ret['isolatedDynamicTools'] is True and ret['approvalPolicy']=='never' and meta['network'] is False and meta['sandbox']=='readOnly' and meta['ephemeral'] and meta['sources']==meta['roots']==0 and meta['reasoningEffort']=='medium','isolation')
++        self.batch.guard()
++        check(not self.entered and self.batch.wire is not None,'offline')
++        self.entered=True
++        self.batch.sessions+=1
++        try:
++            self.batch.wire.open(self)
++            meta=get(self.out/'thread.json')
++            check(meta.get('thread')==self.thread and self.thread and meta.get('simulation') is True and
++                  meta.get('tools')==self.tools and meta.get('version')=='artifact_diag/0.179.0' and
++                  meta.get('model')==MODEL and meta.get('approvalPolicy')=='never' and
++                  meta.get('reasoningEffort')=='medium' and meta.get('sandbox')=='readOnly' and
++                  meta.get('network') is False and meta.get('isolatedDynamicTools') is True and
++                  meta.get('ephemeral') is True and meta.get('sources')==meta.get('roots')==0,'isolation')
+             return self
++        except BaseException as err:
++            self.__exit__(type(err),err,None)
++        raise ValueError('stopped') from None
++
++    def __exit__(self,typ,exc,tb):
++        if typ:self.batch.stop(dict(source='exit',kind=reason(exc),seq=self.serial))
++        try:
++            self.batch.wire.close(self)
++            save(self.out/'close.json',dict(room_empty=True,canary_unchanged=True,simulation=True))
+         except BaseException:
+-            self.__exit__(*sys.exc_info());raise
+-    def drain(self):
+-        for l in self.p.stdout:self.inbox.put(l)
+-        self.inbox.put(None)
+-    def __exit__(self,typ,exc,tb):
+-        if exc:save(self.out/'STOP.json',dict(when=utc(),reason=str(exc)[:160] if isinstance(exc,ValueError) else type(exc).__name__))
+-        self.p.stdin.close()
+-        try:self.p.wait(timeout=3)
+-        except subprocess.TimeoutExpired:
+-            os.killpg(self.p.pid,signal.SIGKILL);self.p.wait()
+-        save(self.out/'close.json',dict(when=utc(),room_empty=not list(self.cwd.iterdir()),canary_unchanged=(self.cwd.parent/'hidden').read_text()==self.canary))
+-        self.t.cleanup()
++            self.batch.stop(dict(source='close',kind='local_failure',seq=self.serial))
++        finally:
++            try:self.t.cleanup()
++            except BaseException:self.batch.stop(dict(source='cleanup',kind='local_failure',seq=self.serial))
++            self.batch.active=None
++        if self.batch.first:raise ValueError('stopped') from None
++
+     def send(self,msg):
+-        self.p.stdin.write(json.dumps(msg,ensure_ascii=False).encode()+b'\n');self.p.stdin.flush()
++        self.batch.guard()
++        check(self.entered and self.batch.active is self,'stopped')
++        self.batch.writes+=1
++        try:self.batch.wire.write(self,msg)
++        except BaseException as err:code=self.abort(err)
++        else:return
++        raise ValueError(code) from None
++
+     def recv(self):
+-        check(time.monotonic()<self.deadline,"timeout")
+-        try:l=self.inbox.get(timeout=max(.001,self.deadline-time.monotonic()))
+-        except queue.Empty:raise ValueError('timeout')
+-        check(l,'server_eof')
+-        x=json.loads(l);m=x.get('method','');p=x.get('params',{});d=p.get('item',{})
+-        if not m:return x
+-        if m.startswith(('item/reasoning','item/agentMessage/delta')) or d.get('type')=='reasoning':return {}
++        self.batch.guard()
++        check(time.monotonic()<self.deadline,'timeout')
++        try:line=self.inbox.get(timeout=max(.001,self.deadline-time.monotonic()))
++        except queue.Empty:raise ValueError('timeout') from None
++        check(line,'server_eof')
++        self.serial+=1
++        x=json.loads(line)
++        m=x.get('method')
++        p=obj(x.get('params'))
++        t=obj(p.get('turn'))
++        source=('rpc' if 'error' in x else 'async' if m=='error' else
++                'failed_turn' if m=='turn/completed' and t.get('status')!='completed' else None)
++        if source:
++            info=failure(source,x if source=='rpc' else p,self.thread,self.current,self.serial)
++            if source=='rpc':
++                info['requestMatch']=x['id']==self.calls if type(x.get('id')) is int else None
++            self.batch.stop(info)
++            raise ValueError('stopped')
++        if m is None:return x
++        if m in ('turn/started','turn/completed') and self.current:
++            check(t.get('id')==self.current,'crossed')
++        if m in ('account/rateLimits/updated','rateLimits/updated'):
++            try:record(self.out/'limits.jsonl',dict(seq=self.serial,**rate(p)))
++            except BaseException:
++                self.batch.writeFailed=True
++                self.batch.stop(dict(source='diagnostic',kind='write_failed',seq=self.serial))
++                raise ValueError('stopped') from None
++        if m=='warning':check(str(p.get('message','')).startswith('Under-development features enabled: artifact.'),'unverified_warning')
++        if m=='thread/started':
++            check(not self.announced and p['thread']['id']==self.thread,'thread_identity')
++            self.announced=self.thread
++        d=obj(p.get('item'))
++        if m.startswith(('item/reasoning','item/agentMessage/delta')) or (m in ('item/started','item/completed') and d.get('type')=='reasoning'):return {}
+         if m=='thread/tokenUsage/updated':
+-            record(self.out/'usage.jsonl',dict(thread=p['threadId'],turn=p['turnId'],usage=p['tokenUsage']))
+-        if m in ['item/started','item/completed','item/tool/call','turn/started','turn/completed','error']:
+-            data={k:p[k] for k in ('threadId','turnId','tool','callId','arguments') if k in p}
+-            if d:data['item']={k:d[k] for k in ('type','id','name','tool','status','arguments','contentItems','success','text','phase') if k in d}
+-            if 'turn' in p:data['turn']={k:p['turn'].get(k) for k in ('id','status')}
+-            record(self.events,dict(method=m,params=data))
+-        else:record(self.events,dict(method=m))
+-        if m=='thread/started':
+-            check(not self.announced and (not self.thread or p['thread']['id']==self.thread),'thread_identity')
+-            self.announced=p['thread']['id']
+-        if m=='warning':check(str(p.get('message','')).startswith('Under-development features enabled: artifact.'),'unverified_warning')
+-        if m=='error':raise ValueError('api_error')
++            self.meter.count+=1
++            check(p.get('threadId')==self.thread and (self.current is None or p.get('turnId')==self.current),'crossed')
++        x['_seq']=self.serial
+         return x
++
+     def ask(self,m,p):
+-        self.calls+=1;self.send(dict(method=m,id=self.calls,params=p))
+-        while True:
+-            x=self.recv()
+-            if not x:continue
+-            if 'method' not in x and x.get('id')==self.calls:
+-                if 'error' in x:raise ValueError('rpc '+str(x['error'].get('message'))[:140])
+-                return x['result']
+-            if m=='turn/start' and x.get('method'):
++        self.batch.guard()
++        try:
++            self.calls+=1
++            self.batch.attempted=self.batch.sent=True
++            self.send(dict(method=m,id=self.calls,params=p))
++            while True:
++                x=self.recv()
++                if not x:continue
++                if 'method' not in x:
++                    check(type(x.get('id')) is int and x['id']==self.calls,'identity')
++                    return x['result']
++                check(m=='turn/start','unexpected_request')
+                 self.early.append(x)
+-                continue
+-            check('id' not in x and x.get('method') in ('thread/started','thread/status/changed','remoteControl/status/changed','account/updated','skills/changed','warning','account/rateLimits/updated'),'unexpected_request')
++        except BaseException as err:
++            code=self.abort(err)
++        raise ValueError(code) from None
++
++    def abort(self,err):
++        code=reason(err)
++        self.batch.stop(dict(source='local',kind=code,seq=self.serial))
++        return code
++
+     def turn(self,text,callback,limit=180):
++        self.batch.guard()
++        try:
++            self.current=None
++            self.meter=Meter(self.meter.latest)
++            return self._turn(text,callback,limit)
++        except BaseException as err:
++            code=self.abort(err)
++        raise ValueError(code) from None
++
++    def project(self,m,p,d,seq):
++        if m=='thread/tokenUsage/updated':
++            usage=self.meter.observe(p['tokenUsage'],seq)
++            record(self.out/'usage.jsonl',dict(thread=self.thread,turn=self.current,usage=usage,seq=seq,duplicate=self.meter.identical))
++        if m not in ('item/started','item/completed','item/tool/call','turn/started','turn/completed'):return
++        data={'threadId':self.thread,'turnId':self.current}
++        if m=='item/tool/call':
++            data.update({k:p[k] for k in ('tool','callId','arguments')})
++        if m in ('item/started','item/completed'):
++            check(d['type'] in ('userMessage','agentMessage','dynamicToolCall'),'unexpected_request')
++            data['item']={'type':d['type']}
++            if d['type']=='dynamicToolCall':
++                data['item'].update({k:d[k] for k in ('id','tool','arguments','success') if k in d})
++            if d.get('type')=='dynamicToolCall' and m=='item/completed':
++                data['item']['contentItems']=[dict(text=d['contentItems'][0]['text'])]
++        if m.startswith('turn/'):
++            check(p['turn']['id']==self.current,'crossed')
++            data['turn']=dict(id=self.current,status='completed' if m=='turn/completed' else None)
++        if m.startswith('item/'):self.meter.activity=seq
++        record(self.events,dict(method=m,params=data,seq=seq))
++
++    def _turn(self,text,callback,limit):
+         self.deadline=min(time.monotonic()+limit,getattr(self,'stop_at',float('inf')))
+         t=self.ask('turn/start',dict(threadId=self.thread,input=[dict(type='text',text=text,text_elements=[])],effort='medium'))['turn']['id']
++        check(type(t) is str and t and t not in self.finished,'identity')
++        self.current=t
+         record(self.out/'inputs.jsonl',dict(thread=self.thread,turn=t,text=text))
+         active={};used=set();started=False
+         while True:
+@@ -90,11 +177,13 @@
+             if m in ('item/tool/call','item/started','item/completed','turn/started','turn/completed','thread/tokenUsage/updated'):
+                 check(p.get('threadId')==self.thread and (m.startswith('turn/') or p.get('turnId')==t),'crossed')
+             check(p.get('threadId',self.thread)==self.thread and p.get('turnId',t)==t,'crossed')
++            if m in ('item/started','item/completed','item/tool/call','thread/tokenUsage/updated'):check(started,'turn_start')
++            if m!='item/completed':self.project(m,p,d,x['_seq'])
+             if m=='turn/started':
+                 check(not started and p['turn']['id']==t,'turn_start');started=True
+                 if hasattr(callback,'__self__') and hasattr(callback.__self__,'bind'):callback.__self__.bind(self.thread,t)
+             elif m in ('item/started','item/completed'):
+-                k=d['type'];check(k in ('userMessage','agentMessage','dynamicToolCall'),'foreign_item '+k)
++                k=d['type'];check(k in ('userMessage','agentMessage','dynamicToolCall'),'unexpected_request')
+                 if k=='dynamicToolCall':
+                     key=d['id']
+                     if m=='item/started':
+@@ -103,14 +192,22 @@
+                     else:
+                         check(key in active and active.pop(key)==[d['tool'],d['arguments'],True,d['contentItems'][0]['text']] and len(d['contentItems'])==1 and d.get('success') is True,'incomplete_call')
+                         used.add(key)
++                if m=='item/completed':self.project(m,p,d,x['_seq'])
+             elif m=='item/tool/call':
+                 key=p['callId'];check(started and key in active and active[key]==[p['tool'],p['arguments'],False],'binding')
++                self.batch.guard()
++                self.batch.callbacks+=1
+                 reply=callback(self.thread,t,key,p['tool'],p['arguments'])
+                 active[key][2]=True;active[key].append(reply)
+                 self.send(dict(id=x['id'],result=dict(success=True,contentItems=[dict(type='inputText',text=reply)])))
+                 record(self.out/'sent.jsonl',dict(thread=self.thread,turn=t,call=key,tool=p['tool'],hash=sha(reply.encode())))
+             elif m=='turn/completed':
+                 check(started and not active and p['turn']['id']==t and p['turn']['status']=='completed','turn_failed')
++                summary=self.meter.summary(True)
++                record(self.out/'turns.jsonl',dict(index=len(self.finished),**summary))
++                self.finished.add(t)
++                self.batch.partial=self.meter.latest['totalTokens']
++                self.batch.sent=False
+                 return t
+             else:
+-                check('id' not in x and m in ('thread/started','warning','remoteControl/status/changed','turn/moderationMetadata','account/updated','skills/changed','thread/tokenUsage/updated','thread/status/changed','turn/diff/updated','turn/plan/updated','rateLimits/updated','account/rateLimits/updated','thread/name/updated','model/verification','serverRequest/resolved'),'unverified '+str(m))
++                check('id' not in x and m in ('thread/started','warning','remoteControl/status/changed','turn/moderationMetadata','account/updated','skills/changed','thread/tokenUsage/updated','thread/status/changed','turn/diff/updated','turn/plan/updated','rateLimits/updated','account/rateLimits/updated','thread/name/updated','model/verification','serverRequest/resolved'),'unverified new_event')
+--- /dev/null
++++ 2W/controller/stop.py
+@@ -0,0 +1,52 @@
++from diagnostics import *
++from contextvars import ContextVar
++
++CURRENT=ContextVar('offline_batch',default=None)
++
++class Batch:
++    """位置按序執行。僅接收離線傳輸。"""
++    def __init__(self,root,wire):
++        self.root=root
++        self.wire=wire
++        self.first=None
++        self.writeFailed=False
++        self.sessions=self.writes=self.callbacks=0
++        self.active=None
++        self.claimed=False
++        self.closed=[]
++        self.partial=0
++        self.sent=False
++        self.attempted=False
++
++    def guard(self):
++        check(self.first is None,'stopped')
++
++    def persist(self,path,data):
++        try:save(path,data)
++        except BaseException:self.writeFailed=True
++
++    def stop(self,info):
++        if self.first is not None:return
++        self.first=info
++        c=self.active
++        if c:
++            self.persist(c.out/'STOP.json',dict(reason=info,usage=c.meter.summary()))
++        if self.root:
++            self.persist(self.root/'STOP.json',dict(reason=info,diagnosticWriteFailed=self.writeFailed))
++            self.persist(self.root/'settlement.json',dict(done=self.closed,priorClosed=self.partial,
++                lowerBound=sum(self.closed)+self.partial,unknownTail=self.sent,notSent=not self.attempted,
++                diagnosticWriteFailed=self.writeFailed))
++
++    def run(self,work):
++        self.guard()
++        check(not self.claimed,'reentry')
++        self.claimed=True
++        try:self.root.mkdir()
++        except BaseException:raise ValueError('reentry') from None
++        token=CURRENT.set(self)
++        try:
++            return work()
++        except BaseException as err:
++            self.stop(dict(source='batch',kind=reason(err)))
++        finally:CURRENT.reset(token)
++        raise ValueError('stopped') from None
+--- artifact-diagnosis-batch-2m/controller/trials.py
++++ 2W/controller/trials.py
+@@ -29,6 +29,5 @@
+             v.complete(t)
+             if time.monotonic()>=end and i<2:
+                 save(o/'timeout.json',dict(utc=utc(),stage=i,closed=True));break
+-            print(i,u,utc(),flush=True)
+         save(o/'record.json',dict(state=v.state,turns=v.turns,receipts=v.receipts,files=stamp(v.path),usage=u,seconds=900+time.monotonic()-end))
+     save(o/'lock.json',dict(utc=utc(),record=digest(o/'record.json'),rpc=stamp(o/'rpc')))
+--- artifact-diagnosis-batch-2m/controller/verify.py
++++ 2W/controller/verify.py
+@@ -60,6 +60,7 @@
+     tid,turns,events,calls=proof(r)
+     check(all('end' in c for c in calls.values()),'unclosed')
+     for t in turns:
++        closed(r,t)
+         rows=[x for x in logrows(r/'usage.jsonl') if x['turn']==t and x['thread']==tid]
+         check(rows and rows[-1]['mono']>max(x['mono'] for x in events if x.get('params',{}).get('turnId')==t and x['method']=='item/completed'),'meter')
+     return tid
+--- artifact-diagnosis-independent-2t/gate.py
++++ 2W/gate.py
+@@ -1,5 +1,6 @@
+ """2T 僅供離線校驗。沒有執行模型或建立正式位置的函式。"""
+-from checks import *
++def verify(ok,why):
++    if not ok:raise ValueError(why)
+ from collections import Counter
+ from statistics import mean
+ 
+@@ -69,46 +70,7 @@
+         self.count=self.partial=0
+         return self.snapshot()
+ 
+-def grade_files(docs,first,review,final):
+-    """交付必須為排他封存原始 bytes，缺件以 None 區別。僅限已閉合證據。"""
+-    out={'reasonSemantics':'未知'}
+-    ref=derive(docs)
+-    raw=docs['draft.md']
+-    for k,b in [('decision',first),('review',review),('final',final)]:
+-        if b is None:
+-            out[k]=None
+-            continue
+-        verify(type(b) is bytes,'必須原始位元組')
+-        text=b.decode('utf-8')
+-        row=out[k]={'passed':False}
+-        if k=='decision':
+-            try:
+-                row.update(decision(text,ref['decisions']))
+-                verify('\r' not in text,'換行')
+-                row['passed']=True
+-            except ValueError as e:row['failure']=str(e)
+-            continue
+-        row['exact']=b==ref[k].encode()
+-        try:
+-            protection(text,raw)
+-            row['protected']=True
+-        except ValueError:row['protected']=False
+-        try:
+-            actual=sections(text)[0]
+-            target=sections(ref[k])[0]
+-            row['wrongSections']=sum(n not in actual or actual[n][2]!=item[2] for n,item in target.items())
+-            row['fields']={}
+-            for n,section in target.items():
+-                expected=section[2].splitlines(keepends=True)
+-                actual_lines=actual[n][2].splitlines(keepends=True) if n in actual else []
+-                status={line.split('｜',1)[0]:i<len(actual_lines) and actual_lines[i]==line
+-                        for i,line in enumerate(expected)}
+-                status['行數']=len(expected)==len(actual_lines)
+-                row['fields'][n]=status
+-        except ValueError:row['wrongSections']=None
+-        row['passed']=row['exact'] and row['protected'] and row['wrongSections']==0
+-    return out
+-
++# 2W 只使用預算、配對與單臂判定。材料評分留在原 2T。
+ def adoption(thread,events):
+     # 實際投放仍由 2M 核身分、工具參數、發送及回覆。只認配對的模型 RPC。
+     used=False
+--- artifact-diagnosis-independent-2t/gate_tests.py
++++ 2W/gate_tests.py
+@@ -8,7 +8,7 @@
+             dict(method='item/completed',params=dict(threadId=thread,turnId='mock',item=dict(
+                 type='dynamicToolCall',id='sample',success=True,tool=tool,arguments=args)))]
+ 
+-from validate import read,store
++from common import save as store
+ def test(folder):
+     evidence=[]
+     def ok(name,result):
+@@ -44,20 +44,11 @@
+     reject('實耗停止','已達停止線',lambda:opened().settle('T2',CAP,True))
+     rows=[]
+     for name in CASES:
+-        visible=folder/'data'/name/'visible'
+-        docs={p.name:read(p) for p in sorted(visible.iterdir())}
+-        oracle=derive(docs)
+-        d='\n'.join('｜'.join(v+['格式樣本，語意未驗。']) for v in oracle['decisions'].values()).encode()
+-        r,f=oracle['review'].encode(),oracle['final'].encode()
+-        grades=grade_files(docs,d,r,f)
+-        ok(name+' 合成正例',all(grades[k]['passed'] for k in ['decision','review','final']))
+-        bad=grade_files(docs,d.replace(b'\n',b'\r\n'),r+b'\n',None)
+-        ok(name+' 換行、保護與缺件',not bad['decision']['passed'] and not bad['review']['protected'] and bad['final'] is None)
+-        broken=grade_files(docs,d,r.replace('作業｜'.encode(),'作業｜錯'.encode(),1),f)['review']
+-        ok(name+' 單欄錯誤',broken['protected'] and not broken['passed'] and broken['wrongSections']==1 and
+-           sum(not v for a in broken['fields'].values() for v in a.values())==1)
+-        altered=grade_files(docs,d,r+b'\n',f)['review']
+-        ok(name+' 只改保護',not altered['protected'] and altered['wrongSections']==0)
++        # 只構造單臂 gate 需要的欄位，不執行材料評分。
++        n=dict(T1=48,T2=64,T3=72)[name]
++        doc=dict(passed=True,protected=True,exact=True,wrongSections=0,
++                 fields={i:dict.fromkeys('判定 作業 覆核 保留 結案 行數'.split(),True) for i in range(n)})
++        grades=dict(decision=dict(passed=True,structure=True,records=n),review=doc,final=deepcopy(doc))
+         rows.append(dict(case=name,arm=8,closed=True,isolated=True,pages=40,files=22,first=True,grades=grades,
+                         seconds=810 if name=='T3' else 900,tokens=10000000,thread=name,events=events(name,name!='T2')))
+     ok('三份邊界',gate(rows)['usable'] and gate(rows)['timeTarget'])
+--- /dev/null
++++ 2W/history.py
+@@ -0,0 +1,11 @@
++import runpy,sys
++from bridge import *
++import gate_tests
++jobs=[['tests/mechanical.py','a01'],['tests/regress.py','b01'],['tests/transport.py','sim01'],
++      ['tests/checkpoints.py','cut01','sim01'],['tests/correctness.py'],['batch_checks.py','batch'],
++      ['negatives.py','fault'],['stress.py','stress'],['offline.py','final']]
++def run():
++    gate_tests.test(HERE/'evidence')
++    for argv in jobs:
++        sys.argv=argv.copy()
++        runpy.run_path(str(HERE/argv[0]),run_name='__main__')
+--- artifact-diagnosis-batch-2m/ledger.py
++++ 2W/ledger.py
+@@ -104,7 +104,7 @@
+         with self.lock:
+             self.stop=True
+             if not (self.root/'STOP.json').exists():
+-                save(self.root/'STOP.json',dict(utc=utc(),error=str(err)[:120] if isinstance(err,ValueError) else type(err).__name__))
++                save(self.root/'STOP.json',dict(utc=utc(),error=reason(err)))
+ 
+     def task(self,o,s,work):
+         try:
+--- artifact-diagnosis-batch-2m/livecheck.py
++++ 2W/livecheck.py
+@@ -18,7 +18,7 @@
+     check(len(turns)==1 and len(calls)==1 and events[-1]['method']=='item/tool/call','negative_event')
+     key,c=next(iter(calls.items()))
+     check(dict(tool=c['tool'],args=c['args'])==p['calls'][0] and 'end' not in c and c['turn']==turns[0],'negative_call')
+-    check(not (r/'sent.jsonl').exists() and not any(x['method']=='turn/completed' for x in events) and get(r/'STOP.json')['reason']=='outside_input','negative_reply')
++    check(not (r/'sent.jsonl').exists() and not any(x['method']=='turn/completed' for x in events) and get(r/'STOP.json')['reason']['kind']=='outside_input','negative_reply')
+     j=logrows(o/'vault/timeline.jsonl')
+     check([x['event'] for x in j]==['release','request'] and j[-1]['call']==key and set(stamp(o/'vault'))=={'original.md','origin.json','timeline.jsonl'},'negative_effect')
+     msg=logrows(r/'inputs.jsonl');h=logrows(o/'messages.jsonl')
+--- artifact-diagnosis-batch-2m/offline_gate.py
++++ 2W/offline_gate.py
+@@ -1,93 +1,114 @@
+-"""只在離線執行。使用每輪全新輸出目錄並核對凍結。"""
+-import sys,runpy,difflib
+-from pathlib import Path
+-def no_external(event,args):
+-    if event in ('subprocess.Popen','os.system','os.posix_spawn','socket.connect','socket.getaddrinfo'):
++"""只接受預先凍結的合成測試。各輸出目錄只可使用一次。"""
++import sys,io,contextlib,difflib
++
++def isolated(event,args):
++    if event.startswith(('socket.','subprocess.','os.system','os.exec','os.posix_spawn','os.fork')):
+         raise RuntimeError('offline')
+-sys.addaudithook(no_external)
++sys.addaudithook(isolated)
++if not sys.dont_write_bytecode or not __debug__:raise SystemExit('python3 -B')
+ from bridge import *
+-from offline import DATA
+-H=BASE/'artifact-diagnosis-integration-2h'
+-inputs=['acceptance-plan.md','plan.json','oracle.json','changes.diff']
+-jobs={'mechanical':['tests/mechanical.py','a01'],'regress':['tests/regress.py','b01'],
+-      'transport':['tests/transport.py','sim01'],'cut':['tests/checkpoints.py','cut01','sim01'],
+-      'decision':['tests/correctness.py'],'batch':['batch_checks.py','batch'],
+-      'fault':['negatives.py','fault'],'stress':['stress.py','stress'],'final':['offline.py','final']}
+-
+-def history():
+-    pinned(H/'manifest.json','9fc755ea597ae05dab42ae39c2c5661cea25ce874cdcf5264a773241bc2bb57c')
+-    totals={}
+-    for path in (H,C,D,BASE/'artifact-diagnosis-integration-2f'):
+-        if path.name.endswith('2f'):
+-            pinned(path/'manifest.json','3586cbf4bae91f849c13457c771224560a654330615936f97c4aeb6668735ae7')
+-        files=get(path/'manifest.json')['files']
+-        for name,h in files.items():
+-            check('formal' not in P(name).parts and '..' not in P(name).parts and not P(name).is_absolute(),'scope')
+-            pinned(path/name,h)
+-        totals[path.name]=len(files)
+-    pinned(E/'readiness.md','90887e6eb625cbda87ce889871998fa3c1a984ce4080398f454399cc625d176e')
+-    pinned(H/'approved.json','6ec02553e8af77240446a7f38930f53414f2c608c51fe2405ffc8c89a5083a92')
+-    v4=get(BASE/'v4-results/v4.json')
+-    for k,h in v4.items():pinned(ROOT/k,h)
+-    totals['v4']=len(v4)
+-    j=BASE/'artifact-diagnosis-formal-2j'
+-    for line in (j/'SHA256SUMS').read_text().splitlines():
+-        h,name=line.split()
+-        check(name in ('report.md','summary.json'),'public only')
+-        pinned(j/name,h)
+-        totals[name]=h
+-    return totals
+-
+-def code():
++import history,validation,single,gate,livecheck
++M=HERE.parent/'artifact-diagnosis-batch-2m'
++T=HERE.parent/'artifact-diagnosis-independent-2t'
++U=HERE.parent/'artifact-diagnosis-live-2u'
++E=HERE/'evidence'
++EXPECTED=dict(zip(['V%02d'%n for n in range(1,13)],[3,9,3,6,4,3,14,4,5,4,1,1]))
++def files():
+     paths=[*HERE.glob('*.py'),*(HERE/'controller').glob('*.py'),*(HERE/'tests').glob('*.py'),
+-           *(HERE/k for k in inputs),*(p for p in (HERE/'synthetic-inputs').rglob('*') if p.is_file())]
+-    return {str(p.relative_to(HERE)):digest(p) for p in paths}
+-
++           *(HERE/k for k in ['instructions.json','plan.json','oracle.json','acceptance-plan.md','plan.sha256','dev.sh']),
++           *(p for p in (HERE/'synthetic-inputs').rglob('*') if p.is_file())]
++    return {str(p.relative_to(HERE)):digest(p) for p in sorted(paths)}
++def source():
++    pinned(U/'manifest.json','bb8983e6365668169fe243b8a21360df01d8df9dacc9195133b3cb8aa85bf0e0')
++    pinned(M/'freeze.json','d9318f79fcb6c4f7a90e993e3898d89cab73a007e3ae7144570104815e6f2943')
++    base=get(M/'freeze.json')
++    check(ACT==base['tools'] and estimate()==base['cost'] and policy()==base['policy'],'base')
++    pins={}
++    diff=[]
++    for key in files():
++        if key in base['files'] and key!='acceptance-plan.md':
++            path=M/key
++            pinned(path,base['files'][key])
++            if not key.endswith('.py'):pinned(HERE/key,digest(path))
++        elif key in ('gate.py','gate_tests.py'):path=T/key
++        elif key=='single.py':path=U/'run.py'
++        else:path=None
++        if path:pins[str(path.relative_to(HERE.parent))]=digest(path)
++        if key.endswith('.py'):
++            diff.extend(difflib.unified_diff(path.read_text().splitlines(True) if path else [],
++                    (HERE/key).read_text().splitlines(True),str(path.relative_to(HERE.parent)) if path else '/dev/null','2W/'+key))
++    for old,names in [('controller-recovery',['tests/'+p.name for p in (HERE/'tests').glob('*.py')]),
++                      ('integration-2h',['ledger.py','negatives.py','stress.py'])]:
++        for key in names:
++            path=HERE.parent/('artifact-diagnosis-'+old)/key
++            pinned(path,digest(M/key))
++            pins[str(path.relative_to(HERE.parent))]=digest(path)
++    return pins,''.join(diff).encode()
++def origins():
++    result={}
++    for name,module in list(sys.modules.items()):
++        if not getattr(module,'__file__',None):continue
++        path=P(module.__file__).resolve()
++        if HERE.parent in path.parents:
++            check(path.parent in (HERE,HERE/'controller'),'origin')
++            result[name]=str(path.relative_to(HERE))
++    check(single.run_actor is validation.run_actor and perform.__globals__['Client'] is Client and
++          Client.turn.__globals__['Meter'] is Meter and single.closed is closed,'chain')
++    return result
++def config():
++    pins,diff=source()
++    pinned(HERE/'changes.diff',sha(diff))
++    pinned(HERE/'acceptance-plan.md',(HERE/'plan.sha256').read_text().split()[0])
++    return dict(files=files(),baseline=pins,diff=sha(diff),identity=identity(),paths=origins(),
++                scope='2W-offline',liveAuthorized=False,tools=ACT,policy=gate.POLICY,
++                expected=EXPECTED,jobs=history.jobs)
+ def freeze():
+-    hist=history()
+-    diff=[]
+-    for key in sorted(set(code_paths())):
+-        parent=C if key.startswith(('controller/','tests/')) or key=='livecheck.py' else H
+-        source=parent/key
+-        old=source.read_text().splitlines(True) if source.exists() else []
+-        diff.extend(difflib.unified_diff(old,(HERE/key).read_text().splitlines(True),
+-                    fromfile=parent.name+'/'+key if old else '/dev/null',tofile='2M/'+key))
+-    put(HERE/'changes.diff',''.join(diff).encode())
+-    layout(DATA)
+-    _,renders=prompts(DATA)
+-    save(HERE/'freeze.json',dict(scope='offline-2m',utc=utc(),files=code(),jobs=jobs,identity=identity(),
+-         history=hist,tools=ACT,syntheticRender=renders,policy=policy(),cost=estimate()))
+-
+-def code_paths():
+-    for path in [*HERE.glob('*.py'),*(HERE/'controller').glob('*.py'),*(HERE/'tests').glob('*.py')]:
+-        yield str(path.relative_to(HERE))
+-
+-def guard():
+-    pinned(HERE/'freeze.json',sys.argv[2])
+-    f=get(HERE/'freeze.json')
+-    check(f['scope']=='offline-2m' and f['files']==code() and f['identity']==identity()
+-          and f['jobs']==jobs and f['tools']==ACT and f['policy']==policy(),'drift')
+-
++    put(HERE/'changes.diff',source()[1])
++    save(HERE/'freeze.json',dict(utc=utc(),config=config()))
++    print(digest(HERE/'freeze.json'))
++def guard(seal):
++    pinned(HERE/'freeze.json',seal)
++    check(enc(config())==enc(get(HERE/'freeze.json')['config']),'drift')
++def summary():
++    v=get(E/'validation/passed.json')
++    assert v['canaryAbsent'] and v['counts']==EXPECTED
++    assert len(logrows(E/'validation/results.jsonl'))==sum(EXPECTED.values())
++    counts=dict(mechanical=len(logrows(HERE/'mechanical/a01/results.jsonl')),
++                regression=len(get(HERE/'regression/b01/passed.json')),
++                transport=sum(get(HERE/f'mechanical/sim01/S{i}/result.json')['passed'] for i in range(1,7)),
++                batch=len(logrows(E/'batch/results.jsonl')),equivalent=len(get(E/'batch/plan.json')['cases']),
++                fault=len(logrows(E/'fault/cases.jsonl')),stress=len(logrows(E/'stress/checks.jsonl')),
++                single=get(E/'gate-tests.json')['count'])
++    assert counts==dict(mechanical=64,regression=12,transport=6,batch=95,equivalent=41,fault=25,stress=37,single=29)
++    assert get(HERE/'regression/cut01/passed.json')['tamper']=='stop'
++    assert get(E/'final/passed.json')['modelCalls']==0
++    return counts
++def run(seal):
++    guard(seal)
++    save(E/'claim.json',dict(utc=utc(),seal=seal))
++    capture=io.StringIO()
++    try:
++        with contextlib.redirect_stdout(capture),contextlib.redirect_stderr(capture):
++            validation.test(E/'validation')
++            history.run()
++        assert validation.SECRET not in capture.getvalue()
++        guard(seal)
++        save(E/'passed.json',dict(utc=utc(),seal=seal,paths=origins(),checks=summary(),
++             cases=EXPECTED,modelCalls=0,outputCanaryAbsent=True))
++    except BaseException as err:
++        frames=[]
++        tb=err.__traceback__
++        while tb:
++            p=P(tb.tb_frame.f_code.co_filename)
++            if HERE in p.parents:frames.append([p.name,tb.tb_lineno])
++            tb=tb.tb_next
++        save(E/'STOP.json',dict(utc=utc(),frames=frames))
++        raise SystemExit('STOP') from None
+ if __name__=='__main__':
+-    check(sys.dont_write_bytecode,'use -B')
+-    key=sys.argv[1]
+-    if key=='freeze':
+-        freeze()
+-        print(digest(HERE/'freeze.json'))
+-    else:
+-        guard()
+-        claim=HERE/'evidence'/('run-'+key)
+-        claim.mkdir()
+-        save(claim/'start.json',dict(utc=utc(),seal=sys.argv[2]))
+-        argv=jobs[key]
+-        old=sys.argv
+-        try:
+-            sys.argv=argv.copy()
+-            runpy.run_path(str(HERE/argv[0]),run_name='__main__')
+-        except BaseException as err:
+-            save(claim/'STOP.json',dict(utc=utc(),error=type(err).__name__))
+-            raise
+-        finally:
+-            sys.argv=old
+-        guard()
+-        save(claim/'done.json',dict(utc=utc()))
++    if sys.argv[1:] == ['freeze']:freeze()
++    elif sys.argv[1]=='run':run(sys.argv[2])
++    elif sys.argv[1]=='verify':
++        guard(sys.argv[2])
++        assert summary()==get(E/'passed.json')['checks'] and not (E/'STOP.json').exists()
++        print('verified')
++    else:raise SystemExit('offline')
+--- artifact-diagnosis-live-2u/run.py
++++ 2W/single.py
+@@ -1,87 +1,7 @@
+-"""2U 僅允許三份 2T 獨立合成八工具驗收。"""
+-from pathlib import Path
+-import sys,hashlib,json,subprocess
+-U=Path(__file__).resolve().parent
+-T=U.parent/'artifact-diagnosis-independent-2t'
+-M=U.parent/'artifact-diagnosis-batch-2m'
+-LIVE=U/'live'
+-TSEAL='211079721e4752f5498065b4001d7062585683f1ab3f4a24d54b2e8378dfa8af'
+-MSEAL='d9318f79fcb6c4f7a90e993e3898d89cab73a007e3ae7144570104815e6f2943'
+-def pin(p,h):
+-    if p.is_symlink() or hashlib.sha256(p.read_bytes()).hexdigest()!=h:raise ValueError('source drift')
+-def sources():
+-    pin(T/'freeze.json',TSEAL)
+-    pin(M/'freeze.json',MSEAL)
+-    a=json.loads((T/'freeze.json').read_bytes())
+-    b=json.loads((M/'freeze.json').read_bytes())
+-    for root,table in [(T,a['code']),(T/'candidate',a['candidate']),(M,b['files'])]:
+-        for name,h in table.items():pin(root/name,h)
+-    return a,b
+-tf,mf=sources()
+-sys.path[:0]=[str(M),str(T)]
++"""2W 單臂離線入口。僅接收合成事件，無服務啟動或重試。"""
+ from observation import *
+-import gate as rules
+-import checks as keys
+ from statistics import median
+-
+-def service_info():
+-    pin(C/'preflight.py','e106fe12bd47e06793491c84bafd0a4ddcae689d73bea3345ccc1a9d128c7b3f')
+-    code="import sys,json;sys.path.insert(0,sys.argv[1]);from preflight import server;print(json.dumps(server()))"
+-    info=json.loads(subprocess.check_output([sys.executable,'-B','-I','-c',code,str(C)],timeout=60,stderr=subprocess.DEVNULL))
+-    check(info==dict(version='artifact_diag/0.179.0',authenticated=True,model=True,cli='codex-cli 0.179.0'),'service')
+-    return dict(utc=utc(),metadata=info)
+-
+-def version():
+-    check(sys.dont_write_bytecode and HERE==M and Q==M/'controller' and MODEL=='gpt-6.2-sol','origin')
+-    check(P(rules.__file__)==T/'gate.py' and P(keys.__file__)==T/'checks.py','key path')
+-    check(len(ACT)==8 and ACT==mf['tools'] and identity()==mf['identity'],'tools')
+-    check(run_actor.__globals__['perform'] is perform and perform.__globals__['Client'] is Client and
+-          Client.send.__module__=='rpc' and P(sys.modules['observation'].__file__)==M/'observation.py','runtime')
+-    check(enc(tf['policy'])==enc(rules.POLICY) and rules.CASES==('T1','T2','T3'),'policy')
+-    return dict(model=MODEL,effort='medium',identity=identity(),policy=tf['policy'],source=TSEAL,controller=MSEAL)
+-
+-def material(name):
+-    root=T/tf['visible'][name]
+-    check(root==T/'candidate/data'/name/'visible' and not root.is_symlink(),'visible')
+-    order=tf['fileOrder'][name]
+-    check(sorted(order)==sorted(p.name for p in root.iterdir()) and len(set(order))==22,'catalog')
+-    d={k:(root/k).read_bytes().decode() for k in order}
+-    layout(d)
+-    profile=get(T/'candidate/audit'/name/'profile.json')
+-    check(profile['identity']==identity() and profile['tools']==[x['name'] for x in ACT],'profile')
+-    check(profile['pages']=={k:[sha(x.encode()) for x in pages(v)] for k,v in d.items()},'pages')
+-    tasks=get(T/'instructions.json')
+-    renders=[render(task,i,'00000000','aaaaaaaa',dict(d,current='離線替身',**{k:'離線替身' for k in NAMES[:i]})) for i,task in enumerate(tasks)]
+-    check([sha(x.encode()) for x in renders]==profile['renderSamples'],'prompts')
+-    return d,tasks
+-
+-def config():
+-    return dict(code={p.name:digest(p) for p in [U/'run.py',U/'plan.md']},version=version(),order=list(rules.CASES))
+-
+-def freeze():
+-    check(not LIVE.exists() and not (U/'claim.json').exists(),'reentry')
+-    results={}
+-    for n in rules.CASES:
+-        d,ps=material(n)
+-        derived=keys.derive(d)
+-        check(derived==get(T/'candidate/audit'/n/'derived.json'),'independent key')
+-        # 只有合成對照資料經過接線檢查。受測交付僅在封存後評一次。
+-        first='\n'.join('｜'.join(line+['格式檢查']) for line in derived['decisions'].values()).encode()
+-        passed=rules.grade_files(d,first,derived['review'].encode(),derived['final'].encode())
+-        check(all(passed[k]['passed'] for k in ('decision','review','final')),'positive wiring')
+-        bad=rules.grade_files(d,b'',d['draft.md'].encode(),None)
+-        check(not bad['decision']['passed'] and not bad['review']['passed'] and bad['final'] is None,'negative wiring')
+-        results[n]=dict(files=len(d),pages=sum(len(pages(x)) for x in d.values()),source=fingerprint(d),
+-                        key=sha(enc(derived)),instructions=sha(enc(ps)),wiring=True)
+-    b=rules.Budget()
+-    check(b.snapshot()['projection']==60000000,'reserve')
+-    for n in rules.CASES:
+-        b.start(n)
+-        for idx,cost in enumerate([0,4000000,13000000]):b.before(n,idx,cost)
+-        b.settle(n,20000000,True)
+-    check(sum(b.done.values())==60000000,'budget')
+-    save(U/'freeze.json',dict(utc=utc(),config=config(),service=service_info(),materials=results,budgetCheck=b.log))
+-    print(digest(U/'freeze.json'))
++import gate
+ 
+ def metrics(o):
+     rows=logrows(o/'vault/timeline.jsonl')
+@@ -89,16 +9,18 @@
+     events=logrows(o/'rpc/public.jsonl')
+     turns=[x['params']['turn']['id'] for x in events if x['method']=='turn/started']
+     ends={x['params']['turn']['id'] for x in events if x['method']=='turn/completed' and x['params']['turn']['status']=='completed'}
+-    last=0
++    summaries=logrows(o/"rpc/turns.jsonl")
+     result=[]
+     for stage,turn in enumerate(turns):
+         part=[x for x in rows if x['stage']==stage]
+         requests=[x for x in part if x['event']=='request']
+         items=[x for x in part if x['event']=='batch_item']
+         u=[x['usage'] for x in meters if x['turn']==turn]
+-        if not u or not part:continue
+-        total=u[-1]['total']['totalTokens']
+-        inputs=[x['last']['inputTokens'] for x in u]
++        check(u and part and turn in ends,'missing_usage')
++        closed(o/'rpc',turn)
++        summary=summaries[stage]
++        cost=summary['cost']
++        inputs=[x['last']['inputTokens'] for x in u if 'last' in x]
+         edits=[];sizes=[]
+         for x in requests:
+             if x['tool']=='replace_batch':
+@@ -114,82 +36,42 @@
+             later=[e for e in edits[i+1:] if e[0]!=cid and e[2] in ('applied','failed')]
+             exact=next(([k,s] for k,z,s,_ in later if (a['before'],a['after'])==(z['before'],z['after'])),None)
+             retry.append(dict(id=cid,follow=later[0][0] if later else None,exact=exact))
+-        result.append(dict(turn=stage+1,completed=turn in ends,updates=len(u),tokensObserved=total-last,
++        result.append(dict(turn=stage+1,completed=turn in ends,updates=len(u),tokensObserved=cost['totalTokens'],cost=cost,sameTotal=summary['sameTotal'],duplicates=summary['duplicates'],
+             secondsToLastEvent=(part[-1]['mono']-part[0]['mono'])/1e9,tools=Counter(x['tool'] for x in requests),
+-            inputSeries=inputs,medianInput=median(inputs),output=sum(x['last']['outputTokens'] for x in u),
+-            reasoning=sum(x['last']['reasoningOutputTokens'] for x in u),batchSizes=sizes,
++            inputSeries=inputs,medianInput=median(inputs) if inputs else None,output=cost['outputTokens'],
++            reasoning=cost['reasoningOutputTokens'],batchSizes=sizes,
+             batchItems=Counter(x['status'] for x in items),batchChanged=sum(x['contentChanged'] for x in items),
+             edits=Counter(x[2] for x in edits),changed=sum(x[3] for x in edits),retry=retry,
+             beforeChars=sum(len(x[1]['before']) for x in edits),afterChars=sum(len(x[1]['after']) for x in edits)))
+-        last=total
+     return result
+ 
+-def run(seal):
+-    pin(U/'freeze.json',seal)
+-    f=get(U/'freeze.json')
+-    check(f['config']==config() and not LIVE.exists(),'config')
+-    save(U/'claim.json',dict(utc=utc(),seal=seal))
+-    b=rules.Budget()
+-    previous={}
+-    ids=set()
+-    results=[]
+-    name=None
+-    def guard():
+-        pin(U/'freeze.json',seal)
+-        sources()
+-        check(config()==f['config'] and not (U/'STOP.json').exists(),'drift')
+-        for n,hashes in previous.items():
+-            check(stamp(LIVE/n)==hashes and get(LIVE/(n+'.lock'))['files']==hashes,'prior')
+-    def log(action,row):
+-        record(U/'ledger.jsonl',dict(case=name,action=action,**row))
+-        if row['warning'] and not (U/'warning.json').exists():save(U/'warning.json',dict(utc=utc(),used=row['lowerBound']))
+-    try:
+-        LIVE.mkdir()
+-        for name in rules.CASES:
+-            guard()
+-            o=LIVE/name
+-            check(not o.exists(),'previous')
+-            d,ps=material(name)
+-            check(fingerprint(d)==f['materials'][name]['source'],'docs')
+-            service=service_info()
+-            save(LIVE/(name+'.service.json'),service)
+-            log('start',b.start(name))
+-            def tick(folder,count,amount):
+-                check(folder==o and get(o/'rpc/thread.json')['thread'] not in ids,'binding')
+-                log('turn'+str(count+1),b.before(name,count,amount))
+-            print('START',name,utc(),flush=True)
+-            info=run_actor(o,d,ps,guard,tick)
+-            guard()
+-            tid=info['thread']
+-            check(tid not in ids and get(o/'rpc/thread.json')['tools']==ACT,'thread')
+-            ids.add(tid)
+-            check(info['first_input']['read']==40 and not info['first_input']['unread'],'required pages')
+-            usage=info['observation']['usage']
+-            log('settle',b.settle(name,usage['totalTokens'],True))
+-            details=metrics(o)
+-            check(sum(x['tokensObserved'] for x in details)==usage['totalTokens'],'accounting')
+-            events=logrows(o/'rpc/public.jsonl')
+-            check(rules.adoption(tid,events)==bool(info['observation']['batches']),'adoption')
+-            docs=[(o/'vault'/k).read_bytes() if (o/'vault'/k).exists() else None for k in NAMES]
+-            check([z is not None for z in docs]==[i<len(info['turns']) for i in range(3)],'seals')
+-            save(o/'grading-start.json',dict(utc=utc(),record=digest(o/'record.json')))
+-            grades=rules.grade_files(d,*docs)
+-            row=dict(case=name,arm=8,isolated=True,closed=True,first=True,thread=tid,pages=40,files=22,
+-                     seconds=info['elapsed'],tokens=usage['totalTokens'],grades=grades)
+-            save(o/'result.json',dict(row=row,details=details,info=info))
+-            results.append(dict(row,events=events))
+-            previous[name]=stamp(o)
+-            save(LIVE/(name+'.lock'),dict(utc=utc(),files=previous[name],used=sum(b.done.values())))
+-            print('CLOSED',name,info['elapsed'],sum(b.done.values()),utc(),flush=True)
+-        guard()
+-        verdict=rules.gate(results)
+-        save(U/'end.json',dict(utc=utc(),verdict=verdict,used=sum(b.done.values())))
+-    except BaseException as e:
+-        save(U/'STOP.json',dict(utc=utc(),name=name,reason=str(e)[:160] if isinstance(e,ValueError) else type(e).__name__))
+-        save(U/'settlement.json',dict(done=b.done,active=b.active,priorClosed=b.partial,
+-                unknown=b.active is not None,lowerBound=sum(b.done.values())+b.partial,
+-                unstarted=[k for k in rules.CASES if not (LIVE/k).exists()],last=b.log[-1] if b.log else None))
+-        raise
+-if __name__=='__main__':
+-    if sys.argv[1]=='freeze':freeze()
+-    elif sys.argv[1]=='run':run(sys.argv[2])
++def execute_single(batch,fixture):
++    budget=gate.Budget()
++    identities=set()
++    def work():
++        for name in gate.CASES:
++            batch.guard()
++            batch.attempted=False
++            folder=batch.root/name
++            docs,prompts=fixture(name)
++            layout(docs)
++            def log(row):record(batch.root/'ledger.jsonl',dict(case=name,**row))
++            log(budget.start(name))
++            def tick(path,index,amount):
++                batch.guard()
++                check(path==folder and get(path/'rpc/thread.json')['thread'] not in identities,'identity')
++                log(budget.before(name,index,amount))
++            info=run_actor(folder,docs,prompts,batch.guard,tick)
++            batch.guard()
++            check(info['thread'] not in identities and info['first_input']['read']==40,'identity')
++            identities.add(info['thread'])
++            details=metrics(folder)
++            total=info['observation']['usage']['totalTokens']
++            check(sum(x['tokensObserved'] for x in details)==total==batch.partial,'usage')
++            check(gate.adoption(info['thread'],logrows(folder/'rpc/public.jsonl'))==bool(info['observation']['batches']),'binding')
++            log(budget.settle(name,total,True))
++            save(folder/'details.json',details)
++            batch.closed.append(total)
++            batch.partial=0
++        save(batch.root/'settlement.json',dict(done=batch.closed,unknownTail=False,lowerBound=sum(batch.closed)))
++    batch.run(work)
+--- artifact-diagnosis-batch-2m/startup.py
++++ 2W/startup.py
+@@ -45,5 +45,5 @@
+     except BaseException as err:
+         stop=lock/'STOP.json' if lock.is_dir() else lock.with_suffix('.STOP.json')
+         if not stop.exists():
+-            save(stop,dict(utc=utc(),phase=step,error=type(err).__name__))
++            save(stop,dict(utc=utc(),phase=step,error=reason(err)))
+         raise
+--- artifact-diagnosis-batch-2m/stress.py
++++ 2W/stress.py
+@@ -52,7 +52,7 @@
+     for i,usage in [(1,[6000000]),(2,[3000000,11000000])]:
+         root=out/('guard'+str(i))
+         def charge(client):
+-            return usage[client.seq]-1
++            return usage[client.seq]-1-len(client.pending)
+         with patch('offline.simulated_input',charge):
+             reject('stop-before-'+str(i+1),'budget',lambda:execute(root,DATA,'合成',synthetic(),lambda:None,estimate(),'offline'))
+         checkpoint=get(root/'settlement.json')
+--- /dev/null
++++ 2W/synthetic_pages.py
+@@ -0,0 +1,29 @@
++"""只供 2H 回歸的虛構頁面、引用和回執。"""
++from budget import *
++JT=[tool('read_pages','合成頁',dict(index='integer')),tool('score','合成回執',dict(codes='string',report='string',refs='string'))]
++FIELDS=dict(R='E1 E2 E3 E4 E5 E6',F='F1 F2 F3 F4 F5 F6',D='Q1 Q2 Q3 Q4 Q5 Q6 Q7 M1 M2',T='轉寫 正確決定落實',K='K1 K2')
++def batches(m,n):
++    return [[(k,i,x)] for k,v in m.items() for i,x in enumerate(pages(v),1)]
++def body(group):return group[0][2]
++def parse(m,s,a):
++    refs=[]
++    for col,k,x,_ in json.loads(a['refs']):
++        check(col in FIELDS[s].split() and x and x in m[k],'reference')
++        refs.append([col,k,x])
++    return refs
++def prompt(s,m,n,extra):return '合成頁面'+s+extra
++def grade(o,s,m,n,extra='',end=float('inf')):
++    groups=batches(m,n)
++    for k,v in m.items():put(o/'docs'/k,v.encode())
++    msg=prompt(s,m,n,extra)
++    save(o/'release.json',dict(docs=stamp(o/'docs'),prompt=msg,pages=[[[k,i,sha(x.encode())] for k,i,x in g] for g in groups]))
++    with Client(o/'rpc',JT) as client:
++        client.stop_at=end
++        def reply(thread,turn,key,op,a):
++            if op=='read_pages':return body(groups[a['index']-1])
++            check(op=='score','shape')
++            save(o/'first.json',dict(args=a,call=key,thread=thread,turn=turn))
++            return '已保存'
++        t=client.turn(msg,reply)
++        a=get(o/'first.json')['args']
++        save(o/'checked.json',dict(usage=closed(o/'rpc',t),refs=parse(m,s,a),codes=a['codes']))
+--- artifact-diagnosis-batch-2m/tests/mechanical.py
++++ 2W/tests/mechanical.py
+@@ -41,6 +41,7 @@
+     r=o/'rpc';r.mkdir()
+     save(r/'thread.json',dict(thread='th'))
+     c=object.__new__(Client);c.out=r;c.events=r/'public.jsonl';c.thread='th';c.calls=0;c.early=[];c.inbox=queue.Queue()
++    c.batch=Batch(None,None);c.reset()
+     def msg(m,**kw):
+         x=dict(method=m,params=dict(threadId='th',turnId='u',**kw))
+         if m=='item/tool/call':
+@@ -75,7 +76,7 @@
+         if mode=='mutate':v=[dict(text='異動')]
+         if mode!='omit':msg('item/completed',item=dict(type='dynamicToolCall',id='other' if mode=='mismatch' else str(idx),arguments=args,tool=op,success=True,contentItems=v))
+         idx+=1
+-        if mode not in ('missing','late'):
++        if mode!='missing':
+             for n in ([20,10] if mode=='regress' else [idx*10]):
+                 msg('thread/tokenUsage/updated',tokenUsage=dict(total=dict(inputTokens=n,cachedInputTokens=0,outputTokens=1,totalTokens=n+(2 if mode=='usage' else 1))))
+         if mode=='expired' and idx==2:c.deadline=0
+@@ -83,7 +84,7 @@
+     c.send=send
+     try:
+         t=c.turn('機械合成',w.call,900)
+-        if mode=='late':record(r/'usage.jsonl',dict(thread='th',turn='u',usage=dict(total=dict(inputTokens=1,outputTokens=1,cachedInputTokens=0,totalTokens=2))))
++        if mode=='late':record(r/'usage.jsonl',dict(seq=999,thread='th',turn='u',usage=dict(total=dict(inputTokens=1,outputTokens=1,cachedInputTokens=0,totalTokens=2))))
+         if mode=='budget':limit(None,0)
+         if mode in ['file','receipt']:
+             f=w.path/('decision.md'+('.receipt' if mode=='receipt' else ''));f.chmod(0o600);f.write_text('{}');w.valid()
+--- artifact-diagnosis-batch-2m/tests/transport.py
++++ 2W/tests/transport.py
+@@ -8,7 +8,7 @@
+     save(self.out/'thread.json',dict(thread=self.thread,tools=ACT,ephemeral=True,isolatedDynamicTools=True,network=False,model=MODEL,sandbox='readOnly',sources=0,roots=0,version='artifact_diag/0.179.0',reasoningEffort='medium',approvalPolicy='never'))
+     return self
+ def end(self,typ,e,tb):
+-    if e:save(self.out/'STOP.json',dict(reason=str(e)))
++    if e:check(self.batch.first is not None,'stop')
+     save(self.out/'close.json',dict(room_empty=True,canary_unchanged=True))
+     self.t.cleanup()
+ def send(self,x):
+--- /dev/null
++++ 2W/validation.py
+@@ -0,0 +1,230 @@
++"""由合成 wire 餵入序列化事件。負向案例停止後主動挑戰所有入口。"""
++from single import *
++import offline
++from unittest.mock import patch
++import io,contextlib,traceback
++SECRET='PRIVATE_'+secrets.token_hex(14)
++def event(method,**fields):
++    return dict(method=method,params=dict(dict(threadId='th',turnId='u'),**fields))
++def counters(i=100,o=10,c=2,r=1):
++    return dict(zip(FIELDS,[i,o,c,r,i+o]))
++def usage(total=None,last=None):
++    return event('thread/tokenUsage/updated',tokenUsage=dict(total=total or counters(),last=last or counters(4,1,0,0)))
++def error(info=None,retry=None,**kw):
++    return event('error',error=dict(message=SECRET,additionalDetails=SECRET,codexErrorInfo=info,**kw),willRetry=retry)
++START=event('turn/started',turn=dict(id='u'))
++END=event('turn/completed',turn=dict(id='u',status='completed'))
++ACK=dict(id=1,result=dict(turn=dict(id='u')))
++LIMIT=event('account/rateLimits/updated',rateLimits=dict(account=SECRET,credits=SECRET,
++            primary=dict(usedPercent=88,resetsAt=1900000000,windowDurationMins=60),
++            secondary=dict(usedPercent=True,resetsAt=-1,windowDurationMins=SECRET)))
++ITEM=dict(id='k',type='dynamicToolCall',tool='receipt',arguments={})
++OPEN=[event('item/started',item=ITEM),dict(event('item/tool/call',tool='receipt',arguments={},callId='k'),id=8)]
++CLOSE=event('item/completed',item=dict(ITEM,contentItems=[dict(text='ok')],success=True))
++
++class Wire:
++    def __init__(self,stream):
++        self.stream=stream
++        self.opens=self.sends=self.closes=0
++    def open(self,c):
++        self.opens+=1
++        self.client=c
++        c.thread='th'
++        save(c.out/'thread.json',dict(thread='th',tools=ACT,simulation=True,ephemeral=True,isolatedDynamicTools=True,
++            network=False,model=MODEL,sandbox='readOnly',sources=0,roots=0,version='artifact_diag/0.179.0',
++            reasoningEffort='medium',approvalPolicy='never'))
++    def close(self,c):self.closes+=1
++    def write(self,c,x):
++        self.sends+=1
++        if self.sends==1:
++            for row in self.stream:c.inbox.put(None if row is None else enc(row))
++
++class ActorWire(Wire):
++    def open(self,c):
++        self.opens+=1
++        self.client=c
++        offline.enter(c)
++    def write(self,c,x):
++        self.sends+=1
++        if self.stream and c.seq==0 and 'method' in x:
++            c.inbox.put(enc(error('unauthorized',True)))
++        else:offline.send(c,x)
++
++def refused(fn):
++    try:fn()
++    except ValueError as e:
++        assert SECRET not in ''.join(traceback.format_exception(type(e),e,e.__traceback__))
++        return
++    raise AssertionError()
++
++def test(folder):
++    folder.mkdir()
++    rows=[]
++    def note(key,name,b):
++        assert b.writes==b.wire.sends and b.sessions==b.wire.opens==b.wire.closes
++        row=dict(key=key,name=name,stop=b.first,writeFailed=b.writeFailed,
++                 sessions=b.sessions,writes=b.writes,callbacks=b.callbacks)
++        record(folder/'results.jsonl',row)
++        rows.append(row)
++    def case(key,name,stream,kind=None,source='local',early=False,broken=False,callbacks=0,**expected):
++        wire=Wire(stream if early else [ACK,START,*stream])
++        b=Batch(folder/name,wire)
++        def work():
++            with Client(b.root/'rpc',ACT) as c:
++                c.turn('合成',lambda *a:'ok',0 if name=='timeout' else 1)
++            closed(c.out,'u')
++        with patch('stop.save',side_effect=OSError(SECRET)) if broken else contextlib.nullcontext():
++            if kind:
++                refused(lambda:b.run(work))
++                assert b.first['kind']==kind and b.first['source']==source
++                for k,x in expected.items():assert b.first[k] is x or b.first[k]==x and type(x) is type(b.first[k])
++                c=wire.client
++                assert b.callbacks==callbacks and wire.sends==1+callbacks and wire.opens==1
++                before=wire.sends
++                token=CURRENT.set(b)
++                try:refused(lambda:Client(b.root/'another',ACT))
++                finally:CURRENT.reset(token)
++                assert not (b.root/'another').exists()
++                for f in [lambda:b.run(work),c.__enter__,lambda:c.ask('turn/start',{}),lambda:c.send({}),
++                          lambda:c.turn('x',None),c.recv]:refused(f)
++                assert wire.sends==before and b.writeFailed==(broken or source=="diagnostic")
++                if not broken:
++                    assert get(b.root/'STOP.json')['reason']==get(c.out/'STOP.json')['reason']==b.first
++                    assert get(b.root/'settlement.json')['unknownTail']
++            else:
++                b.run(work)
++                assert not b.first
++        note(key,name,b)
++        return b
++    case('V01','known',[error('contextWindowExceeded')],'context','async',threadMatch=True,turnMatch=True)
++    case('V01','unknown',[error(SECRET)],'unknown','async')
++    case('V01','sync',[dict(id=1,error=dict(message=SECRET,data=dict(codexErrorInfo='unauthorized',additionalDetails=SECRET)))],'authentication','rpc',True,turnMatch=None,requestMatch=True)
++    foreign=error('unauthorized')
++    foreign['params'].update(threadId=SECRET,turnId=SECRET)
++    case('V02','foreign', [foreign],'authentication','async',threadMatch=False,turnMatch=False)
++    case('V02','missing',[dict(method='error')],'unknown','async',willRetry=None,http=None,threadMatch=None)
++    for j,x in enumerate([True,99,600,429.0,'429',{},None]):
++        case('V02','invalid'+str(j),[error([SECRET],1,httpStatusCode=x)],'unknown','async',http=None,willRetry=None)
++    for code,kind in [('usageLimitExceeded','quota'),('rateLimitExceeded','rate_limit'),('unauthorized','authentication')]:
++        case('V03',kind,[error(code)],kind,'async')
++    for n in (429,503):
++        case('V04','http'+str(n),[error(dict(httpConnectionFailed=dict(httpStatusCode=n)))],'http','async',http=n,httpClass='429' if n==429 else '5xx')
++    case('V04','network',[error(dict(responseStreamDisconnected=dict(httpStatusCode=None)))],'network','async')
++    case('V04','eof',[None],'server_eof')
++    case('V04','timeout',[],'timeout')
++    for j,x in enumerate([True,False,None,'false']):
++        case('V05','retry'+str(j),[error(None,x),*OPEN],'unknown','async',willRetry=x if type(x) is bool else None)
++    b=case('V06','duplicates',[usage(),usage(),usage(last=counters(2,1,0,0)),END])
++    z=logrows(b.root/'rpc/turns.jsonl')[0]
++    assert (z['notifications'],z['sameTotal'],z['duplicates'],z['cost'])==(3,2,1,counters())
++    assert all(x['usage']['modelContextWindow'] is None for x in logrows(b.root/'rpc/usage.jsonl'))
++    extension=usage()
++    extension['params']['tokenUsage']['untrusted']=SECRET
++    b=case('V06','extension',[usage(),extension,END])
++    z=logrows(b.root/'rpc/turns.jsonl')[0]
++    assert (z['sameTotal'],z['duplicates'])==(1,0)
++    class TwoTurns(Wire):
++        def write(self,c,x):
++            self.sends+=1
++            i=self.sends
++            name='turn'+str(i)
++            val=counters(100*i,10*i,2*i,i)
++            for row in [dict(id=i,result=dict(turn=dict(id=name))),
++                        event('turn/started',turnId=name,turn=dict(id=name)),
++                        event('thread/tokenUsage/updated',turnId=name,tokenUsage=dict(total=val)),
++                        event('turn/completed',turnId=name,turn=dict(id=name,status='completed'))]:
++                c.inbox.put(enc(row))
++    b=Batch(folder/'cost',TwoTurns([]))
++    def paired():
++        with Client(b.root/'rpc',ACT) as c:
++            for i in range(2):closed(c.out,c.turn('合成',None))
++    b.run(paired)
++    assert [x['cost'] for x in logrows(b.root/'rpc/turns.jsonl')]==[counters()]*2
++    note('V06','cost',b)
++    for j,v in enumerate([counters(90),counters(120,9),counters(120,11,1),counters(120,11,2,0),
++                          counters(110,11,111),counters(120,11,2,12),counters(120,11,-1),
++                          dict(counters(),totalTokens=109),dict(counters(),outputTokens=True),
++                          dict(counters(),inputTokens=100.0),counters(101,11,6)]):
++        case('V07','bad'+str(j),[usage(),usage(v),*OPEN],'usage')
++    for k in ('threadId','turnId'):
++        x=usage()
++        x['params'][k]=SECRET
++        case('V07',k,[x],'crossed')
++    case('V07','beforeStart',[ACK,usage(),START,END],'turn_start',early=True)
++    case('V08','open',[*OPEN,usage(),END],'turn_failed',callbacks=1)
++    case('V08','stale',[usage(),*OPEN,CLOSE,usage(),END],'late_usage',callbacks=1)
++    failed=event('turn/completed',turn=dict(id='u',status='failed',error=dict(message=SECRET,codexErrorInfo='internalServerError')))
++    case('V08','failed',[usage(),failed],'server','failed_turn',turnMatch=True)
++    case('V08','missingUsage',[END],'missing_usage')
++    class BadWrite(Wire):
++        def write(self,c,x):
++            self.sends+=1
++            raise BrokenPipeError(SECRET)
++    b=Batch(folder/'pipe',BadWrite([]))
++    def pipe():
++        with Client(b.root/'rpc',ACT) as c:c.turn('合成',None)
++    refused(lambda:b.run(pipe))
++    assert b.first['kind']=='broken_pipe' and b.writes==1
++    note('V04','pipe',b)
++    class BadExit(Wire):
++        def close(self,c):
++            self.closes+=1
++            raise ValueError(SECRET)
++    b=Batch(folder/'cleanup',BadExit([]))
++    def cleanup():
++        with Client(b.root/'rpc',ACT):raise ValueError(SECRET)
++    refused(lambda:b.run(cleanup))
++    assert b.first['source']=='exit' and b.first['kind']=='local_failure' and b.writes==0
++    note('V09','cleanup',b)
++    case('V09','storage',[error(SECRET,True)],'unknown','async',broken=True)
++    def fail_limits(path,row):
++        if path.name=='limits.jsonl':raise OSError(SECRET)
++        record(path,row)
++    with patch('rpc.record',side_effect=fail_limits):
++        case('V09','diagnosticIO',[ACK,START,LIMIT,error(None)],'write_failed','diagnostic',early=True)
++    case('V09','private',[event('item/reasoning/delta',delta=SECRET),event(SECRET)],'unverified new_event')
++    case('V09','exit',[dict(id=1,error=dict(message=SECRET))],'unknown','rpc',True)
++    for j,x in enumerate([failed,error(None,True)]):
++        case('V10','early'+str(j),[x,ACK,START,*OPEN],'server' if not j else 'unknown','failed_turn' if not j else 'async',True,turnMatch=None)
++    b=Batch(folder/'unsent',Wire([]))
++    refused(lambda:b.run(lambda:(_ for _ in ()).throw(ValueError(SECRET))))
++    assert get(b.root/'settlement.json')['notSent'] and b.writes==0
++    note('V10','unsent',b)
++    def fixture(name):return offline.DATA,['合成一','合成二','合成三']
++    b=Batch(folder/'partial',ActorWire(True))
++    refused(lambda:execute_single(b,fixture))
++    assert b.sessions==1 and b.writes==44 and b.callbacks==42 and b.partial==841
++    assert get(b.root/'settlement.json')['lowerBound']==841 and not (b.root/'T2').exists()
++    note('V10','partial',b)
++    b=Batch(folder/'normal',ActorWire(False))
++    execute_single(b,fixture)
++    assert b.sessions==3 and b.closed==[881]*3
++    for n in gate.CASES:
++        o=b.root/n
++        assert [v['tokensObserved'] for v in get(o/'details.json')]==[841,20,20]
++        assert [get(o/'vault'/(k+'.receipt'))['version'] for k in NAMES]==[1,0,0]
++    note('V11','normal',b)
++    last=counters(89477,27,100,3)
++    total=counters(1249143,753,300,30)
++    first={k:total[k]-last[k] for k in total}
++    dup=usage(total,last)
++    prefix=[]
++    previous=ZERO
++    for i in range(1,27):
++        now={k:v*i//26 for k,v in first.items()}
++        now["totalTokens"]=now["inputTokens"]+now["outputTokens"]
++        prefix.append(usage(now,delta(now,previous)))
++        previous=now
++    b=case('V12','sameTiming',[*prefix,event('turn/moderationMetadata'),*OPEN,CLOSE,dup,LIMIT,
++        dup,LIMIT,event('thread/status/changed'),error(None),*OPEN],'unknown','async',callbacks=1)
++    u=get(b.root/'rpc/STOP.json')['usage']
++    log=logrows(b.root/'rpc/usage.jsonl')
++    assert u['unknownTail'] and u['cost'] is None and u['lastObservation']==total and u['duplicates']==u['sameTotal']==1
++    assert [sum(x['usage']['last'][k] for x in log)-total[k] for k in ('totalTokens','outputTokens')]==[89504,27]
++    assert len(log)==u['notifications']==28 and log[-1]['usage']==log[-2]['usage']
++    a,r=logrows(b.root/'rpc/limits.jsonl')
++    assert log[-2]['seq']<a['seq']<log[-1]['seq']<r['seq']
++    assert r['seq']==b.first['seq']-2 and r['primary']==LIMIT['params']['rateLimits']['primary'] and all(x is None for x in r['secondary'].values())
++    assert {r['key'] for r in rows}=={'V%02d'%i for i in range(1,13)}
++    assert all(SECRET.encode() not in p.read_bytes() for p in folder.rglob('*') if p.is_file())
++    save(folder/'passed.json',dict(counts=Counter(r['key'] for r in rows),canaryAbsent=True))

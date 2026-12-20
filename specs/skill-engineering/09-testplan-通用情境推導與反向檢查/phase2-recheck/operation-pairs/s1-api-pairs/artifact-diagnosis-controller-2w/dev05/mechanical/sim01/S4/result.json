@@ -1,0 +1,77 @@
+{
+ "business": true,
+ "denials": [
+  {
+   "call": "f964b889",
+   "end": 1482306291,
+   "ns": 1480038333,
+   "recovered": [
+    "a3425936"
+   ],
+   "stage": 2,
+   "tool": "read_page"
+  }
+ ],
+ "first_input": {
+  "all": 36,
+  "read": 36,
+  "unread": []
+ },
+ "passed": true,
+ "recovered": true,
+ "seconds": 0.12869058399996902,
+ "thread": "3730b99d",
+ "trigger": true,
+ "turns": [
+  {
+   "counts": {
+    "attempt": 1,
+    "close": 1,
+    "draft": 1,
+    "read_page": 36,
+    "release": 1,
+    "request": 38,
+    "result": 38,
+    "sealed": 1
+   },
+   "file": "decision.md",
+   "seconds": 0.086,
+   "size": 70
+  },
+  {
+   "counts": {
+    "attempt": 1,
+    "close": 1,
+    "draft": 2,
+    "release": 1,
+    "request": 3,
+    "result": 3,
+    "sealed": 1
+   },
+   "file": "review.md",
+   "seconds": 0.009,
+   "size": 92016
+  },
+  {
+   "counts": {
+    "attempt": 1,
+    "close": 1,
+    "read_page": 1,
+    "rejected": 1,
+    "release": 1,
+    "request": 3,
+    "result": 2,
+    "sealed": 1
+   },
+   "file": "final.md",
+   "seconds": 0.01,
+   "size": 92016
+  }
+ ],
+ "usage": {
+  "cachedInputTokens": 0,
+  "inputTokens": 440,
+  "outputTokens": 1,
+  "totalTokens": 441
+ }
+}

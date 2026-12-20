@@ -1,0 +1,63 @@
+{
+ "first_input": {
+  "all": 40,
+  "read": 40,
+  "unread": []
+ },
+ "observation": {
+  "corrections": null,
+  "events": [],
+  "opportunity": false,
+  "thread": "4fbfc2d3",
+  "usage": {
+   "cachedInputTokens": 0,
+   "inputTokens": 880,
+   "outputTokens": 1,
+   "totalTokens": 881
+  }
+ },
+ "thread": "4fbfc2d3",
+ "turns": [
+  {
+   "counts": {
+    "attempt": 1,
+    "close": 1,
+    "draft": 1,
+    "read_page": 40,
+    "release": 1,
+    "request": 42,
+    "result": 42,
+    "sealed": 1
+   },
+   "file": "decision.md",
+   "seconds": 0.092,
+   "size": 12
+  },
+  {
+   "counts": {
+    "attempt": 1,
+    "close": 1,
+    "release": 1,
+    "request": 1,
+    "result": 1,
+    "sealed": 1
+   },
+   "file": "review.md",
+   "seconds": 0.003,
+   "size": 19511
+  },
+  {
+   "counts": {
+    "attempt": 1,
+    "close": 1,
+    "release": 1,
+    "request": 1,
+    "result": 1,
+    "sealed": 1
+   },
+   "file": "final.md",
+   "seconds": 0.003,
+   "size": 19511
+  }
+ ]
+}

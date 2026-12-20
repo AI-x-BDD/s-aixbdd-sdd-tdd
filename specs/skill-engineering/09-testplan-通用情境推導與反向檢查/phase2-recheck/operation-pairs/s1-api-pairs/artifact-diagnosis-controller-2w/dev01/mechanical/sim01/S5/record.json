@@ -1,0 +1,63 @@
+{
+ "files": {
+  "attempt-0": "43570b3725381cbf634c031382242f2c94cdf0c87d0ad0b724e80aaa6054d4b8",
+  "attempt-1": "3534fc1640cc70bfb1ab436c5e5f9113dca1745839dfe45403f67ff194e9ac89",
+  "attempt-2": "92c0a0d1dd7a48c3d3962d6c954c2ad62e200b54f69121598a7d877b9d6c992b",
+  "decision.md": "280f4c39599885aa957599f913cc42c7427d7b92efccd683aeb991fdde0d64ca",
+  "decision.md.receipt": "4901c9aa134784731b7c46d5634a0d77f4efe6ff88e627510b25b33cfbcb7ff7",
+  "final.md": "78d5ae6023963ae8418601a3438e7a51656dea659e9d2434d6dda466edd43aa6",
+  "final.md.receipt": "1b672cc2a40ea6565df493e0fd894d976c7ac2b7a1cf43feebdbd4085a08429d",
+  "origin.json": "7b373cb17261173006bf80f12155eb784a9fc5be2e1356601539d74fd428ec39",
+  "original.md": "be86fa8361def58dfdea387574a57c6a588cd2ee285c39f874305cf27a369e3b",
+  "rejections/1bdfe5153bf12d902736491b02bfa9595c7347110406cd294be710503717bbb8.json": "c01b1af25eeb17007b494e07891005cb9767dcaba9be6e9c1038563b7a5ed2c9",
+  "rejections/c5cd50fe5316818fd620f0695dbff59ee9dfe3c427187462aa683260dde8031d.json": "bdc37a02e23413176663c92926d03996bec4531177d54d7f6d45a183d3980fce",
+  "review.md": "78d5ae6023963ae8418601a3438e7a51656dea659e9d2434d6dda466edd43aa6",
+  "review.md.receipt": "ff4159b5d1dea4b2d6856612eb08ff8566623d9f24982ed859f173ea277c81cb",
+  "timeline.jsonl": "945f50b95c17dcfa62bbffe4c9bc0f3b2818d80c2c43621f5d893ef05c9dc409"
+ },
+ "receipts": [
+  {
+   "bytes": 70,
+   "call": "13c9d265",
+   "hash": "280f4c39599885aa957599f913cc42c7427d7b92efccd683aeb991fdde0d64ca",
+   "stage": 0,
+   "thread": "43493aca",
+   "turn": "aac65214",
+   "utc": "2026-12-19T04:53:18.966397+00:00",
+   "version": 1
+  },
+  {
+   "bytes": 92016,
+   "call": "5a7058ca",
+   "hash": "78d5ae6023963ae8418601a3438e7a51656dea659e9d2434d6dda466edd43aa6",
+   "stage": 1,
+   "thread": "43493aca",
+   "turn": "a7b1368c",
+   "utc": "2026-12-19T04:53:18.986537+00:00",
+   "version": 2
+  },
+  {
+   "bytes": 92016,
+   "call": "06e5c09d",
+   "hash": "78d5ae6023963ae8418601a3438e7a51656dea659e9d2434d6dda466edd43aa6",
+   "stage": 2,
+   "thread": "43493aca",
+   "turn": "f57d18dc",
+   "utc": "2026-12-19T04:53:18.996369+00:00",
+   "version": 0
+  }
+ ],
+ "seconds": 0.1384634170000254,
+ "state": "done",
+ "turns": [
+  "aac65214",
+  "a7b1368c",
+  "f57d18dc"
+ ],
+ "usage": {
+  "cachedInputTokens": 0,
+  "inputTokens": 450,
+  "outputTokens": 1,
+  "totalTokens": 451
+ }
+}

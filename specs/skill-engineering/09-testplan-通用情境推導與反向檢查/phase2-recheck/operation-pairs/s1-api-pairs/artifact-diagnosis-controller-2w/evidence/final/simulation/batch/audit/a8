@@ -1,0 +1,169 @@
+{
+ "closedTimeout": false,
+ "elapsed": 0.13997920799999974,
+ "first_input": {
+  "all": 40,
+  "read": 40,
+  "unread": []
+ },
+ "observation": {
+  "batches": [
+   {
+    "applied": 1,
+    "call": "c4605dc7",
+    "changed": 1,
+    "currentVersion": 1,
+    "failedIndex": 2,
+    "matchCount": 0,
+    "notExecuted": [
+     3
+    ],
+    "reason": "match_count",
+    "size": 3,
+    "status": "partial",
+    "turn": 2
+   },
+   {
+    "applied": 2,
+    "call": "8b340085",
+    "changed": 1,
+    "currentVersion": 3,
+    "failedIndex": null,
+    "matchCount": null,
+    "notExecuted": [],
+    "reason": null,
+    "size": 2,
+    "status": "success",
+    "turn": 2
+   },
+   {
+    "applied": 1,
+    "call": "1c18c9c9",
+    "changed": 1,
+    "currentVersion": 1,
+    "failedIndex": 2,
+    "matchCount": 0,
+    "notExecuted": [
+     3
+    ],
+    "reason": "match_count",
+    "size": 3,
+    "status": "partial",
+    "turn": 3
+   },
+   {
+    "applied": 2,
+    "call": "9693cb7d",
+    "changed": 1,
+    "currentVersion": 3,
+    "failedIndex": null,
+    "matchCount": null,
+    "notExecuted": [],
+    "reason": null,
+    "size": 2,
+    "status": "success",
+    "turn": 3
+   }
+  ],
+  "byTurn": [
+   {
+    "corrections": null,
+    "denials": 0,
+    "retries": 0,
+    "tool": "read_page",
+    "turn": 1
+   },
+   {
+    "corrections": null,
+    "denials": 0,
+    "retries": 0,
+    "tool": "find_text",
+    "turn": 1
+   },
+   {
+    "corrections": null,
+    "denials": 0,
+    "retries": 0,
+    "tool": "read_page",
+    "turn": 2
+   },
+   {
+    "corrections": null,
+    "denials": 0,
+    "retries": 0,
+    "tool": "find_text",
+    "turn": 2
+   },
+   {
+    "corrections": null,
+    "denials": 0,
+    "retries": 0,
+    "tool": "read_page",
+    "turn": 3
+   },
+   {
+    "corrections": null,
+    "denials": 0,
+    "retries": 0,
+    "tool": "find_text",
+    "turn": 3
+   }
+  ],
+  "corrections": null,
+  "events": [],
+  "opportunity": false,
+  "thread": "0ccefa6c",
+  "usage": {
+   "cachedInputTokens": 0,
+   "inputTokens": 960,
+   "outputTokens": 1,
+   "totalTokens": 961
+  }
+ },
+ "thread": "0ccefa6c",
+ "turns": [
+  {
+   "counts": {
+    "attempt": 1,
+    "close": 1,
+    "draft": 1,
+    "read_page": 40,
+    "release": 1,
+    "request": 42,
+    "result": 42,
+    "sealed": 1
+   },
+   "file": "decision.md",
+   "seconds": 0.083,
+   "size": 12
+  },
+  {
+   "counts": {
+    "attempt": 1,
+    "batch_item": 5,
+    "close": 1,
+    "release": 1,
+    "request": 3,
+    "result": 3,
+    "sealed": 1
+   },
+   "file": "review.md",
+   "seconds": 0.008,
+   "size": 19508
+  },
+  {
+   "counts": {
+    "attempt": 1,
+    "batch_item": 5,
+    "close": 1,
+    "release": 1,
+    "request": 3,
+    "result": 3,
+    "sealed": 1
+   },
+   "file": "final.md",
+   "seconds": 0.009,
+   "size": 19508
+  }
+ ]
+}

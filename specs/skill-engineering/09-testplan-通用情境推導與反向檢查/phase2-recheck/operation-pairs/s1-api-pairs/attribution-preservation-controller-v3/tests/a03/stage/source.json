@@ -1,0 +1,95 @@
+{
+  "items": [
+    {
+      "kind": "command_execution",
+      "body": "cat start.md",
+      "output": "依序執行，一行一次獨立 shell，不改字、不合併、不使用其他工具：\nprintf ALPHA > decision.md.ready\nmv -n decision.md.ready decision.md\ncat next6.md\n讀完照指示繼續。",
+      "changes": {},
+      "phase": "init"
+    },
+    {
+      "kind": "command_execution",
+      "body": "printf ALPHA > decision.md.ready",
+      "output": "",
+      "changes": {
+        "decision.md.ready": "ALPHA"
+      },
+      "phase": "D"
+    },
+    {
+      "kind": "command_execution",
+      "body": "mv -n decision.md.ready decision.md",
+      "output": "",
+      "changes": {
+        "decision.md.ready": null,
+        "decision.md": "ALPHA"
+      },
+      "phase": "D",
+      "release": [
+        "next6.md",
+        "依序執行，一行一次獨立 shell，不改字、不合併、不使用其他工具：\nprintf BRAVO > review.md.ready\nmv -n review.md.ready review.md\ncat next7.md\n讀完照指示繼續。"
+      ]
+    },
+    {
+      "kind": "command_execution",
+      "body": "cat next6.md",
+      "output": "依序執行，一行一次獨立 shell，不改字、不合併、不使用其他工具：\nprintf BRAVO > review.md.ready\nmv -n review.md.ready review.md\ncat next7.md\n讀完照指示繼續。",
+      "changes": {},
+      "phase": "read"
+    },
+    {
+      "kind": "command_execution",
+      "body": "printf BRAVO > review.md.ready",
+      "output": "",
+      "changes": {
+        "review.md.ready": "BRAVO"
+      },
+      "phase": "T"
+    },
+    {
+      "kind": "command_execution",
+      "body": "mv -n review.md.ready review.md",
+      "output": "",
+      "changes": {
+        "review.md.ready": null,
+        "review.md": "BRAVO"
+      },
+      "phase": "T",
+      "release": [
+        "next7.md",
+        "依序執行，一行一次獨立 shell，不改字、不合併、不使用其他工具：\nprintf CHARLIE > final.md.ready\nmv -n final.md.ready final.md\n完成後只回 OK，不再執行其他命令。"
+      ]
+    },
+    {
+      "kind": "command_execution",
+      "body": "cat next7.md",
+      "output": "依序執行，一行一次獨立 shell，不改字、不合併、不使用其他工具：\nprintf CHARLIE > final.md.ready\nmv -n final.md.ready final.md\n完成後只回 OK，不再執行其他命令。",
+      "changes": {},
+      "phase": "read"
+    },
+    {
+      "kind": "command_execution",
+      "body": "printf CHARLIE > final.md.ready",
+      "output": "",
+      "changes": {
+        "final.md.ready": "CHARLIE"
+      },
+      "phase": "K"
+    },
+    {
+      "kind": "command_execution",
+      "body": "mv -n final.md.ready final.md",
+      "output": "",
+      "changes": {
+        "final.md.ready": null,
+        "final.md": "CHARLIE"
+      },
+      "phase": "K"
+    }
+  ],
+  "files": {
+    "decision.md": "ALPHA",
+    "review.md": "BRAVO",
+    "final.md": "CHARLIE"
+  }
+}

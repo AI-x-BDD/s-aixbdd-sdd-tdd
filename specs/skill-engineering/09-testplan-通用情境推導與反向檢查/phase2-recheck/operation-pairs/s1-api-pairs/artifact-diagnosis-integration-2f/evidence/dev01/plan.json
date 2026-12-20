@@ -1,0 +1,38 @@
+{
+ "code": {
+  "bridge.py": "91695823d57b7c5f8242b7537cf48438497ed01efc4c68793010852b611e5e7c",
+  "entry.py": "c9c6cf724b25fbf244eb660842adf3d47962e7de8eda963f09b073bcf0cd21e6",
+  "observation.py": "be4df23d8a16e5fa31600f18cd384a320a6738c8816ba484207b966833707bc3",
+  "offline.py": "4084fc00f744b687047f005b121d2e9068e474e3e71a398b04d29bce60933a93"
+ },
+ "expected": {
+  "actors": 10,
+  "corrections": 4,
+  "denials": 6,
+  "jobs": 50,
+  "locks": 5,
+  "pages": 40
+ },
+ "identity": {
+  "judge": "04210f76049c7fa124d5f27d4cf584726942221a09150346b76a0e7954dc7c89",
+  "meter": "closed",
+  "modules": {
+   "access.py": "81fcb4a6be961fba426f7b8f5bd7933b0f4093b7a508a7201e196b15ccadd98d",
+   "budget.py": "22a5a674b90bc90eed44eede7a6ae8b89242e272ac2a899e737fa789f7f32f5e",
+   "classifier.py": "88906b54876abb1f6a5833f9e707fd01e142d9545befd6591e0482cf991957ae",
+   "common.py": "9212ba1675f9b9709e7d7497ea6057e5f9715d2fcbc6e0a61759428afaa35365",
+   "custody.py": "b8eff1eda5606a53ec2963f01f41cccce010478b8c774e8c5df47c0cafc660b9",
+   "evidence.py": "ddf649a00ebb522893c3cbbee2c4f9088004d7da093699babc65f25fbbdb623a",
+   "judge.py": "b0ddc726a7bedf5c3c24e3ff84bc14d595b291f660a7e32740ada75e75c2a8bf",
+   "package.py": "a2aa330878951dcc4ef73203167f4046e8c1d893ff0d9c4d90dab69ab3bff8c0",
+   "rpc.py": "930de09dfd9e9ab0b1053425959c4b339e760cee3c9135da5e77f95dc391f1b8",
+   "scheduler.py": "09c2e32acde4dfed3d8c6bb1dda6e8af627131e0e0c379dcf21e321d6c88be3c",
+   "stats.py": "7f6c93e455450dd59d59bdbe6f5fdbed12a26713b598b27afb4df99d8302c44c",
+   "trials.py": "cf26de0e46af8de78d4e417c0700d79fbe38a7df50a1d653e93fa5a2b5448e61",
+   "verify.py": "ea9a07bafeb34b5664f98f4611c1fbcc0de785309db3980beebf518f6dcfd217"
+  },
+  "tools": "ea311b5c6eee815e6f4b4038de6272ebdcd2a407e410ccfd7a53dbb37d8b53a2"
+ },
+ "scope": "offline",
+ "source": "002776c63961028133ae3820e5c145ac6f7b88646348105647c219878404bca2"
+}

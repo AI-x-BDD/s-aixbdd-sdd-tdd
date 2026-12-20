@@ -1,0 +1,7 @@
+{"seq": 1, "ns": 280734541, "utc": "2026-12-18T12:44:48.045400+00:00", "event": "thread.started", "kind": null, "keys": [], "id": null, "status": null, "tool": null, "exit": null}
+{"seq": 2, "ns": 1434970416, "utc": "2026-12-18T12:44:49.199632+00:00", "event": "turn.started", "kind": null, "keys": [], "id": null, "status": null, "tool": null, "exit": null}
+{"seq": 3, "ns": 4154438041, "utc": "2026-12-18T12:44:51.919094+00:00", "event": "item.completed", "kind": "agent_message", "keys": ["id", "phase", "text", "type"], "id": "item_0", "status": null, "tool": null, "exit": null}
+{"seq": 4, "ns": 4413364041, "utc": "2026-12-18T12:44:52.178026+00:00", "event": "item.started", "kind": "file_change", "keys": ["changes", "id", "status", "type"], "id": "item_1", "status": "in_progress", "tool": null, "exit": null, "changes": [["add", "sample.txt"]]}
+{"seq": 5, "ns": 4467875750, "utc": "2026-12-18T12:44:52.232535+00:00", "event": "item.completed", "kind": "file_change", "keys": ["changes", "id", "status", "type"], "id": "item_1", "status": "completed", "tool": null, "exit": null, "changes": [["add", "sample.txt"]]}
+{"seq": 6, "ns": 6205705041, "utc": "2026-12-18T12:44:53.970354+00:00", "event": "item.completed", "kind": "agent_message", "keys": ["id", "phase", "text", "type"], "id": "item_2", "status": null, "tool": null, "exit": null}
+{"seq": 7, "ns": 6206110791, "utc": "2026-12-18T12:44:53.970757+00:00", "event": "turn.completed", "kind": null, "keys": [], "id": null, "status": null, "tool": null, "exit": null}

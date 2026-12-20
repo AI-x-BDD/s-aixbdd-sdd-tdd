@@ -1,0 +1,16 @@
+{
+ "args": [
+  "uv",
+  "run",
+  "--script",
+  "scripts/check_testplan.py",
+  "--spec",
+  "/var/folders/df/_gkj2bcd1vl2x5cg2lqsfrch0000gn/T/trial-w0huiekq/project/specs/001-connect-four-online/spec.md",
+  "--testplan",
+  "/Volumes/data/Projects-practice/wsa-tdd/specs/skill-engineering/09-testplan-通用情境推導與反向檢查/phase2-recheck/operation-pairs/s1-api-pairs/reverse-check/samples/B01/precheck.md"
+ ],
+ "sha": "5529c98ba8c552eac78ac097884ba11d15a2e7ffe7c868900e21fdd79a0050f8",
+ "exit": 0,
+ "stdout": "{\n  \"findings\": [\n    {\n      \"check\": \"req_ids\",\n      \"location\": \"FR-001\",\n      \"message\": \"spec 的 FR-001 沒有出現在 testplan.md\"\n    },\n    {\n      \"check\": \"req_ids\",\n      \"location\": \"FR-002\",\n      \"message\": \"spec 的 FR-002 沒有出現在 testplan.md\"\n    },\n    {\n      \"check\": \"req_ids\",\n      \"location\": \"FR-003\",\n      \"message\": \"spec 的 FR-003 沒有出現在 testplan.md\"\n    },\n    {\n      \"check\": \"req_ids\",\n      \"location\": \"FR-004\",\n      \"message\": \"spec 的 FR-004 沒有出現在 testplan.md\"\n    },\n    {\n      \"check\": \"req_ids\",\n      \"location\": \"FR-006\",\n      \"message\": \"spec 的 FR-006 沒有出現在 testplan.md\"\n    },\n    {\n      \"check\": \"req_ids\",\n      \"location\": \"FR-007\",\n      \"message\": \"spec 的 FR-007 沒有出現在 testplan.md\"\n    },\n    {\n      \"check\": \"req_ids\",\n      \"location\": \"FR-008\",\n      \"message\": \"spec 的 FR-008 沒有出現在 testplan.md\"\n    },\n    {\n      \"check\": \"req_ids\",\n      \"location\": \"FR-009\",\n      \"message\": \"spec 的 FR-009 沒有出現在 testplan.md\"\n    },\n    {\n      \"check\": \"req_ids\",\n      \"location\": \"FR-011\",\n      \"message\": \"spec 的 FR-011 沒有出現在 testplan.md\"\n    },\n    {\n      \"check\": \"req_ids\",\n      \"location\": \"FR-012\",\n      \"message\": \"spec 的 FR-012 沒有出現在 testplan.md\"\n    },\n    {\n      \"check\": \"req_ids\",\n      \"location\": \"FR-013\",\n      \"message\": \"spec 的 FR-013 沒有出現在 testplan.md\"\n    },\n    {\n      \"check\": \"req_ids\",\n      \"location\": \"FR-014\",\n      \"message\": \"spec 的 FR-014 沒有出現在 testplan.md\"\n    },\n    {\n      \"check\": \"req_ids\",\n      \"location\": \"FR-015\",\n      \"message\": \"spec 的 FR-015 沒有出現在 testplan.md\"\n    },\n    {\n      \"check\": \"req_ids\",\n      \"location\": \"SC-004\",\n      \"message\": \"spec 的 SC-004 沒有出現在 testplan.md\"\n    },\n    {\n      \"check\": \"req_ids\",\n      \"location\": \"SC-005\",\n      \"message\": \"spec 的 SC-005 沒有出現在 testplan.md\"\n    },\n    {\n      \"check\": \"story_journey\",\n      \"location\": \"US1\",\n      \"message\": \"每個 User Story 節必須恰好一個 Acceptance Journey，實際 31 個\"\n    },\n    {\n      \"check\": \"story_journey\",\n      \"location\": \"US2\",\n      \"message\": \"每個 User Story 節必須恰好一個 Acceptance Journey，實際 24 個\"\n    },\n    {\n      \"check\": \"story_journey\",\n      \"location\": \"US3\",\n      \"message\": \"每個 User Story 節必須恰好一個 Acceptance Journey，實際 13 個\"\n    }\n  ]\n}\n",
+ "stderr": ""
+}

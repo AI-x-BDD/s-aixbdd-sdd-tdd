@@ -1,0 +1,22 @@
+## Phase 2（續）
+5. `THINK` 依「規劃輸入」、「語意檢查結果」與已載入的「測試計劃檢查清單」，先依能力依據推導適用情境，按業務操作找出各情境的候選公開邊界，再決定測試範疇、測試組、seam、測試案例、需求涵蓋、測試資料與環境、風險與未涵蓋，建立「測試規劃」。
+6. `THINK` 依「規劃輸入」與「測試計劃檢查清單」對整份「測試規劃」做反向檢查，逐一比較各受干擾情境的候選公開邊界，將可重現性判定與選擇結果納入「測試規劃」。
+7. `CHECK` 逐條驗證「測試計劃檢查清單」；發現新的業務語意疑義時帶回步驟 2 重查，其他未通過項修正「測試規劃」後重查受影響項目。
+
+完成條件：已回報阻礙必要斷言的未決項目並停止，或「測試規劃」已通過「測試計劃檢查清單」。
+
+## Phase 3 -- 產出 testplan.md
+
+1. `READ` `templates/testplan.md` 與 `templates/testplan.example.md`，載入骨架與範例，命名載入結果為「testplan 樣板組」。
+2. `WRITE` 依「testplan 樣板組」將「測試規劃」寫入「目標 spec」所在目錄的 `testplan.md`，不修改目錄中的其他檔案。
+3. `DELEGATE` 在本 Skill 目錄執行 `uv run --script scripts/check_testplan.py --spec <目標 spec 絕對路徑> --testplan <testplan.md 絕對路徑>`，從標準輸出取得 JSON「testplan 查核結果」；若缺少 `uv`，依 https://docs.astral.sh/uv/getting-started/installation/ 的目前平台安裝說明安裝後重試，安裝失敗時回報原因並停止。
+4. `CHECK` 退出狀態為零、標準輸出為可解析的 JSON，且「testplan 查核結果」的 `findings` 為空；不為空時依每個問題修正 `testplan.md` 後重新執行步驟 3 與本步驟；退出狀態不為零時依標準錯誤輸出修正參數後重新執行步驟 3，仍失敗時回報原因並停止。
+
+完成條件：`testplan.md` 已寫入目標 spec 目錄，且「testplan 查核結果」的 `findings` 為空。
+
+## Phase 4 -- 確認測試計劃
+
+1. `WRITE` 向使用者展示 `testplan.md` 路徑、「開發順序」、各 User Story 依類型分列的案例數、「NFR 涵蓋」、「不納入」的需求與理由、「風險與未涵蓋」，以及「testplan 查核結果」，請使用者明確確認。
+2. `CHECK` 使用者回覆：要求修改時，將回覆納入「規劃輸入」，帶著現有「測試規劃」返回 Phase 2 步驟 2 重評受影響範圍；明確確認時，回報 `testplan.md` 已可交給 `tasks` 拆成任務；未明確確認時停止執行。
+
+完成條件：使用者已明確確認目前版本的 `testplan.md`；或使用者未確認，已停止執行。

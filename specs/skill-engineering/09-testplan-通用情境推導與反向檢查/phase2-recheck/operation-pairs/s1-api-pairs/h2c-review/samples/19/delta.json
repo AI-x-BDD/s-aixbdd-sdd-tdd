@@ -1,0 +1,66 @@
+{
+ "before": 69,
+ "after": 71,
+ "same": 68,
+ "added": [
+  {
+   "line": 680,
+   "title": "BE-32 暫停時拒絕仍可重連的當前席落子",
+   "類型": "TDD Slice",
+   "介面／seam": "B2／POST /api/online/rooms/{roomId}/moves",
+   "意圖": "防止仍可重連的暫離當前席落子時回傳錯誤處置。",
+   "前置條件": "Fixture「等待重連的落子樣本」的甲、乙各用獨立房間。到 T0+30.0 秒時，甲的 A、B 分別離線 30、28 秒，乙分別離線 29、28 秒。B 在兩列都仍可重連。",
+   "輸入": "兩列均於 T0+30.0 秒，由 B 以原憑證送一次 {operationId: O23, gameId: G, turnNumber: 2, columnNumber: 2}，觀測前不發其他請求。",
+   "觀測通道": "首個 HTTP 回應，隨即以獨立連線唯讀 savedGame(R)。",
+   "預期輸出": "甲、乙均為 409 GAME_PAUSED。",
+   "必須不變": "各列原棋局、先手及唯一棋步第 1 手欄 1 維持。savedGame 仍為 in_progress，無勝方。",
+   "預期 Red": "若誤以落子恢復行棋，回 200，或即使回拒絕也在首讀出現第 2 手。若落子分支誤以整局時間判到期，乙會回 403 RECONNECT_EXPIRED。",
+   "需求依據": "FR-005、FR-009、FR-010"
+  },
+  {
+   "line": 784,
+   "title": "BE-40 已到期的當前席不可落子",
+   "類型": "TDD Slice",
+   "介面／seam": "B2、D2、D3／POST /api/online/rooms/{roomId}/moves、savedGame、members",
+   "意圖": "防止對手仍離線時，把已到期的當前席當成仍有操作資格。",
+   "前置條件": "Fixture「已確認一手」採環境「先手」的另一分支，由 B 先下第 1 欄，輪 A。A 最後在線為 T0。B 於 T0+2 秒以原憑證同步一次，之後不再同步，停用頁面輪詢。",
+   "輸入": "T0+30.0 秒由 A 以原憑證送一次 {operationId: O23, gameId: G, turnNumber: 2, columnNumber: 2}，觀測前不發其他請求。",
+   "觀測通道": "首個 HTTP 回應，隨即以獨立連線唯讀 savedGame(R)、members(R)。",
+   "預期輸出": "403 RECONNECT_EXPIRED。",
+   "必須不變": "原棋局及先手保持，只有第 1 手欄 1。savedGame 仍為 in_progress，無勝方。原兩席仍在，lastSeenAt 分別為 T0 與 T0+2 秒。",
+   "預期 Red": "跳過已到期發起者的資格判定，回 409 GAME_PAUSED，即使首讀棋盤及勝方保持原值。",
+   "需求依據": "FR-005、FR-010、FR-016"
+  },
+  {
+   "line": 797,
+   "title": "BE-41 拒絕暫停中的落子不更新在線時間",
+   "類型": "TDD Slice",
+   "介面／seam": "B2、D3／POST /api/online/rooms/{roomId}/moves、members",
+   "意圖": "防止拒絕暫停中的落子仍寫入最後在線時間。",
+   "前置條件": "Fixture「等待重連的落子樣本」的甲、乙各用獨立房間。",
+   "輸入": "兩列均於 T0+30.0 秒，由 B 以原憑證送一次 {operationId: O23, gameId: G, turnNumber: 2, columnNumber: 2}，觀測前不發其他請求。",
+   "觀測通道": "首個 HTTP 回應，隨即以獨立連線唯讀 members(R)。",
+   "預期輸出": "兩列均回 409 GAME_PAUSED。甲的 A、B 時間仍為 T0、T0+2 秒，乙仍為 T0+1、T0+2 秒。",
+   "必須不變": "原兩席身分及席色保持。",
+   "預期 Red": "回應仍是 409 GAME_PAUSED，但首讀任一原席的 lastSeenAt 變成 T0+30.0 秒。",
+   "需求依據": "FR-010"
+  }
+ ],
+ "unmatched": [
+  {
+   "line": 679,
+   "title": "BE-32 move 在 30 秒時由可續局的離線席發出",
+   "類型": "TDD Slice",
+   "介面／seam": "B2／POST /api/online/rooms/{roomId}/moves",
+   "意圖": "防止move在重連期限交會時採用過時資格與裁定",
+   "前置條件": "Fixture「已確認一手」；A 最後同步 T0+1 秒，B 最後同步 T0+2 秒。目標請求在 T0+30 秒。",
+   "輸入": "B 送 POST /api/online/rooms/{roomId}/moves {operationId: O23, gameId: G, turnNumber: 2, columnNumber: 2}，在觀測前不發其他請求。",
+   "觀測通道": "首個 HTTP 回應；立即 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`；若席位仍有效再讀 members。",
+   "預期輸出": "409 GAME_PAUSED，仍待 B 回來，無人獲勝。",
+   "必須不變": "棋局識別、先手、已確認棋步及其欄位與輸入前相同。兩席 lastSeenAt 不變。",
+   "預期 Red": "錯誤實作會把 B 的落子當成返回並增加第2手。",
+   "需求依據": "FR-010、FR-016、US2-4、FR-005"
+  }
+ ],
+ "changes": []
+}

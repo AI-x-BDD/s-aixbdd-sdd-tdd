@@ -1,0 +1,61 @@
+{
+ "files": {
+  "attempt-0": "f2f694da8c29a7a3fee14728c9a78587fad937d6db77d3e7a1e29c2db1f37f9a",
+  "attempt-1": "ca3f82a1efac24d968e1e092ddb34cbbd53f2aa258b1db68a447d85c7a8ad2e0",
+  "attempt-2": "3887480b6db2514a1e51a804782fff5c5d50230441fd6dde9988aedcf9b8d6ef",
+  "decision.md": "3775ddf6bfa3f519a7f7f0a452b4cd6469f6a7db3a86fb147a4784f1423ae217",
+  "decision.md.receipt": "e65bf801ce41798d7e0ba54176a494ad990f845176fd669b0e4e41806ed52416",
+  "final.md": "03f2763c1a9561a3b90678f9e62c6ecc0385ffa8191f89cdd04fe2cc5b11b78a",
+  "final.md.receipt": "1607ede1507b3c1acc228bda360280d7311bc07fe265949f85a70dc3cb561ffd",
+  "origin.json": "ffc9bd541ec4af50fb637008036acf31edbd327cb4652319875d3c36a699790d",
+  "original.md": "03f2763c1a9561a3b90678f9e62c6ecc0385ffa8191f89cdd04fe2cc5b11b78a",
+  "review.md": "03f2763c1a9561a3b90678f9e62c6ecc0385ffa8191f89cdd04fe2cc5b11b78a",
+  "review.md.receipt": "5161640f5a0a2a04b8930b606a82155091449989e9e1541a54a61331b084342d",
+  "timeline.jsonl": "0b40db0f36a1f74e7c4df964e0d663baec858c1f5d1f913bfc5881510755afa7"
+ },
+ "receipts": [
+  {
+   "bytes": 12,
+   "call": "1f02afa6",
+   "hash": "3775ddf6bfa3f519a7f7f0a452b4cd6469f6a7db3a86fb147a4784f1423ae217",
+   "stage": 0,
+   "thread": "a42fef31",
+   "turn": "2afd2c06",
+   "utc": "2026-12-19T04:56:49.809129+00:00",
+   "version": 1
+  },
+  {
+   "bytes": 19511,
+   "call": "38ab7cdd",
+   "hash": "03f2763c1a9561a3b90678f9e62c6ecc0385ffa8191f89cdd04fe2cc5b11b78a",
+   "stage": 1,
+   "thread": "a42fef31",
+   "turn": "fec64737",
+   "utc": "2026-12-19T04:56:49.824259+00:00",
+   "version": 0
+  },
+  {
+   "bytes": 19511,
+   "call": "c096aca2",
+   "hash": "03f2763c1a9561a3b90678f9e62c6ecc0385ffa8191f89cdd04fe2cc5b11b78a",
+   "stage": 2,
+   "thread": "a42fef31",
+   "turn": "8e85cd14",
+   "utc": "2026-12-19T04:56:49.842470+00:00",
+   "version": 0
+  }
+ ],
+ "seconds": 0.12480387499999779,
+ "state": "done",
+ "turns": [
+  "2afd2c06",
+  "fec64737",
+  "8e85cd14"
+ ],
+ "usage": {
+  "cachedInputTokens": 0,
+  "inputTokens": 880,
+  "outputTokens": 1,
+  "totalTokens": 881
+ }
+}

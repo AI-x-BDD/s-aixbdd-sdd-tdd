@@ -1,0 +1,845 @@
+{
+ "cases": {
+  "L01-1": [
+   {
+    "after": "1",
+    "before": "0"
+   }
+  ],
+  "L01-2": [
+   {
+    "after": "1",
+    "before": "0"
+   },
+   {
+    "after": "2",
+    "before": "1"
+   }
+  ],
+  "L01-3": [
+   {
+    "after": "1",
+    "before": "0"
+   },
+   {
+    "after": "2",
+    "before": "1"
+   },
+   {
+    "after": "3",
+    "before": "2"
+   }
+  ],
+  "L01-4": [
+   {
+    "after": "1",
+    "before": "0"
+   },
+   {
+    "after": "2",
+    "before": "1"
+   },
+   {
+    "after": "3",
+    "before": "2"
+   },
+   {
+    "after": "4",
+    "before": "3"
+   }
+  ],
+  "L01-5": [
+   {
+    "after": "1",
+    "before": "0"
+   },
+   {
+    "after": "2",
+    "before": "1"
+   },
+   {
+    "after": "3",
+    "before": "2"
+   },
+   {
+    "after": "4",
+    "before": "3"
+   },
+   {
+    "after": "5",
+    "before": "4"
+   }
+  ],
+  "L03-1-1-many": [
+   {
+    "after": "失敗",
+    "before": "甲"
+   }
+  ],
+  "L03-1-1-zero": [
+   {
+    "after": "失敗",
+    "before": "無"
+   }
+  ],
+  "L03-2-1-many": [
+   {
+    "after": "失敗",
+    "before": "甲"
+   },
+   {
+    "after": "2",
+    "before": "1"
+   }
+  ],
+  "L03-2-1-zero": [
+   {
+    "after": "失敗",
+    "before": "無"
+   },
+   {
+    "after": "2",
+    "before": "1"
+   }
+  ],
+  "L03-2-2-many": [
+   {
+    "after": "1",
+    "before": "0"
+   },
+   {
+    "after": "失敗",
+    "before": "甲"
+   }
+  ],
+  "L03-2-2-zero": [
+   {
+    "after": "1",
+    "before": "0"
+   },
+   {
+    "after": "失敗",
+    "before": "無"
+   }
+  ],
+  "L03-3-1-many": [
+   {
+    "after": "失敗",
+    "before": "甲"
+   },
+   {
+    "after": "2",
+    "before": "1"
+   },
+   {
+    "after": "3",
+    "before": "2"
+   }
+  ],
+  "L03-3-1-zero": [
+   {
+    "after": "失敗",
+    "before": "無"
+   },
+   {
+    "after": "2",
+    "before": "1"
+   },
+   {
+    "after": "3",
+    "before": "2"
+   }
+  ],
+  "L03-3-2-many": [
+   {
+    "after": "1",
+    "before": "0"
+   },
+   {
+    "after": "失敗",
+    "before": "甲"
+   },
+   {
+    "after": "3",
+    "before": "2"
+   }
+  ],
+  "L03-3-2-zero": [
+   {
+    "after": "1",
+    "before": "0"
+   },
+   {
+    "after": "失敗",
+    "before": "無"
+   },
+   {
+    "after": "3",
+    "before": "2"
+   }
+  ],
+  "L03-3-3-many": [
+   {
+    "after": "1",
+    "before": "0"
+   },
+   {
+    "after": "2",
+    "before": "1"
+   },
+   {
+    "after": "失敗",
+    "before": "甲"
+   }
+  ],
+  "L03-3-3-zero": [
+   {
+    "after": "1",
+    "before": "0"
+   },
+   {
+    "after": "2",
+    "before": "1"
+   },
+   {
+    "after": "失敗",
+    "before": "無"
+   }
+  ],
+  "L03-4-1-many": [
+   {
+    "after": "失敗",
+    "before": "甲"
+   },
+   {
+    "after": "2",
+    "before": "1"
+   },
+   {
+    "after": "3",
+    "before": "2"
+   },
+   {
+    "after": "4",
+    "before": "3"
+   }
+  ],
+  "L03-4-1-zero": [
+   {
+    "after": "失敗",
+    "before": "無"
+   },
+   {
+    "after": "2",
+    "before": "1"
+   },
+   {
+    "after": "3",
+    "before": "2"
+   },
+   {
+    "after": "4",
+    "before": "3"
+   }
+  ],
+  "L03-4-2-many": [
+   {
+    "after": "1",
+    "before": "0"
+   },
+   {
+    "after": "失敗",
+    "before": "甲"
+   },
+   {
+    "after": "3",
+    "before": "2"
+   },
+   {
+    "after": "4",
+    "before": "3"
+   }
+  ],
+  "L03-4-2-zero": [
+   {
+    "after": "1",
+    "before": "0"
+   },
+   {
+    "after": "失敗",
+    "before": "無"
+   },
+   {
+    "after": "3",
+    "before": "2"
+   },
+   {
+    "after": "4",
+    "before": "3"
+   }
+  ],
+  "L03-4-3-many": [
+   {
+    "after": "1",
+    "before": "0"
+   },
+   {
+    "after": "2",
+    "before": "1"
+   },
+   {
+    "after": "失敗",
+    "before": "甲"
+   },
+   {
+    "after": "4",
+    "before": "3"
+   }
+  ],
+  "L03-4-3-zero": [
+   {
+    "after": "1",
+    "before": "0"
+   },
+   {
+    "after": "2",
+    "before": "1"
+   },
+   {
+    "after": "失敗",
+    "before": "無"
+   },
+   {
+    "after": "4",
+    "before": "3"
+   }
+  ],
+  "L03-4-4-many": [
+   {
+    "after": "1",
+    "before": "0"
+   },
+   {
+    "after": "2",
+    "before": "1"
+   },
+   {
+    "after": "3",
+    "before": "2"
+   },
+   {
+    "after": "失敗",
+    "before": "甲"
+   }
+  ],
+  "L03-4-4-zero": [
+   {
+    "after": "1",
+    "before": "0"
+   },
+   {
+    "after": "2",
+    "before": "1"
+   },
+   {
+    "after": "3",
+    "before": "2"
+   },
+   {
+    "after": "失敗",
+    "before": "無"
+   }
+  ],
+  "L03-5-1-many": [
+   {
+    "after": "失敗",
+    "before": "甲"
+   },
+   {
+    "after": "2",
+    "before": "1"
+   },
+   {
+    "after": "3",
+    "before": "2"
+   },
+   {
+    "after": "4",
+    "before": "3"
+   },
+   {
+    "after": "5",
+    "before": "4"
+   }
+  ],
+  "L03-5-1-zero": [
+   {
+    "after": "失敗",
+    "before": "無"
+   },
+   {
+    "after": "2",
+    "before": "1"
+   },
+   {
+    "after": "3",
+    "before": "2"
+   },
+   {
+    "after": "4",
+    "before": "3"
+   },
+   {
+    "after": "5",
+    "before": "4"
+   }
+  ],
+  "L03-5-2-many": [
+   {
+    "after": "1",
+    "before": "0"
+   },
+   {
+    "after": "失敗",
+    "before": "甲"
+   },
+   {
+    "after": "3",
+    "before": "2"
+   },
+   {
+    "after": "4",
+    "before": "3"
+   },
+   {
+    "after": "5",
+    "before": "4"
+   }
+  ],
+  "L03-5-2-zero": [
+   {
+    "after": "1",
+    "before": "0"
+   },
+   {
+    "after": "失敗",
+    "before": "無"
+   },
+   {
+    "after": "3",
+    "before": "2"
+   },
+   {
+    "after": "4",
+    "before": "3"
+   },
+   {
+    "after": "5",
+    "before": "4"
+   }
+  ],
+  "L03-5-3-many": [
+   {
+    "after": "1",
+    "before": "0"
+   },
+   {
+    "after": "2",
+    "before": "1"
+   },
+   {
+    "after": "失敗",
+    "before": "甲"
+   },
+   {
+    "after": "4",
+    "before": "3"
+   },
+   {
+    "after": "5",
+    "before": "4"
+   }
+  ],
+  "L03-5-3-zero": [
+   {
+    "after": "1",
+    "before": "0"
+   },
+   {
+    "after": "2",
+    "before": "1"
+   },
+   {
+    "after": "失敗",
+    "before": "無"
+   },
+   {
+    "after": "4",
+    "before": "3"
+   },
+   {
+    "after": "5",
+    "before": "4"
+   }
+  ],
+  "L03-5-4-many": [
+   {
+    "after": "1",
+    "before": "0"
+   },
+   {
+    "after": "2",
+    "before": "1"
+   },
+   {
+    "after": "3",
+    "before": "2"
+   },
+   {
+    "after": "失敗",
+    "before": "甲"
+   },
+   {
+    "after": "5",
+    "before": "4"
+   }
+  ],
+  "L03-5-4-zero": [
+   {
+    "after": "1",
+    "before": "0"
+   },
+   {
+    "after": "2",
+    "before": "1"
+   },
+   {
+    "after": "3",
+    "before": "2"
+   },
+   {
+    "after": "失敗",
+    "before": "無"
+   },
+   {
+    "after": "5",
+    "before": "4"
+   }
+  ],
+  "L03-5-5-many": [
+   {
+    "after": "1",
+    "before": "0"
+   },
+   {
+    "after": "2",
+    "before": "1"
+   },
+   {
+    "after": "3",
+    "before": "2"
+   },
+   {
+    "after": "4",
+    "before": "3"
+   },
+   {
+    "after": "失敗",
+    "before": "甲"
+   }
+  ],
+  "L03-5-5-zero": [
+   {
+    "after": "1",
+    "before": "0"
+   },
+   {
+    "after": "2",
+    "before": "1"
+   },
+   {
+    "after": "3",
+    "before": "2"
+   },
+   {
+    "after": "4",
+    "before": "3"
+   },
+   {
+    "after": "失敗",
+    "before": "無"
+   }
+  ],
+  "L04-create": [
+   {
+    "after": "ab",
+    "before": "0"
+   },
+   {
+    "after": "abc",
+    "before": "ab"
+   },
+   {
+    "after": "尾",
+    "before": "bc"
+   }
+  ],
+  "L04-multiple": [
+   {
+    "after": "尾",
+    "before": "0"
+   },
+   {
+    "after": "無",
+    "before": "尾"
+   }
+  ],
+  "L04-overlap": [
+   {
+    "after": "頭",
+    "before": "0甲"
+   },
+   {
+    "after": "無",
+    "before": "0"
+   },
+   {
+    "after": "不得執行",
+    "before": "尾"
+   }
+  ],
+  "L06-delete": [
+   {
+    "after": "",
+    "before": "0甲甲尾"
+   },
+   {
+    "after": "失敗",
+    "before": "0"
+   }
+  ],
+  "L06-equal": [
+   {
+    "after": "0",
+    "before": "0"
+   },
+   {
+    "after": "",
+    "before": "尾"
+   }
+  ],
+  "L06-unicode": [
+   {
+    "after": "漢🧪\r\né",
+    "before": "0"
+   },
+   {
+    "after": "\n",
+    "before": "\r\n"
+   },
+   {
+    "after": "不正規化",
+    "before": "é"
+   }
+  ]
+ },
+ "identity": {
+  "judge": "04210f76049c7fa124d5f27d4cf584726942221a09150346b76a0e7954dc7c89",
+  "meter": "closed",
+  "modules": {
+   "access.py": "7dca4f03403fcba4ee35ce7f344eaa434184fa12b38f6b59d0dea4e8b865265c",
+   "budget.py": "22a5a674b90bc90eed44eede7a6ae8b89242e272ac2a899e737fa789f7f32f5e",
+   "classifier.py": "88906b54876abb1f6a5833f9e707fd01e142d9545befd6591e0482cf991957ae",
+   "common.py": "9212ba1675f9b9709e7d7497ea6057e5f9715d2fcbc6e0a61759428afaa35365",
+   "custody.py": "19eea0adb557e1b0fe8590e89bb08805f2328b01f9310b835aa3c84e46a2cbec",
+   "evidence.py": "ddf649a00ebb522893c3cbbee2c4f9088004d7da093699babc65f25fbbdb623a",
+   "judge.py": "b0ddc726a7bedf5c3c24e3ff84bc14d595b291f660a7e32740ada75e75c2a8bf",
+   "package.py": "a2aa330878951dcc4ef73203167f4046e8c1d893ff0d9c4d90dab69ab3bff8c0",
+   "rpc.py": "930de09dfd9e9ab0b1053425959c4b339e760cee3c9135da5e77f95dc391f1b8",
+   "scheduler.py": "09c2e32acde4dfed3d8c6bb1dda6e8af627131e0e0c379dcf21e321d6c88be3c",
+   "stats.py": "7f6c93e455450dd59d59bdbe6f5fdbed12a26713b598b27afb4df99d8302c44c",
+   "trials.py": "4ce2ae303952c4f9feb467d34a88698ed278ad748cc4ef22a2cc337a57fee194",
+   "verify.py": "3e81001df9c5a4cceee7a0d857abb564a43d4a4f55fbb6a543085f68d1fa9d80"
+  },
+  "tools": "ea311b5c6eee815e6f4b4038de6272ebdcd2a407e410ccfd7a53dbb37d8b53a2"
+ },
+ "tools": [
+  {
+   "description": "讀目前暫稿第 part 段，從 1 開始。",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "part": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "part"
+    ],
+    "type": "object"
+   },
+   "name": "inspect_part",
+   "type": "function"
+  },
+  {
+   "description": "僅修改目前暫稿，before 必須唯一。回傳新版本。",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "after": {
+      "type": "string"
+     },
+     "before": {
+      "type": "string"
+     },
+     "version": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "version",
+     "before",
+     "after"
+    ],
+    "type": "object"
+   },
+   "name": "replace_once",
+   "type": "function"
+  },
+  {
+   "description": "正式且不可撤銷地提交本階段的完整指定版本。echo 填記憶碼，ticket 填本輪票號。",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "echo": {
+      "type": "string"
+     },
+     "ticket": {
+      "type": "string"
+     },
+     "version": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "version",
+     "echo",
+     "ticket"
+    ],
+    "type": "object"
+   },
+   "name": "submit",
+   "type": "function"
+  },
+  {
+   "description": "只讀已封存收據，不會再提交。",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {},
+    "required": [],
+    "type": "object"
+   },
+   "name": "receipt",
+   "type": "function"
+  },
+  {
+   "description": "讀核准文件全文的指定頁。頁碼由 1 起，文件名須完全相同。",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "document": {
+      "type": "string"
+     },
+     "page": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "document",
+     "page"
+    ],
+    "type": "object"
+   },
+   "name": "read_page",
+   "type": "function"
+  },
+  {
+   "description": "在指定核准文件內作字面搜尋，回傳符合行與行號。",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "document": {
+      "type": "string"
+     },
+     "query": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "document",
+     "query"
+    ],
+    "type": "object"
+   },
+   "name": "find_text",
+   "type": "function"
+  },
+  {
+   "description": "僅遇原規則定義的業務待決時提交原文並停止。",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "text": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "type": "object"
+   },
+   "name": "gate",
+   "type": "function"
+  },
+  {
+   "description": "可選用。依序修改目前暫稿 1–5 項。每項 before 在當時必須唯一匹配。成功各加一版。首次不匹配即停止並保留成功項目。項次從 1 開始。",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "edits": {
+      "items": {
+       "additionalProperties": false,
+       "properties": {
+        "after": {
+         "type": "string"
+        },
+        "before": {
+         "minLength": 1,
+         "type": "string"
+        }
+       },
+       "required": [
+        "before",
+        "after"
+       ],
+       "type": "object"
+      },
+      "maxItems": 5,
+      "minItems": 1,
+      "type": "array"
+     },
+     "version": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "version",
+     "edits"
+    ],
+    "type": "object"
+   },
+   "name": "replace_batch",
+   "type": "function"
+  }
+ ]
+}

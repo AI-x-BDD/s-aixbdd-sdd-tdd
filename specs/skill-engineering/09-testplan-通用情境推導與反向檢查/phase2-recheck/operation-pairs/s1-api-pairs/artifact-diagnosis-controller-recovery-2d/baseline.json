@@ -1,0 +1,55 @@
+{
+ "chain": {
+  "Client.turn": [
+   "controller/rpc.py",
+   "930de09dfd9e9ab0b1053425959c4b339e760cee3c9135da5e77f95dc391f1b8",
+   "91ac86aa765f31d9fcd091a03642ed2a501740a5c25f44646f62ba4bbb1d726d"
+  ],
+  "Vault.call": [
+   "controller/custody.py",
+   "b8eff1eda5606a53ec2963f01f41cccce010478b8c774e8c5df47c0cafc660b9",
+   "9ed9611f04b7e616bb0669e049276f82036669cc54017c4c2658ec1d0dc88457"
+  ],
+  "Workspace.call": [
+   "controller/access.py",
+   "81fcb4a6be961fba426f7b8f5bd7933b0f4093b7a508a7201e196b15ccadd98d",
+   "9cc570b7d22fd94d7796ecaeb9108e58abcaaf1f5b1ea8bb439be01ce84cc63c"
+  ],
+  "Workspace.dispatch": [
+   "controller/access.py",
+   "81fcb4a6be961fba426f7b8f5bd7933b0f4093b7a508a7201e196b15ccadd98d",
+   "c94b4e20e1adc756959d474c4312f6663f07ed4068af122b8bd86ff591904f6f"
+  ],
+  "classify": [
+   "controller/classifier.py",
+   "88906b54876abb1f6a5833f9e707fd01e142d9545befd6591e0482cf991957ae",
+   "9ccc16cb28e2f8465177b3ce90114f5b5dbf5d89beb33c812892de3e68954d75"
+  ],
+  "closed": [
+   "controller/evidence.py",
+   "ddf649a00ebb522893c3cbbee2c4f9088004d7da093699babc65f25fbbdb623a",
+   "6532578586787b8abed6b48597ace8b407686e0600f48aa16a266774c2731870"
+  ],
+  "inspect_live": [
+   "livecheck.py",
+   "158d37920c5682adfd4eb878a525a287df4b74d0c3fdc64ec6366c3d0e2a4c91",
+   "c70358439e3953edd49c6fe0ac3474ec303cfbd6a93085524b31a8240f4a82b5"
+  ],
+  "perform": [
+   "controller/trials.py",
+   "cf26de0e46af8de78d4e417c0700d79fbe38a7df50a1d653e93fa5a2b5448e61",
+   "2d8adb7f22d936ec44470dcd2b3c34f76bae72a7b7d93104fe233eb843d26118"
+  ]
+ },
+ "count": 3410,
+ "manifest": "aed7826ff8215a7b853da7f7222adafa2a8b36f7adcf5f5bebf94fbaeddb0375",
+ "service": {
+  "authenticated": true,
+  "cli": "codex-cli 0.179.0",
+  "model": true,
+  "version": "artifact_diag/0.179.0"
+ },
+ "tools": "5af99de2987065f73d7876962d40ad182f2d6effde2f36d9b748223284fb03ab",
+ "v4": 305,
+ "v4hash": "00d70aff6d837d22e7e206e7c1bf60467efb88fb2eb3d5d94f8df116d5b6803c"
+}

@@ -1,0 +1,258 @@
+{
+ "adopted": true,
+ "checks": [
+  {
+   "matched": 32,
+   "passKey": true,
+   "required": 32,
+   "submitted": 32
+  },
+  {
+   "lines": 528,
+   "matched": 32,
+   "passKey": true,
+   "protected": 528,
+   "required": 32,
+   "sameCount": true
+  },
+  {
+   "lines": 528,
+   "matched": 32,
+   "passKey": true,
+   "protected": 528,
+   "required": 32,
+   "sameCount": true
+  }
+ ],
+ "details": [
+  {
+   "batchItems": {},
+   "calls": 42,
+   "changed": 0,
+   "retry": [],
+   "seconds": 100.797704625,
+   "tokens": 2476262,
+   "tools": {
+    "read_page": 40,
+    "replace_once": 1,
+    "submit": 1
+   },
+   "turn": 1,
+   "updates": 43
+  },
+  {
+   "batchItems": {
+    "applied": 24
+   },
+   "calls": 7,
+   "changed": 24,
+   "retry": [],
+   "seconds": 41.707300667,
+   "tokens": 924510,
+   "tools": {
+    "read_page": 1,
+    "replace_batch": 5,
+    "submit": 1
+   },
+   "turn": 2,
+   "updates": 8
+  },
+  {
+   "batchItems": {},
+   "calls": 4,
+   "changed": 0,
+   "retry": [],
+   "seconds": 9.856276125,
+   "tokens": 588337,
+   "tools": {
+    "find_text": 3,
+    "submit": 1
+   },
+   "turn": 3,
+   "updates": 5
+  }
+ ],
+ "info": {
+  "closedTimeout": false,
+  "elapsed": 159.966063458,
+  "first_input": {
+   "all": 40,
+   "read": 40,
+   "unread": []
+  },
+  "observation": {
+   "batches": [
+    {
+     "applied": 5,
+     "call": "call_e8bc238495b148bfa660294825299dcf",
+     "changed": 5,
+     "currentVersion": 5,
+     "failedIndex": null,
+     "matchCount": null,
+     "notExecuted": [],
+     "reason": null,
+     "size": 5,
+     "status": "success",
+     "turn": 2
+    },
+    {
+     "applied": 5,
+     "call": "call_43b91de5792845858d67d4f00d140d18",
+     "changed": 5,
+     "currentVersion": 10,
+     "failedIndex": null,
+     "matchCount": null,
+     "notExecuted": [],
+     "reason": null,
+     "size": 5,
+     "status": "success",
+     "turn": 2
+    },
+    {
+     "applied": 5,
+     "call": "call_12fc6a167fcb49cbb74abd123da073e8",
+     "changed": 5,
+     "currentVersion": 15,
+     "failedIndex": null,
+     "matchCount": null,
+     "notExecuted": [],
+     "reason": null,
+     "size": 5,
+     "status": "success",
+     "turn": 2
+    },
+    {
+     "applied": 5,
+     "call": "call_3cf5da380cc041119843113c24b16efa",
+     "changed": 5,
+     "currentVersion": 20,
+     "failedIndex": null,
+     "matchCount": null,
+     "notExecuted": [],
+     "reason": null,
+     "size": 5,
+     "status": "success",
+     "turn": 2
+    },
+    {
+     "applied": 4,
+     "call": "call_f2078270de5c4dceb9b3edcaf6d63d88",
+     "changed": 4,
+     "currentVersion": 24,
+     "failedIndex": null,
+     "matchCount": null,
+     "notExecuted": [],
+     "reason": null,
+     "size": 4,
+     "status": "success",
+     "turn": 2
+    }
+   ],
+   "byTurn": [
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 1
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "find_text",
+     "turn": 1
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 2
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "find_text",
+     "turn": 2
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 3
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "find_text",
+     "turn": 3
+    }
+   ],
+   "corrections": null,
+   "events": [],
+   "opportunity": false,
+   "thread": "01a28bd6-d4fa-78a1-bbb8-b37a337c1d1a",
+   "usage": {
+    "cacheWriteInputTokens": 0,
+    "cachedInputTokens": 3867618,
+    "inputTokens": 3986343,
+    "outputTokens": 2766,
+    "reasoningOutputTokens": 0,
+    "totalTokens": 3989109
+   }
+  },
+  "thread": "01a28bd6-d4fa-78a1-bbb8-b37a337c1d1a",
+  "turns": [
+   {
+    "counts": {
+     "attempt": 1,
+     "close": 1,
+     "draft": 1,
+     "read_page": 40,
+     "release": 1,
+     "request": 42,
+     "result": 42,
+     "sealed": 1
+    },
+    "file": "decision.md",
+    "seconds": 100.774,
+    "size": 191
+   },
+   {
+    "counts": {
+     "attempt": 1,
+     "batch_item": 24,
+     "close": 1,
+     "read_page": 1,
+     "release": 1,
+     "request": 7,
+     "result": 7,
+     "sealed": 1
+    },
+    "file": "review.md",
+    "seconds": 41.675,
+    "size": 74304
+   },
+   {
+    "counts": {
+     "attempt": 1,
+     "close": 1,
+     "find_text": 3,
+     "release": 1,
+     "request": 4,
+     "result": 4,
+     "sealed": 1
+    },
+    "file": "final.md",
+    "seconds": 9.838,
+    "size": 74304
+   }
+  ]
+ },
+ "onTime": true,
+ "quality": true
+}

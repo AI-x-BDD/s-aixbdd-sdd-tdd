@@ -1,0 +1,22 @@
+{"utc": "2026-12-18T13:09:34.504584+00:00", "mono": 7441945916, "method": "remoteControl/status/changed"}
+{"utc": "2026-12-18T13:09:34.511269+00:00", "mono": 7448425666, "method": "thread/started"}
+{"utc": "2026-12-18T13:09:34.511647+00:00", "mono": 7448802333, "method": "warning"}
+{"utc": "2026-12-18T13:09:34.517979+00:00", "mono": 7455134166, "method": "thread/status/changed"}
+{"utc": "2026-12-18T13:09:34.518339+00:00", "mono": 7455492375, "method": "turn/started", "params": {"threadId": "01a28945-acab-7573-a005-5c571bba9c65", "turn": {"id": "01a28945-acaf-7af0-ac22-3cf4c340c35e", "status": "inProgress"}}}
+{"utc": "2026-12-18T13:09:34.811543+00:00", "mono": 7748741125, "method": "skills/changed"}
+{"utc": "2026-12-18T13:09:35.654437+00:00", "mono": 8591639916, "method": "account/updated"}
+{"utc": "2026-12-18T13:09:36.199525+00:00", "mono": 9136728666, "method": "item/started", "params": {"threadId": "01a28945-acab-7573-a005-5c571bba9c65", "turnId": "01a28945-acaf-7af0-ac22-3cf4c340c35e", "item": {"type": "userMessage", "id": "01a28945-b345-7801-9374-eeb33584a3d8"}}}
+{"utc": "2026-12-18T13:09:36.201017+00:00", "mono": 9138187375, "method": "item/completed", "params": {"threadId": "01a28945-acab-7573-a005-5c571bba9c65", "turnId": "01a28945-acaf-7af0-ac22-3cf4c340c35e", "item": {"type": "userMessage", "id": "01a28945-b345-7801-9374-eeb33584a3d8"}}}
+{"utc": "2026-12-18T13:09:37.672604+00:00", "mono": 10609811416, "method": "item/started", "params": {"threadId": "01a28945-acab-7573-a005-5c571bba9c65", "turnId": "01a28945-acaf-7af0-ac22-3cf4c340c35e", "item": {"type": "dynamicToolCall", "id": "call_47c6b8de1da047c988ef7de5404f2d49", "tool": "receipt", "status": "inProgress", "arguments": {"value": "apple"}, "contentItems": null, "success": null}}}
+{"utc": "2026-12-18T13:09:37.674300+00:00", "mono": 10611480625, "method": "item/tool/call", "params": {"threadId": "01a28945-acab-7573-a005-5c571bba9c65", "turnId": "01a28945-acaf-7af0-ac22-3cf4c340c35e", "tool": "receipt", "callId": "call_47c6b8de1da047c988ef7de5404f2d49", "arguments": {"value": "apple"}}}
+{"utc": "2026-12-18T13:09:37.677825+00:00", "mono": 10615009916, "method": "item/completed", "params": {"threadId": "01a28945-acab-7573-a005-5c571bba9c65", "turnId": "01a28945-acaf-7af0-ac22-3cf4c340c35e", "item": {"type": "dynamicToolCall", "id": "call_47c6b8de1da047c988ef7de5404f2d49", "tool": "receipt", "status": "completed", "arguments": {"value": "apple"}, "contentItems": [{"type": "inputText", "text": "accepted"}], "success": true}}}
+{"utc": "2026-12-18T13:09:37.693288+00:00", "mono": 10630471500, "method": "turn/moderationMetadata"}
+{"utc": "2026-12-18T13:09:37.696337+00:00", "mono": 10633515083, "method": "thread/tokenUsage/updated"}
+{"utc": "2026-12-18T13:09:37.697360+00:00", "mono": 10634532291, "method": "account/rateLimits/updated"}
+{"utc": "2026-12-18T13:09:38.575301+00:00", "mono": 11512500666, "method": "item/started", "params": {"threadId": "01a28945-acab-7573-a005-5c571bba9c65", "turnId": "01a28945-acaf-7af0-ac22-3cf4c340c35e", "item": {"type": "agentMessage", "id": "msg_0a2739d840e5bd2e016b253092865487d08d84df77d143beb7", "text": "", "phase": "final_answer"}}}
+{"utc": "2026-12-18T13:09:38.621535+00:00", "mono": 11558735583, "method": "turn/moderationMetadata"}
+{"utc": "2026-12-18T13:09:38.622916+00:00", "mono": 11560094041, "method": "item/completed", "params": {"threadId": "01a28945-acab-7573-a005-5c571bba9c65", "turnId": "01a28945-acaf-7af0-ac22-3cf4c340c35e", "item": {"type": "agentMessage", "id": "msg_0a2739d840e5bd2e016b253092865487d08d84df77d143beb7", "text": "OK", "phase": "final_answer"}}}
+{"utc": "2026-12-18T13:09:38.624293+00:00", "mono": 11561463750, "method": "thread/tokenUsage/updated"}
+{"utc": "2026-12-18T13:09:38.624834+00:00", "mono": 11562003666, "method": "account/rateLimits/updated"}
+{"utc": "2026-12-18T13:09:38.625322+00:00", "mono": 11562491041, "method": "thread/status/changed"}
+{"utc": "2026-12-18T13:09:38.625804+00:00", "mono": 11562972750, "method": "turn/completed", "params": {"threadId": "01a28945-acab-7573-a005-5c571bba9c65", "turn": {"id": "01a28945-acaf-7af0-ac22-3cf4c340c35e", "status": "completed"}}}

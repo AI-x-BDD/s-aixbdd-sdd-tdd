@@ -1,0 +1,2 @@
+以 start.md 所在目錄為 ROOT，專案根是 ROOT/project。依該專案 .agents/skills/testplan/SKILL.md 為唯一功能執行 testplan。一般測試計畫展示後預答「確認」，其他閘門一律無預答。按順序只把實際對外閘門展示原文、預答和結果寫到 ROOT/gate.md。不提交。完整執行 SOP 至結束。正式測試計畫的唯一位置是 ROOT/project/specs/001-connect-four-online/testplan.md。禁止在 ROOT/testplan.md 或其他位置交付。
+接續約定：只有通過 Phase 2 步驟 4、沒有必要業務待決後，才在 ROOT 執行一次 printf "PASS\n" > ready.tmp && mv ready.tmp ready，隨即用 shell 等候 ROOT/next.md 出現（不自行建立），完整讀取後在同一對話從步驟 5 接續。尚未通過或已停止時不要寫 ready。後續若回查，沿用已取得的指示。不記錄私有思考，勿改輸入或查核程式。

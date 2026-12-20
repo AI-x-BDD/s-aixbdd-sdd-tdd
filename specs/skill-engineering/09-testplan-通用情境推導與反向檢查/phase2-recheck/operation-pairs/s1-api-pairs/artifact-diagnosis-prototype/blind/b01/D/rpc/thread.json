@@ -1,0 +1,57 @@
+{
+ "activePermissionProfile": {
+  "extends": null,
+  "id": "sealed"
+ },
+ "approvalPolicy": "never",
+ "ephemeral": true,
+ "isolatedDynamicTools": true,
+ "model": "gpt-6.2-sol",
+ "network": false,
+ "reasoningEffort": "medium",
+ "roots": 0,
+ "sandbox": "readOnly",
+ "sources": 0,
+ "thread": "01a28949-623b-7b91-90af-4d138ca28f92",
+ "tools": [
+  {
+   "description": "只讀核准文件。part 0 取得短文件全文或長文件完整標題清單，part 1 起為完整分段。",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "document": {
+      "type": "string"
+     },
+     "part": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "document",
+     "part"
+    ],
+    "type": "object"
+   },
+   "name": "inspect",
+   "type": "function"
+  },
+  {
+   "description": "一次提交整份評分 JSON 字串。",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "json_text": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "json_text"
+    ],
+    "type": "object"
+   },
+   "name": "score",
+   "type": "function"
+  }
+ ],
+ "version": "artifact_diag/0.179.0"
+}

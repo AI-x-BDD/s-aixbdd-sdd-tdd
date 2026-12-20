@@ -1,0 +1,225 @@
+{
+ "counts": {
+  "actors": 10,
+  "corrections": 4,
+  "denials": 6,
+  "jobs": 50,
+  "locks": 5,
+  "pages": 40
+ },
+ "labels": [
+  "同過",
+  "同過",
+  "未知",
+  "同過",
+  "同過"
+ ],
+ "locks": {
+  "D": "8bc7044aaa18f7acbfa5f39179679057c2ed39082d01bd0a8f3b4aecd1afbf5d",
+  "F": "5d1784160774e213e5cfbb109aa99a11096cbf6ebcf9d36b790aa5aa4fc1b068",
+  "K": "586819df50c263fc5ea09b2a2234215eee4b3a0eea8fe8f445fa2f9b4f92ed01",
+  "R": "3694cca93e2f9015fd392bc24ef3e4e90a291d6e99964ee4ca376c95479a9ba1",
+  "T": "7c9d72e9ba5962fc0009e74d2aa05f99ce0cb10284379755d7ea10c6ed9bfe0c"
+ },
+ "modelCalls": 0,
+ "observations": {
+  "a0": {
+   "corrections": null,
+   "events": [],
+   "opportunity": false,
+   "thread": "4f13aa6d",
+   "usage": {
+    "cachedInputTokens": 0,
+    "inputTokens": 880,
+    "outputTokens": 1,
+    "totalTokens": 881
+   }
+  },
+  "a1": {
+   "corrections": 1,
+   "events": [
+    {
+     "call": "11257dce",
+     "corrected": "0575d39b",
+     "end": 357736416,
+     "ns": 355622125,
+     "retry": [
+      "0575d39b"
+     ],
+     "target": "project/站點/班次/時刻.md",
+     "tool": "find_text",
+     "turn": 2
+    }
+   ],
+   "opportunity": true,
+   "thread": "1ec50ff1",
+   "usage": {
+    "cachedInputTokens": 0,
+    "inputTokens": 920,
+    "outputTokens": 1,
+    "totalTokens": 921
+   }
+  },
+  "a2": {
+   "corrections": 1,
+   "events": [
+    {
+     "call": "915663fc",
+     "corrected": "6ef93f9c",
+     "end": 526174458,
+     "ns": 523900375,
+     "retry": [
+      "6ef93f9c"
+     ],
+     "target": "project/站點/班次/時刻.md",
+     "tool": "read_page",
+     "turn": 3
+    }
+   ],
+   "opportunity": true,
+   "thread": "05c6e418",
+   "usage": {
+    "cachedInputTokens": 0,
+    "inputTokens": 920,
+    "outputTokens": 1,
+    "totalTokens": 921
+   }
+  },
+  "a3": {
+   "corrections": 1,
+   "events": [
+    {
+     "call": "616f26fa",
+     "corrected": "85c01821",
+     "end": 667742875,
+     "ns": 665455833,
+     "retry": [
+      "e2c8e8c1",
+      "85c01821"
+     ],
+     "target": "project/站點/班次/時刻.md",
+     "tool": "find_text",
+     "turn": 2
+    },
+    {
+     "call": "e2c8e8c1",
+     "corrected": "85c01821",
+     "end": 670459833,
+     "ns": 668444083,
+     "retry": [
+      "85c01821"
+     ],
+     "target": "project/站點/班次/時刻.md",
+     "tool": "find_text",
+     "turn": 2
+    }
+   ],
+   "opportunity": true,
+   "thread": "4a3e726b",
+   "usage": {
+    "cachedInputTokens": 0,
+    "inputTokens": 940,
+    "outputTokens": 1,
+    "totalTokens": 941
+   }
+  },
+  "a4": {
+   "corrections": 0,
+   "events": [
+    {
+     "call": "f2f24ef3",
+     "corrected": null,
+     "end": 814045166,
+     "ns": 811737333,
+     "retry": [],
+     "target": "project/站點/班次/時刻.md",
+     "tool": "read_page",
+     "turn": 1
+    }
+   ],
+   "opportunity": true,
+   "thread": "f546836a",
+   "usage": {
+    "cachedInputTokens": 0,
+    "inputTokens": 900,
+    "outputTokens": 1,
+    "totalTokens": 901
+   }
+  },
+  "a5": {
+   "corrections": null,
+   "events": [],
+   "opportunity": false,
+   "thread": "6a8dc428",
+   "usage": {
+    "cachedInputTokens": 0,
+    "inputTokens": 860,
+    "outputTokens": 1,
+    "totalTokens": 861
+   }
+  },
+  "a6": {
+   "corrections": null,
+   "events": [],
+   "opportunity": false,
+   "thread": "25b97f9a",
+   "usage": {
+    "cachedInputTokens": 0,
+    "inputTokens": 880,
+    "outputTokens": 1,
+    "totalTokens": 881
+   }
+  },
+  "a7": {
+   "corrections": 1,
+   "events": [
+    {
+     "call": "211f44ec",
+     "corrected": "46ad6ef2",
+     "end": 1265306125,
+     "ns": 1263361875,
+     "retry": [
+      "46ad6ef2"
+     ],
+     "target": "project/站點/班次/時刻.md",
+     "tool": "find_text",
+     "turn": 2
+    }
+   ],
+   "opportunity": true,
+   "thread": "c6156d50",
+   "usage": {
+    "cachedInputTokens": 0,
+    "inputTokens": 920,
+    "outputTokens": 1,
+    "totalTokens": 921
+   }
+  },
+  "a8": {
+   "corrections": null,
+   "events": [],
+   "opportunity": false,
+   "thread": "4fbfc2d3",
+   "usage": {
+    "cachedInputTokens": 0,
+    "inputTokens": 880,
+    "outputTokens": 1,
+    "totalTokens": 881
+   }
+  },
+  "a9": {
+   "corrections": null,
+   "events": [],
+   "opportunity": false,
+   "thread": "7960d6f7",
+   "usage": {
+    "cachedInputTokens": 0,
+    "inputTokens": 880,
+    "outputTokens": 1,
+    "totalTokens": 881
+   }
+  }
+ },
+ "simulatedUsage": 23280,
+ "utc": "2026-12-18T20:19:26.753451+00:00"
+}

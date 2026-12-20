@@ -1,0 +1,62 @@
+{
+  "processes": [
+    {
+      "ns": 8207787375,
+      "process": "sandbox-exec",
+      "pid": 87465,
+      "parent": 87464
+    },
+    {
+      "ns": 8223102375,
+      "process": "codex",
+      "pid": 87465,
+      "parent": 87464
+    },
+    {
+      "ns": 13051750125,
+      "process": "sandbox-exec",
+      "pid": 87495,
+      "parent": 87464
+    },
+    {
+      "ns": 13099376916,
+      "process": "zsh",
+      "pid": 87495,
+      "parent": 87464
+    },
+    {
+      "ns": 13207908041,
+      "process": "python3.11",
+      "pid": 87495,
+      "parent": 87464
+    },
+    {
+      "ns": 13217392625,
+      "process": "Python",
+      "pid": 87495,
+      "parent": 87464
+    }
+  ],
+  "zsh": [
+    87495
+  ],
+  "events": [
+    {
+      "ns": 13291732791,
+      "flags": [
+        2
+      ],
+      "delta": {
+        "child.txt": [
+          null,
+          "31ae76fa77700a5de7d8461ff6d50e694b5ec6e060c49587f2009e73665b961c"
+        ]
+      }
+    }
+  ],
+  "final": {
+    ".zshenv": "5483c2056941446ae5f3a08e5ed1200551b902e5a763924c3d84c9148999f0fa",
+    "child.txt": "31ae76fa77700a5de7d8461ff6d50e694b5ec6e060c49587f2009e73665b961c"
+  },
+  "fault": null
+}

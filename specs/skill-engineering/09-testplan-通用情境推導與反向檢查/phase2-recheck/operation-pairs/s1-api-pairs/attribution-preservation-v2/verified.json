@@ -1,0 +1,112 @@
+{
+ "utc": "2026-12-18T12:25:46.679999+00:00",
+ "historical": {
+  "v4": 305,
+  "late-release": 439,
+  "rewrite-trace": 202,
+  "rewrite-preservation": 216,
+  "decision-scope": 247,
+  "transition-scope": 309,
+  "freeze": 17,
+  "samples": 143,
+  "locks": 5,
+  "input": 22,
+  "attribution-preservation": 22,
+  "attribution-preservation-controller-v2": 67
+ },
+ "freeze_files": 206,
+ "freeze_sha": "aba2bea6bc5d701e3bbfa469ecb6eb9c9ca0e7e5b76b09738a1b6c3d19acb58c",
+ "acceptance": true,
+ "positions": {
+  "planned": 10,
+  "started": 2,
+  "complete": 1,
+  "interrupted": 1,
+  "unstarted": 8,
+  "locks": 0
+ },
+ "samples": {
+  "n0196bb6cb8ade5/child.json": "943a6e4170f0b46f8ba7cc3abdc106e86bdbcfa9ebf298118ec21e8e006287e5",
+  "n0196bb6cb8ade5/command-hashes.json": "dae35c9977681ec803c37b272ab836a478a39e07a821c4da3e0080b97c53a09f",
+  "n0196bb6cb8ade5/decision.md": "c572572a4b5d2d6af730de8f60d202a8b41eabf3b35d0147397be074a8621eef",
+  "n0196bb6cb8ade5/events.jsonl": "8477208012ba47d5a026fe5cf9d0c09b54e74f3c859bf492701e5121bcbf3ee9",
+  "n0196bb6cb8ade5/final.md": "7bf359ece23bf0422b8621db7b3f2d66fcff0d58deed33bb278206b73c58986e",
+  "n0196bb6cb8ade5/index.json": "222dd811011be7bf94c0978d706d6047d4c330cba74bc4cdb1d25ff6f4f98a8d",
+  "n0196bb6cb8ade5/receipt.json": "9f696b35b6b99512c24f257145ca4c79f91ba37f3b1b7c260fac24c26677d507",
+  "n0196bb6cb8ade5/review.md": "1df633b7ea5cf54c1becc23055ee12ffdd8585ecc3cf442e0bfa651fefe155e9",
+  "n0196bb6cb8ade5/run.json": "a92af7fdfbd32010a9d499fdb75238f07424d058f883b980b342f3d84a27d09b",
+  "n0196bb6cb8ade5/started.json": "519029f9d4c9eb8c2c7b73705aeaf023f017787c5335a82bdf4df30d8eab12cd",
+  "n0196bb6cb8ade5/stream.jsonl": "0ed732af36a43b40c453318c44f9a541f89a275afdff6e2cd60baacaa7b40126",
+  "n6d1ace4ca4bbbe/STOP.json": "d1d40b88373a53f71366fa68f17d6ffc152baadba95901b22283d1af3f6a349c",
+  "n6d1ace4ca4bbbe/child.json": "22998cb0b50e9c064d937e843ff18a0082e492a7223153b9189b29d97cdead65",
+  "n6d1ace4ca4bbbe/events.jsonl": "61813bd8f528b3fd4904c358508acb2255a981e2c0352ed387b22a17e4cf1b9d",
+  "n6d1ace4ca4bbbe/run.json": "b21a77de12b4956f3d5a35641dd264aa3032eaa47e7ee249134d5f3390570bcd",
+  "n6d1ace4ca4bbbe/started.json": "ea7348856f5b72283cc9973f38f765619cb8255511f52ca229fe642596a0d232",
+  "n6d1ace4ca4bbbe/stream.jsonl": "2195b387e257cd7b5504ab89072c3f8155fdd570f8884ef3862b4227f44b5a0c"
+ },
+ "stop": {
+  "utc": "2026-12-18T12:25:18.242345+00:00",
+  "stage": "投放",
+  "error": "Rejected",
+  "reason": "empty_tool",
+  "evidence": [
+   "samples/n6d1ace4ca4bbbe/STOP.json"
+  ]
+ },
+ "denied": {
+  "seq": 46,
+  "utc": "2026-12-18T12:25:18.213382+00:00",
+  "ns": 575905803833,
+  "event": "item.completed",
+  "item": "tool_call",
+  "status": null,
+  "tool": "exec",
+  "id_hash": "5d1318a2390ba826",
+  "reason": "empty_tool",
+  "exception": "Rejected",
+  "state": "running",
+  "result": "rejected",
+  "phase": 0,
+  "waiting": false,
+  "tools": 0,
+  "commands": 0
+ },
+ "cost": {
+  "驗收": {
+   "usage": {
+    "input_tokens": 998280,
+    "cached_input_tokens": 876978,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 3166,
+    "reasoning_output_tokens": 121
+   },
+   "known": 1001446,
+   "missing": 2,
+   "started": 16,
+   "seconds": 285.152
+  },
+  "正式": {
+   "usage": {
+    "input_tokens": 1920122,
+    "cached_input_tokens": 1816787,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 19099,
+    "reasoning_output_tokens": 899
+   },
+   "known": 1939221,
+   "missing": 1,
+   "started": 2,
+   "seconds": 575.703
+  }
+ },
+ "combined": {
+  "total": {
+   "input_tokens": 2918402,
+   "cached_input_tokens": 2693765,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 22265,
+   "reasoning_output_tokens": 1020
+  },
+  "unknown": 3
+ }
+}

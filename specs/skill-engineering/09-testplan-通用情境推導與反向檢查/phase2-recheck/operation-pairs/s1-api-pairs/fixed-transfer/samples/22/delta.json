@@ -1,0 +1,117 @@
+{
+ "before": 69,
+ "after": 70,
+ "same": 64,
+ "added": [
+  {
+   "line": 680,
+   "title": "BE-32 暫停時拒絕當前玩家落子",
+   "類型": "TDD Slice",
+   "介面／seam": "B2、D2、D3／POST /api/online/rooms/{roomId}/moves、OnlineRoomStore.savedGame、members",
+   "意圖": "防止暫停中的當前席落子被確認。",
+   "前置條件": "Fixture「暫停落子的三種席位狀態」。",
+   "輸入": "各獨立房在 Fixture 指定的命令時點，由 B 以原憑證 POST /api/online/rooms/{roomId}/moves {operationId: O23, gameId: G, turnNumber: 2, columnNumber: 2} 一次，首讀前不另發請求。",
+   "觀測通道": "首個 HTTP 回應，其後立刻以獨立連線唯讀 OnlineRoomStore.savedGame(R)、members(R)。",
+   "預期輸出": "三列都回 409 GAME_PAUSED；首讀棋局為 in_progress、無勝方，只有第 1 手欄 1。",
+   "必須不變": "原棋局、先手、已確認棋步及兩席身分保持。",
+   "預期 Red": "任一列回 200、首讀多第 2 手、提早出現終局或缺少原席。例如原列若把 B 的落子誤當返回並確認，第 2 手會保存在欄 2。",
+   "需求依據": "FR-005、FR-009、FR-010、FR-016、US2-4"
+  },
+  {
+   "line": 693,
+   "title": "BE-33 拒絕暫停落子時保留在線時間",
+   "類型": "TDD Slice",
+   "介面／seam": "B2、D3／POST /api/online/rooms/{roomId}/moves、OnlineRoomStore.members",
+   "意圖": "防止落子被當成確認在線而延長席位的重連期限。",
+   "前置條件": "Fixture「暫停落子的三種席位狀態」，各列從新房開始。",
+   "輸入": "各房在 Fixture 指定的命令時點，由 B 以原憑證 POST /api/online/rooms/{roomId}/moves {operationId: O23, gameId: G, turnNumber: 2, columnNumber: 2} 一次，首讀前不另發請求。",
+   "觀測通道": "首個 HTTP 回應，其後立刻以獨立連線唯讀 OnlineRoomStore.members(R)，按原會員識別找兩席。",
+   "預期輸出": "三列都回 409 GAME_PAUSED，首讀仍可找到兩個原席位。",
+   "必須不變": "原列的 A／B lastSeenAt 等於 T0+1／T0+2 秒，甲為 T0／T0+2 秒，乙為 T0+1／T0+26 秒。",
+   "預期 Red": "回應仍是 409，但原列首讀 B 的 lastSeenAt 為 T0+30 秒；甲、乙若錯誤續期，首讀 B 分別為 T0+30、T0+29.5 秒。",
+   "需求依據": "FR-009、FR-010"
+  }
+ ],
+ "unmatched": [
+  {
+   "line": 679,
+   "title": "BE-32 move 在 30 秒時由可續局的離線席發出",
+   "類型": "TDD Slice",
+   "介面／seam": "B2／POST /api/online/rooms/{roomId}/moves",
+   "意圖": "防止move在重連期限交會時採用過時資格與裁定",
+   "前置條件": "Fixture「已確認一手」；A 最後同步 T0+1 秒，B 最後同步 T0+2 秒。目標請求在 T0+30 秒。",
+   "輸入": "B 送 POST /api/online/rooms/{roomId}/moves {operationId: O23, gameId: G, turnNumber: 2, columnNumber: 2}，在觀測前不發其他請求。",
+   "觀測通道": "首個 HTTP 回應；立即 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`；若席位仍有效再讀 members。",
+   "預期輸出": "409 GAME_PAUSED，仍待 B 回來，無人獲勝。",
+   "必須不變": "棋局識別、先手、已確認棋步及其欄位與輸入前相同。兩席 lastSeenAt 不變。",
+   "預期 Red": "錯誤實作會把 B 的落子當成返回並增加第2手。",
+   "需求依據": "FR-010、FR-016、US2-4、FR-005"
+  }
+ ],
+ "changes": [
+  [
+   614,
+   615,
+   "BE-27 一人到期後等另一人返回",
+   {
+    "預期輸出": [
+     "A 得 200，paused、A expired、B away、canAct=false，無勝方。B 同步後得 200、finished、timeout、B 獲勝。",
+     "A 得 200，paused、A expired、B away、canAct=false，無勝方。A 回應後首讀 savedGame 為 in_progress、無勝方。B 同步後得 200、finished、timeout、B 獲勝，該回應後的首讀 savedGame 為 timeout、勝方 B。"
+    ],
+    "預期 Red": [
+     "A 首次讀到 B 勝或 A 的期限被刷新。",
+     "A 首次讀到 B 勝、A 的期限被刷新、A 回應雖為 paused 但首讀已有勝方，或 B 同步雖回 timeout 但首讀仍是 in_progress。"
+    ]
+   }
+  ],
+  [
+   653,
+   654,
+   "BE-30 move 在 30 秒時由到期席發出",
+   {
+    "觀測通道": [
+     "首個 HTTP 回應；立即 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`；若席位仍有效再讀 members。",
+     "首個 HTTP 回應；立即 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`；無條件以獨立連線讀 members(R)，依原會員識別核對席位。"
+    ],
+    "預期 Red": [
+     "錯誤實作會讓保存結果停在 in_progress，或讓目標命令覆蓋 timeout。",
+     "錯誤實作會讓保存結果停在 in_progress，或讓目標命令覆蓋 timeout；若錯誤釋出 A，members 首讀會少原 A。"
+    ]
+   }
+  ],
+  [
+   718,
+   732,
+   "BE-36 leave 在 30 秒時由到期席發出",
+   {
+    "觀測通道": [
+     "首個 HTTP 回應；立即 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`；若席位仍有效再讀 members。",
+     "首個 HTTP 回應；立即 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`；無條件以獨立連線讀 members(R)，依原會員識別核對席位。"
+    ],
+    "預期 Red": [
+     "錯誤實作會讓保存結果停在 in_progress，或讓目標命令覆蓋 timeout。",
+     "錯誤實作會讓保存結果停在 in_progress，或讓目標命令覆蓋 timeout；若錯誤釋出 A，members 首讀會少原 A。"
+    ]
+   }
+  ],
+  [
+   731,
+   745,
+   "BE-37 leave 在 30 秒時由在線席發出",
+   {
+    "觀測通道": [
+     "首個 HTTP 回應；立即 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`；若席位仍有效再讀 members。",
+     "首個 HTTP 回應；立即 操作完成後立即在獨立連線讀 `OnlineRoomStore.savedGame(roomId)`；無條件以獨立連線讀 members(R)，依原會員識別核對席位。"
+    ],
+    "預期輸出": [
+     "200，離開回應 room=null，保存 timeout、B 獲勝，沒有改判認輸。",
+     "200，離開回應 room=null，保存 timeout、B 獲勝，沒有改判認輸；members 首讀找不到原 B。"
+    ],
+    "預期 Red": [
+     "錯誤實作會讓保存結果停在 in_progress，或讓目標命令覆蓋 timeout。",
+     "錯誤實作會讓保存結果停在 in_progress，或讓目標命令覆蓋 timeout；若漏做離席，members 首讀仍有 B。"
+    ]
+   }
+  ]
+ ]
+}

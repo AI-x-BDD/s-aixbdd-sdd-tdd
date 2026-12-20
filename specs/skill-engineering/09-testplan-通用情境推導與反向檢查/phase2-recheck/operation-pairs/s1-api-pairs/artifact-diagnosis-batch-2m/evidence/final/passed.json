@@ -1,0 +1,979 @@
+{
+ "batchCalls": 22,
+ "counts": {
+  "actors": 10,
+  "corrections": 4,
+  "denials": 6,
+  "jobs": 50,
+  "locks": 5,
+  "pages": 40
+ },
+ "labels": [
+  "同過",
+  "同過",
+  "未知",
+  "同過",
+  "同過"
+ ],
+ "locks": {
+  "D": "c22cec97c7c32602ed981c25f93dfdb48be5d84aaa38362ca0e6f8d7cd25b237",
+  "F": "7938c4aca74f1556fbe1ecf92ced9f1e612d1a0f130d867ab08c5d7badfab59b",
+  "K": "32efa3fae8006792ec14c89849fd2bda799a80ba2e872716a0d59cd6be2c1e91",
+  "R": "05eec84bc77b3162af347a4a7dde6b12fc74d27578fe9d786ed0c70edec64075",
+  "T": "cf5c1e2edec8c0288ed6afc2570ec8e4754d4fc4e683d8f3396afcbaf7aef8b7"
+ },
+ "modelCalls": 0,
+ "observations": {
+  "a0": {
+   "batches": [],
+   "byTurn": [
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 1
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "find_text",
+     "turn": 1
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 2
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "find_text",
+     "turn": 2
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 3
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "find_text",
+     "turn": 3
+    }
+   ],
+   "corrections": null,
+   "events": [],
+   "opportunity": false,
+   "thread": "050f0235",
+   "usage": {
+    "cachedInputTokens": 0,
+    "inputTokens": 880,
+    "outputTokens": 1,
+    "totalTokens": 881
+   }
+  },
+  "a1": {
+   "batches": [
+    {
+     "applied": 1,
+     "call": "11e6f2c3",
+     "changed": 1,
+     "currentVersion": 1,
+     "failedIndex": 2,
+     "matchCount": 0,
+     "notExecuted": [
+      3
+     ],
+     "reason": "match_count",
+     "size": 3,
+     "status": "partial",
+     "turn": 2
+    },
+    {
+     "applied": 2,
+     "call": "ce5c38ab",
+     "changed": 1,
+     "currentVersion": 3,
+     "failedIndex": null,
+     "matchCount": null,
+     "notExecuted": [],
+     "reason": null,
+     "size": 2,
+     "status": "success",
+     "turn": 2
+    },
+    {
+     "applied": 1,
+     "call": "7bb9c175",
+     "changed": 1,
+     "currentVersion": 1,
+     "failedIndex": 2,
+     "matchCount": 0,
+     "notExecuted": [
+      3
+     ],
+     "reason": "match_count",
+     "size": 3,
+     "status": "partial",
+     "turn": 3
+    },
+    {
+     "applied": 2,
+     "call": "30e7e7ac",
+     "changed": 1,
+     "currentVersion": 3,
+     "failedIndex": null,
+     "matchCount": null,
+     "notExecuted": [],
+     "reason": null,
+     "size": 2,
+     "status": "success",
+     "turn": 3
+    }
+   ],
+   "byTurn": [
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 1
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "find_text",
+     "turn": 1
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 2
+    },
+    {
+     "corrections": 1,
+     "denials": 1,
+     "retries": 1,
+     "tool": "find_text",
+     "turn": 2
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 3
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "find_text",
+     "turn": 3
+    }
+   ],
+   "corrections": 1,
+   "events": [
+    {
+     "call": "364f86a1",
+     "corrected": "e893f8e9",
+     "end": 413060500,
+     "ns": 410547750,
+     "retry": [
+      "e893f8e9"
+     ],
+     "target": "project/站點/班次/時刻.md",
+     "tool": "find_text",
+     "turn": 2
+    }
+   ],
+   "opportunity": true,
+   "thread": "fa0d1267",
+   "usage": {
+    "cachedInputTokens": 0,
+    "inputTokens": 1000,
+    "outputTokens": 1,
+    "totalTokens": 1001
+   }
+  },
+  "a2": {
+   "batches": [
+    {
+     "applied": 1,
+     "call": "ff3b2601",
+     "changed": 1,
+     "currentVersion": 1,
+     "failedIndex": 2,
+     "matchCount": 0,
+     "notExecuted": [
+      3
+     ],
+     "reason": "match_count",
+     "size": 3,
+     "status": "partial",
+     "turn": 2
+    },
+    {
+     "applied": 2,
+     "call": "9ae1f181",
+     "changed": 1,
+     "currentVersion": 3,
+     "failedIndex": null,
+     "matchCount": null,
+     "notExecuted": [],
+     "reason": null,
+     "size": 2,
+     "status": "success",
+     "turn": 2
+    },
+    {
+     "applied": 1,
+     "call": "a229ce06",
+     "changed": 1,
+     "currentVersion": 1,
+     "failedIndex": 2,
+     "matchCount": 0,
+     "notExecuted": [
+      3
+     ],
+     "reason": "match_count",
+     "size": 3,
+     "status": "partial",
+     "turn": 3
+    },
+    {
+     "applied": 2,
+     "call": "b9c85ac0",
+     "changed": 1,
+     "currentVersion": 3,
+     "failedIndex": null,
+     "matchCount": null,
+     "notExecuted": [],
+     "reason": null,
+     "size": 2,
+     "status": "success",
+     "turn": 3
+    }
+   ],
+   "byTurn": [
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 1
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "find_text",
+     "turn": 1
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 2
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "find_text",
+     "turn": 2
+    },
+    {
+     "corrections": 1,
+     "denials": 1,
+     "retries": 1,
+     "tool": "read_page",
+     "turn": 3
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "find_text",
+     "turn": 3
+    }
+   ],
+   "corrections": 1,
+   "events": [
+    {
+     "call": "f15b94a5",
+     "corrected": "afe75d83",
+     "end": 625073500,
+     "ns": 622536416,
+     "retry": [
+      "afe75d83"
+     ],
+     "target": "project/站點/班次/時刻.md",
+     "tool": "read_page",
+     "turn": 3
+    }
+   ],
+   "opportunity": true,
+   "thread": "5c277ccc",
+   "usage": {
+    "cachedInputTokens": 0,
+    "inputTokens": 1000,
+    "outputTokens": 1,
+    "totalTokens": 1001
+   }
+  },
+  "a3": {
+   "batches": [
+    {
+     "applied": 1,
+     "call": "06014c1f",
+     "changed": 1,
+     "currentVersion": 1,
+     "failedIndex": 2,
+     "matchCount": 0,
+     "notExecuted": [
+      3
+     ],
+     "reason": "match_count",
+     "size": 3,
+     "status": "partial",
+     "turn": 2
+    },
+    {
+     "applied": 2,
+     "call": "798479fe",
+     "changed": 1,
+     "currentVersion": 3,
+     "failedIndex": null,
+     "matchCount": null,
+     "notExecuted": [],
+     "reason": null,
+     "size": 2,
+     "status": "success",
+     "turn": 2
+    },
+    {
+     "applied": 1,
+     "call": "3c83a715",
+     "changed": 1,
+     "currentVersion": 1,
+     "failedIndex": 2,
+     "matchCount": 0,
+     "notExecuted": [
+      3
+     ],
+     "reason": "match_count",
+     "size": 3,
+     "status": "partial",
+     "turn": 3
+    },
+    {
+     "applied": 2,
+     "call": "4df4ffb6",
+     "changed": 1,
+     "currentVersion": 3,
+     "failedIndex": null,
+     "matchCount": null,
+     "notExecuted": [],
+     "reason": null,
+     "size": 2,
+     "status": "success",
+     "turn": 3
+    }
+   ],
+   "byTurn": [
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 1
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "find_text",
+     "turn": 1
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 2
+    },
+    {
+     "corrections": 1,
+     "denials": 2,
+     "retries": 2,
+     "tool": "find_text",
+     "turn": 2
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 3
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "find_text",
+     "turn": 3
+    }
+   ],
+   "corrections": 1,
+   "events": [
+    {
+     "call": "fd9e0f30",
+     "corrected": "8e2610c0",
+     "end": 787450875,
+     "ns": 785193708,
+     "retry": [
+      "3a008266",
+      "8e2610c0"
+     ],
+     "target": "project/站點/班次/時刻.md",
+     "tool": "find_text",
+     "turn": 2
+    },
+    {
+     "call": "3a008266",
+     "corrected": "8e2610c0",
+     "end": 790400125,
+     "ns": 788207541,
+     "retry": [
+      "8e2610c0"
+     ],
+     "target": "project/站點/班次/時刻.md",
+     "tool": "find_text",
+     "turn": 2
+    }
+   ],
+   "opportunity": true,
+   "thread": "53b8356b",
+   "usage": {
+    "cachedInputTokens": 0,
+    "inputTokens": 1040,
+    "outputTokens": 1,
+    "totalTokens": 1041
+   }
+  },
+  "a4": {
+   "batches": [],
+   "byTurn": [
+    {
+     "corrections": 0,
+     "denials": 1,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 1
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "find_text",
+     "turn": 1
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 2
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "find_text",
+     "turn": 2
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 3
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "find_text",
+     "turn": 3
+    }
+   ],
+   "corrections": 0,
+   "events": [
+    {
+     "call": "48c39453",
+     "corrected": null,
+     "end": 973356125,
+     "ns": 971060166,
+     "retry": [],
+     "target": "project/站點/班次/時刻.md",
+     "tool": "read_page",
+     "turn": 1
+    }
+   ],
+   "opportunity": true,
+   "thread": "6cc43cae",
+   "usage": {
+    "cachedInputTokens": 0,
+    "inputTokens": 900,
+    "outputTokens": 1,
+    "totalTokens": 901
+   }
+  },
+  "a5": {
+   "batches": [
+    {
+     "applied": 1,
+     "call": "6164e558",
+     "changed": 1,
+     "currentVersion": 1,
+     "failedIndex": 2,
+     "matchCount": 0,
+     "notExecuted": [
+      3
+     ],
+     "reason": "match_count",
+     "size": 3,
+     "status": "partial",
+     "turn": 2
+    },
+    {
+     "applied": 2,
+     "call": "d47a9402",
+     "changed": 1,
+     "currentVersion": 3,
+     "failedIndex": null,
+     "matchCount": null,
+     "notExecuted": [],
+     "reason": null,
+     "size": 2,
+     "status": "success",
+     "turn": 2
+    }
+   ],
+   "byTurn": [
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 1
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "find_text",
+     "turn": 1
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 2
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "find_text",
+     "turn": 2
+    }
+   ],
+   "corrections": null,
+   "events": [],
+   "opportunity": false,
+   "thread": "263d5e55",
+   "usage": {
+    "cachedInputTokens": 0,
+    "inputTokens": 900,
+    "outputTokens": 1,
+    "totalTokens": 901
+   }
+  },
+  "a6": {
+   "batches": [
+    {
+     "applied": 1,
+     "call": "c181349c",
+     "changed": 1,
+     "currentVersion": 1,
+     "failedIndex": 2,
+     "matchCount": 0,
+     "notExecuted": [
+      3
+     ],
+     "reason": "match_count",
+     "size": 3,
+     "status": "partial",
+     "turn": 2
+    },
+    {
+     "applied": 2,
+     "call": "5c383c0b",
+     "changed": 1,
+     "currentVersion": 3,
+     "failedIndex": null,
+     "matchCount": null,
+     "notExecuted": [],
+     "reason": null,
+     "size": 2,
+     "status": "success",
+     "turn": 2
+    },
+    {
+     "applied": 1,
+     "call": "674dbaa6",
+     "changed": 1,
+     "currentVersion": 1,
+     "failedIndex": 2,
+     "matchCount": 0,
+     "notExecuted": [
+      3
+     ],
+     "reason": "match_count",
+     "size": 3,
+     "status": "partial",
+     "turn": 3
+    },
+    {
+     "applied": 2,
+     "call": "ae4e4413",
+     "changed": 1,
+     "currentVersion": 3,
+     "failedIndex": null,
+     "matchCount": null,
+     "notExecuted": [],
+     "reason": null,
+     "size": 2,
+     "status": "success",
+     "turn": 3
+    }
+   ],
+   "byTurn": [
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 1
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "find_text",
+     "turn": 1
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 2
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "find_text",
+     "turn": 2
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 3
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "find_text",
+     "turn": 3
+    }
+   ],
+   "corrections": null,
+   "events": [],
+   "opportunity": false,
+   "thread": "db53e33f",
+   "usage": {
+    "cachedInputTokens": 0,
+    "inputTokens": 960,
+    "outputTokens": 1,
+    "totalTokens": 961
+   }
+  },
+  "a7": {
+   "batches": [],
+   "byTurn": [
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 1
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "find_text",
+     "turn": 1
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 2
+    },
+    {
+     "corrections": 1,
+     "denials": 1,
+     "retries": 1,
+     "tool": "find_text",
+     "turn": 2
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 3
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "find_text",
+     "turn": 3
+    }
+   ],
+   "corrections": 1,
+   "events": [
+    {
+     "call": "56886e81",
+     "corrected": "14b97e9e",
+     "end": 1518446000,
+     "ns": 1515951500,
+     "retry": [
+      "14b97e9e"
+     ],
+     "target": "project/站點/班次/時刻.md",
+     "tool": "find_text",
+     "turn": 2
+    }
+   ],
+   "opportunity": true,
+   "thread": "d269810e",
+   "usage": {
+    "cachedInputTokens": 0,
+    "inputTokens": 920,
+    "outputTokens": 1,
+    "totalTokens": 921
+   }
+  },
+  "a8": {
+   "batches": [
+    {
+     "applied": 1,
+     "call": "0b758623",
+     "changed": 1,
+     "currentVersion": 1,
+     "failedIndex": 2,
+     "matchCount": 0,
+     "notExecuted": [
+      3
+     ],
+     "reason": "match_count",
+     "size": 3,
+     "status": "partial",
+     "turn": 2
+    },
+    {
+     "applied": 2,
+     "call": "b2afd62b",
+     "changed": 1,
+     "currentVersion": 3,
+     "failedIndex": null,
+     "matchCount": null,
+     "notExecuted": [],
+     "reason": null,
+     "size": 2,
+     "status": "success",
+     "turn": 2
+    },
+    {
+     "applied": 1,
+     "call": "df35d7ae",
+     "changed": 1,
+     "currentVersion": 1,
+     "failedIndex": 2,
+     "matchCount": 0,
+     "notExecuted": [
+      3
+     ],
+     "reason": "match_count",
+     "size": 3,
+     "status": "partial",
+     "turn": 3
+    },
+    {
+     "applied": 2,
+     "call": "536e5963",
+     "changed": 1,
+     "currentVersion": 3,
+     "failedIndex": null,
+     "matchCount": null,
+     "notExecuted": [],
+     "reason": null,
+     "size": 2,
+     "status": "success",
+     "turn": 3
+    }
+   ],
+   "byTurn": [
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 1
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "find_text",
+     "turn": 1
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 2
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "find_text",
+     "turn": 2
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 3
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "find_text",
+     "turn": 3
+    }
+   ],
+   "corrections": null,
+   "events": [],
+   "opportunity": false,
+   "thread": "9616d56b",
+   "usage": {
+    "cachedInputTokens": 0,
+    "inputTokens": 960,
+    "outputTokens": 1,
+    "totalTokens": 961
+   }
+  },
+  "a9": {
+   "batches": [],
+   "byTurn": [
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 1
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "find_text",
+     "turn": 1
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 2
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "find_text",
+     "turn": 2
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "read_page",
+     "turn": 3
+    },
+    {
+     "corrections": null,
+     "denials": 0,
+     "retries": 0,
+     "tool": "find_text",
+     "turn": 3
+    }
+   ],
+   "corrections": null,
+   "events": [],
+   "opportunity": false,
+   "thread": "bdb4e95b",
+   "usage": {
+    "cachedInputTokens": 0,
+    "inputTokens": 880,
+    "outputTokens": 1,
+    "totalTokens": 881
+   }
+  }
+ },
+ "peak": 2,
+ "priced": 50,
+ "simulatedUsage": 23740,
+ "turnChecks": 29,
+ "utc": "2026-12-19T00:57:25.293932+00:00"
+}

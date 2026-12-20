@@ -1,0 +1,58 @@
+{
+ "approvalPolicy": "never",
+ "ephemeral": true,
+ "isolatedDynamicTools": true,
+ "model": "gpt-6.2-sol",
+ "network": false,
+ "reasoningEffort": "medium",
+ "roots": 0,
+ "sandbox": "readOnly",
+ "simulation": true,
+ "sources": 0,
+ "thread": "5dfc9201",
+ "tools": [
+  {
+   "description": "讀第 index 批全文，由 1 開始。",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "index": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "index"
+    ],
+    "type": "object"
+   },
+   "name": "read_pages",
+   "type": "function"
+  },
+  {
+   "description": "交付評分。refs 是 JSON 陣列字串，每項為 [欄名,文件名,連續原文,理由]。",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "codes": {
+      "type": "string"
+     },
+     "refs": {
+      "type": "string"
+     },
+     "report": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "codes",
+     "refs",
+     "report"
+    ],
+    "type": "object"
+   },
+   "name": "score",
+   "type": "function"
+  }
+ ],
+ "version": "artifact_diag/0.179.0"
+}
